@@ -1,0 +1,722 @@
+[
+ {
+  "_id": "CUS-0001",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Brightwater",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0002",
+  "tenantId": "myonlineretail",
+  "displayName": "Kai Fairhollow",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0003",
+  "tenantId": "myonlineretail",
+  "displayName": "Eno Brightwater",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-31T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0004",
+  "tenantId": "myonlineretail",
+  "displayName": "Ivo Brightwater",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0005",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Fairhollow",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-04T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0006",
+  "tenantId": "myonlineretail",
+  "displayName": "Kai Ivybridge",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-11T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0007",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Greystone",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0008",
+  "tenantId": "myonlineretail",
+  "displayName": "Bel Brightwater",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0009",
+  "tenantId": "myonlineretail",
+  "displayName": "Ivo Copperfield",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0010",
+  "tenantId": "myonlineretail",
+  "displayName": "Ivo Elmsworth",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0011",
+  "tenantId": "myonlineretail",
+  "displayName": "Eno Ivybridge",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0012",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Fairhollow",
+  "region": "EU",
+  "country": "IT",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0013",
+  "tenantId": "myonlineretail",
+  "displayName": "Lior Copperfield",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0014",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Dunmore",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0015",
+  "tenantId": "myonlineretail",
+  "displayName": "Gil Ivybridge",
+  "region": "EU",
+  "country": "DE",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0016",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Hartwell",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-31T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0017",
+  "tenantId": "myonlineretail",
+  "displayName": "Hana Copperfield",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-19T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0018",
+  "tenantId": "myonlineretail",
+  "displayName": "Kai Brightwater",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0019",
+  "tenantId": "myonlineretail",
+  "displayName": "Hana Greystone",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0020",
+  "tenantId": "myonlineretail",
+  "displayName": "Bel Fairhollow",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0021",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Brightwater",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0022",
+  "tenantId": "myonlineretail",
+  "displayName": "Gil Brightwater",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0023",
+  "tenantId": "myonlineretail",
+  "displayName": "Eno Dunmore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-04T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0024",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Greystone",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-20T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0025",
+  "tenantId": "myonlineretail",
+  "displayName": "Kai Dunmore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-12-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0026",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Copperfield",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0027",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Copperfield",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0028",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Elmsworth",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0029",
+  "tenantId": "myonlineretail",
+  "displayName": "Lior Copperfield",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0030",
+  "tenantId": "myonlineretail",
+  "displayName": "Eno Brightwater",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-21T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0031",
+  "tenantId": "myonlineretail",
+  "displayName": "Fia Fairhollow",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-02-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0032",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Elmsworth",
+  "region": "EU",
+  "country": "IT",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0033",
+  "tenantId": "myonlineretail",
+  "displayName": "Fia Copperfield",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0034",
+  "tenantId": "myonlineretail",
+  "displayName": "Bel Fairhollow",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0035",
+  "tenantId": "myonlineretail",
+  "displayName": "Eno Elmsworth",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0036",
+  "tenantId": "myonlineretail",
+  "displayName": "Ivo Copperfield",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0037",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Ivybridge",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0038",
+  "tenantId": "myonlineretail",
+  "displayName": "Fia Ivybridge",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0039",
+  "tenantId": "myonlineretail",
+  "displayName": "Bel Dunmore",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0040",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Fairhollow",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0041",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Dunmore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0042",
+  "tenantId": "myonlineretail",
+  "displayName": "Gil Greystone",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0043",
+  "tenantId": "myonlineretail",
+  "displayName": "Kai Hartwell",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-19T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0044",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Ivybridge",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0045",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Elmsworth",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0046",
+  "tenantId": "myonlineretail",
+  "displayName": "Gil Elmsworth",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0047",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Fairhollow",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0048",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Greystone",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-11T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0049",
+  "tenantId": "myonlineretail",
+  "displayName": "Ivo Dunmore",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0050",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Elmsworth",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0051",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Greystone",
+  "region": "EU",
+  "country": "DE",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0052",
+  "tenantId": "myonlineretail",
+  "displayName": "Eno Brightwater",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0053",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Fairhollow",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0054",
+  "tenantId": "myonlineretail",
+  "displayName": "Dara Dunmore",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0055",
+  "tenantId": "myonlineretail",
+  "displayName": "Ari Brightwater",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0056",
+  "tenantId": "myonlineretail",
+  "displayName": "Lior Copperfield",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0057",
+  "tenantId": "myonlineretail",
+  "displayName": "Fia Hartwell",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0058",
+  "tenantId": "myonlineretail",
+  "displayName": "Cato Ivybridge",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0059",
+  "tenantId": "myonlineretail",
+  "displayName": "Juno Ivybridge",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0060",
+  "tenantId": "myonlineretail",
+  "displayName": "Hana Dunmore",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-11T12:00:00Z"
+  }
+ }
+]
