@@ -88,15 +88,13 @@ def collections_covered(resource: dict, database: str, collections: list[str]) -
 def check_user(settings, user: DbUser, access: dict | None) -> None:
     """Connect as one database user; for the API users, compare their rights with copilot/access.py."""
     role = user.label
-    client = db.connect(settings, user)
-    if not check_connection(client, user):
-        return
-    if access is None:
-        return
-    if not authenticated_as(client):
-        report("WARN", f"least privilege ({role})", "no authentication (local server?); rights not checked")
-        return
-    held = rights(client, settings.mongodb_db, list(access["needs"]) + access["must_not_write"])
+    with db.connect(settings, user) as client:  # closed here: each open client keeps its own connections
+        if not check_connection(client, user) or access is None:
+            return
+        if not authenticated_as(client):
+            report("WARN", f"least privilege ({role})", "no authentication (local server?); rights not checked")
+            return
+        held = rights(client, settings.mongodb_db, list(access["needs"]) + access["must_not_write"])
     check_required_rights(role, held, access["needs"])
     check_least_privilege(role, held, access["must_not_write"])
 

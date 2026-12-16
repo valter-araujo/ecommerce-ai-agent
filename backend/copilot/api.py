@@ -77,7 +77,7 @@ async def lifespan(app: FastAPI):
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
     try:
-        app.state.agent = Agent.from_settings(settings)
+        app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
