@@ -7,15 +7,15 @@
 - [x] Challenge credit applied (US$ 100 in Billing; Valter screenshot Dec 16 13:41 BRT)
 - [x] M10 cluster active (retail-demo, MongoDB 9.0.9, ACTIVE; screenshot 14:20; copilot_app and seed_admin connect, app least privilege PASS in `make check` 16:42)
 - [x] Users copilot_app, retail_ro and seed_admin created, with custom roles (screenshots 14:57 to 16:48)
-- [ ] retail_ro read-only (writes refused)
+- [x] retail_ro read-only (writes refused) (`make check` 26/26 on the M10, 17:31 BRT)
 - [x] Laptop IP in the access list (no 0.0.0.0/0) (VPS and laptop as /32; screenshot 14:27)
-- [ ] Vector and text indexes Ready
+- [x] Vector and text indexes Ready (`make check` 26/26 and `make smoke` 9/9 on the M10, 17:31 and 17:36 BRT)
 - [ ] M30 cluster with 2 shards (Dec 22), deleted afterwards
 
 ## LLM
 - [ ] Key with a spending limit, only in secrets/ (`make secret NAME=openai_api_key`)
 - [ ] Model checked active on the day
-- [ ] Embeddings cache committed
+- [x] Embeddings cache committed (PR 30)
 
 ## Network and plan B
 - [ ] Connection test at the venue or on the hotspot
