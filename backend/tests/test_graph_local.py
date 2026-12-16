@@ -11,20 +11,19 @@ import os
 import time
 
 import pytest
-from bson import json_util
 from langgraph.store.mongodb import MongoDBStore
 from pymongo import MongoClient
 
 from copilot import db
 from copilot.agent import Agent
-from copilot.config import DATA_DIR, Settings
+from copilot.config import Settings
 from copilot.graph.nodes import Deps
 from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
 from copilot.knowledge import embedding_input, load_chunks
 from copilot.memory.checkpointer import build_checkpointer
 from copilot.memory.long_term import LongTermMemory
 from scripts.create_indexes import create_regular, create_search, wait_queryable
-from scripts.seed import RETAIL_COLLECTIONS, upsert_all
+from scripts.seed import load_seed_documents, upsert_all
 from scripts.smoke import run_scenarios
 from tests.fakes import FakeLLM, hashing_embed
 
@@ -38,8 +37,8 @@ def stack():
     client = MongoClient(URI, tz_aware=True)
     client.drop_database(DB)
     database = client[DB]
-    for name in RETAIL_COLLECTIONS:
-        upsert_all(database[name], json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text()))
+    for name in db.RETAIL_COLLECTIONS:
+        upsert_all(database[name], load_seed_documents(name))
     chunks = load_chunks("myonlineretail")
     for chunk in chunks:
         chunk["embedding"] = hashing_embed(embedding_input(chunk))

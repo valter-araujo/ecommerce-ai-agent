@@ -10,6 +10,7 @@ from pymongo import MongoClient
 
 from copilot import db
 from copilot.config import Settings
+from copilot.indexes import SECONDS_PER_DAY
 
 
 def build_checkpointer(client: MongoClient, settings: Settings) -> MongoDBSaver:
@@ -18,7 +19,7 @@ def build_checkpointer(client: MongoClient, settings: Settings) -> MongoDBSaver:
         db_name=settings.mongodb_db,
         checkpoint_collection_name=db.CHECKPOINTS,
         writes_collection_name=db.CHECKPOINT_WRITES,
-        ttl=settings.short_term_ttl_days * 24 * 3600,
+        ttl=settings.short_term_ttl_days * SECONDS_PER_DAY,
     )
 
 

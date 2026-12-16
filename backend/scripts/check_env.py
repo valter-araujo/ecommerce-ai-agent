@@ -9,16 +9,15 @@ Run: python -m scripts.check_env
 import re
 import sys
 
-from bson import json_util
 from openai import OpenAI
 
 from copilot import access, db
-from copilot.config import DATA_DIR, REPO_ROOT, SECRET_NAMES, get_settings, secrets_dir
+from copilot.config import REPO_ROOT, SECRET_NAMES, get_settings, secrets_dir
 from scripts.manage_secrets import parse_env_line, secret_status
+from scripts.seed import load_seed_documents
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
 
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
-RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
 results: list[tuple[str, str, str]] = []
 
 
@@ -91,8 +90,8 @@ def check_user(settings, uri, role: str, access: dict | None) -> None:
 
 
 def check_data(database) -> None:
-    for name in RETAIL_COLLECTIONS:
-        expected = len(json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text()))
+    for name in db.RETAIL_COLLECTIONS:
+        expected = len(load_seed_documents(name))
         actual = database[name].count_documents({})
         report("PASS" if actual == expected else "FAIL", f"data {name}", f"{actual} of {expected} documents")
     with_vectors = database[db.KNOWLEDGE].count_documents({"embedding": {"$exists": True}})
