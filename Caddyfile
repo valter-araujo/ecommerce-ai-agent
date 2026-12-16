@@ -1,0 +1,11 @@
+# HTTPS entry on the VPS. Caddy gets and renews the Let's Encrypt certificate for the domain.
+{$PUBLIC_HOST} {
+	encode gzip
+	reverse_proxy web:80
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "microphone=(self), camera=()"
+	}
+}
