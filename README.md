@@ -65,9 +65,10 @@ API em contêiner: `docker compose up --build` e abra `http://localhost:8000/api
 
 ## Sharding
 
-O `seed` grava com filtro `_id` + `region`, então roda tanto em réplica quanto em
-cluster com shards (região é a candidata a prefixo da chave de shard). A configuração
-de shards em si ainda não foi decidida.
+Decisão de 16/12 (opção A): o app roda no **M10** a semana toda; um segundo cluster
+**M30 com 2 shards** existe só em 22 e 23/12 para o passeio no Atlas. O agente não depende dele.
+O `seed` grava com filtro `_id` + `region`, então o mesmo script carrega também o cluster
+com shards (região é a candidata a prefixo da chave de shard).
 
 ## Inspirado em
 
