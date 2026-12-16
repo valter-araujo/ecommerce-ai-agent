@@ -35,7 +35,7 @@ DESC = (
     "forget and memory_policy end the turn. Right: MongoDB Atlas M10 in sa-east-1, database retail_demo, with "
     "collections by capability: knowledge_documents with the vector index (read by retrieve with "
     "$vectorSearch, filter on tenantId and region, score floor 0.72), the retail collections (read only by the "
-    "orders_ro user), short-term memory (short_term_memory and checkpoint_writes, TTL 7 days, written by the "
+    "retail_ro user), short-term memory (short_term_memory and checkpoint_writes, TTL 7 days, written by the "
     "checkpointer after every node) and long-term memory (agent_memories, TTL 180 days, and the append-only "
     "memory_audit). A second M30 cluster with 2 shards exists only on December 22 and 23 for the Atlas tour. "
     "Bottom: the security, observability and failure-handling boundaries, each item marked as in code or planned."
@@ -153,7 +153,7 @@ def draw(t) -> str:
     L, R = 292, 612
     s.pill(L + 60, 290, 80, "START")
     s.line([(L + 100, 314), (L + 100, 326)])
-    s.node(L, 326, nw, nh, "resolve_scope", ["customer from server session", "R customers (orders_ro)"])
+    s.node(L, 326, nw, nh, "resolve_scope", ["customer from server session", "R customers (retail_ro)"])
     s.line([(L + 100, 384), (L + 100, 404)])
     s.node(L, 404, nw, nh, "load_memory", ["R checkpoints of this thread", "R facts of this customer"])
     s.line([(L + 100, 462), (L + 100, 482)])
@@ -163,7 +163,7 @@ def draw(t) -> str:
     targets = [("retrieve", 300), ("orders", 380), ("refuse", 460), ("forget", 540)]
     s.node(R, 300, nw, nh, "retrieve", ["embed question → $vectorSearch", "keep hits with score ≥ 0.72"],
            badge=("EMB", t["llm"]))
-    s.node(R, 380, nw, nh, "orders_lookup", ["filter built in code", "orders_ro · at most 5"])
+    s.node(R, 380, nw, nh, "orders_lookup", ["filter built in code", "retail_ro · at most 5"])
     s.node(R, 460, nw, nh, "refuse", ["write request or injection", "fixed reply, no LLM"], stroke=t["sec"])
     s.node(R, 540, nw, nh, "forget", ["«forget my preferences»", "delete facts + audit"])
     s.node(R, 650, nw, nh, "answer", ["LLM writes from context only", "below floor: «not found»"],
@@ -217,7 +217,7 @@ def draw(t) -> str:
            "pre-filter: tenantId + region ∈ [customer region, GLOBAL]",
            "numCandidates 40 · limit 4 · floor 0.72 (not calibrated yet)",
            "index knowledge_text ($search): only the $rankFusion scene"], t["read"])
-    group(384, 112, "Retail domain · synthetic", "orders_ro · find only",
+    group(384, 112, "Retail domain · synthetic", "retail_ro · find only",
           ["customers · orders · shipments · products · inventory",
            "orders filter: tenantId + customerId from the session",
            "index {customerId, placedAt}; another customer's order = none",
@@ -237,7 +237,7 @@ def draw(t) -> str:
     s.rect(ax, 806, aw, 82, fill=t["box"])
     s.text(ax + 12, 826, "Least-privilege users (Atlas custom roles)", "zt", t["text"], "start")
     s.text(ax + 12, 845, "copilot_app: api; memory read/write, knowledge read", "lg", t["sub"], "start")
-    s.text(ax + 12, 861, "orders_ro: order tool; find on the 5 retail collections", "lg", t["sub"], "start")
+    s.text(ax + 12, 861, "retail_ro: order tool; find on the 5 retail collections", "lg", t["sub"], "start")
     s.text(ax + 12, 877, "seed_admin: laptop scripts only; never in the api container", "lg", t["sub"], "start")
     s.rect(ax, 900, aw, 86, dashed=True, fill=t["box"])
     s.text(ax + 12, 920, "Second cluster: M30 · 2 shards · Dec 22–23 only", "zt", t["text"], "start")
@@ -253,7 +253,7 @@ def draw(t) -> str:
     s.line([(ax, 346), (R + nw, 346)], color=t["read"])
     s.text(1000, 360, "top 4 + score", "el", t["read"])
     s.line([(R + nw, 396), (ax, 396)], color=t["read"])
-    s.text(1000, 390, "find (orders_ro)", "el", t["read"])
+    s.text(1000, 390, "find (retail_ro)", "el", t["read"])
     s.line([(ax, 426), (R + nw, 426)], color=t["read"])
     s.text(1000, 440, "≤ 5 orders", "el", t["read"])
     s.line([(934, 556), (ax, 556)], color=t["write"], back=True)

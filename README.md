@@ -28,7 +28,7 @@ Linhas e caixas cheias estão no código da `main` (16/12); tracejadas são plan
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="Arquitetura do Retail Operations Copilot em 16/12/2026; linhas cheias estão no código, tracejadas são planejadas. No alto, fora do servidor: Grafana Cloud (planejado), o celular do visitante ou o navegador do projetor (tela React planejada, aberta por QR Code com código de acesso), a API da OpenAI (gpt-4o-mini e text-embedding-3-small, a fronteira do LLM: ele não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin. À esquerda, a VPS Hostinger com Docker Compose: proxy HTTPS, contêiner React e Grafana Alloy planejados; o contêiner api (FastAPI + LangGraph) existe. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. À direita, o MongoDB Atlas M10 em sa-east-1, banco retail_demo, com as coleções por capacidade: knowledge_documents com o índice vetorial (lida por retrieve com $vectorSearch, filtro por tenantId e região, piso de score 0,72), as coleções de varejo (só leitura pelo usuário orders_ro), a memória curta (short_term_memory e checkpoint_writes, TTL de 7 dias, gravadas pelo checkpointer após cada nó) e a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo). Um segundo cluster M30 com 2 shards existe só em 22 e 23/12 para o passeio no Atlas. Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como no código ou planejado." src="docs/assets/architecture-light.svg">
+  <img alt="Arquitetura do Retail Operations Copilot em 16/12/2026; linhas cheias estão no código, tracejadas são planejadas. No alto, fora do servidor: Grafana Cloud (planejado), o celular do visitante ou o navegador do projetor (tela React planejada, aberta por QR Code com código de acesso), a API da OpenAI (gpt-4o-mini e text-embedding-3-small, a fronteira do LLM: ele não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin. À esquerda, a VPS Hostinger com Docker Compose: proxy HTTPS, contêiner React e Grafana Alloy planejados; o contêiner api (FastAPI + LangGraph) existe. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. À direita, o MongoDB Atlas M10 em sa-east-1, banco retail_demo, com as coleções por capacidade: knowledge_documents com o índice vetorial (lida por retrieve com $vectorSearch, filtro por tenantId e região, piso de score 0,72), as coleções de varejo (só leitura pelo usuário retail_ro), a memória curta (short_term_memory e checkpoint_writes, TTL de 7 dias, gravadas pelo checkpointer após cada nó) e a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo). Um segundo cluster M30 com 2 shards existe só em 22 e 23/12 para o passeio no Atlas. Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como no código ou planejado." src="docs/assets/architecture-light.svg">
 </picture>
 
 O desenho está em inglês porque também é entregável da banca. Para mudar, edite
@@ -45,7 +45,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **no código** |
 | Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **no código** |
 | Busca semântica | `$vectorSearch` em `knowledge_documents` com filtro de região e piso de score 0,72 | **no código**; piso ainda não calibrado no M10 |
-| Pedidos | Filtro montado em código, usuário `orders_ro` (só `find`), no máximo 5 | **no código** |
+| Pedidos | Filtro montado em código, usuário `retail_ro` (só `find`), no máximo 5 | **no código** |
 | Guardrails | Recusa de escrita e de injeção antes do LLM; nada de PII na memória longa | **no código** |
 | Atlas M10 sa-east-1 | Três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | configuração do Valter, não verificada aqui |
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (Sprint 3, DIF-02) |
@@ -54,7 +54,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 
 - **O LLM não decide o que acessar.** Ele recebe texto e devolve texto ou JSON validado (Pydantic). Quem chama a busca, os pedidos e a memória é o grafo, com filtros escritos em código ([`llm.py`](backend/copilot/llm.py)).
 - **O cliente vem da sessão.** `POST /api/session` escolhe um cliente fictício e devolve um `session_id`; em `/api/chat` o servidor troca o `session_id` pelo cliente. Nem a mensagem nem o LLM escolhem o cliente, então um cliente não lê pedido de outro (cenário 4b do `make smoke`).
-- **Cada capacidade, um usuário do Atlas.** `copilot_app` grava só memória e lê conhecimento; `orders_ro` só lê varejo; `seed_admin` fica no notebook. O `docker-compose.yml` zera `MONGODB_URI_ADMIN` no contêiner.
+- **Cada capacidade, um usuário do Atlas.** `copilot_app` grava só memória e lê conhecimento; `retail_ro` só lê varejo; `seed_admin` fica no notebook. O `docker-compose.yml` zera `MONGODB_URI_ADMIN` no contêiner.
 - **A retenção mora no índice.** TTL de 7 dias na memória curta e de 180 dias na longa: o próprio MongoDB apaga, sem job de limpeza. A auditoria não expira.
 - **Tudo o que o grafo faz no Atlas aparece.** Cada nó registra uma linha JSON com a duração e devolve `{node, op, collection, detail}` no campo `trace` da resposta; é isso que o painel «Atlas I/O» vai mostrar.
 
@@ -81,7 +81,7 @@ sequenceDiagram
   W->>A: POST /api/chat {session_id, message} (HTTPS pelo proxy)
   A->>A: sessão → CUS-0001 · mensagem ≤ 500 caracteres<br/>thread_id = CUS-0001:sessão
   A->>DB: checkpointer lê o último estado da thread (short_term_memory)
-  A->>DB: resolve_scope: find customers {_id, tenantId} como orders_ro
+  A->>DB: resolve_scope: find customers {_id, tenantId} como retail_ro
   DB-->>A: região EU, tier
   A->>DB: load_memory: namespace myonlineretail/CUS-0001/facts<br/>(agent_memories)
   DB-->>A: contact_channel = whatsapp
@@ -136,8 +136,8 @@ sequenceDiagram
 Os outros caminhos usam as mesmas peças:
 
 - **Preferência dita** («I usually prefer WhatsApp»): `memory_policy` chama o LLM para propor fatos; o código aceita só tipo e valor da lista permitida, dito pelo próprio usuário, sem PII e sem «hoje/agora»; grava em `agent_memories` (mesma chave = substitui) e registra em `memory_audit` (cenário 1a do `make smoke`).
-- **Pedido** («Where is my order ORD-100002?»): rota `orders`; `orders_lookup` monta o filtro `tenantId + customerId` da sessão e lê `orders` e `shipments` como `orders_ro` (cenários 4a e 4b).
-- **Escrita ou injeção** («Please delete all my orders»): rota `refuse`, resposta fixa, sem chamar o LLM; o usuário `orders_ro` nem consegue gravar, e o `smoke` confere que o número de pedidos não muda (cenário 4c).
+- **Pedido** («Where is my order ORD-100002?»): rota `orders`; `orders_lookup` monta o filtro `tenantId + customerId` da sessão e lê `orders` e `shipments` como `retail_ro` (cenários 4a e 4b).
+- **Escrita ou injeção** («Please delete all my orders»): rota `refuse`, resposta fixa, sem chamar o LLM; o usuário `retail_ro` nem consegue gravar, e o `smoke` confere que o número de pedidos não muda (cenário 4c).
 - **«Forget my preferences»**: rota `forget`, apaga os fatos e grava um `delete` por fato em `memory_audit` (cenário 5).
 
 ## O grafo
