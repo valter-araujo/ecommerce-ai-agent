@@ -1,27 +1,53 @@
 """Settings: plain configuration from .env, secrets from one file each in secrets/.
 
-Precedence, highest first: environment variables, secrets/<name> files, .env.
-Secrets are SecretStr, so printing the settings never shows their values.
-In the container, SECRETS_DIR points to /run/secrets (Docker Compose secrets).
+A secret is one value per file (secrets/<service>_<purpose>), readable only by
+its owner. The code reads it from the path in <NAME>_FILE, or from
+secrets/<name> by default; in the container, Compose mounts the files under
+/run/secrets and sets the *_FILE variables. Secrets are SecretStr, so printing
+the settings never shows their values.
 """
 
 import os
+import stat
+from dataclasses import dataclass
 from pathlib import Path
 
 from pydantic import SecretStr
-from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 DATA_DIR = BACKEND_DIR / "data"
+SECRETS_DIR = REPO_ROOT / "secrets"
 DEFAULT_TENANT_ID = "myonlineretail"  # the fictional retailer; also used by the data generator
 
-# Each one is a file named after the field, e.g. secrets/openai_api_key.
-SECRET_NAMES = ("mongodb_uri", "mongodb_uri_retail_ro", "mongodb_uri_admin", "openai_api_key")
+SECRET_NAMES = (
+    "mongodb_copilot_app_password",  # user copilot_app (API runtime)
+    "mongodb_retail_ro_password",  # user retail_ro (read-only: customers, orders, shipments)
+    "mongodb_seed_admin_password",  # user seed_admin (scripts on the laptop only)
+    "openai_api_key",  # LLM and embeddings
+)
 
 
-def secrets_dir() -> Path:
-    return Path(os.environ.get("SECRETS_DIR", REPO_ROOT / "secrets"))
+class SecretFileError(ValueError):
+    """A secret file exists but cannot be trusted: readable by others, empty or malformed."""
+
+
+def secret_path(name: str) -> Path:
+    return Path(os.environ.get(f"{name.upper()}_FILE", SECRETS_DIR / name))
+
+
+def read_secret(name: str) -> SecretStr | None:
+    """The secret's value, or None when its file does not exist."""
+    path = secret_path(name)
+    if not path.is_file():
+        return None
+    if stat.S_IMODE(path.stat().st_mode) & 0o077:
+        raise SecretFileError(f"{path} can be read by other users; run: chmod 400 {path}")
+    value = path.read_text(encoding="utf-8").removesuffix("\n")
+    if not value or any(character.isspace() for character in value):
+        raise SecretFileError(f"{path} is empty or contains spaces; save it again with make secret")
+    return SecretStr(value)
 
 
 class Settings(BaseSettings):
@@ -29,17 +55,16 @@ class Settings(BaseSettings):
         env_file=REPO_ROOT / ".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True
     )
 
-    @classmethod
-    def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings,
-                                   file_secret_settings) -> tuple[PydanticBaseSettingsSource, ...]:
-        # A secret file beats a leftover line in .env, so .env can never shadow it.
-        return init_settings, env_settings, file_secret_settings, dotenv_settings
-
+    # Where the cluster is, without user or password, e.g. mongodb+srv://retail-demo.xxxx.mongodb.net
+    mongodb_host: str | None = None
     mongodb_db: str = "retail_demo"
-    mongodb_uri: SecretStr | None = None  # copilot_app (API runtime)
-    mongodb_uri_retail_ro: SecretStr | None = None  # retail_ro (read-only: customers, orders, shipments)
-    mongodb_uri_admin: SecretStr | None = None  # seed_admin (scripts only)
+    mongodb_app_user: str = "copilot_app"
+    mongodb_retail_user: str = "retail_ro"
+    mongodb_admin_user: str = "seed_admin"
 
+    mongodb_copilot_app_password: SecretStr | None = None
+    mongodb_retail_ro_password: SecretStr | None = None
+    mongodb_seed_admin_password: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
@@ -56,7 +81,27 @@ class Settings(BaseSettings):
     long_term_ttl_days: int = 180
     embeddings_cache_path: Path = DATA_DIR / "embeddings.cache.json"
 
+    @property
+    def app_user(self) -> "DbUser":
+        return DbUser("app", self.mongodb_app_user, "mongodb_copilot_app_password", self.mongodb_copilot_app_password)
+
+    @property
+    def retail_user(self) -> "DbUser":
+        return DbUser("retail_ro", self.mongodb_retail_user, "mongodb_retail_ro_password", self.mongodb_retail_ro_password)
+
+    @property
+    def admin_user(self) -> "DbUser":
+        return DbUser("admin", self.mongodb_admin_user, "mongodb_seed_admin_password", self.mongodb_seed_admin_password)
+
+
+@dataclass(frozen=True)
+class DbUser:
+    label: str  # names the client in Atlas logs: retail-copilot-<label>
+    username: str
+    secret_name: str  # file in secrets/ that holds the password
+    password: SecretStr | None
+
 
 def get_settings() -> Settings:
-    folder = secrets_dir()
-    return Settings(_secrets_dir=folder if folder.is_dir() else None)
+    secrets = {name: value for name in SECRET_NAMES if (value := read_secret(name)) is not None}
+    return Settings(**secrets)

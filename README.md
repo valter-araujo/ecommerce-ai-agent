@@ -166,8 +166,8 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 
 | Caminho | O que é |
 |---|---|
-| `backend/copilot/config.py` | Lê configuração do `.env` e segredos de `secrets/`; segredos como `SecretStr` (nunca aparecem em log) |
-| `backend/scripts/manage_secrets.py` | Grava um segredo por arquivo (só o dono lê), migra do `.env`, mostra o estado; nunca imprime valor |
+| `backend/copilot/config.py` | Lê configuração do `.env` e cada segredo do seu arquivo (recusa arquivo aberto a outros); segredos como `SecretStr` (nunca aparecem em log) |
+| `backend/scripts/manage_secrets.py` | Grava um segredo por arquivo (modo 400), migra do formato antigo, mostra o estado; nunca imprime valor |
 | `backend/copilot/db.py` | Conexão e nomes das coleções |
 | `backend/copilot/indexes.py` | Todos os índices, cada um com a consulta que atende |
 | `backend/copilot/knowledge.py` | Markdown → trechos citáveis (1 seção = 1 documento) |
@@ -191,11 +191,11 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 
 Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custom Roles**.
 
-| User | Description | Segredo (arquivo em `secrets/`) | Papel |
+| User | Description | Senha (arquivo em `secrets/`) | Papel |
 |---|---|---|---|
-| `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_uri` | custom `copilotAppRole` |
-| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `mongodb_uri_retail_ro` | custom `retailReadRole` |
-| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_uri_admin` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
+| `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_copilot_app_password` | custom `copilotAppRole` |
+| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `mongodb_retail_ro_password` | custom `retailReadRole` |
+| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
 | Papel | Coleção | Ações |
 |---|---|---|
@@ -214,13 +214,13 @@ A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo a
 
 ```bash
 cd ~/Developer/ecommerce-ai-agent
-cp .env.example .env          # só configuração, sem segredo
+cp .env.example .env          # edite MONGODB_HOST: endereço do cluster, sem usuário e senha
 make install                  # cria .venv com Python 3.12 e instala versões fixas
 # Para cada segredo: copie o valor (Cmd+C) e rode o comando; ele lê da área de
-# transferência, grava secrets/<nome> só para você e limpa a área de transferência.
-make secret NAME=mongodb_uri
-make secret NAME=mongodb_uri_retail_ro
-make secret NAME=mongodb_uri_admin
+# transferência, grava secrets/<nome> (modo 400) e limpa a área de transferência.
+make secret NAME=mongodb_copilot_app_password
+make secret NAME=mongodb_retail_ro_password
+make secret NAME=mongodb_seed_admin_password
 make secret NAME=openai_api_key
 make secrets-status           # cada um "ok"; nenhum valor aparece na tela
 make test                     # testes sem Atlas e sem LLM
@@ -235,18 +235,32 @@ Depois do primeiro `make seed`, faça commit de `backend/data/embeddings.cache.j
 
 API em contêiner: `docker compose up --build` e abra `http://localhost:8000/api/health`.
 
-## Segredos
+## Segredos e conexão
 
-| Onde | Como |
+Não existe string de conexão com senha em lugar nenhum. O código entrega ao driver as partes
+separadas: `MongoClient(host=MONGODB_HOST, username=<usuário>, password=<senha do arquivo>)`
+(`backend/copilot/db.py`). Por isso a senha não precisa ser codificada para URL e nunca aparece
+num log de erro.
+
+| Peça | Onde fica | Exemplo |
+|---|---|---|
+| Endereço do cluster | `.env`: `MONGODB_HOST` | `mongodb+srv://retail-demo.xxxx.mongodb.net/?retryWrites=true&w=majority` |
+| Banco | `.env`: `MONGODB_DB` | `retail_demo` |
+| Nomes dos usuários | `.env`: `MONGODB_APP_USER`, `MONGODB_RETAIL_USER`, `MONGODB_ADMIN_USER` | `copilot_app`, `retail_ro`, `seed_admin` |
+| Senha de cada usuário | `secrets/mongodb_<usuário>_password`, um valor por arquivo, modo `400` | `make secret NAME=mongodb_copilot_app_password` |
+| Chave do LLM | `secrets/openai_api_key` | `make secret NAME=openai_api_key` |
+
+| Onde roda | Como o segredo chega |
 |---|---|
-| Notebook | `secrets/<nome>`, um arquivo por segredo, pasta `700` e arquivos `600`, fora do Git |
-| `.env` | só configuração sem segredo (banco, modelos, tenant) |
-| Contêiner | Docker Compose monta os arquivos em `/run/secrets/`; não aparecem em `docker inspect` |
-| VPS | copie só os 3 da API: `scp secrets/mongodb_uri secrets/mongodb_uri_retail_ro secrets/openai_api_key <vps>:<pasta>/secrets/`; donos uid 1000 |
+| Notebook | o código lê `secrets/<nome>` |
+| Contêiner | o Compose monta só os 3 da API em `/run/secrets/<nome>` e passa o caminho em `<NOME>_FILE`; o do `seed_admin` não entra |
+| VPS | copie só os 3 da API: `scp secrets/mongodb_copilot_app_password secrets/mongodb_retail_ro_password secrets/openai_api_key <vps>:<pasta>/secrets/`; lá, `chown 1000 secrets/*` (o `appuser` do contêiner) e `chmod 400 secrets/*` |
 
-Já tem segredo no `.env`? `make secrets-migrate` move os valores para `secrets/` e apaga
-essas linhas do `.env`, sem mostrar nenhum valor. O `make check` avisa se sobrar segredo no `.env`
-ou se algum arquivo puder ser lido por outro usuário.
+A leitura recusa arquivo que outro usuário possa ler, arquivo vazio e valor com espaço.
+`make check` confere tudo isso e avisa se ainda houver segredo no formato antigo.
+Formato antigo (string completa no `.env` ou em `secrets/mongodb_uri*`)? `make secrets-migrate`
+guarda só a senha de cada usuário, põe o endereço em `MONGODB_HOST` e apaga as cópias antigas,
+sem mostrar nenhum valor.
 
 ## Sharding
 

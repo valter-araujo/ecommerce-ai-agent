@@ -2,7 +2,7 @@
 
 Every document has a deterministic _id and is written with replace+upsert, so
 running it twice leaves the same data. It never deletes anything.
-Run: python -m scripts.seed   (uses MONGODB_URI_ADMIN)
+Run: python -m scripts.seed   (as seed_admin)
 """
 
 from bson import json_util
@@ -61,7 +61,7 @@ def report(name: str, counts: tuple[int, int, int]) -> None:
 
 def main() -> None:
     settings = get_settings()
-    database = db.connect(settings.mongodb_uri_admin, "seed")[settings.mongodb_db]
+    database = db.connect(settings, settings.admin_user)[settings.mongodb_db]
     print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6}")
     for name in db.RETAIL_COLLECTIONS:
         report(name, upsert_all(database[name], load_seed_documents(name)))

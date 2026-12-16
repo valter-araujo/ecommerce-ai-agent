@@ -21,8 +21,9 @@ from copilot.graph.nodes import UnknownCustomer
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
 
-# Profiles a visitor can pick (one per region), all synthetic.
-DEMO_CUSTOMERS = {"CUS-0001": "EU"}
+# The stage customer is always offered; the first customer of each region is added from Atlas.
+STAGE_CUSTOMER = {"CUS-0001": "EU"}
+DEMO_REGIONS = ("US", "EU", "LATAM", "APAC")
 MAX_MESSAGE_CHARS = 500
 
 
@@ -38,11 +39,11 @@ class ChatRequest(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    app.state.mongo = db.connect(settings.mongodb_uri, "app")
+    app.state.mongo = db.connect(settings, settings.app_user)
     app.state.sessions = {}  # session_id -> customer_id (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
     try:
-        app.state.agent = Agent(settings)
+        app.state.agent = Agent.from_settings(settings)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
@@ -51,17 +52,24 @@ async def lifespan(app: FastAPI):
 
 
 def load_demo_customers(settings) -> dict[str, str]:
-    """First customer of each region, plus the stage customer CUS-0001."""
+    """Customers a visitor can pick: {customer_id: region}. Falls back to the stage customer."""
     try:
-        customers = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")[settings.mongodb_db][db.CUSTOMERS]
-        picked = dict(DEMO_CUSTOMERS)
-        for region in ("US", "EU", "LATAM", "APAC"):
-            doc = customers.find_one({"tenantId": settings.tenant_id, "region": region}, sort=[("_id", 1)])
-            if doc and region not in picked.values():
-                picked[doc["_id"]] = region
-        return picked
-    except Exception:
-        return dict(DEMO_CUSTOMERS)
+        with db.connect(settings, settings.retail_user) as client:
+            return first_customer_per_region(client[settings.mongodb_db][db.CUSTOMERS], settings.tenant_id)
+    except Exception as error:  # Atlas unreachable or user missing: the API still starts
+        log.warning("demo customers: only the stage customer (%s)", type(error).__name__)
+        return dict(STAGE_CUSTOMER)
+
+
+def first_customer_per_region(customers, tenant_id: str) -> dict[str, str]:
+    picked = dict(STAGE_CUSTOMER)
+    for region in DEMO_REGIONS:
+        if region in picked.values():
+            continue
+        customer = customers.find_one({"tenantId": tenant_id, "region": region}, {"_id": 1}, sort=[("_id", 1)])
+        if customer:
+            picked[customer["_id"]] = region
+    return picked
 
 
 app = FastAPI(title="Retail Operations Copilot API", lifespan=lifespan)

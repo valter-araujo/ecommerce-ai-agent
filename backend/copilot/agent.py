@@ -1,6 +1,7 @@
-"""Builds the agent once per process with real clients, and runs one turn."""
+"""The agent: the compiled graph, and one call per conversation turn."""
 
 from langchain_core.messages import HumanMessage
+from langgraph.checkpoint.base import BaseCheckpointSaver
 
 from copilot import db
 from copilot.config import Settings
@@ -13,17 +14,20 @@ from copilot.memory.long_term import LongTermMemory
 
 
 class Agent:
-    def __init__(self, settings: Settings, deps: Deps | None = None, checkpointer=None):
-        if deps is None:
-            app_client = db.connect(settings.mongodb_uri, "app")
-            retail_client = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")
-            app_db = app_client[settings.mongodb_db]
-            deps = Deps(settings=settings, llm=CopilotLLM(settings),
-                        embed_query=lambda text: embed_texts(settings, [text])[0],
-                        app_db=app_db, retail_db=retail_client[settings.mongodb_db],
-                        memory=LongTermMemory(app_db))
-            checkpointer = build_checkpointer(app_client, settings)
+    def __init__(self, deps: Deps, checkpointer: BaseCheckpointSaver):
         self.graph = build_graph(deps, checkpointer)
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "Agent":
+        """The real stack: one Atlas client per database user, the LLM and the embeddings provider."""
+        app_client = db.connect(settings, settings.app_user)
+        retail_client = db.connect(settings, settings.retail_user)
+        app_db = app_client[settings.mongodb_db]
+        deps = Deps(settings=settings, llm=CopilotLLM(settings),
+                    embed_query=lambda text: embed_texts(settings, [text])[0],
+                    app_db=app_db, retail_db=retail_client[settings.mongodb_db],
+                    memory=LongTermMemory(app_db))
+        return cls(deps, build_checkpointer(app_client, settings))
 
     def ask(self, customer_id: str, session_id: str, text: str) -> dict:
         config = {"configurable": {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id}}
