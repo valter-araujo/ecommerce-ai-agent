@@ -26,6 +26,8 @@ SECRET_NAMES = (
     "mongodb_retail_ro_password",  # user retail_ro (read-only: customers, orders, shipments)
     "mongodb_seed_admin_password",  # user seed_admin (scripts on the laptop only)
     "openai_api_key",  # LLM and embeddings
+    "access_code_agent",  # opens the support-agent mode (projector)
+    "access_code_customer",  # opens the customer mode (phone, inside the QR Code)
 )
 
 
@@ -66,6 +68,10 @@ class Settings(BaseSettings):
     mongodb_retail_ro_password: SecretStr | None = None
     mongodb_seed_admin_password: SecretStr | None = None
     openai_api_key: SecretStr | None = None
+    access_code_agent: SecretStr | None = None
+    access_code_customer: SecretStr | None = None
+    # Public address of the screen; the QR Code points here.
+    public_url: str = "http://localhost:5173"
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int = 1536

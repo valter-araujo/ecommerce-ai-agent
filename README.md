@@ -14,7 +14,7 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 
 ## Sumário
 
-[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Sharding](#sharding)
+[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Sharding](#sharding)
 
 ## Visão geral
 
@@ -261,6 +261,20 @@ A leitura recusa arquivo que outro usuário possa ler, arquivo vazio e valor com
 Formato antigo (string completa no `.env` ou em `secrets/mongodb_uri*`)? `make secrets-migrate`
 guarda só a senha de cada usuário, põe o endereço em `MONGODB_HOST` e apaga as cópias antigas,
 sem mostrar nenhum valor.
+
+## Dois modos: atendente e cliente
+
+Um agente só, com dois modos. O que muda é o papel guardado na sessão do servidor, definido pelo código de acesso. O papel nunca vem do LLM nem da mensagem.
+
+| | Atendente (projetor) | Cliente (celular, QR Code) |
+|---|---|---|
+| Quem é | Funcionário da MyOnlineRetail atendendo um cliente | O próprio cliente |
+| Cliente da conversa | Qualquer cliente da demo; a troca fica no `memory_audit` | Só o escolhido ao entrar |
+| Voz da resposta | Fala do cliente na 3ª pessoa e sugere o próximo passo | Fala com «você» |
+| Limite | 200 mensagens por sessão, 20 por minuto | 20 mensagens por sessão, 6 por minuto |
+| Igual nos dois | Grafo, ferramentas só de leitura, coleções e memória por cliente | idem |
+
+Códigos: `make access-codes` cria os dois em `secrets/` (aleatórios, modo 400). `make agent-link` copia o endereço do projetor para a área de transferência sem mostrar o código. O QR Code do celular vem de `GET /api/qr`, que só o atendente pode chamar.
 
 ## Sharding
 

@@ -15,9 +15,11 @@ from pydantic import BaseModel, Field
 
 from copilot.config import Settings
 from copilot.memory.policy import ALLOWED
+from copilot.roles import Role
 from copilot.routes import Route
 
-ANSWER_RULES = """You are the Retail Operations Copilot of MyOnlineRetail, helping support agents.
+ANSWER_RULES = """You are the Retail Operations Copilot of MyOnlineRetail.
+{voice}
 Rules:
 - Answer only from the CONTEXT below and the conversation. \
 If the context does not cover the question, say you could not find it.
@@ -35,6 +37,14 @@ ROUTE_PROMPT = """Classify the support question. retrieve = store policies or pr
 orders = the customer's own orders or deliveries; direct = anything else.
 
 QUESTION: {question}"""
+
+
+# The only thing the role changes: who the answer speaks to. Access rules do not depend on it.
+VOICE = {
+    Role.CUSTOMER: "You are talking with the customer named in the CONTEXT. Address them as you.",
+    Role.AGENT: "You are helping a MyOnlineRetail support agent who is serving the customer named in the CONTEXT. "
+    "Refer to the customer by first name, in the third person, and suggest the agent's next step when useful.",
+}
 
 
 class FactCandidate(BaseModel):
@@ -69,8 +79,9 @@ class CopilotLLM:
             api_key=settings.openai_api_key.get_secret_value(),
         )
 
-    def answer(self, context_block: str, history: list[AnyMessage]) -> LLMAnswer:
-        prompt = [SystemMessage(ANSWER_RULES + "\n\nCONTEXT:\n" + context_block), *history]
+    def answer(self, context_block: str, history: list[AnyMessage], role: str) -> LLMAnswer:
+        rules = ANSWER_RULES.format(voice=VOICE[role])
+        prompt = [SystemMessage(rules + "\n\nCONTEXT:\n" + context_block), *history]
         result = self.chat.invoke(prompt)
         return LLMAnswer(text=str(result.content), tokens=result.usage_metadata or {})
 

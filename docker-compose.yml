@@ -9,10 +9,14 @@ services:
       MONGODB_COPILOT_APP_PASSWORD_FILE: /run/secrets/mongodb_copilot_app_password
       MONGODB_RETAIL_RO_PASSWORD_FILE: /run/secrets/mongodb_retail_ro_password
       OPENAI_API_KEY_FILE: /run/secrets/openai_api_key
+      ACCESS_CODE_AGENT_FILE: /run/secrets/access_code_agent
+      ACCESS_CODE_CUSTOMER_FILE: /run/secrets/access_code_customer
     secrets:                # seed_admin is not listed: the API never gets it
       - mongodb_copilot_app_password
       - mongodb_retail_ro_password
       - openai_api_key
+      - access_code_agent
+      - access_code_customer
     ports:
       - "127.0.0.1:8000:8000"   # only local; the proxy will be the public entry
     restart: unless-stopped
@@ -31,3 +35,7 @@ secrets:
     file: ./secrets/mongodb_retail_ro_password
   openai_api_key:
     file: ./secrets/openai_api_key
+  access_code_agent:
+    file: ./secrets/access_code_agent
+  access_code_customer:
+    file: ./secrets/access_code_customer

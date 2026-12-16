@@ -12,6 +12,7 @@ from copilot.knowledge import DEFAULT_LOCALE
 from copilot.llm import CopilotLLM
 from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
+from copilot.roles import Role
 
 
 class Agent:
@@ -34,12 +35,17 @@ class Agent:
         )
         return cls(deps, build_checkpointer(app_client, settings))
 
-    def ask(self, customer_id: str, session_id: str, text: str, locale: str = DEFAULT_LOCALE) -> dict:
-        config = {"configurable": {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id}}
+    def ask(
+        self, customer_id: str, session_id: str, text: str, locale: str = DEFAULT_LOCALE, role: str = Role.CUSTOMER
+    ) -> dict:
+        """One turn. Channel-independent: the web API calls it today, a WhatsApp worker can call it later."""
+        configurable = {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id, "role": role}
+        config = {"configurable": configurable}
         state = self.graph.invoke({"messages": [HumanMessage(text)], "locale": locale}, config)
         return {
             "reply": state["reply"],
             "route": state["route"],
+            "role": state["role"],
             "route_reason": state["route_reason"],
             "facts": state.get("facts", {}),
             "trace": state["trace"],

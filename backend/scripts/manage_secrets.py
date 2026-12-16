@@ -5,16 +5,20 @@ Never prints a secret value, only names and lengths.
   python -m scripts.manage_secrets set openai_api_key   # value from stdin (pbpaste) or a hidden prompt
   python -m scripts.manage_secrets status               # which secrets exist, and their permissions
   python -m scripts.manage_secrets migrate              # old format (URIs in .env or secrets/) -> passwords
+  python -m scripts.manage_secrets access-codes         # create the missing access codes (random)
+  python -m scripts.manage_secrets agent-link           # projector address with the agent code (pipe it to pbcopy)
 """
 
 import getpass
 import os
+import secrets
 import stat
 import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, urlunsplit
 
-from copilot.config import REPO_ROOT, SECRET_NAMES, SECRETS_DIR, secret_path
+from copilot.config import REPO_ROOT, SECRET_NAMES, SECRETS_DIR, get_settings, read_secret, secret_path
+from copilot.roles import ACCESS_CODE_SECRET, Role
 
 DIR_MODE = 0o700
 FILE_MODE = 0o400
@@ -28,6 +32,7 @@ LEGACY_URIS = {
     "mongodb_uri_admin": ("mongodb_seed_admin_password", "MONGODB_ADMIN_USER", "seed_admin"),
 }
 LEGACY_ENV_SECRETS = set(LEGACY_URIS) | {"openai_api_key"}
+ACCESS_CODE_BYTES = 12  # 16 URL-safe characters: short enough for a QR Code, too long to guess
 
 
 def save_secret(folder: Path, name: str, value: str) -> None:
@@ -39,6 +44,23 @@ def save_secret(folder: Path, name: str, value: str) -> None:
     folder.mkdir(mode=DIR_MODE, exist_ok=True)
     folder.chmod(DIR_MODE)
     write_private(folder / name, value + "\n", FILE_MODE)
+
+
+def create_access_codes(folder: Path = SECRETS_DIR) -> list[str]:
+    """Random code for each role that has none yet; an existing code is kept (the QR stays valid)."""
+    created = []
+    for name in ACCESS_CODE_SECRET.values():
+        if not (folder / name).is_file():
+            save_secret(folder, name, secrets.token_urlsafe(ACCESS_CODE_BYTES))
+            created.append(name)
+    return created
+
+
+def agent_link() -> str:
+    code = read_secret(ACCESS_CODE_SECRET[Role.AGENT])
+    if code is None:
+        raise ValueError("no agent access code; run make access-codes")
+    return f"{get_settings().public_url}/?code={code.get_secret_value()}&mode=agent"
 
 
 def write_private(path: Path, text: str, mode: int) -> None:
@@ -159,6 +181,11 @@ def main(argv: list[str]) -> int:
         saved = migrate()
         print(f"saved in {SECRETS_DIR}: {', '.join(saved) or 'nothing to migrate'}")
         print("old connection strings removed; the cluster address is MONGODB_HOST in .env")
+    elif command == "access-codes":
+        created = create_access_codes()
+        print(f"created in {SECRETS_DIR}: {', '.join(created) or 'nothing (both codes exist)'}")
+    elif command == "agent-link":
+        sys.stdout.write(agent_link())
     elif command == "status":
         for name, state in secret_status().items():
             print(f"{name:<30} {state}")
