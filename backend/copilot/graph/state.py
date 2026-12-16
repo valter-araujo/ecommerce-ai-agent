@@ -1,0 +1,19 @@
+"""State that flows through the graph and is saved by the checkpointer each step."""
+
+from typing import Annotated, TypedDict
+
+from langchain_core.messages import AnyMessage
+from langgraph.graph.message import add_messages
+
+
+class CopilotState(TypedDict, total=False):
+    messages: Annotated[list[AnyMessage], add_messages]  # conversation (short-term memory)
+    customer: dict  # resolved by the server from the session, never by the LLM
+    facts: dict  # long-term facts loaded for this customer: {type: value}
+    route: str  # retrieve | orders | direct | refuse | forget
+    route_reason: str
+    context: list[dict]  # knowledge chunks above the score floor
+    orders: list[dict]  # orders read with the read-only user
+    no_context: bool  # retrieval found nothing relevant
+    reply: str  # final answer of this turn
+    trace: list[dict]  # Atlas I/O events of this turn
