@@ -10,6 +10,7 @@
 - [x] retail_ro read-only (writes refused) (`make check` 26/26 on the M10, 17:31 BRT)
 - [x] Laptop IP in the access list (no 0.0.0.0/0) (VPS and laptop as /32; screenshot 14:27)
 - [x] Vector and text indexes Ready (`make check` 26/26 and `make smoke` 9/9 on the M10, 17:31 and 17:36 BRT)
+- [x] Auto-scaling off, cluster stays at M10 (Atlas Overview: Tier M10, Auto-scaling OFF; Valter screenshot Dec 16 18:24 BRT)
 - [ ] M30 cluster with 2 shards (Dec 22), deleted afterwards
 
 ## LLM
