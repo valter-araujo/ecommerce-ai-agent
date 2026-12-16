@@ -1,0 +1,7 @@
+# Runtime dependencies, pinned to exact versions (checked on PyPI 2026-12-16).
+# LangGraph packages are added in the next step (graph and memory).
+fastapi==0.168.1
+uvicorn==0.58.0
+pymongo==4.20.3
+openai==3.71.0
+pydantic-settings==2.16.4

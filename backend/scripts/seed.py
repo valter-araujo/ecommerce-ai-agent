@@ -1,0 +1,73 @@
+"""Load the synthetic dataset and the knowledge base into Atlas. Idempotent.
+
+Every document has a deterministic _id and is written with replace+upsert, so
+running it twice leaves the same data. It never deletes anything.
+Run: python -m scripts.seed   (uses MONGODB_URI_ADMIN)
+"""
+
+from bson import json_util
+from pymongo import ReplaceOne
+
+from copilot import db
+from copilot.config import DATA_DIR, get_settings
+from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
+from copilot.knowledge import embedding_input, load_chunks
+
+RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
+
+
+def key_filter(doc: dict) -> dict:
+    """_id plus region when the document has one.
+
+    On a sharded cluster an upsert must name the full shard key; region is the
+    candidate shard key prefix for the global collections, so seeding works on
+    a replica set and on a sharded cluster alike.
+    """
+    return {"_id": doc["_id"], "region": doc["region"]} if "region" in doc else {"_id": doc["_id"]}
+
+
+def upsert_all(collection, docs: list[dict]) -> tuple[int, int, int]:
+    """Returns (inserted, changed, unchanged)."""
+    result = collection.bulk_write([ReplaceOne(key_filter(d), d, upsert=True) for d in docs], ordered=False)
+    inserted = result.upserted_count
+    return inserted, result.modified_count, len(docs) - inserted - result.modified_count
+
+
+def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
+    """Fill chunk['embedding'] from the cache; call the provider only for misses."""
+    cache = EmbeddingCache(settings.embeddings_cache_path)
+    keys = [cache_key(settings.embedding_model, settings.embedding_dimensions, embedding_input(c)) for c in chunks]
+    missing = [i for i, k in enumerate(keys) if cache.get(k) is None]
+    if missing:
+        vectors = embed_texts(settings, [embedding_input(chunks[i]) for i in missing])
+        for i, vector in zip(missing, vectors):
+            cache.put(keys[i], vector)
+        cache.save()
+    for chunk, key in zip(chunks, keys):
+        chunk["embedding"] = cache.get(key)
+        chunk["embeddingModel"] = settings.embedding_model
+    return len(chunks) - len(missing), len(missing)
+
+
+def report(name: str, counts: tuple[int, int, int]) -> None:
+    inserted, changed, same = counts
+    print(f"{name:<20} {inserted:>8} {changed:>8} {same:>6}")
+
+
+def main() -> None:
+    settings = get_settings()
+    database = db.connect(settings.mongodb_uri_admin, "seed")[settings.mongodb_db]
+    print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6}")
+    for name in RETAIL_COLLECTIONS:
+        docs = json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text())
+        report(name, upsert_all(database[name], docs))
+    chunks = load_chunks(settings.tenant_id)
+    from_cache, computed = attach_embeddings(settings, chunks)
+    report(db.KNOWLEDGE, upsert_all(database[db.KNOWLEDGE], chunks))
+    print(f"embeddings: {from_cache} from cache, {computed} computed by {settings.embedding_model}")
+    if computed:
+        print(f"cache updated: {settings.embeddings_cache_path.name} (commit it so the next seed needs no provider)")
+
+
+if __name__ == "__main__":
+    main()

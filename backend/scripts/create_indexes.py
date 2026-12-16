@@ -1,0 +1,76 @@
+"""Create regular and search indexes, then wait until search indexes are queryable.
+
+Idempotent: create_index is a no-op when the same index exists; a search index
+with a different definition is updated in place.
+Run: python -m scripts.create_indexes   (uses MONGODB_URI_ADMIN)
+"""
+
+import time
+
+from pymongo.operations import SearchIndexModel
+
+from copilot import db
+from copilot.config import get_settings
+from copilot.indexes import REGULAR_INDEXES, search_indexes
+
+WAIT_SECONDS = 300
+
+
+def create_regular(database) -> None:
+    for collection, keys, options, purpose in REGULAR_INDEXES:
+        name = database[collection].create_index(keys, **options)
+        print(f"index  {collection}.{name:<40} {purpose}")
+
+
+def contains(current, wanted) -> bool:
+    """True when every key we asked for has the same value on the server.
+
+    Atlas adds defaults (for example indexOptions), so equality is too strict.
+    """
+    if isinstance(wanted, dict):
+        return isinstance(current, dict) and all(contains(current.get(k), v) for k, v in wanted.items())
+    return current == wanted
+
+
+def create_search(collection, wanted: list[dict]) -> None:
+    existing = {ix["name"]: ix for ix in collection.list_search_indexes()}
+    for spec in wanted:
+        current = existing.get(spec["name"])
+        if current is None:
+            collection.create_search_index(SearchIndexModel(**spec))
+            print(f"search {spec['name']}: created")
+        elif not contains(current.get("latestDefinition", {}), spec["definition"]):
+            collection.update_search_index(spec["name"], spec["definition"])
+            print(f"search {spec['name']}: definition changed, updated")
+        else:
+            print(f"search {spec['name']}: already up to date")
+
+
+def wait_queryable(collection, names: list[str]) -> bool:
+    """Atlas builds search indexes asynchronously; queries fail until queryable."""
+    deadline = time.monotonic() + WAIT_SECONDS
+    while time.monotonic() < deadline:
+        status = {ix["name"]: ix for ix in collection.list_search_indexes() if ix["name"] in names}
+        pending = [n for n in names if not status.get(n, {}).get("queryable")]
+        if not pending:
+            print("search indexes queryable: " + ", ".join(names))
+            return True
+        print("waiting for: " + ", ".join(f"{n} ({status.get(n, {}).get('status', '?')})" for n in pending))
+        time.sleep(5)
+    print(f"timeout after {WAIT_SECONDS}s; check Atlas UI > Search & Vector Search")
+    return False
+
+
+def main() -> None:
+    settings = get_settings()
+    database = db.connect(settings.mongodb_uri_admin, "indexes")[settings.mongodb_db]
+    create_regular(database)
+    knowledge = database[db.KNOWLEDGE]
+    wanted = search_indexes(settings.embedding_dimensions)
+    create_search(knowledge, wanted)
+    if not wait_queryable(knowledge, [spec["name"] for spec in wanted]):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

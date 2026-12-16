@@ -1,0 +1,2938 @@
+[
+ {
+  "_id": "PRD-0001",
+  "tenantId": "myonlineretail",
+  "name": "Alder Wool Coat",
+  "category": "outerwear",
+  "description": "Alder Wool Coat from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "cotton canvas",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0001-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 212.19
+   },
+   {
+    "sku": "PRD-0001-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 212.19
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0002",
+  "tenantId": "myonlineretail",
+  "name": "Ember Trail Runner",
+  "category": "footwear",
+  "description": "Ember Trail Runner from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "leather",
+   "sole": "rubber"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0002-SND-38",
+    "color": "sand",
+    "size": "38",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-SND-40",
+    "color": "sand",
+    "size": "40",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-SND-42",
+    "color": "sand",
+    "size": "42",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-SND-44",
+    "color": "sand",
+    "size": "44",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-RED-38",
+    "color": "red",
+    "size": "38",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-RED-40",
+    "color": "red",
+    "size": "40",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-RED-42",
+    "color": "red",
+    "size": "42",
+    "price": 85.53
+   },
+   {
+    "sku": "PRD-0002-RED-44",
+    "color": "red",
+    "size": "44",
+    "price": 85.53
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0003",
+  "tenantId": "myonlineretail",
+  "name": "Cedar Merino Sweater",
+  "category": "tops",
+  "description": "Cedar Merino Sweater from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "merino",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0003-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 70.99
+   },
+   {
+    "sku": "PRD-0003-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 70.99
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0004",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Denim Jeans",
+  "category": "bottoms",
+  "description": "Juniper Denim Jeans from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "ripstop",
+   "fit": "straight"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0004-NVY-28",
+    "color": "navy",
+    "size": "28",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-NVY-30",
+    "color": "navy",
+    "size": "30",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-NVY-32",
+    "color": "navy",
+    "size": "32",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-NVY-34",
+    "color": "navy",
+    "size": "34",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-RED-28",
+    "color": "red",
+    "size": "28",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-RED-30",
+    "color": "red",
+    "size": "30",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-RED-32",
+    "color": "red",
+    "size": "32",
+    "price": 115.52
+   },
+   {
+    "sku": "PRD-0004-RED-34",
+    "color": "red",
+    "size": "34",
+    "price": 115.52
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM"
+  ]
+ },
+ {
+  "_id": "PRD-0005",
+  "tenantId": "myonlineretail",
+  "name": "Cedar Canvas Tote",
+  "category": "accessories",
+  "description": "Cedar Canvas Tote from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "wool"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0005-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 50.18
+   },
+   {
+    "sku": "PRD-0005-NVY-ONE",
+    "color": "navy",
+    "size": "ONE",
+    "price": 50.18
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0006",
+  "tenantId": "myonlineretail",
+  "name": "Cedar Puffer Jacket",
+  "category": "outerwear",
+  "description": "Cedar Puffer Jacket from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "recycled nylon",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0006-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 93.72
+   },
+   {
+    "sku": "PRD-0006-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 93.72
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM"
+  ]
+ },
+ {
+  "_id": "PRD-0007",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Leather Boot",
+  "category": "footwear",
+  "description": "Fjord Leather Boot from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "canvas",
+   "sole": "rubber"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0007-RED-38",
+    "color": "red",
+    "size": "38",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-RED-40",
+    "color": "red",
+    "size": "40",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-RED-42",
+    "color": "red",
+    "size": "42",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-RED-44",
+    "color": "red",
+    "size": "44",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-SND-38",
+    "color": "sand",
+    "size": "38",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-SND-40",
+    "color": "sand",
+    "size": "40",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-SND-42",
+    "color": "sand",
+    "size": "42",
+    "price": 59.72
+   },
+   {
+    "sku": "PRD-0007-SND-44",
+    "color": "sand",
+    "size": "44",
+    "price": 59.72
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0008",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Merino Sweater",
+  "category": "tops",
+  "description": "Juniper Merino Sweater from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "linen",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0008-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 98.63
+   },
+   {
+    "sku": "PRD-0008-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 98.63
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0009",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Cargo Shorts",
+  "category": "bottoms",
+  "description": "Juniper Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "ripstop",
+   "fit": "straight"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0009-SND-28",
+    "color": "sand",
+    "size": "28",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-SND-30",
+    "color": "sand",
+    "size": "30",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-SND-32",
+    "color": "sand",
+    "size": "32",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-SND-34",
+    "color": "sand",
+    "size": "34",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-OLV-28",
+    "color": "olive",
+    "size": "28",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-OLV-30",
+    "color": "olive",
+    "size": "30",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-OLV-32",
+    "color": "olive",
+    "size": "32",
+    "price": 57.52
+   },
+   {
+    "sku": "PRD-0009-OLV-34",
+    "color": "olive",
+    "size": "34",
+    "price": 57.52
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM"
+  ]
+ },
+ {
+  "_id": "PRD-0010",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Wool Beanie",
+  "category": "accessories",
+  "description": "Fjord Wool Beanie from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "leather"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0010-OLV-ONE",
+    "color": "olive",
+    "size": "ONE",
+    "price": 30.04
+   },
+   {
+    "sku": "PRD-0010-SND-ONE",
+    "color": "sand",
+    "size": "ONE",
+    "price": 30.04
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0011",
+  "tenantId": "myonlineretail",
+  "name": "Cedar Puffer Jacket",
+  "category": "outerwear",
+  "description": "Cedar Puffer Jacket from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "wool blend",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0011-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 101.24
+   },
+   {
+    "sku": "PRD-0011-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 101.24
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0012",
+  "tenantId": "myonlineretail",
+  "name": "Glen Trail Runner",
+  "category": "footwear",
+  "description": "Glen Trail Runner from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "mesh",
+   "sole": "rubber"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0012-SND-38",
+    "color": "sand",
+    "size": "38",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-SND-40",
+    "color": "sand",
+    "size": "40",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-SND-42",
+    "color": "sand",
+    "size": "42",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-SND-44",
+    "color": "sand",
+    "size": "44",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-NVY-38",
+    "color": "navy",
+    "size": "38",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-NVY-40",
+    "color": "navy",
+    "size": "40",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-NVY-42",
+    "color": "navy",
+    "size": "42",
+    "price": 106.58
+   },
+   {
+    "sku": "PRD-0012-NVY-44",
+    "color": "navy",
+    "size": "44",
+    "price": 106.58
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "LATAM"
+  ]
+ },
+ {
+  "_id": "PRD-0013",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Linen Shirt",
+  "category": "tops",
+  "description": "Juniper Linen Shirt from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "merino",
+   "fit": "relaxed"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0013-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 53.9
+   },
+   {
+    "sku": "PRD-0013-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 53.9
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0014",
+  "tenantId": "myonlineretail",
+  "name": "Harbor Chino Trousers",
+  "category": "bottoms",
+  "description": "Harbor Chino Trousers from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "ripstop",
+   "fit": "straight"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0014-OLV-28",
+    "color": "olive",
+    "size": "28",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-OLV-30",
+    "color": "olive",
+    "size": "30",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-OLV-32",
+    "color": "olive",
+    "size": "32",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-OLV-34",
+    "color": "olive",
+    "size": "34",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-BLK-28",
+    "color": "black",
+    "size": "28",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-BLK-30",
+    "color": "black",
+    "size": "30",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-BLK-32",
+    "color": "black",
+    "size": "32",
+    "price": 87.66
+   },
+   {
+    "sku": "PRD-0014-BLK-34",
+    "color": "black",
+    "size": "34",
+    "price": 87.66
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0015",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Leather Belt",
+  "category": "accessories",
+  "description": "Fjord Leather Belt from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "leather"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0015-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 41.34
+   },
+   {
+    "sku": "PRD-0015-SND-ONE",
+    "color": "sand",
+    "size": "ONE",
+    "price": 41.34
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0016",
+  "tenantId": "myonlineretail",
+  "name": "Glen Parka",
+  "category": "outerwear",
+  "description": "Glen Parka from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "recycled nylon",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0016-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 221.63
+   },
+   {
+    "sku": "PRD-0016-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 221.63
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0017",
+  "tenantId": "myonlineretail",
+  "name": "Drift Leather Boot",
+  "category": "footwear",
+  "description": "Drift Leather Boot from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "leather",
+   "sole": "EVA foam"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0017-SND-38",
+    "color": "sand",
+    "size": "38",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-SND-40",
+    "color": "sand",
+    "size": "40",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-SND-42",
+    "color": "sand",
+    "size": "42",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-SND-44",
+    "color": "sand",
+    "size": "44",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-OLV-38",
+    "color": "olive",
+    "size": "38",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-OLV-40",
+    "color": "olive",
+    "size": "40",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-OLV-42",
+    "color": "olive",
+    "size": "42",
+    "price": 144.7
+   },
+   {
+    "sku": "PRD-0017-OLV-44",
+    "color": "olive",
+    "size": "44",
+    "price": 144.7
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0018",
+  "tenantId": "myonlineretail",
+  "name": "Isle Merino Sweater",
+  "category": "tops",
+  "description": "Isle Merino Sweater from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "linen",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0018-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 30.87
+   },
+   {
+    "sku": "PRD-0018-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 30.87
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0019",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Cargo Shorts",
+  "category": "bottoms",
+  "description": "Fjord Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "twill",
+   "fit": "straight"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0019-SND-28",
+    "color": "sand",
+    "size": "28",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-SND-30",
+    "color": "sand",
+    "size": "30",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-SND-32",
+    "color": "sand",
+    "size": "32",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-SND-34",
+    "color": "sand",
+    "size": "34",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-RED-28",
+    "color": "red",
+    "size": "28",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-RED-30",
+    "color": "red",
+    "size": "30",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-RED-32",
+    "color": "red",
+    "size": "32",
+    "price": 70.43
+   },
+   {
+    "sku": "PRD-0019-RED-34",
+    "color": "red",
+    "size": "34",
+    "price": 70.43
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0020",
+  "tenantId": "myonlineretail",
+  "name": "Ember Canvas Tote",
+  "category": "accessories",
+  "description": "Ember Canvas Tote from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "canvas"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0020-SND-ONE",
+    "color": "sand",
+    "size": "ONE",
+    "price": 36.64
+   },
+   {
+    "sku": "PRD-0020-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 36.64
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0021",
+  "tenantId": "myonlineretail",
+  "name": "Isle Puffer Jacket",
+  "category": "outerwear",
+  "description": "Isle Puffer Jacket from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "wool blend",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0021-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 141.75
+   },
+   {
+    "sku": "PRD-0021-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 141.75
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0022",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Trail Runner",
+  "category": "footwear",
+  "description": "Juniper Trail Runner from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "leather",
+   "sole": "EVA foam"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0022-SND-38",
+    "color": "sand",
+    "size": "38",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-SND-40",
+    "color": "sand",
+    "size": "40",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-SND-42",
+    "color": "sand",
+    "size": "42",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-SND-44",
+    "color": "sand",
+    "size": "44",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-NVY-38",
+    "color": "navy",
+    "size": "38",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-NVY-40",
+    "color": "navy",
+    "size": "40",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-NVY-42",
+    "color": "navy",
+    "size": "42",
+    "price": 131.18
+   },
+   {
+    "sku": "PRD-0022-NVY-44",
+    "color": "navy",
+    "size": "44",
+    "price": 131.18
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0023",
+  "tenantId": "myonlineretail",
+  "name": "Ember Cotton Tee",
+  "category": "tops",
+  "description": "Ember Cotton Tee from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "linen",
+   "fit": "relaxed"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0023-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 36.26
+   },
+   {
+    "sku": "PRD-0023-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 36.26
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0024",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Cargo Shorts",
+  "category": "bottoms",
+  "description": "Fjord Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "twill",
+   "fit": "slim"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0024-NVY-28",
+    "color": "navy",
+    "size": "28",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-NVY-30",
+    "color": "navy",
+    "size": "30",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-NVY-32",
+    "color": "navy",
+    "size": "32",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-NVY-34",
+    "color": "navy",
+    "size": "34",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-SND-28",
+    "color": "sand",
+    "size": "28",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-SND-30",
+    "color": "sand",
+    "size": "30",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-SND-32",
+    "color": "sand",
+    "size": "32",
+    "price": 40.57
+   },
+   {
+    "sku": "PRD-0024-SND-34",
+    "color": "sand",
+    "size": "34",
+    "price": 40.57
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "LATAM"
+  ]
+ },
+ {
+  "_id": "PRD-0025",
+  "tenantId": "myonlineretail",
+  "name": "Isle Wool Beanie",
+  "category": "accessories",
+  "description": "Isle Wool Beanie from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "leather"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0025-NVY-ONE",
+    "color": "navy",
+    "size": "ONE",
+    "price": 32.65
+   },
+   {
+    "sku": "PRD-0025-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 32.65
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0026",
+  "tenantId": "myonlineretail",
+  "name": "Birch Parka",
+  "category": "outerwear",
+  "description": "Birch Parka from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "recycled nylon",
+   "waterproof": false
+  },
+  "variants": [
+   {
+    "sku": "PRD-0026-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 160.56
+   },
+   {
+    "sku": "PRD-0026-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 160.56
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0027",
+  "tenantId": "myonlineretail",
+  "name": "Ember Canvas Sneaker",
+  "category": "footwear",
+  "description": "Ember Canvas Sneaker from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "canvas",
+   "sole": "rubber"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0027-OLV-38",
+    "color": "olive",
+    "size": "38",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-OLV-40",
+    "color": "olive",
+    "size": "40",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-OLV-42",
+    "color": "olive",
+    "size": "42",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-OLV-44",
+    "color": "olive",
+    "size": "44",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-RED-38",
+    "color": "red",
+    "size": "38",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-RED-40",
+    "color": "red",
+    "size": "40",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-RED-42",
+    "color": "red",
+    "size": "42",
+    "price": 100.34
+   },
+   {
+    "sku": "PRD-0027-RED-44",
+    "color": "red",
+    "size": "44",
+    "price": 100.34
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0028",
+  "tenantId": "myonlineretail",
+  "name": "Glen Merino Sweater",
+  "category": "tops",
+  "description": "Glen Merino Sweater from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "organic cotton",
+   "fit": "relaxed"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0028-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 34.47
+   },
+   {
+    "sku": "PRD-0028-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 34.47
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0029",
+  "tenantId": "myonlineretail",
+  "name": "Isle Cargo Shorts",
+  "category": "bottoms",
+  "description": "Isle Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "twill",
+   "fit": "straight"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0029-BLK-28",
+    "color": "black",
+    "size": "28",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-BLK-30",
+    "color": "black",
+    "size": "30",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-BLK-32",
+    "color": "black",
+    "size": "32",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-BLK-34",
+    "color": "black",
+    "size": "34",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-RED-28",
+    "color": "red",
+    "size": "28",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-RED-30",
+    "color": "red",
+    "size": "30",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-RED-32",
+    "color": "red",
+    "size": "32",
+    "price": 75.49
+   },
+   {
+    "sku": "PRD-0029-RED-34",
+    "color": "red",
+    "size": "34",
+    "price": 75.49
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0030",
+  "tenantId": "myonlineretail",
+  "name": "Drift Canvas Tote",
+  "category": "accessories",
+  "description": "Drift Canvas Tote from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "leather"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0030-SND-ONE",
+    "color": "sand",
+    "size": "ONE",
+    "price": 49.73
+   },
+   {
+    "sku": "PRD-0030-OLV-ONE",
+    "color": "olive",
+    "size": "ONE",
+    "price": 49.73
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0031",
+  "tenantId": "myonlineretail",
+  "name": "Drift Parka",
+  "category": "outerwear",
+  "description": "Drift Parka from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "wool blend",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0031-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 208.23
+   },
+   {
+    "sku": "PRD-0031-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 208.23
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0032",
+  "tenantId": "myonlineretail",
+  "name": "Birch Canvas Sneaker",
+  "category": "footwear",
+  "description": "Birch Canvas Sneaker from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "mesh",
+   "sole": "rubber"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0032-RED-38",
+    "color": "red",
+    "size": "38",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-RED-40",
+    "color": "red",
+    "size": "40",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-RED-42",
+    "color": "red",
+    "size": "42",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-RED-44",
+    "color": "red",
+    "size": "44",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-NVY-38",
+    "color": "navy",
+    "size": "38",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-NVY-40",
+    "color": "navy",
+    "size": "40",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-NVY-42",
+    "color": "navy",
+    "size": "42",
+    "price": 103.32
+   },
+   {
+    "sku": "PRD-0032-NVY-44",
+    "color": "navy",
+    "size": "44",
+    "price": 103.32
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0033",
+  "tenantId": "myonlineretail",
+  "name": "Isle Linen Shirt",
+  "category": "tops",
+  "description": "Isle Linen Shirt from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "linen",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0033-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 89.03
+   },
+   {
+    "sku": "PRD-0033-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 89.03
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0034",
+  "tenantId": "myonlineretail",
+  "name": "Glen Chino Trousers",
+  "category": "bottoms",
+  "description": "Glen Chino Trousers from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "ripstop",
+   "fit": "straight"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0034-NVY-28",
+    "color": "navy",
+    "size": "28",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-NVY-30",
+    "color": "navy",
+    "size": "30",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-NVY-32",
+    "color": "navy",
+    "size": "32",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-NVY-34",
+    "color": "navy",
+    "size": "34",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-RED-28",
+    "color": "red",
+    "size": "28",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-RED-30",
+    "color": "red",
+    "size": "30",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-RED-32",
+    "color": "red",
+    "size": "32",
+    "price": 88.16
+   },
+   {
+    "sku": "PRD-0034-RED-34",
+    "color": "red",
+    "size": "34",
+    "price": 88.16
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM"
+  ]
+ },
+ {
+  "_id": "PRD-0035",
+  "tenantId": "myonlineretail",
+  "name": "Cedar Leather Belt",
+  "category": "accessories",
+  "description": "Cedar Leather Belt from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "canvas"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0035-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 46.95
+   },
+   {
+    "sku": "PRD-0035-SND-ONE",
+    "color": "sand",
+    "size": "ONE",
+    "price": 46.95
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0036",
+  "tenantId": "myonlineretail",
+  "name": "Drift Wool Coat",
+  "category": "outerwear",
+  "description": "Drift Wool Coat from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "wool blend",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0036-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 128.66
+   },
+   {
+    "sku": "PRD-0036-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 128.66
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0037",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Trail Runner",
+  "category": "footwear",
+  "description": "Fjord Trail Runner from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "mesh",
+   "sole": "rubber"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0037-BLK-38",
+    "color": "black",
+    "size": "38",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-BLK-40",
+    "color": "black",
+    "size": "40",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-BLK-42",
+    "color": "black",
+    "size": "42",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-BLK-44",
+    "color": "black",
+    "size": "44",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-RED-38",
+    "color": "red",
+    "size": "38",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-RED-40",
+    "color": "red",
+    "size": "40",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-RED-42",
+    "color": "red",
+    "size": "42",
+    "price": 162.18
+   },
+   {
+    "sku": "PRD-0037-RED-44",
+    "color": "red",
+    "size": "44",
+    "price": 162.18
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0038",
+  "tenantId": "myonlineretail",
+  "name": "Harbor Merino Sweater",
+  "category": "tops",
+  "description": "Harbor Merino Sweater from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "linen",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0038-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 87.57
+   },
+   {
+    "sku": "PRD-0038-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 87.57
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0039",
+  "tenantId": "myonlineretail",
+  "name": "Birch Chino Trousers",
+  "category": "bottoms",
+  "description": "Birch Chino Trousers from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "ripstop",
+   "fit": "slim"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0039-NVY-28",
+    "color": "navy",
+    "size": "28",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-NVY-30",
+    "color": "navy",
+    "size": "30",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-NVY-32",
+    "color": "navy",
+    "size": "32",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-NVY-34",
+    "color": "navy",
+    "size": "34",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-SND-28",
+    "color": "sand",
+    "size": "28",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-SND-30",
+    "color": "sand",
+    "size": "30",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-SND-32",
+    "color": "sand",
+    "size": "32",
+    "price": 116.3
+   },
+   {
+    "sku": "PRD-0039-SND-34",
+    "color": "sand",
+    "size": "34",
+    "price": 116.3
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0040",
+  "tenantId": "myonlineretail",
+  "name": "Drift Canvas Tote",
+  "category": "accessories",
+  "description": "Drift Canvas Tote from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "canvas"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0040-SND-ONE",
+    "color": "sand",
+    "size": "ONE",
+    "price": 30.53
+   },
+   {
+    "sku": "PRD-0040-RED-ONE",
+    "color": "red",
+    "size": "ONE",
+    "price": 30.53
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0041",
+  "tenantId": "myonlineretail",
+  "name": "Cedar Rain Jacket",
+  "category": "outerwear",
+  "description": "Cedar Rain Jacket from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "cotton canvas",
+   "waterproof": true
+  },
+  "variants": [
+   {
+    "sku": "PRD-0041-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 141.57
+   },
+   {
+    "sku": "PRD-0041-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 141.57
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0042",
+  "tenantId": "myonlineretail",
+  "name": "Harbor Canvas Sneaker",
+  "category": "footwear",
+  "description": "Harbor Canvas Sneaker from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "mesh",
+   "sole": "EVA foam"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0042-OLV-38",
+    "color": "olive",
+    "size": "38",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-OLV-40",
+    "color": "olive",
+    "size": "40",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-OLV-42",
+    "color": "olive",
+    "size": "42",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-OLV-44",
+    "color": "olive",
+    "size": "44",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-NVY-38",
+    "color": "navy",
+    "size": "38",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-NVY-40",
+    "color": "navy",
+    "size": "40",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-NVY-42",
+    "color": "navy",
+    "size": "42",
+    "price": 78.59
+   },
+   {
+    "sku": "PRD-0042-NVY-44",
+    "color": "navy",
+    "size": "44",
+    "price": 78.59
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0043",
+  "tenantId": "myonlineretail",
+  "name": "Fjord Cotton Tee",
+  "category": "tops",
+  "description": "Fjord Cotton Tee from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "merino",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0043-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-SND-S",
+    "color": "sand",
+    "size": "S",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-SND-M",
+    "color": "sand",
+    "size": "M",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-SND-L",
+    "color": "sand",
+    "size": "L",
+    "price": 55.82
+   },
+   {
+    "sku": "PRD-0043-SND-XL",
+    "color": "sand",
+    "size": "XL",
+    "price": 55.82
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0044",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Denim Jeans",
+  "category": "bottoms",
+  "description": "Juniper Denim Jeans from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "ripstop",
+   "fit": "slim"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0044-SND-28",
+    "color": "sand",
+    "size": "28",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-SND-30",
+    "color": "sand",
+    "size": "30",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-SND-32",
+    "color": "sand",
+    "size": "32",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-SND-34",
+    "color": "sand",
+    "size": "34",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-RED-28",
+    "color": "red",
+    "size": "28",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-RED-30",
+    "color": "red",
+    "size": "30",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-RED-32",
+    "color": "red",
+    "size": "32",
+    "price": 41.55
+   },
+   {
+    "sku": "PRD-0044-RED-34",
+    "color": "red",
+    "size": "34",
+    "price": 41.55
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0045",
+  "tenantId": "myonlineretail",
+  "name": "Alder Wool Beanie",
+  "category": "accessories",
+  "description": "Alder Wool Beanie from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "wool"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0045-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 63.44
+   },
+   {
+    "sku": "PRD-0045-OLV-ONE",
+    "color": "olive",
+    "size": "ONE",
+    "price": 63.44
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0046",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Parka",
+  "category": "outerwear",
+  "description": "Juniper Parka from the MyOnlineRetail outerwear line.",
+  "attributes": {
+   "material": "cotton canvas",
+   "waterproof": false
+  },
+  "variants": [
+   {
+    "sku": "PRD-0046-NVY-S",
+    "color": "navy",
+    "size": "S",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-NVY-M",
+    "color": "navy",
+    "size": "M",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-NVY-L",
+    "color": "navy",
+    "size": "L",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-NVY-XL",
+    "color": "navy",
+    "size": "XL",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-RED-S",
+    "color": "red",
+    "size": "S",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-RED-M",
+    "color": "red",
+    "size": "M",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-RED-L",
+    "color": "red",
+    "size": "L",
+    "price": 180.03
+   },
+   {
+    "sku": "PRD-0046-RED-XL",
+    "color": "red",
+    "size": "XL",
+    "price": 180.03
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0047",
+  "tenantId": "myonlineretail",
+  "name": "Harbor Trail Runner",
+  "category": "footwear",
+  "description": "Harbor Trail Runner from the MyOnlineRetail footwear line.",
+  "attributes": {
+   "material": "mesh",
+   "sole": "EVA foam"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0047-OLV-38",
+    "color": "olive",
+    "size": "38",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-OLV-40",
+    "color": "olive",
+    "size": "40",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-OLV-42",
+    "color": "olive",
+    "size": "42",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-OLV-44",
+    "color": "olive",
+    "size": "44",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-RED-38",
+    "color": "red",
+    "size": "38",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-RED-40",
+    "color": "red",
+    "size": "40",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-RED-42",
+    "color": "red",
+    "size": "42",
+    "price": 65.02
+   },
+   {
+    "sku": "PRD-0047-RED-44",
+    "color": "red",
+    "size": "44",
+    "price": 65.02
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU"
+  ]
+ },
+ {
+  "_id": "PRD-0048",
+  "tenantId": "myonlineretail",
+  "name": "Ember Linen Shirt",
+  "category": "tops",
+  "description": "Ember Linen Shirt from the MyOnlineRetail tops line.",
+  "attributes": {
+   "material": "organic cotton",
+   "fit": "regular"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0048-OLV-S",
+    "color": "olive",
+    "size": "S",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-OLV-M",
+    "color": "olive",
+    "size": "M",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-OLV-L",
+    "color": "olive",
+    "size": "L",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-OLV-XL",
+    "color": "olive",
+    "size": "XL",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-BLK-S",
+    "color": "black",
+    "size": "S",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-BLK-M",
+    "color": "black",
+    "size": "M",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-BLK-L",
+    "color": "black",
+    "size": "L",
+    "price": 46.03
+   },
+   {
+    "sku": "PRD-0048-BLK-XL",
+    "color": "black",
+    "size": "XL",
+    "price": 46.03
+   }
+  ],
+  "regionAvailability": [
+   "EU",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0049",
+  "tenantId": "myonlineretail",
+  "name": "Juniper Cargo Shorts",
+  "category": "bottoms",
+  "description": "Juniper Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "attributes": {
+   "material": "twill",
+   "fit": "slim"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0049-NVY-28",
+    "color": "navy",
+    "size": "28",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-NVY-30",
+    "color": "navy",
+    "size": "30",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-NVY-32",
+    "color": "navy",
+    "size": "32",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-NVY-34",
+    "color": "navy",
+    "size": "34",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-OLV-28",
+    "color": "olive",
+    "size": "28",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-OLV-30",
+    "color": "olive",
+    "size": "30",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-OLV-32",
+    "color": "olive",
+    "size": "32",
+    "price": 78.16
+   },
+   {
+    "sku": "PRD-0049-OLV-34",
+    "color": "olive",
+    "size": "34",
+    "price": 78.16
+   }
+  ],
+  "regionAvailability": [
+   "APAC",
+   "EU",
+   "LATAM",
+   "US"
+  ]
+ },
+ {
+  "_id": "PRD-0050",
+  "tenantId": "myonlineretail",
+  "name": "Alder Wool Beanie",
+  "category": "accessories",
+  "description": "Alder Wool Beanie from the MyOnlineRetail accessories line.",
+  "attributes": {
+   "material": "wool"
+  },
+  "variants": [
+   {
+    "sku": "PRD-0050-RED-ONE",
+    "color": "red",
+    "size": "ONE",
+    "price": 55.46
+   },
+   {
+    "sku": "PRD-0050-BLK-ONE",
+    "color": "black",
+    "size": "ONE",
+    "price": 55.46
+   }
+  ],
+  "regionAvailability": [
+   "LATAM",
+   "US"
+  ]
+ }
+]

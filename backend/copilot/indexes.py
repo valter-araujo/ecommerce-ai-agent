@@ -1,0 +1,64 @@
+"""Every index of the demo, as data. scripts/create_indexes.py applies them.
+
+Each entry says which query it serves, so the DBA question "why this index?"
+has an answer next to the definition. Memory indexes (checkpointer TTL and
+long-term store) are added with the graph step.
+"""
+
+from pymongo import ASCENDING, DESCENDING
+
+from copilot import db
+
+# (collection, keys, options, query it serves)
+REGULAR_INDEXES = [
+    (db.CUSTOMERS, [("tenantId", ASCENDING), ("region", ASCENDING)], {}, "customers of a tenant by region"),
+    (db.PRODUCTS, [("category", ASCENDING)], {}, "catalog by category"),
+    (db.PRODUCTS, [("variants.sku", ASCENDING)], {}, "product that owns a SKU (multikey)"),
+    (db.INVENTORY, [("sku", ASCENDING), ("warehouse", ASCENDING)], {"unique": True}, "one stock row per SKU and warehouse"),
+    (db.INVENTORY, [("region", ASCENDING), ("sku", ASCENDING)], {}, "stock of a SKU in a region"),
+    (db.ORDERS, [("customerId", ASCENDING), ("placedAt", DESCENDING)], {}, "a customer's latest orders (order tool)"),
+    (db.ORDERS, [("region", ASCENDING), ("status", ASCENDING), ("placedAt", DESCENDING)], {}, "operations view: orders by region and status"),
+    (db.SHIPMENTS, [("orderId", ASCENDING)], {}, "shipment of an order"),
+    (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
+]
+
+KNOWLEDGE_VECTOR_INDEX = "knowledge_vector"
+KNOWLEDGE_TEXT_INDEX = "knowledge_text"
+
+
+def search_indexes(dimensions: int) -> list[dict]:
+    """Atlas Vector Search and Atlas Search definitions on knowledge_documents."""
+    return [
+        {
+            "name": KNOWLEDGE_VECTOR_INDEX,
+            "type": "vectorSearch",
+            "definition": {
+                "fields": [
+                    {"type": "vector", "path": "embedding", "numDimensions": dimensions, "similarity": "cosine"},
+                    # Filter fields: $vectorSearch can pre-filter only on fields declared here.
+                    {"type": "filter", "path": "tenantId"},
+                    {"type": "filter", "path": "region"},
+                    {"type": "filter", "path": "topic"},
+                    {"type": "filter", "path": "docType"},
+                    {"type": "filter", "path": "locale"},
+                ]
+            },
+        },
+        {
+            # Full-text index: used only for the $search vs $vectorSearch vs $rankFusion scene.
+            "name": KNOWLEDGE_TEXT_INDEX,
+            "type": "search",
+            "definition": {
+                "mappings": {
+                    "dynamic": False,
+                    "fields": {
+                        "text": {"type": "string"},
+                        "section": {"type": "string"},
+                        "source": {"type": "string"},
+                        "tenantId": {"type": "token"},
+                        "region": {"type": "token"},
+                    },
+                }
+            },
+        },
+    ]
