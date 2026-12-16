@@ -129,7 +129,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | Sessão e escopo (2–6) | último checkpoint da thread; o cliente em `customers` | — | `_id` + `tenantId` vêm da sessão, não da mensagem | região e tier do cliente |
 | Memória longa (7–8) | fatos em `agent_memories` | — | namespace do próprio cliente | `contact_channel = whatsapp` |
-| Busca (9–14) | `knowledge_documents` via `knowledge_vector` | — | `tenantId`, `region ∈ [EU, GLOBAL]`, piso 0,72 | trechos numerados com score |
+| Busca (9–14) | `knowledge_documents` via `knowledge_vector` | — | `tenantId`, `region ∈ [EU, GLOBAL]`, `locale` (pt-BR ou en), piso 0,72 | trechos numerados com score |
 | Resposta (15–16) | — | — | o LLM só vê o CONTEXT montado pelo grafo | texto com citação `[n]` |
 | Fechamento (17–20) | — | checkpoint do turno (TTL 7 dias) | — | resposta + `trace` para o painel |
 
@@ -184,7 +184,7 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 | `backend/scripts/create_indexes.py` | Índices comuns, vetorial e de texto; espera ficarem consultáveis |
 | `backend/scripts/check_env.py` | Checagem antes de ensaio e no dia; só leitura |
 | `backend/data/seed/*.json` | 60 clientes, 50 produtos, 1.612 linhas de estoque, 300 pedidos, 283 entregas |
-| `backend/data/knowledge/*.md` | 28 trechos de política e guia de produto (inventados) |
+| `backend/data/knowledge/*.md` | 70 trechos de política e guia de produto (inventados), em inglês; `pt-BR/` tem a tradução de cada um (140 no total) |
 | `docker-compose.yml` | Sobe a API (o mesmo arquivo na VPS e no notebook) |
 
 ## Usuários do Atlas (menor privilégio)
@@ -224,7 +224,7 @@ make secret NAME=mongodb_seed_admin_password
 make secret NAME=openai_api_key
 make secrets-status           # cada um "ok"; nenhum valor aparece na tela
 make test                     # testes sem Atlas e sem LLM
-make seed                     # na 1ª vez calcula 28 embeddings e grava o cache
+make seed                     # na 1ª vez calcula 140 embeddings e grava o cache
 make indexes                  # cria índices e espera "queryable"
 make check                    # tudo PASS = pronto para ensaiar
 make smoke                    # 9 checagens dos cenários da demo contra Atlas + LLM

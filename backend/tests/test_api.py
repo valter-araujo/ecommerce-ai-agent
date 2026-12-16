@@ -38,12 +38,17 @@ def test_chat_rejects_a_message_over_the_limit(client):
     assert client.post("/api/chat", json={"session_id": "nope", "message": too_long}).status_code == 422
 
 
+def test_chat_rejects_a_language_the_screen_does_not_offer(client):
+    response = client.post("/api/chat", json={"session_id": "nope", "message": "hi", "locale": "fr"})
+    assert response.status_code == 422
+
+
 def test_session_rejects_a_customer_outside_the_demo(client):
     assert client.post("/api/session", json={"customer_id": "CUS-9999"}).status_code == 404
 
 
 class AgentWithoutCustomer:
-    def ask(self, customer_id, session_id, text):
+    def ask(self, customer_id, session_id, text, locale):
         raise UnknownCustomer(customer_id)
 
 

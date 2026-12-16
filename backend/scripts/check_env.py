@@ -197,11 +197,13 @@ def check_vector_query(settings) -> None:
     """The agent's own search, as copilot_app, with a stored vector: that chunk must come back first."""
     with db.connect(settings, settings.app_user) as client:
         knowledge = client[settings.mongodb_db][db.KNOWLEDGE]
-        probe = knowledge.find_one({"embedding": {"$exists": True}}, {"embedding": 1, "region": 1})
+        probe = knowledge.find_one({"embedding": {"$exists": True}}, {"embedding": 1, "region": 1, "locale": 1})
         if probe is None:
             report("FAIL", "$vectorSearch query", "no chunk to probe; run make seed")
             return
-        query = KnowledgeQuery(tenant_id=settings.tenant_id, region=probe["region"], limit=3, min_score=0)
+        query = KnowledgeQuery(
+            tenant_id=settings.tenant_id, region=probe["region"], limit=3, min_score=0, locale=probe["locale"]
+        )
         hits = search_knowledge(knowledge, probe["embedding"], query).hits
     found_itself = bool(hits) and hits[0]["_id"] == probe["_id"]
     detail = f"top hit {hits[0]['_id']} score {hits[0]['score']:.3f}" if hits else "no hits"
