@@ -224,3 +224,12 @@ class MachineTests(unittest.TestCase):
         from tracking.panel.machines import VPS_COMMAND
         for word in ("rm ", "kill", "restart", "docker run", "docker stop", ">", "apt", "systemctl"):
             self.assertNotIn(word, VPS_COMMAND.replace("2>/dev/null", ""))
+
+
+class BrandTests(unittest.TestCase):
+    def test_logo_and_favicon_come_from_brand_folder(self):
+        from tracking.panel import render_html
+        logo = render_html._logo()
+        self.assertEqual(logo.count("<svg"), 2)
+        self.assertNotIn("<script", logo)
+        self.assertIn('rel="icon"', render_html._favicon())

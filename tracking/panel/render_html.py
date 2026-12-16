@@ -1,6 +1,8 @@
 """panel.html in the format of Valter's reference panel: boxed one-line bands, cells, tables,
 collapsible blocks. Every value is escaped. No network, no secrets."""
+from base64 import b64encode
 from html import escape as h
+from pathlib import Path
 
 from . import VERSION, config
 from .links import IN_PROGRESS, MERGED, WAITING
@@ -10,6 +12,29 @@ from . import history
 from .notes import OK
 from .state import State
 from .view import day_text, now_rows, short_id, stamp_date
+
+BRAND = Path(__file__).resolve().parents[2] / "brand"
+
+
+def _brand(name):
+    """One of the logo files in brand/, or "" when it is missing (the panel still renders)."""
+    try:
+        return (BRAND / name).read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def _logo():
+    on_light, on_dark = _brand("myonlineretail-on-light.svg"), _brand("myonlineretail-on-dark.svg")
+    if not (on_light and on_dark):
+        return ""
+    return f'<span class="logo"><span class="logo-light">{on_light}</span><span class="logo-dark">{on_dark}</span></span>'
+
+
+def _favicon():
+    icon = _brand("myonlineretail-icon.svg")
+    return f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{b64encode(icon.encode()).decode()}">' if icon else ""
+
 
 CSS = """
 :root { --bg:#eceff3; --brand:#0e7c74; --panel:#ffffff; --ink:#14202b; --soft:#45525f; --line:#8793a0; --edge:#56636f;
@@ -28,6 +53,10 @@ body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--text)
 header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; padding:6px 0 4px }
 h1 { font-size:var(--t-title); line-height:1.15; letter-spacing:-0.015em; margin:0 }
 h1 .version { display:block; font-family:var(--data); font-size:9px; font-weight:400; color:var(--soft) }
+.logo { display:block; margin-bottom:6px } .logo svg { display:block; height:28px; width:auto }
+.logo-dark { display:none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display:none } :root:not([data-theme="light"]) .logo-dark { display:block } }
+:root[data-theme="dark"] .logo-light { display:none } :root[data-theme="dark"] .logo-dark { display:block }
 .eyebrow { display:block; font-size:var(--t-sm); font-weight:600; letter-spacing:0.08em; color:var(--brand); text-transform:uppercase }
 .right { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:flex-end; gap:8px 12px }
 .stamp { margin:0; text-align:right; font-family:var(--data); color:var(--soft) }
@@ -402,9 +431,9 @@ def render(st: State, plan, prs, ext=None) -> str:
 
     parts = [f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sprint panel · Retail Operations Copilot</title><style>{CSS}</style></head>
+<title>Sprint panel · MyOnlineRetail · Retail Operations Copilot</title>{_favicon()}<style>{CSS}</style></head>
 <body><div class="page">
-<header><h1><span class="eyebrow">Retail Operations Copilot</span>{h(title)}<small class="version">v{VERSION} · read {st.now_local:%b %d %H:%M}</small></h1>
+<header><h1>{_logo()}<span class="eyebrow">Retail Operations Copilot</span>{h(title)}<small class="version">v{VERSION} · read {st.now_local:%b %d %H:%M}</small></h1>
 <div class="right"><span class="tools">
 <button type="button" id="theme" title="Light or dark theme" aria-label="Light or dark theme"><svg viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg></button>
 <button type="button" id="kiosk" title="Monitor mode (M)" aria-label="Monitor mode (M)" aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="1.8" y="2.4" width="12.4" height="8.4" rx="1.4"/><path d="M5.6 13.6h4.8M8 10.8v2.8"/></svg></button>
