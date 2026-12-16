@@ -1,0 +1,188 @@
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from tracking.panel import config
+from tracking.panel.checklist import parse_checklist
+from tracking.panel.github import Reading, read_prs
+from tracking.panel.links import IN_PROGRESS, MERGED, WAITING, PullRequest, derive, title_ids
+from tracking.panel.notes import CONTRADICTED, HIDDEN, OK, STALE, judge, parse_notes, write_notes
+from tracking.panel.plan import PlanNotUnderstood, parse_plan
+from tracking.panel.state import build
+
+HERE = os.path.dirname(__file__)
+TRACKING = os.path.dirname(os.path.dirname(HERE))
+NOW = datetime(2026, 12, 16, 16, 30, tzinfo=timezone.utc)
+
+
+def plan_text(n=10, header="> PROPOSTA"):
+    rows = "\n".join(f"| 1 | **T-{i:02d}** task {i} | ok | — | agente | 17/12 |" for i in range(1, n + 1))
+    return f"{header}\n\n| Sprint | Tarefa | Entrega | Depende de | Dono | Prazo |\n|---|---|---|---|---|---|\n{rows}\n"
+
+
+def pr(n, title, branch="x", state="OPEN", merged_at=None, **kw):
+    return PullRequest(n, title, branch, state, merged_at, **kw)
+
+
+class PlanTests(unittest.TestCase):
+    def test_reads_real_plan(self):
+        with open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") as fh:
+            plan = parse_plan(fh.read())
+        self.assertEqual(len(plan.tasks), 33)
+        self.assertTrue(plan.approved)
+        self.assertEqual(plan.sprints(), ["0", "1", "2", "D", "3", "4", "X"])
+        agt6 = next(t for t in plan.tasks if t.id == "AGT-06")
+        self.assertIn("ATLAS-02", agt6.depends_on)
+        self.assertEqual(agt6.due.isoformat(), "2026-12-17")
+
+    def test_id_without_bold_is_ignored_and_small_plan_refused(self):
+        text = plan_text(9) + "| 1 | T-99 no bold | ok | — | agente | 17/12 |\n"
+        with self.assertRaises(PlanNotUnderstood):
+            parse_plan(text)
+
+    def test_approved_flag(self):
+        self.assertTrue(parse_plan(plan_text(header="> Aprovado por Valter em 16/12")).approved)
+
+
+class LinkTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = parse_plan(plan_text())
+
+    def test_title_forms(self):
+        self.assertEqual(title_ids("T-01: thing"), ["T-01"])
+        self.assertEqual(title_ids("T-01 and T-02: thing"), ["T-01", "T-02"])
+        self.assertEqual(title_ids("T-01, T-02, T-03: thing"), ["T-01", "T-02", "T-03"])
+        self.assertEqual(title_ids("fix: round totals (T-03)"), ["T-03"])
+        self.assertEqual(title_ids("Sprint 0: base (T-01, T-02)"), ["T-01", "T-02"])
+        self.assertEqual(title_ids("fix (T-01, ADR 0062)"), [])
+        self.assertEqual(title_ids("T-01/T-02: thing"), [])
+        self.assertEqual(title_ids("docs: T-01 notes: x"), [])
+
+    def test_states(self):
+        prs = [pr(1, "T-01: a"), pr(2, "T-02: b", state="MERGED"),
+               pr(3, "x", branch="t/t-03"), pr(4, "x", branch="t/t-04-prep", state="MERGED")]
+        states, extras = derive(self.plan, prs, set())
+        self.assertEqual(states["T-01"].state, IN_PROGRESS)
+        self.assertEqual(states["T-02"].state, MERGED)
+        self.assertEqual(states["T-03"].state, IN_PROGRESS)
+        self.assertNotEqual(states["T-04"].state, MERGED)
+        self.assertEqual(states["T-05"].state, WAITING)
+        self.assertEqual(extras, [])
+
+    def test_merged_task_never_goes_back(self):
+        prs = [pr(1, "T-01: a", state="MERGED"), pr(2, "T-01: follow-up")]
+        states, extras = derive(self.plan, prs, set())
+        self.assertEqual(states["T-01"].state, MERGED)
+        self.assertEqual([e.prs for e in extras], [[2]])
+
+    def test_done_note_only_without_open_pr(self):
+        states, _ = derive(self.plan, [pr(1, "T-01: a")], {"T-01", "T-02"})
+        self.assertEqual(states["T-01"].state, IN_PROGRESS)
+        self.assertEqual(states["T-02"].state, MERGED)
+
+    def test_extras(self):
+        start = datetime(2026, 12, 16, tzinfo=timezone.utc)
+        prs = [pr(7, "Etapa 1: skeleton"),
+               pr(8, "old", state="MERGED", merged_at=start - timedelta(days=1)),
+               pr(9, "gone", state="CLOSED"),
+               pr(10, "X-FIX-01: panel fix", state="MERGED", merged_at=start)]
+        _, extras = derive(self.plan, prs, set(), start)
+        self.assertEqual({e.name: e.state for e in extras}, {"PR#7": IN_PROGRESS, "X-FIX-01": MERGED})
+
+
+class NoteTests(unittest.TestCase):
+    def test_you_needs_where_and_say(self):
+        notes, refused = parse_notes(
+            "YOU A: do it | ONDE: chat | FRASE: «ok» @2026-12-16T16:00Z\nYOU B: no where\n# comment\n")
+        self.assertEqual(len(notes), 1)
+        self.assertEqual(notes[0].where, "chat")
+        self.assertEqual(len(refused), 1)
+
+    def test_ttl_and_verdicts(self):
+        notes, _ = parse_notes("\n".join([
+            "NEXT: soon @2026-12-16T15:45Z",            # 45 min old, ttl 30 min -> stale
+            "NEXT: ancient @2026-12-16T13:00Z",         # > 4x ttl -> hidden
+            "NEXT: long @2026-12-10T00:00Z ttl=168h",   # within 7 days -> ok
+            "NEXT: wait #5 is merged @2026-12-16T16:20Z",
+            "NEXT: #6 is green @2026-12-16T16:20Z",
+            "NEXT: after #5 is merged, rebase @2026-12-16T16:20Z",
+            "NEXT: #7 shipped @2026-12-16T16:20Z",
+        ]))
+        prs = [pr(5, "a"), pr(6, "b", checks="fail"), pr(7, "c", state="MERGED")]
+        verdicts = [j.verdict for j in judge(notes, prs, NOW)]
+        self.assertEqual(verdicts, [STALE, HIDDEN, OK, CONTRADICTED, CONTRADICTED, OK, HIDDEN])
+
+    def test_real_notes_file_parses(self):
+        with open(os.path.join(TRACKING, "notes.txt"), encoding="utf-8") as fh:
+            notes, refused = parse_notes(fh.read())
+        self.assertEqual(refused, [])
+        self.assertEqual(sum(1 for n in notes if n.tag == "YOU"), 6)
+
+    def test_atomic_write(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "notes.txt")
+            write_notes(path, ["NEXT: a", "NEXT: b"])
+            with open(path, encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), "NEXT: a\nNEXT: b\n")
+            self.assertEqual(os.listdir(d), ["notes.txt"])
+
+
+class GithubTests(unittest.TestCase):
+    def test_failure_keeps_last_good_answer_with_its_age(self):
+        with tempfile.TemporaryDirectory() as d:
+            cache = os.path.join(d, "prs.json")
+            answers = {
+                "pulls?state=all": [{"number": 1, "title": "T-01: a", "state": "open", "merged_at": None,
+                                     "head": {"ref": "x", "sha": "abc"}, "draft": False, "body": ""}],
+                "check-runs": {"check_runs": [{"status": "completed", "conclusion": "failure"}]},
+                "pulls/1": {"mergeable_state": "dirty"},
+            }
+
+            def ok(cmd, **k):
+                key = next(k for k in answers if k in cmd[-1])
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
+
+            def boom(*a, **k):
+                raise subprocess.TimeoutExpired("gh", 8)
+
+            first = read_prs(cache, run=ok, now=NOW)
+            self.assertEqual(first.prs[0].checks, "fail")
+            self.assertTrue(first.prs[0].conflict)
+            later = NOW + timedelta(minutes=11)
+            second = read_prs(cache, run=boom, now=later)
+            self.assertEqual(second.read_at, NOW)
+            self.assertEqual(len(second.prs), 1)
+            self.assertTrue(second.stale(later))
+            self.assertFalse(first.stale(NOW + timedelta(minutes=9)))
+
+
+class StateTests(unittest.TestCase):
+    def test_days_left_and_attention(self):
+        plan = parse_plan(plan_text())
+        notes, refused = parse_notes("YOU A: do | ONDE: chat | FRASE: «ok» @2026-12-16T16:00Z")
+        checklist = parse_checklist("## Atlas\n- [x] one\n- [ ] two\n")
+        for day, left in ((16, 7), (22, 1), (23, 0)):
+            now = datetime(2026, 12, day, 15, 0, tzinfo=timezone.utc)
+            st = build(plan, Reading([], now), judge(notes, [], now), refused, checklist, now)
+            self.assertEqual(st.days_left, left)
+        self.assertEqual(st.day_label, "DEMO HOJE")
+        late = [a for a in st.attention if a.status == "late"]
+        self.assertEqual(len(late), 10)  # all due 17/12, none merged
+        self.assertEqual(checklist[0].done, 1)
+
+    def test_stale_github_shows_in_attention(self):
+        plan = parse_plan(plan_text())
+        st = build(plan, Reading([], NOW - timedelta(minutes=15)), [], [], [], NOW)
+        self.assertTrue(st.github_stale)
+        self.assertEqual(st.attention[-1].status, "status old")
+
+    def test_local_time_is_brt(self):
+        st = build(parse_plan(plan_text()), Reading([], NOW), [], [], [], NOW)
+        self.assertEqual(st.now_local.strftime("%H:%M"), "13:30")
+
+
+if __name__ == "__main__":
+    unittest.main()
