@@ -6,8 +6,10 @@ export const LOCALE_LABEL: Record<Locale, string> = { "pt-BR": "PT-BR", en: "EN"
 export const LOCALE_NAME: Record<Locale, string> = { "pt-BR": "Português (Brasil)", en: "English", es: "Español" };
 
 const en = {
-  customerTagline: "Customer assistant · synthetic data",
-  agentTagline: "Operations Copilot · synthetic data",
+  customerTagline: "Synthetic data",
+  agentTagline: "Synthetic data",
+  emptyChat: "Pick a question below or write your own.",
+  emptyIO: "Atlas calls show up here after the first question.",
   agentMode: "Support agent mode",
   servingCustomer: "Serving customer",
   changeCustomer: "Change customer",
@@ -50,8 +52,10 @@ export type Messages = typeof en;
 
 const ptBR: Messages = {
   ...en,
-  customerTagline: "Assistente do cliente · dados sintéticos",
-  agentTagline: "Copiloto de Operações · dados sintéticos",
+  customerTagline: "Dados sintéticos",
+  agentTagline: "Dados sintéticos",
+  emptyChat: "Escolha uma pergunta abaixo ou escreva a sua.",
+  emptyIO: "As chamadas ao Atlas aparecem aqui depois da primeira pergunta.",
   agentMode: "Modo atendente",
   servingCustomer: "Atendendo",
   changeCustomer: "Trocar cliente",
@@ -93,8 +97,10 @@ const ptBR: Messages = {
 
 const es: Messages = {
   ...en,
-  customerTagline: "Asistente del cliente · datos sintéticos",
-  agentTagline: "Copiloto de Operaciones · datos sintéticos",
+  customerTagline: "Datos sintéticos",
+  agentTagline: "Datos sintéticos",
+  emptyChat: "Elige una pregunta abajo o escribe la tuya.",
+  emptyIO: "Las llamadas a Atlas aparecen aquí después de la primera pregunta.",
   agentMode: "Modo agente de soporte",
   servingCustomer: "Atendiendo",
   changeCustomer: "Cambiar cliente",

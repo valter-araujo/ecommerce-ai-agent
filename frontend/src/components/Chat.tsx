@@ -15,9 +15,11 @@ interface ChatProps {
   suggestions?: Suggestion[];
   /** Shows the full question on each chip (projector) instead of its short label (phone). */
   fullSuggestions?: boolean;
+  /** The message counter is the visitor's limit; the support agent on the projector does not need it. */
+  showCounter?: boolean;
 }
 
-export function Chat({ t, conversation, placeholder, limit, suggestions = [], fullSuggestions = false }: ChatProps) {
+export function Chat({ t, conversation, placeholder, limit, suggestions = [], fullSuggestions = false, showCounter = true }: ChatProps) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const { messages, busy, error, messagesLeft } = conversation;
@@ -43,6 +45,7 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], fu
   return (
     <>
       <div className="messages" aria-live="polite">
+        {messages.length === 0 && !busy && <p className="chat-empty">{t.emptyChat}</p>}
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
             {message.text}
@@ -52,9 +55,11 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], fu
         {busy && <div className="bubble agent thinking">{t.thinking}</div>}
         {error && <div className="bubble agent error">{error === "limit" ? t.errorLimit : t.errorGeneric}</div>}
       </div>
-      <p className={messagesLeft <= WARN_WHEN_LEFT ? "counter warn" : "counter"}>
-        {messagesLeft <= WARN_WHEN_LEFT ? t.lastMessages(messagesLeft) : t.counter(used, limit)}
-      </p>
+      {showCounter && (
+        <p className={messagesLeft <= WARN_WHEN_LEFT ? "counter warn" : "counter"}>
+          {messagesLeft <= WARN_WHEN_LEFT ? t.lastMessages(messagesLeft) : t.counter(used, limit)}
+        </p>
+      )}
       {suggestions.length > 0 && (
         <div className={fullSuggestions ? "suggestions wrap" : "suggestions"} role="group" aria-label={t.examples}>
           {fullSuggestions && <span className="try">{t.tryAsking}</span>}

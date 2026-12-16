@@ -16,9 +16,13 @@ interface WelcomeProps {
   error: string | null;
 }
 
+// Short names where the full one would not fit on a phone card.
+const SHORT_COUNTRY: Record<string, Record<string, string>> = { US: { "pt-BR": "EUA", en: "USA", es: "EE. UU." } };
+
 /** "ES" -> "Spain" / "Espanha" / "España", in the screen's language. */
-function countryName(code: string | null, locale: string): string | null {
-  return code ? (new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code) : null;
+export function countryName(code: string | null, locale: string): string | null {
+  if (!code) return null;
+  return SHORT_COUNTRY[code]?.[locale] ?? new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
 }
 
 export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {

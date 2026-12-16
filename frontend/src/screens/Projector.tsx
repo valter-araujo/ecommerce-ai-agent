@@ -10,7 +10,7 @@ import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
-import { CUSTOMER_LIMIT } from "./Welcome";
+import { countryName, CUSTOMER_LIMIT } from "./Welcome";
 
 export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: Preferences; session: Session }) {
   const [session, setSession] = useState(initial);
@@ -38,7 +38,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
           <select aria-label={t.changeCustomer} value={session.customer.id} onChange={(event) => void serve(event.target.value)}>
             {customers.map((customer) => (
               <option key={customer.id} value={customer.id}>
-                {customer.name ?? customer.id} · {customer.region}
+                {customer.name ?? customer.id} · {countryName(customer.country, prefs.locale)} ({customer.region})
               </option>
             ))}
           </select>
@@ -57,6 +57,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             limit={initial.messages_left}
             suggestions={storyFor(session.customer.id, prefs.locale)?.agentSuggestions.map((text) => ({ label: text, text }))}
             fullSuggestions
+            showCounter={false}
           />
           <QrCard t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />
         </section>
