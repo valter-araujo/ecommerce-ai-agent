@@ -57,7 +57,7 @@ h1 .version { display:block; font-family:var(--data); font-size:9px; font-weight
 .logo-dark { display:none }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display:none } :root:not([data-theme="light"]) .logo-dark { display:block } }
 :root[data-theme="dark"] .logo-light { display:none } :root[data-theme="dark"] .logo-dark { display:block }
-.eyebrow { display:block; font-size:var(--t-sm); font-weight:600; letter-spacing:0.08em; color:var(--brand); text-transform:uppercase }
+.eyebrow { display:block; font-size:var(--t-xs); font-weight:600; letter-spacing:0.08em; color:var(--brand); text-transform:uppercase }
 .right { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:flex-end; gap:8px 12px }
 .stamp { margin:0; text-align:right; font-family:var(--data); color:var(--soft) }
 .stamp .eyebrow { font-family:var(--text); font-size:var(--t-xs); color:var(--soft) }
@@ -115,10 +115,16 @@ ul.ck li.head { font-weight:600; color:var(--soft); margin-top:6px }
 .cells.dots i { border-radius:50% } .cells.slots i { width:18px; height:9px; border-radius:5px }
 .cells i.bad { background:var(--bad); border-color:var(--bad) } .cells i.off { border-style:dashed }
 .nc { color:var(--soft); font-size:var(--t-sm) } .nc b { color:var(--warn); font-weight:600 }
-.more { background:none; border:0; padding:0; margin:0 0 0 auto }
+.more { background:none; border:0; padding:0; margin:0 }
+/* every Show button sits in one column at the right end of its line, and every read time in one column left of it */
+.line { position:relative }
+.lines .line { padding-right:156px }
+.line > .more { order:99; flex-basis:100% } .line > .more:not([open]) { height:0; overflow:visible }
+.line > .more > summary { position:absolute; top:5px; right:16px; min-width:124px; text-align:center }
 .more > summary { display:inline-block; list-style:none; font-size:var(--t-sm); font-weight:400; border:1px solid var(--edge); border-radius:6px; padding:3px 10px }
 .more > summary::-webkit-details-marker { display:none }
-.line .more[open] { flex-basis:100%; margin-left:0 } .line .more[open] > summary { margin-bottom:6px }
+.line > .more[open] { margin-top:2px }
+@media (max-width:640px) { .lines .line { padding-right:16px } .line > .more > summary { position:static } .line > .more:not([open]) { height:auto } }
 .more p { margin:4px 0 }
 .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px }
 .filter { font:inherit; font-size:var(--t-sm); padding:4px 12px; border-radius:99px; border:1px solid var(--edge); background:var(--panel); color:var(--ink); cursor:pointer; min-height:32px }
