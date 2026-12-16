@@ -1,7 +1,7 @@
 """Read tracking/notes.txt and judge each note. Pure, except write_notes (atomic).
 
 Line format: `TAG [SUBJECT]: text`, with optional `@2026-12-16T16:25Z` (written at,
-UTC) and `ttl=72h`. YOU notes must carry `ONDE:` and `FRASE:` or they are refused.
+UTC) and `ttl=72h`. YOU notes must carry `WHERE:` and `SAY:` or they are refused.
 """
 import os
 import re
@@ -23,7 +23,7 @@ LINE = re.compile(r"^(YOU|NEXT|HOLD|DONE|DECIDED)(?:\s+([^:]+?))?\s*:\s*(.*)$")
 STAMP = re.compile(r"\s@(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z\b")
 TTL = re.compile(r"\sttl=(\d+)h\b")
 PR_REF = re.compile(r"(?:#|PR\s?)(\d+)\b")
-CONDITION = re.compile(r"\b(not|until|after|se|depois|até|quando|when|if)\b", re.I)
+CONDITION = re.compile(r"\b(not|until|after|before|when|if|once)\b", re.I)
 
 OK, STALE, HIDDEN, CONTRADICTED = "ok", "stale", "hidden", "contradicted"
 
@@ -68,15 +68,16 @@ def parse_line(line: str) -> Note | None:
         parts = [p.strip() for p in text.split("|")]
         what = parts[0]
         for p in parts[1:]:
-            if p.upper().startswith("ONDE:"):
-                where = p[5:].strip()
-            elif p.upper().startswith("FRASE:"):
-                say = p[6:].strip()
+            key, _, value = p.partition(":")
+            if key.strip().upper() == "WHERE":
+                where = value.strip()
+            elif key.strip().upper() == "SAY":
+                say = value.strip()
     return Note(tag, subject, text, written, ttl, what, where, say, line)
 
 
 def parse_notes(text: str) -> tuple[list[Note], list[str]]:
-    """Return (notes, refused lines). A YOU without ONDE and FRASE is refused."""
+    """Return (notes, refused lines). A YOU without WHERE and SAY is refused."""
     notes, refused = [], []
     for line in text.splitlines():
         n = parse_line(line)
@@ -85,7 +86,7 @@ def parse_notes(text: str) -> tuple[list[Note], list[str]]:
                 refused.append(f"unknown line: {line.strip()[:80]}")
             continue
         if n.tag == "YOU" and not (n.where and n.say):
-            refused.append(f"YOU without ONDE/FRASE: {line.strip()[:80]}")
+            refused.append(f"YOU without WHERE/SAY: {line.strip()[:80]}")
             continue
         notes.append(n)
     return notes, refused
@@ -102,9 +103,9 @@ def _claims_contradicted(text: str, prs: dict[int, PullRequest]) -> str:
             continue
         after = low[m.end():m.end() + 40]
         window = before + after
-        if re.search(r"\b(merged|mergeado)\b", window) and pr.state == "OPEN":
+        if re.search(r"\bmerged\b", window) and pr.state == "OPEN":
             return f"#{pr.number} is still open"
-        if re.search(r"\b(green|verde)\b", window) and (pr.checks != "pass" or pr.conflict):
+        if re.search(r"\bgreen\b", window) and (pr.checks != "pass" or pr.conflict):
             return f"#{pr.number} is not green ({pr.checks})"
     return ""
 

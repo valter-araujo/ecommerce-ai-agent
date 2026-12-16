@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from .links import IN_PROGRESS, PullRequest
 from .state import State
 
-WEEKDAYS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"]
-MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 
 
 def short_id(prefix: str, text: str) -> str:
@@ -35,8 +35,8 @@ def pr_status(pr: PullRequest) -> str:
 
 
 def pr_detail(pr: PullRequest) -> str:
-    checks = {"pass": "CI verde", "fail": "CI vermelho", "pending": "CI rodando", "none": "sem CI"}[pr.checks]
-    return checks + (" · conflito" if pr.conflict else "") + (" · rascunho" if pr.is_draft else "")
+    checks = {"pass": "CI green", "fail": "CI red", "pending": "CI running", "none": "no CI"}[pr.checks]
+    return checks + (" · conflict" if pr.conflict else "") + (" · draft" if pr.is_draft else "")
 
 
 @dataclass
@@ -65,7 +65,7 @@ def now_rows(st: State, plan, prs: list[PullRequest]) -> list[NowRow]:
         for n in e.prs:
             pr = by_number[n]
             if pr.state == "OPEN":
-                detail = pr_detail(pr) + (" · título sem id de tarefa" if e.name.startswith("PR#") else "")
+                detail = pr_detail(pr) + (" · no task id in the title" if e.name.startswith("PR#") else "")
                 rows.append(NowRow("EX", pr_status(pr), f"{e.name} {pr.title}", pr_step(pr), n, detail))
     return rows
 
@@ -73,9 +73,9 @@ def now_rows(st: State, plan, prs: list[PullRequest]) -> list[NowRow]:
 def day_text(st: State) -> str:
     if st.day_label:
         return st.day_label
-    return f"faltam {st.days_left} dias" if st.days_left != 1 else "falta 1 dia"
+    return f"{st.days_left} days left" if st.days_left != 1 else "1 day left"
 
 
 def stamp_date(st: State) -> str:
     d = st.now_local
-    return f"{WEEKDAYS[d.weekday()]} · {d.day} {MONTHS[d.month - 1]}"
+    return f"{WEEKDAYS[d.weekday()]} · {MONTHS[d.month - 1]} {d.day}"

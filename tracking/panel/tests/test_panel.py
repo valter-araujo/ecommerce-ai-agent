@@ -44,7 +44,7 @@ class PlanTests(unittest.TestCase):
             parse_plan(text)
 
     def test_approved_flag(self):
-        self.assertTrue(parse_plan(plan_text(header="> Aprovado por Valter em 16/12")).approved)
+        self.assertTrue(parse_plan(plan_text(header="> Approved by Valter on Dec 16")).approved)
 
 
 class LinkTests(unittest.TestCase):
@@ -96,7 +96,7 @@ class LinkTests(unittest.TestCase):
 class NoteTests(unittest.TestCase):
     def test_you_needs_where_and_say(self):
         notes, refused = parse_notes(
-            "YOU A: do it | ONDE: chat | FRASE: «ok» @2026-12-16T16:00Z\nYOU B: no where\n# comment\n")
+            "YOU A: do it | WHERE: chat | SAY: 'ok' @2026-12-16T16:00Z\nYOU B: no where\n# comment\n")
         self.assertEqual(len(notes), 1)
         self.assertEqual(notes[0].where, "chat")
         self.assertEqual(len(refused), 1)
@@ -119,7 +119,7 @@ class NoteTests(unittest.TestCase):
         with open(os.path.join(TRACKING, "notes.txt"), encoding="utf-8") as fh:
             notes, refused = parse_notes(fh.read())
         self.assertEqual(refused, [])
-        self.assertEqual(sum(1 for n in notes if n.tag == "YOU"), 6)
+        self.assertEqual(sum(1 for n in notes if n.tag == "YOU"), 5)
 
     def test_atomic_write(self):
         with tempfile.TemporaryDirectory() as d:
@@ -162,13 +162,13 @@ class GithubTests(unittest.TestCase):
 class StateTests(unittest.TestCase):
     def test_days_left_and_attention(self):
         plan = parse_plan(plan_text())
-        notes, refused = parse_notes("YOU A: do | ONDE: chat | FRASE: «ok» @2026-12-16T16:00Z")
+        notes, refused = parse_notes("YOU A: do | WHERE: chat | SAY: 'ok' @2026-12-16T16:00Z")
         checklist = parse_checklist("## Atlas\n- [x] one\n- [ ] two\n")
         for day, left in ((16, 7), (22, 1), (23, 0)):
             now = datetime(2026, 12, day, 15, 0, tzinfo=timezone.utc)
             st = build(plan, Reading([], now), judge(notes, [], now), refused, checklist, now)
             self.assertEqual(st.days_left, left)
-        self.assertEqual(st.day_label, "DEMO HOJE")
+        self.assertEqual(st.day_label, "DEMO TODAY")
         late = [a for a in st.attention if a.status == "late"]
         self.assertEqual(len(late), 10)  # all due 17/12, none merged
         self.assertEqual(checklist[0].done, 1)
@@ -186,3 +186,41 @@ class StateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MachineTests(unittest.TestCase):
+    SAMPLE = "\n".join([
+        "4", "---", "0.52 0.40 0.30 1/200 999", "---",
+        "cpu  100 0 100 800 0 0 0 0 0 0", "cpu  110 0 110 870 10 0 0 0 0 0", "---",
+        "16000000000 2000000000", "---", "33%", "---", "0", "---",
+        "app-api-1\trunning\tUp 2 hours", "---", "app-api-1\t1.50%\t12.00%"])
+
+    def test_parse_vps(self):
+        from tracking.panel.machines import parse_vps
+        m = parse_vps(self.SAMPLE)
+        self.assertEqual((m.cpus, m.load, m.disk_pct, m.oom_1h), (4, 0.52, 33, 0))
+        self.assertEqual(m.cpu_pct, 20.0)  # 20 busy of 100 jiffies (10 idle + 10 iowait excluded)
+        self.assertEqual(m.mem_used, 2000000000)
+        self.assertEqual((m.containers[0].name, m.containers[0].cpu, m.containers[0].mem), ("app-api-1", 1.5, 12.0))
+
+    def test_vps_not_configured_is_not_connected(self):
+        from tracking.panel.machines import read_vps
+        m = read_vps(None)
+        self.assertFalse(m.connected)
+        self.assertIn("not connected", m.why)
+
+    def test_ssh_failure_keeps_last_good_reading(self):
+        from tracking.panel.machines import keep_last_good, parse_vps, read_vps, to_json
+
+        def fail(cmd, **k):
+            raise subprocess.CalledProcessError(255, cmd, "", "ssh: connect to host x port 22: Operation timed out")
+
+        good = to_json(parse_vps(self.SAMPLE))
+        m = keep_last_good(read_vps("root@x", run=fail), good)
+        self.assertEqual(m.read_at, good["read_at"])
+        self.assertIn("timed out", m.error)
+
+    def test_vps_command_is_read_only(self):
+        from tracking.panel.machines import VPS_COMMAND
+        for word in ("rm ", "kill", "restart", "docker run", "docker stop", ">", "apt", "systemctl"):
+            self.assertNotIn(word, VPS_COMMAND.replace("2>/dev/null", ""))

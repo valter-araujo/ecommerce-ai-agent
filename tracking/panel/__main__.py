@@ -1,21 +1,40 @@
 """Entry point: `python -m tracking.panel [--watch] [--offline]` from the repository root."""
 import argparse
+import json
 import os
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from . import render_html, render_text
+from . import about, history, machines, render_html, render_text, sources
 from .checklist import parse_checklist
 from .github import Reading, _load_cache, read_prs, to_prs
+from .links import IN_PROGRESS, MERGED
 from .notes import judge, parse_notes
 from .plan import PlanNotUnderstood, parse_plan
 from .state import build
 
 TRACKING = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CACHE = os.path.join(TRACKING, ".panel-cache", "prs.json")
+REPO_ROOT = os.path.dirname(TRACKING)
+CACHE_DIR = os.path.join(TRACKING, ".panel-cache")
+CACHE = os.path.join(CACHE_DIR, "prs.json")
 OUT = os.path.join(TRACKING, "panel.html")
+
+
+@dataclass
+class Extra:
+    machines: machines.Machines
+    usage: sources.Optional
+    agents: sources.Optional
+    history: list = field(default_factory=list)
+    events: list = field(default_factory=list)
+    findings: list = field(default_factory=list)
+    checks: int = 0
+    build_s: float = 0.0
+    slowest: str = ""
 
 
 def _read(name: str) -> str:
@@ -24,28 +43,75 @@ def _read(name: str) -> str:
 
 
 def _write_atomic(path: str, text: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(text)
     os.replace(tmp, path)
 
 
+def _timed(fn, *args):
+    t = time.monotonic()
+    value = fn(*args)
+    return value, time.monotonic() - t
+
+
+def _machine_cache() -> dict:
+    try:
+        with open(os.path.join(CACHE_DIR, "machines.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
 def once(offline: bool) -> str:
+    started = time.monotonic()
     now = datetime.now(timezone.utc)
     try:
         plan = parse_plan(_read("plan.md"))
     except PlanNotUnderstood as exc:
-        return f"plano não entendido: {exc}"
-    if offline:
-        raw, read_at = _load_cache(CACHE)
-        reading = Reading(to_prs(raw), read_at, error="offline")
-    else:
-        reading = read_prs(CACHE, now=now)
+        return f"plan not understood: {exc}"
+    local = machines.local_settings(TRACKING)
+    cache = _machine_cache()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        if offline:
+            raw, read_at = _load_cache(CACHE)
+            f_prs = None
+            reading, t_prs = Reading(to_prs(raw), read_at, error="offline"), 0.0
+        else:
+            f_prs = pool.submit(_timed, read_prs, CACHE)
+        f_mac = pool.submit(_timed, machines.read_local)
+        f_vps = pool.submit(_timed, machines.read_vps, local.get("vps_ssh"))
+        f_gha = pool.submit(_timed, machines.read_github_actions) if not offline else None
+        if f_prs:
+            reading, t_prs = f_prs.result()
+        mac, t_mac = f_mac.result()
+        vps, t_vps = f_vps.result()
+        gha, t_gha = f_gha.result() if f_gha else (machines.GithubActions(True, error="offline"), 0.0)
+    vps = machines.keep_last_good(vps, cache.get("vps"))
+    _write_atomic(os.path.join(CACHE_DIR, "machines.json"),
+                  json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
+                              "mac": machines.to_json(mac)}))
+    m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT))
+
     notes, refused = parse_notes(_read("notes.txt"))
     judged = judge(notes, reading.prs, now)
     st = build(plan, reading, judged, refused, parse_checklist(_read("checklist.md")), now)
-    _write_atomic(OUT, render_html.render(st, plan, reading.prs))
-    return render_text.render(st, plan, reading.prs)
+
+    rows = history.append(os.path.join(CACHE_DIR, "history.jsonl"), now, {
+        "planned_merged": st.counts[MERGED], "planned_in_progress": st.counts[IN_PROGRESS],
+        "extra_merged": st.extra_counts[MERGED],
+        "mac_cpu": mac.cpu_pct, "mac_mem": mac.mem_used,
+        "vps_cpu": vps.cpu_pct if vps.read_at and not vps.error else None,
+        "vps_mem": vps.mem_used if vps.read_at and not vps.error else None})
+    ext = Extra(m, sources.read_usage(CACHE_DIR), sources.read_agents(CACHE_DIR), rows,
+                about.events(reading.prs, judged, now))
+    ext.findings, ext.checks = about.findings(st, plan, reading.prs, m)
+    times = {"pull_requests": t_prs, "this_computer": t_mac, "vps": t_vps, "github_actions": t_gha}
+    slow = max(times, key=times.get)
+    ext.build_s, ext.slowest = time.monotonic() - started, f"{slow} {times[slow]:.1f} s"
+    _write_atomic(OUT, render_html.render(st, plan, reading.prs, ext))
+    return render_text.render(st, plan, reading.prs, ext)
 
 
 def main() -> int:
@@ -58,7 +124,7 @@ def main() -> int:
         if args.watch:
             sys.stdout.write("\033[2J\033[H")
         print(board)
-        print(f"\npágina: {OUT}")
+        print(f"\npage: {OUT}")
         if not args.watch:
             return 0
         time.sleep(30)

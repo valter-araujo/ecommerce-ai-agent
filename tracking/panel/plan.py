@@ -7,7 +7,7 @@ from . import config
 
 TASK_ID = r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{2}"
 BOLD_ID = re.compile(r"\*\*(" + TASK_ID + r")\*\*")
-APPROVED = re.compile(r"^>\s*\**Aprovado por", re.MULTILINE | re.IGNORECASE)
+APPROVED = re.compile(r"^>\s*\**Approved by", re.MULTILINE | re.IGNORECASE)
 DUE = re.compile(r"^(\d{1,2})/(\d{1,2})$")
 
 

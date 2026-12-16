@@ -22,3 +22,4 @@ dist/
 # Sprint panel output and cache
 tracking/panel.html
 tracking/.panel-cache/
+tracking/.panel-local.json
