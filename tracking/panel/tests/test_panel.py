@@ -242,6 +242,38 @@ class DockerTests(unittest.TestCase):
         self.assertFalse(mm.is_ours("openai_api_key", services, projects))
 
 
+class GithubActionsTests(unittest.TestCase):
+    def fake(self, billing):
+        def run(cmd, **kw):
+            path = cmd[2]
+            if "settings/billing" in path:
+                if billing is None:
+                    raise subprocess.CalledProcessError(1, cmd)
+                body = billing
+            elif "workflows" in path:
+                body = {"total_count": 0}
+            else:
+                body = {"total_count": 0}
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(body), "")
+        return run
+
+    def test_no_workflows_is_a_measured_answer_when_billing_is_closed(self):
+        from tracking.panel import machines as mm, render_html
+        g = mm.read_github_actions(self.fake(None))
+        self.assertEqual((g.workflows, g.paid_used), (0, None))
+        line = render_html._github_line(g)
+        self.assertIn("no workflows", line)
+        self.assertNotIn("not connected", line)
+
+    def test_usage_report_sums_actions_minutes(self):
+        from tracking.panel import machines as mm
+        g = mm.read_github_actions(self.fake({"usageItems": [
+            {"product": "Actions", "unitType": "minutes", "quantity": 30, "netAmount": 0},
+            {"product": "Actions", "unitType": "minutes", "quantity": 12, "netAmount": 0.1},
+            {"product": "Packages", "unitType": "GigabyteHours", "quantity": 5, "netAmount": 0}]}))
+        self.assertEqual((g.paid_used, round(g.paid_cost, 2)), (42, 0.1))
+
+
 if __name__ == "__main__":
     unittest.main()
 

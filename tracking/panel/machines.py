@@ -61,8 +61,10 @@ class GithubActions:
     paid_used: float | None = None  # minutes or US$, as the API gives it
     paid_limit: float | None = None
     paid_unit: str = ""
+    paid_cost: float | None = None  # US$ net this month
     paid_why: str = "billing not readable with this gh login"
     error: str = ""
+    workflows: int | None = None   # workflow files in this repository; 0 means it uses no Actions minutes
 
 
 @dataclass
@@ -206,17 +208,21 @@ def read_github_actions(run=subprocess.run) -> GithubActions:
         g.queued = gh(f"repos/{config.REPO}/actions/runs?status=queued&per_page=1")["total_count"]
     except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
         return GithubActions(True, error=type(exc).__name__)
-    owner = config.REPO.split("/")[0]
     try:
-        b = gh(f"users/{owner}/settings/billing/actions")
-        g.paid_used = b.get("total_paid_minutes_used")
-        g.paid_limit = b.get("included_minutes")
-        g.paid_unit = "min"
-        g.paid_why = ""
-        if b.get("total_minutes_used") is not None:
-            g.paid_used = b["total_minutes_used"]
+        g.workflows = gh(f"repos/{config.REPO}/actions/workflows?per_page=1")["total_count"]
     except (subprocess.SubprocessError, OSError, ValueError, KeyError):
         pass
+    owner = config.REPO.split("/")[0]
+    now = datetime.now(timezone.utc)
+    try:  # enhanced billing platform: usage report of the personal account, this month
+        items = gh(f"users/{owner}/settings/billing/usage?year={now.year}&month={now.month}").get("usageItems", [])
+        actions = [i for i in items if str(i.get("product", "")).lower() == "actions"]
+        g.paid_used = sum(float(i.get("quantity") or 0) for i in actions if i.get("unitType") == "minutes")
+        g.paid_cost = sum(float(i.get("netAmount") or 0) for i in actions)
+        g.paid_unit, g.paid_why = "min", ""
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError):
+        g.paid_why = ("account billing not readable with this gh login "
+                      "(the usage report needs the account's billing permission)")
     return g
 
 
