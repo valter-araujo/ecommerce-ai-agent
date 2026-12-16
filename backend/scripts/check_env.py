@@ -14,7 +14,7 @@ from openai import OpenAI
 
 from copilot import db
 from copilot.config import DATA_DIR, get_settings
-from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, search_indexes
+from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
 
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
 RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
@@ -88,11 +88,12 @@ def check_data(database) -> None:
 
 def check_indexes(database, settings) -> None:
     missing = []
-    for collection, keys, _, _ in REGULAR_INDEXES:
+    wanted_regular = REGULAR_INDEXES + memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days)
+    for collection, keys, _, _ in wanted_regular:
         existing = [list(ix["key"].items()) for ix in database[collection].list_indexes()]
         if [(k, v) for k, v in keys] not in existing:
             missing.append(f"{collection}{keys}")
-    report("FAIL" if missing else "PASS", "regular indexes", "missing: " + "; ".join(missing) if missing else f"{len(REGULAR_INDEXES)} present")
+    report("FAIL" if missing else "PASS", "regular indexes", "missing: " + "; ".join(missing) if missing else f"{len(wanted_regular)} present")
     wanted = [spec["name"] for spec in search_indexes(settings.embedding_dimensions)]
     status = {ix["name"]: ix for ix in database[db.KNOWLEDGE].list_search_indexes()}
     for name in wanted:

@@ -4,8 +4,30 @@ Demo técnica do MongoDB SA Challenge: agente LangGraph com memória curta e lon
 no MongoDB Atlas, busca semântica com Atlas Vector Search e consulta de pedidos só
 de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são sintéticos.
 
-> Estado: **etapa 1** (esqueleto, dados, seed, índices, check_env, API de saúde).
-> Grafo, memória, busca no grafo, tela React e observabilidade vêm nas próximas etapas.
+> Estado: **Sprint 1** (agente: grafo, memória curta e longa, busca vetorial, pedidos, guardrails, smoke).
+> Tela React, publicação na VPS, QR Code e observabilidade vêm nos próximos sprints.
+
+## O grafo
+
+```
+START -> resolve_scope -> load_memory -> route
+route -> retrieve -> answer        pergunta de política ou produto ($vectorSearch + piso de score)
+route -> orders_lookup -> answer   pedidos do próprio cliente (usuário orders_ro, só leitura)
+route -> answer                    conversa ou preferência
+route -> refuse -> END             pedido de escrita ou injeção de prompt
+route -> forget -> END             «forget my preferences»: apaga fatos + auditoria
+answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam ou rejeitam
+```
+
+| Determinístico (código) | Delegado ao LLM |
+|---|---|
+| Cliente vem da sessão do servidor; rota por regras; filtro e piso da busca; filtro de pedidos; recusa; política de memória; auditoria | Redigir a resposta com o contexto dado; propor fatos candidatos; desempatar a rota quando nenhuma regra casa |
+
+| Memória | Onde | Identificador | Expira |
+|---|---|---|---|
+| Curta | `short_term_memory`, `checkpoint_writes` (MongoDBSaver) | `thread_id = <cliente>:<sessão>` | TTL 7 dias em `created_at` |
+| Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts`, key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
+| Auditoria | `memory_audit` | namespace + `ts` | não expira |
 
 ## Arquitetura (alvo)
 
@@ -25,7 +47,13 @@ O front-end nunca fala com o banco. Só a API fala com o Atlas, com o usuário d
 | `backend/copilot/indexes.py` | Todos os índices, cada um com a consulta que atende |
 | `backend/copilot/knowledge.py` | Markdown → trechos citáveis (1 seção = 1 documento) |
 | `backend/copilot/embeddings.py` | Embeddings do provedor + cache em JSON |
-| `backend/copilot/api.py` | FastAPI; nesta etapa só `GET /api/health` |
+| `backend/copilot/graph/` | Estado, nós e ligações do grafo |
+| `backend/copilot/memory/` | Checkpointer (curta), store + auditoria (longa), política de memória |
+| `backend/copilot/tools/` | Busca vetorial, pedidos só leitura, regras de rota e recusa |
+| `backend/copilot/llm.py` | As três coisas que o LLM faz, e só elas |
+| `backend/copilot/agent.py` | Monta o grafo com os clientes reais e roda um turno |
+| `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/graph` |
+| `backend/scripts/smoke.py` | Os cenários da demo de ponta a ponta (`make smoke`) |
 | `backend/scripts/generate_data.py` | Gera os JSON sintéticos (determinístico) |
 | `backend/scripts/seed.py` | Carrega dados e conhecimento no Atlas (idempotente, nunca apaga) |
 | `backend/scripts/create_indexes.py` | Índices comuns, vetorial e de texto; espera ficarem consultáveis |
@@ -56,6 +84,7 @@ make test                     # testes sem Atlas e sem LLM
 make seed                     # na 1ª vez calcula 28 embeddings e grava o cache
 make indexes                  # cria índices e espera "queryable"
 make check                    # tudo PASS = pronto para ensaiar
+make smoke                    # 9 checagens dos cenários da demo contra Atlas + LLM
 ```
 
 Depois do primeiro `make seed`, faça commit de `backend/data/embeddings.cache.json`

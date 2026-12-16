@@ -29,6 +29,14 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 1536
 
     tenant_id: str = "myonlineretail"
+
+    # Retrieval: vectorSearchScore (cosine mapped to 0..1) below this = "not found".
+    # Starting value; calibrate on the real cluster with questions with and without a source.
+    retrieval_min_score: float = 0.72
+    retrieval_limit: int = 4
+    # Retention: short-term checkpoints and long-term facts (days).
+    short_term_ttl_days: int = 7
+    long_term_ttl_days: int = 180
     embeddings_cache_path: Path = DATA_DIR / "embeddings.cache.json"
 
 
