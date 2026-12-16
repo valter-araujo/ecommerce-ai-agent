@@ -1,8 +1,7 @@
 """Pure helpers of the scripts (no Atlas, no LLM)."""
 
 from copilot.indexes import search_indexes
-from scripts.check_env import redact
-from scripts.check_env import collections_covered
+from scripts.check_env import collections_covered, redact
 from scripts.create_indexes import definition_includes
 
 

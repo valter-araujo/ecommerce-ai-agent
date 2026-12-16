@@ -12,8 +12,12 @@ from scripts.manage_secrets import migrate, save_secret, secret_status, split_co
 @pytest.fixture
 def secrets_folder(tmp_path, monkeypatch):
     folder = tmp_path / "secrets"
-    for name in ("mongodb_copilot_app_password", "mongodb_retail_ro_password", "mongodb_seed_admin_password",
-                 "openai_api_key"):
+    for name in (
+        "mongodb_copilot_app_password",
+        "mongodb_retail_ro_password",
+        "mongodb_seed_admin_password",
+        "openai_api_key",
+    ):
         monkeypatch.setenv(f"{name.upper()}_FILE", str(folder / name))
     return folder
 
@@ -37,8 +41,9 @@ def test_saving_again_replaces_a_read_only_file(secrets_folder):
     assert read_secret("openai_api_key").get_secret_value() == "second"
 
 
-@pytest.mark.parametrize("name, value", [("not_a_secret", "x"), ("openai_api_key", "  \n"),
-                                         ("openai_api_key", "two words")])
+@pytest.mark.parametrize(
+    "name, value", [("not_a_secret", "x"), ("openai_api_key", "  \n"), ("openai_api_key", "two words")]
+)
 def test_unknown_name_empty_or_spaced_value_is_refused(secrets_folder, name, value):
     with pytest.raises(ValueError):
         save_secret(secrets_folder, name, value)
@@ -62,10 +67,12 @@ def test_connection_string_splits_into_host_user_and_decoded_password():
 
 def test_migrate_keeps_only_passwords_from_env_and_old_secret_files(secrets_folder, tmp_path):
     env_file = tmp_path / ".env"
-    env_file.write_text("MONGODB_DB=retail_demo\n"
-                        "MONGODB_URI=mongodb+srv://copilot_app:app-pw@c0.x.mongodb.net/?w=majority\n"
-                        "MONGODB_URI_ADMIN=\n"
-                        "OPENAI_API_KEY='sk-test'\n")
+    env_file.write_text(
+        "MONGODB_DB=retail_demo\n"
+        "MONGODB_URI=mongodb+srv://copilot_app:app-pw@c0.x.mongodb.net/?w=majority\n"
+        "MONGODB_URI_ADMIN=\n"
+        "OPENAI_API_KEY='sk-test'\n"
+    )
     secrets_folder.mkdir()
     (secrets_folder / "mongodb_uri_retail_ro").write_text("mongodb+srv://reader:ro-pw@c0.x.mongodb.net/?w=majority\n")
 
@@ -75,16 +82,17 @@ def test_migrate_keeps_only_passwords_from_env_and_old_secret_files(secrets_fold
     assert read_secret("mongodb_copilot_app_password").get_secret_value() == "app-pw"
     assert read_secret("mongodb_retail_ro_password").get_secret_value() == "ro-pw"
     assert not (secrets_folder / "mongodb_uri_retail_ro").exists()
-    assert env_file.read_text() == ("MONGODB_DB=retail_demo\n"
-                                    "MONGODB_HOST=mongodb+srv://c0.x.mongodb.net/?w=majority\n"
-                                    "MONGODB_RETAIL_USER=reader\n")
+    assert env_file.read_text() == (
+        "MONGODB_DB=retail_demo\nMONGODB_HOST=mongodb+srv://c0.x.mongodb.net/?w=majority\nMONGODB_RETAIL_USER=reader\n"
+    )
 
 
 def test_driver_gets_user_and_password_as_separate_arguments(monkeypatch):
     received = {}
     monkeypatch.setattr(db, "MongoClient", lambda **arguments: received.update(arguments))
-    settings = Settings(_env_file=None, mongodb_host="mongodb+srv://c0.x.mongodb.net/",
-                        mongodb_copilot_app_password="p@ss:w/rd")
+    settings = Settings(
+        _env_file=None, mongodb_host="mongodb+srv://c0.x.mongodb.net/", mongodb_copilot_app_password="p@ss:w/rd"
+    )
 
     db.connect(settings, settings.app_user)
 

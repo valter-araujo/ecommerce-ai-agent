@@ -19,7 +19,8 @@ from copilot.routes import Route
 
 ANSWER_RULES = """You are the Retail Operations Copilot of MyOnlineRetail, helping support agents.
 Rules:
-- Answer only from the CONTEXT below and the conversation. If the context does not cover the question, say you could not find it.
+- Answer only from the CONTEXT below and the conversation. \
+If the context does not cover the question, say you could not find it.
 - Cite policy sources as [n] using the numbers of the context items.
 - Never invent order data, policies, dates or prices.
 - You cannot change, cancel or delete anything. Say so if asked.
@@ -60,8 +61,13 @@ class CopilotLLM:
     def __init__(self, settings: Settings):
         if settings.openai_api_key is None:
             raise RuntimeError("OPENAI_API_KEY is missing in .env")
-        self.chat = ChatOpenAI(model=settings.llm_model, temperature=0, timeout=30, max_retries=1,
-                               api_key=settings.openai_api_key.get_secret_value())
+        self.chat = ChatOpenAI(
+            model=settings.llm_model,
+            temperature=0,
+            timeout=30,
+            max_retries=1,
+            api_key=settings.openai_api_key.get_secret_value(),
+        )
 
     def answer(self, context_block: str, history: list[AnyMessage]) -> LLMAnswer:
         prompt = [SystemMessage(ANSWER_RULES + "\n\nCONTEXT:\n" + context_block), *history]

@@ -24,18 +24,20 @@ def chunk_file(path: Path, tenant_id: str) -> list[dict]:
     chunks = []
     for section, text in zip(parts[1::2], parts[2::2]):
         text = text.strip()
-        chunks.append({
-            "_id": f"{path.stem}#{slug(section)}",
-            "tenantId": tenant_id,
-            "source": meta["title"],
-            "section": section.strip(),
-            "region": meta["region"],
-            "topic": meta["topic"],
-            "docType": meta["docType"],
-            "locale": "en",
-            "text": text,
-            "contentHash": hashlib.sha256(text.encode()).hexdigest(),
-        })
+        chunks.append(
+            {
+                "_id": f"{path.stem}#{slug(section)}",
+                "tenantId": tenant_id,
+                "source": meta["title"],
+                "section": section.strip(),
+                "region": meta["region"],
+                "topic": meta["topic"],
+                "docType": meta["docType"],
+                "locale": "en",
+                "text": text,
+                "contentHash": hashlib.sha256(text.encode()).hexdigest(),
+            }
+        )
     return chunks
 
 

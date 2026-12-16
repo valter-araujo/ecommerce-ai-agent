@@ -39,16 +39,26 @@ class SearchResult:
 
 def search_knowledge(collection: Collection, query_vector: list[float], query: KnowledgeQuery) -> SearchResult:
     pipeline = [
-        {"$vectorSearch": {
-            "index": KNOWLEDGE_VECTOR_INDEX,
-            "path": "embedding",
-            "queryVector": query_vector,
-            "numCandidates": query.num_candidates,
-            "limit": query.limit,
-            "filter": {"tenantId": query.tenant_id, "region": {"$in": query.regions}},
-        }},
-        {"$project": {"_id": 1, "source": 1, "section": 1, "region": 1, "text": 1,
-                      "score": {"$meta": "vectorSearchScore"}}},
+        {
+            "$vectorSearch": {
+                "index": KNOWLEDGE_VECTOR_INDEX,
+                "path": "embedding",
+                "queryVector": query_vector,
+                "numCandidates": query.num_candidates,
+                "limit": query.limit,
+                "filter": {"tenantId": query.tenant_id, "region": {"$in": query.regions}},
+            }
+        },
+        {
+            "$project": {
+                "_id": 1,
+                "source": 1,
+                "section": 1,
+                "region": 1,
+                "text": 1,
+                "score": {"$meta": "vectorSearchScore"},
+            }
+        },
     ]
     hits = list(collection.aggregate(pipeline))
     return SearchResult(kept=[hit for hit in hits if hit["score"] >= query.min_score], hits=hits)

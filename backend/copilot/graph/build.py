@@ -16,8 +16,13 @@ from copilot.graph.nodes import CopilotNodes, Deps
 from copilot.graph.state import CopilotState
 from copilot.routes import Route
 
-NEXT_NODE_AFTER_ROUTE = {Route.RETRIEVE: "retrieve", Route.ORDERS: "orders_lookup", Route.DIRECT: "answer",
-                         Route.REFUSE: "refuse", Route.FORGET: "forget"}
+NEXT_NODE_AFTER_ROUTE = {
+    Route.RETRIEVE: "retrieve",
+    Route.ORDERS: "orders_lookup",
+    Route.DIRECT: "answer",
+    Route.REFUSE: "refuse",
+    Route.FORGET: "forget",
+}
 
 
 def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver):

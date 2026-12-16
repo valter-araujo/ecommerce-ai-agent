@@ -1,0 +1,10 @@
+# Formatting and lint rules for the whole backend: `make fmt` applies them, `make lint` checks them.
+line-length = 120
+target-version = "py312"
+
+[lint]
+# E/W: style errors, F: real bugs (unused names, undefined names), I: import order.
+select = ["E", "W", "F", "I"]
+
+[lint.isort]
+known-first-party = ["copilot", "scripts", "tests"]

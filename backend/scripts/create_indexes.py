@@ -7,9 +7,8 @@ Run: python -m scripts.create_indexes   (as seed_admin)
 
 import time
 
-from pymongo.operations import SearchIndexModel
-
 from langgraph.store.mongodb import MongoDBStore
+from pymongo.operations import SearchIndexModel
 
 from copilot import db
 from copilot.config import get_settings
@@ -32,7 +31,9 @@ def definition_includes(current, wanted) -> bool:
     Atlas adds defaults (for example indexOptions), so equality is too strict.
     """
     if isinstance(wanted, dict):
-        return isinstance(current, dict) and all(definition_includes(current.get(key), value) for key, value in wanted.items())
+        return isinstance(current, dict) and all(
+            definition_includes(current.get(key), value) for key, value in wanted.items()
+        )
     return current == wanted
 
 

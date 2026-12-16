@@ -45,8 +45,17 @@ class Deps:
 
 
 class CopilotNodes:
-    NAMES = ("resolve_scope", "load_memory", "route", "retrieve", "orders_lookup",
-             "answer", "refuse", "forget", "memory_policy")
+    NAMES = (
+        "resolve_scope",
+        "load_memory",
+        "route",
+        "retrieve",
+        "orders_lookup",
+        "answer",
+        "refuse",
+        "forget",
+        "memory_policy",
+    )
 
     def __init__(self, deps: Deps):
         self.deps = deps
@@ -63,7 +72,9 @@ class CopilotNodes:
         customer = self.deps.retail_db[db.CUSTOMERS].find_one(query, CUSTOMER_FIELDS)
         if customer is None:
             raise UnknownCustomer(customer_id)
-        read = event("resolve_scope", "read", db.CUSTOMERS, {"filter": {"_id": customer_id}, "region": customer["region"]})
+        read = event(
+            "resolve_scope", "read", db.CUSTOMERS, {"filter": {"_id": customer_id}, "region": customer["region"]}
+        )
         # Reset the per-turn fields; messages are kept by the checkpointer.
         return {"customer": customer, "context": [], "orders": [], "no_context": False, "reply": "", "trace": [read]}
 
@@ -93,8 +104,12 @@ class CopilotNodes:
     def retrieve(self, state):
         """Vector search filtered by tenant and region; hits below the score floor are dropped."""
         customer = state["customer"]
-        query = KnowledgeQuery(tenant_id=customer["tenantId"], region=customer["region"],
-                               limit=self.settings.retrieval_limit, min_score=self.settings.retrieval_min_score)
+        query = KnowledgeQuery(
+            tenant_id=customer["tenantId"],
+            region=customer["region"],
+            limit=self.settings.retrieval_limit,
+            min_score=self.settings.retrieval_min_score,
+        )
         vector = self.deps.embed_query(last_user_text(state))
         result = search_knowledge(self.deps.app_db[db.KNOWLEDGE], vector, query)
         detail = {
@@ -102,8 +117,9 @@ class CopilotNodes:
             "numCandidates": query.num_candidates,
             "limit": query.limit,
             "min_score": query.min_score,
-            "hits": [{"id": hit["_id"], "score": round(hit["score"], 3), "kept": hit in result.kept}
-                     for hit in result.hits],
+            "hits": [
+                {"id": hit["_id"], "score": round(hit["score"], 3), "kept": hit in result.kept} for hit in result.hits
+            ],
         }
         read = event("retrieve", "read", db.KNOWLEDGE, detail)
         return {"context": result.kept, "no_context": not result.kept, "trace": state["trace"] + [read]}
@@ -112,8 +128,12 @@ class CopilotNodes:
     def orders_lookup(self, state):
         """Read-only: the filter always carries the session's customer."""
         orders, query = lookup_orders(self.deps.retail_db, state["customer"], last_user_text(state))
-        detail = {"filter": query, "limit": MAX_ORDERS, "user": "retail_ro (read-only)",
-                  "found": [order["_id"] for order in orders]}
+        detail = {
+            "filter": query,
+            "limit": MAX_ORDERS,
+            "user": "retail_ro (read-only)",
+            "found": [order["_id"] for order in orders],
+        }
         return {"orders": orders, "trace": state["trace"] + [event("orders_lookup", "read", db.ORDERS, detail)]}
 
     @traced
@@ -136,9 +156,12 @@ class CopilotNodes:
     def forget(self, state, config: RunnableConfig):
         """Deletes every long-term fact of the customer; each deletion is audited."""
         removed = self.deps.memory.forget_all(state["customer"], thread_of(config))
-        update = reply_update(state, guardrails.forget_confirmation(removed),
-                              event("forget", "write", db.MEMORIES, {"deleted": removed}),
-                              event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": removed}))
+        update = reply_update(
+            state,
+            guardrails.forget_confirmation(removed),
+            event("forget", "write", db.MEMORIES, {"deleted": removed}),
+            event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": removed}),
+        )
         return {**update, "facts": {}}
 
     @traced
@@ -204,8 +227,10 @@ def context_block(state) -> str:
     for number, chunk in enumerate(state.get("context", []), start=1):
         lines.append(f"[{number}] {chunk['source']} - {chunk['section']}: {chunk['text']}")
     for order in state.get("orders", []):
-        lines.append(f"Order {order['_id']}: status={order['status']}, placed={order['placedAt']:%Y-%m-%d}, "
-                     f"items={[item['name'] for item in order['items']]}, shipment={order.get('shipment')}")
+        lines.append(
+            f"Order {order['_id']}: status={order['status']}, placed={order['placedAt']:%Y-%m-%d}, "
+            f"items={[item['name'] for item in order['items']]}, shipment={order.get('shipment')}"
+        )
     if state["route"] == Route.ORDERS and not state.get("orders"):
         lines.append("No order found for this customer with that reference.")
     return "\n".join(lines)

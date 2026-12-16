@@ -23,17 +23,27 @@ class Agent:
         app_client = db.connect(settings, settings.app_user)
         retail_client = db.connect(settings, settings.retail_user)
         app_db = app_client[settings.mongodb_db]
-        deps = Deps(settings=settings, llm=CopilotLLM(settings),
-                    embed_query=lambda text: embed_texts(settings, [text])[0],
-                    app_db=app_db, retail_db=retail_client[settings.mongodb_db],
-                    memory=LongTermMemory(app_db))
+        deps = Deps(
+            settings=settings,
+            llm=CopilotLLM(settings),
+            embed_query=lambda text: embed_texts(settings, [text])[0],
+            app_db=app_db,
+            retail_db=retail_client[settings.mongodb_db],
+            memory=LongTermMemory(app_db),
+        )
         return cls(deps, build_checkpointer(app_client, settings))
 
     def ask(self, customer_id: str, session_id: str, text: str) -> dict:
         config = {"configurable": {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id}}
         state = self.graph.invoke({"messages": [HumanMessage(text)]}, config)
-        return {"reply": state["reply"], "route": state["route"], "route_reason": state["route_reason"],
-                "facts": state.get("facts", {}), "trace": state["trace"], "thread_id": config["configurable"]["thread_id"]}
+        return {
+            "reply": state["reply"],
+            "route": state["route"],
+            "route_reason": state["route_reason"],
+            "facts": state.get("facts", {}),
+            "trace": state["trace"],
+            "thread_id": config["configurable"]["thread_id"],
+        }
 
     def mermaid(self) -> str:
         return self.graph.get_graph().draw_mermaid()

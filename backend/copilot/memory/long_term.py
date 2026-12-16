@@ -33,9 +33,16 @@ class AuditEntry:
     thread_id: str
 
     def document(self) -> dict:
-        return {"ts": datetime.now(timezone.utc), "op": self.op, "namespace": "/".join(self.namespace),
-                "key": self.key, "before": self.before, "after": self.after, "reason": self.reason,
-                "threadId": self.thread_id}
+        return {
+            "ts": datetime.now(timezone.utc),
+            "op": self.op,
+            "namespace": "/".join(self.namespace),
+            "key": self.key,
+            "before": self.before,
+            "after": self.after,
+            "reason": self.reason,
+            "threadId": self.thread_id,
+        }
 
 
 class LongTermMemory:
@@ -65,8 +72,9 @@ class LongTermMemory:
         items = self.store.search(facts_namespace, limit=FACTS_LIMIT)
         for item in items:
             self.store.delete(facts_namespace, item.key)
-            self.write_audit(AuditEntry("delete", facts_namespace, item.key, item.value["value"], None,
-                                        "user_request", thread_id))
+            self.write_audit(
+                AuditEntry("delete", facts_namespace, item.key, item.value["value"], None, "user_request", thread_id)
+            )
         return len(items)
 
     def reject(self, customer: dict, fact_type: str, value: str, reason: str, thread_id: str) -> None:

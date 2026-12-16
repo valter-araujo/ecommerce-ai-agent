@@ -52,8 +52,14 @@ def stack():
     create_search(database[db.KNOWLEDGE], search_indexes(1536))
     assert wait_queryable(database[db.KNOWLEDGE], ["knowledge_vector", "knowledge_text"])
     time.sleep(2)  # let mongot catch up with the inserted vectors
-    deps = Deps(settings=settings, llm=FakeLLM(), embed_query=hashing_embed, app_db=database,
-                retail_db=database, memory=LongTermMemory(database))
+    deps = Deps(
+        settings=settings,
+        llm=FakeLLM(),
+        embed_query=hashing_embed,
+        app_db=database,
+        retail_db=database,
+        memory=LongTermMemory(database),
+    )
     agent = Agent(deps, build_checkpointer(client, settings))
     yield agent, database
     client.close()
@@ -79,8 +85,14 @@ def test_retrieval_filters_by_region_and_applies_floor(stack):
 def test_score_floor_gives_not_found_without_llm(stack):
     agent, database = stack
     strict_settings = Settings(mongodb_db=DB, retrieval_min_score=0.999, _env_file=None)
-    deps = Deps(settings=strict_settings, llm=FakeLLM(), embed_query=hashing_embed, app_db=database,
-                retail_db=database, memory=LongTermMemory(database))
+    deps = Deps(
+        settings=strict_settings,
+        llm=FakeLLM(),
+        embed_query=hashing_embed,
+        app_db=database,
+        retail_db=database,
+        memory=LongTermMemory(database),
+    )
     strict = Agent(deps, agent.graph.checkpointer)
     turn = strict.ask("CUS-0001", "it-floor", "What is the shipping cost to Antarctica by drone?")
     assert turn["route"] == Route.RETRIEVE and "could not find" in turn["reply"]
