@@ -40,7 +40,22 @@ class Extra:
     mac_flow: dict = field(default_factory=dict)
 
 
-def mac_flow(prs, now: datetime) -> dict:
+def _git_ok(*args) -> int | None:
+    try:
+        return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, timeout=5).returncode
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def vps_commit(vps) -> str:
+    """The short commit the VPS runs: the com.myonlineretail.commit label of this project's containers there."""
+    if not (vps.connected and vps.containers):
+        return ""
+    labels = {c.commit for c in vps.containers if c.commit and c.commit != "dev" and c.state == "running"}
+    return sorted(labels)[0] if len(labels) == 1 else ""
+
+
+def mac_flow(prs, now: datetime, deployed: str = "") -> dict:
     """For each PR merged in the last 48 h: is its merge commit in this folder's HEAD, and since when.
     Reads only the local git; never fetches. Unknown (None) when git or the commit cannot be read."""
     path = os.path.join(CACHE_DIR, "flow.json")
@@ -63,7 +78,10 @@ def mac_flow(prs, now: datetime) -> dict:
         if here:
             seen.setdefault(str(pr.number), now.isoformat())
         at = seen.get(str(pr.number))
-        out[pr.number] = (here, datetime.fromisoformat(at) if here and at else None)
+        on_vps = None  # unknown unless the VPS commit is known and present in this folder
+        if deployed and _git_ok("cat-file", "-e", f"{deployed}^{{commit}}") == 0:
+            on_vps = _git_ok("merge-base", "--is-ancestor", pr.merge_sha, deployed) == 0
+        out[pr.number] = (here, datetime.fromisoformat(at) if here and at else None, on_vps, deployed)
     _write_atomic(path, json.dumps(seen))
     return out
 
@@ -142,7 +160,7 @@ def once(offline: bool) -> str:
                   json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
                               "mac": machines.to_json(mac)}))
     m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT),
-                          machines.compose_projects(REPO_ROOT))
+                          machines.compose_projects(REPO_ROOT), machines.container_names(REPO_ROOT))
 
     notes, refused = parse_notes(_read("notes.txt"))
     judged = judge(notes, reading.prs, now)
@@ -160,7 +178,7 @@ def once(offline: bool) -> str:
     agents = f_agents.result() if f_agents else sources.Optional(False, why="offline")
     ext = Extra(m, usage, agents, rows,
                 about.events(reading.prs, judged, now))
-    ext.mac_flow = mac_flow(reading.prs, now)
+    ext.mac_flow = mac_flow(reading.prs, now, vps_commit(vps))
     ext.findings, ext.checks = about.findings(st, plan, reading.prs, m)
     times = {"pull_requests": t_prs, "this_computer": t_mac, "vps": t_vps, "github_actions": t_gha}
     slow = max(times, key=times.get)

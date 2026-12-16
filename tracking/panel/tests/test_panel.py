@@ -32,7 +32,8 @@ class PlanTests(unittest.TestCase):
         with open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") as fh:
             plan = parse_plan(fh.read())
         # the plan grows with Valter's decisions: every task row is read, once
-        rows = sum(1 for line in open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") if line.startswith("| ") and "| **" in line)
+        with open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") as fh:
+            rows = sum(1 for line in fh if line.startswith("| ") and "| **" in line)
         self.assertEqual(len(plan.tasks), rows)
         self.assertEqual(len({t.id for t in plan.tasks}), rows)
         self.assertTrue(plan.approved)
@@ -275,6 +276,29 @@ class GithubActionsTests(unittest.TestCase):
             {"product": "Actions", "unitType": "minutes", "quantity": 12, "netAmount": 0.1},
             {"product": "Packages", "unitType": "GigabyteHours", "quantity": 5, "netAmount": 0}]}))
         self.assertEqual((g.paid_used, round(g.paid_cost, 2)), (42, 0.1))
+
+
+class DeployTests(unittest.TestCase):
+    def test_fixed_container_names_and_vps_commit(self):
+        from tracking.panel import machines as mm
+        from tracking.panel.__main__ import vps_commit
+        fixed = {"api": "retail-copilot-api", "proxy": "retail-copilot-caddy"}
+        self.assertEqual(mm.service_of("retail-copilot-caddy", ["api", "proxy"], {"retail-copilot"}, fixed), "proxy")
+        self.assertIsNone(mm.service_of("ravis-api", ["api", "proxy"], {"retail-copilot"}, fixed))
+        out = "\n".join(["4", "---", "0.1 0 0 1/1 1", "---", "cpu 1 0 1 8 0 0 0 0 0 0", "cpu 2 0 2 9 0 0 0 0 0 0", "---",
+                         "100 50", "---", "10%", "---", "0", "---",
+                         "retail-copilot-api\trunning\tUp 5 minutes (healthy)\t411fdb5\nother\trunning\tUp\t", "---", ""])
+        vps = mm.parse_vps(out)
+        self.assertEqual([c.commit for c in vps.containers], ["411fdb5", ""])
+        self.assertEqual(vps_commit(vps), "411fdb5")
+
+    def test_vps_step_follows_the_deployed_commit(self):
+        from tracking.panel.view import flow
+        merged = pr(5, "T-01: x", state="MERGED", merged_at=NOW, merge_sha="a")
+        self.assertEqual(flow(merged, True, None, True, "411fdb5")[5].state, "done")
+        self.assertEqual(flow(merged, True, None, False, "411fdb5")[5].state, "now")
+        self.assertEqual(flow(merged, True, None, None, "")[5].state, "off")
+        self.assertEqual(flow(pr(6, "open"), None, None, None, "411fdb5")[5].state, "wait")
 
 
 if __name__ == "__main__":
