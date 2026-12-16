@@ -31,7 +31,7 @@ class FakeLLM:
 
     NO_TOKENS = {"input_tokens": 0, "output_tokens": 0}
 
-    def answer(self, context_block: str, history, role: str = "customer") -> LLMAnswer:
+    def answer(self, context_block: str, history, style=None) -> LLMAnswer:
         return LLMAnswer(text=self.reply_text(context_block, history), tokens=self.NO_TOKENS)
 
     def reply_text(self, context_block: str, history) -> str:

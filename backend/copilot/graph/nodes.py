@@ -17,9 +17,10 @@ from pymongo.database import Database
 
 from copilot import db
 from copilot.config import Settings
-from copilot.llm import CopilotLLM
+from copilot.llm import AnswerStyle, CopilotLLM
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, namespace
+from copilot.replies import fixed_reply
 from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
@@ -157,16 +158,18 @@ class CopilotNodes:
         """No source above the floor means a fixed "not found", without calling the LLM."""
         if state["route"] == Route.RETRIEVE and state["no_context"]:
             decided = event("answer", "decide", None, {"reason": "below_score_floor"})
-            return reply_update(state, guardrails.NOT_FOUND, decided)
+            return reply_update(state, fixed_reply(state.get("locale"), "not_found"), decided)
         started = time.perf_counter()
-        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], state["role"])
+        style = AnswerStyle(role=state["role"], locale=state.get("locale"))
+        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], style)
         detail = {"model": self.settings.llm_model, "tokens": result.tokens, "llm_ms": elapsed_ms(started)}
         return reply_update(state, result.text, event("answer", "llm", None, detail))
 
     @traced
     def refuse(self, state):
         reason = state["route_reason"]
-        return reply_update(state, guardrails.REFUSALS[reason], event("refuse", "decide", None, {"reason": reason}))
+        refusal = fixed_reply(state.get("locale"), reason)
+        return reply_update(state, refusal, event("refuse", "decide", None, {"reason": reason}))
 
     @traced
     def forget(self, state, config: RunnableConfig):
@@ -174,7 +177,7 @@ class CopilotNodes:
         removed = self.deps.memory.forget_all(state["customer"], thread_of(config))
         update = reply_update(
             state,
-            guardrails.forget_confirmation(removed),
+            fixed_reply(state.get("locale"), "forgotten", removed=removed),
             event("forget", "write", db.MEMORIES, {"deleted": removed}),
             event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": removed}),
         )
