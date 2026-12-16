@@ -16,9 +16,19 @@ from copilot.knowledge import embedding_input, load_chunks
 RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
 
 
+def key_filter(doc: dict) -> dict:
+    """_id plus region when the document has one.
+
+    On a sharded cluster an upsert must name the full shard key; region is the
+    candidate shard key prefix for the global collections, so seeding works on
+    a replica set and on a sharded cluster alike.
+    """
+    return {"_id": doc["_id"], "region": doc["region"]} if "region" in doc else {"_id": doc["_id"]}
+
+
 def upsert_all(collection, docs: list[dict]) -> tuple[int, int, int]:
     """Returns (inserted, changed, unchanged)."""
-    result = collection.bulk_write([ReplaceOne({"_id": d["_id"]}, d, upsert=True) for d in docs], ordered=False)
+    result = collection.bulk_write([ReplaceOne(key_filter(d), d, upsert=True) for d in docs], ordered=False)
     inserted = result.upserted_count
     return inserted, result.modified_count, len(docs) - inserted - result.modified_count
 
