@@ -1,10 +1,20 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install data seed indexes check test api smoke
+.PHONY: install secret secrets-migrate secrets-status data seed indexes check test api smoke
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
+
+secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
+	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_uri|mongodb_uri_retail_ro|mongodb_uri_admin|openai_api_key>"; exit 1; }
+	cd backend && pbpaste | $(PY) -m scripts.manage_secrets set $(NAME) && pbcopy < /dev/null
+
+secrets-migrate:    ## move secret values from .env into secrets/ and remove them from .env
+	cd backend && $(PY) -m scripts.manage_secrets migrate
+
+secrets-status:     ## list which secrets exist and whether only you can read them
+	cd backend && $(PY) -m scripts.manage_secrets status
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data

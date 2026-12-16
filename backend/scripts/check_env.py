@@ -1,6 +1,6 @@
 """Pre-flight check for rehearsals and demo day. Read-only: it writes nothing.
 
-Checks .env, the three Atlas users and their rights, seeded data, indexes,
+Checks the secrets, the three Atlas users and their rights, seeded data, indexes,
 one vector query, $rankFusion/$scoreFusion support and the LLM provider.
 Never prints secrets. Exit code 1 if any check FAILs.
 Run: python -m scripts.check_env
@@ -13,7 +13,8 @@ from bson import json_util
 from openai import OpenAI
 
 from copilot import access, db
-from copilot.config import DATA_DIR, get_settings
+from copilot.config import DATA_DIR, REPO_ROOT, SECRET_NAMES, get_settings, secrets_dir
+from scripts.manage_secrets import parse_env_line, secret_status
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
 
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
@@ -38,11 +39,22 @@ def run(check: str, fn) -> None:
         report("FAIL", check, redact(f"{type(exc).__name__}: {exc}"))
 
 
-def check_env_vars(settings) -> None:
-    names = {"MONGODB_URI": settings.mongodb_uri, "MONGODB_URI_RETAIL_RO": settings.mongodb_uri_retail_ro,
-             "MONGODB_URI_ADMIN": settings.mongodb_uri_admin, "OPENAI_API_KEY": settings.openai_api_key}
-    missing = [name for name, value in names.items() if value is None]
-    report("FAIL" if missing else "PASS", ".env variables", "missing: " + ", ".join(missing) if missing else "all set")
+def check_secrets(settings) -> None:
+    missing = [name for name in SECRET_NAMES if getattr(settings, name) is None]
+    report("FAIL" if missing else "PASS", "secrets set", "missing: " + ", ".join(missing) if missing else "all set")
+    loose = {name: state for name, state in secret_status(secrets_dir()).items() if state.startswith("too open")}
+    report("FAIL" if loose else "PASS", "secret file permissions",
+           "; ".join(f"{n} {s}" for n, s in loose.items()) if loose else "owner only")
+    in_env = secrets_left_in_env(REPO_ROOT / ".env")
+    report("WARN" if in_env else "PASS", "no secrets in .env",
+           "move them: make secrets-migrate (" + ", ".join(in_env) + ")" if in_env else "none")
+
+
+def secrets_left_in_env(env_file) -> list[str]:
+    if not env_file.is_file():
+        return []
+    lines = env_file.read_text(encoding="utf-8").splitlines()
+    return [name for name, value in map(parse_env_line, lines) if name in SECRET_NAMES and value]
 
 
 def rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
@@ -155,7 +167,7 @@ def check_dimensions(settings, client) -> None:
 
 def main() -> int:
     settings = get_settings()
-    check_env_vars(settings)
+    check_secrets(settings)
     run("Atlas connection (admin)", lambda: check_user(settings, settings.mongodb_uri_admin, "admin", None))
     run("Atlas connection (app)", lambda: check_user(settings, settings.mongodb_uri, "app", access.COPILOT_APP))
     run("Atlas connection (retail_ro)", lambda: check_user(
