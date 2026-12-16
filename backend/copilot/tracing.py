@@ -17,21 +17,22 @@ def event(node: str, op: str, collection: str | None, detail: dict) -> dict:
     return {"node": node, "op": op, "collection": collection, "detail": detail}
 
 
-def traced(node_name: str):
-    """Decorator: time the node and log its trace events as JSON."""
+def traced(node):
+    """Decorator for a node method: time it, stamp its new trace events, log them as JSON."""
 
-    def wrap(fn):
-        @wraps(fn)
-        def run(state, *args, **kwargs):
-            started = time.perf_counter()
-            update = fn(state, *args, **kwargs)
-            elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
-            new_events = [item for item in update.get("trace", []) if "ms" not in item]
-            for item in new_events:
-                item["ms"] = elapsed_ms
-            log.info(json.dumps({"node": node_name, "ms": elapsed_ms, "events": new_events}, default=str))
-            return update
+    @wraps(node)
+    def run(self, state, *args, **kwargs):
+        started = time.perf_counter()
+        update = node(self, state, *args, **kwargs)
+        elapsed = elapsed_ms(started)
+        new_events = [item for item in update.get("trace", []) if "ms" not in item]
+        for item in new_events:
+            item["ms"] = elapsed
+        log.info(json.dumps({"node": node.__name__, "ms": elapsed, "events": new_events}, default=str))
+        return update
 
-        return run
+    return run
 
-    return wrap
+
+def elapsed_ms(started: float) -> float:
+    return round((time.perf_counter() - started) * 1000, 1)

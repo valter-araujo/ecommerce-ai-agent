@@ -8,7 +8,8 @@ import hashlib
 import math
 import re
 
-from copilot.llm import FactCandidate
+from copilot.llm import FactCandidate, LLMAnswer
+from copilot.routes import Route
 
 WORD = re.compile(r"[a-z]+")
 STOP = {"the", "a", "an", "i", "my", "in", "of", "to", "and", "is", "be", "can", "it", "for", "or", "on", "by", "are"}
@@ -28,10 +29,12 @@ def hashing_embed(text: str, dims: int = 1536) -> list[float]:
 class FakeLLM:
     """Deterministic stand-in for CopilotLLM."""
 
-    def __init__(self):
-        self.usage = {"input_tokens": 0, "output_tokens": 0}
+    NO_TOKENS = {"input_tokens": 0, "output_tokens": 0}
 
-    def answer(self, context_block: str, history) -> str:
+    def answer(self, context_block: str, history) -> LLMAnswer:
+        return LLMAnswer(text=self.reply_text(context_block, history), tokens=self.NO_TOKENS)
+
+    def reply_text(self, context_block: str, history) -> str:
         text = history[-1].content.lower()
         if "before" in text:  # recall the conversation
             return "Earlier you said: " + " | ".join(m.content for m in history[:-1] if m.type == "human")
@@ -50,4 +53,4 @@ class FakeLLM:
         return found
 
     def classify_route(self, user_text: str) -> str:
-        return "direct"
+        return Route.DIRECT
