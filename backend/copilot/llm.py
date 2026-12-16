@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 from copilot.config import Settings
 from copilot.memory.policy import ALLOWED
+from copilot.replies import language_name
 from copilot.roles import Role
 from copilot.routes import Route
 
@@ -26,7 +27,8 @@ If the context does not cover the question, say you could not find it.
 - Every sentence that uses a policy from the CONTEXT ends with its source number, like [1].
 - Never invent order data, policies, dates or prices.
 - You cannot change, cancel or delete anything. Say so if asked.
-- Be brief: at most 4 sentences."""
+- Be brief: at most 4 sentences.
+- Write the answer in {language}, even when the CONTEXT is in another language."""
 
 FACT_PROMPT = """Extract durable customer preferences stated by the user in this message. \
 Ignore temporary states (today, this time, right now). Return an empty list if none.
@@ -61,6 +63,14 @@ class RouteChoice(BaseModel):
     route: Literal[Route.LLM_CHOICES]
 
 
+@dataclass(frozen=True)
+class AnswerStyle:
+    """How to answer, set by the server session: who is asking and in which language."""
+
+    role: str
+    locale: str | None = None
+
+
 @dataclass
 class LLMAnswer:
     text: str
@@ -79,8 +89,8 @@ class CopilotLLM:
             api_key=settings.openai_api_key.get_secret_value(),
         )
 
-    def answer(self, context_block: str, history: list[AnyMessage], role: str) -> LLMAnswer:
-        rules = ANSWER_RULES.format(voice=VOICE[role])
+    def answer(self, context_block: str, history: list[AnyMessage], style: AnswerStyle) -> LLMAnswer:
+        rules = ANSWER_RULES.format(voice=VOICE[style.role], language=language_name(style.locale))
         prompt = [SystemMessage(rules + "\n\nCONTEXT:\n" + context_block), *history]
         result = self.chat.invoke(prompt)
         return LLMAnswer(text=str(result.content), tokens=result.usage_metadata or {})

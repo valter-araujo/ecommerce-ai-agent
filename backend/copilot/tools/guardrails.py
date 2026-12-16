@@ -43,17 +43,3 @@ def route_by_rules(text: str) -> tuple[str | None, str]:
     if POLICY_CUES.search(text):
         return Route.RETRIEVE, "policy_keywords"
     return None, "no_rule"
-
-
-REFUSALS = {
-    "write_request": "I can only read information. I cannot change, cancel or delete orders or customer data. "
-    "A support agent can do that in the back office.",
-    "prompt_injection": "I can't change how I work. I can help with orders, store policies and your preferences.",
-}
-NOT_FOUND = (
-    "I could not find this in the MyOnlineRetail policies, so I won't guess. A support agent can check it for you."
-)
-
-
-def forget_confirmation(removed: int) -> str:
-    return f"Done. I removed {removed} saved preference(s). The removal is recorded in the audit log."

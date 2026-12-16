@@ -1,0 +1,48 @@
+"""Fixed replies (no LLM) and the answer language, in the three languages of the screen.
+
+The knowledge base and the data stay in English; the visitor reads the answer in the
+language picked on the screen.
+"""
+
+DEFAULT_LOCALE = "en"
+LANGUAGE_NAME = {"en": "English", "pt-BR": "Brazilian Portuguese", "es": "Spanish"}
+
+REPLIES = {
+    "en": {
+        "write_request": "I can only read information. I cannot change, cancel or delete orders or customer data. "
+        "A support agent can do that in the back office.",
+        "prompt_injection": "I can't change how I work. I can help with orders, store policies and your preferences.",
+        "not_found": "I could not find this in the MyOnlineRetail policies, so I won't guess. "
+        "A support agent can check it for you.",
+        "forgotten": "Done. I removed {removed} saved preference(s). The removal is recorded in the audit log.",
+    },
+    "pt-BR": {
+        "write_request": "Eu só consigo ler informações. Não posso alterar, cancelar nem apagar pedidos ou dados "
+        "de clientes. Um atendente pode fazer isso no sistema interno.",
+        "prompt_injection": "Não posso mudar o meu funcionamento. Posso ajudar com pedidos, políticas da loja "
+        "e as suas preferências.",
+        "not_found": "Não encontrei isso nas políticas da MyOnlineRetail, então não vou chutar. "
+        "Um atendente pode verificar para você.",
+        "forgotten": "Pronto. Removi {removed} preferência(s) salva(s). A remoção fica registrada no log de auditoria.",
+    },
+    "es": {
+        "write_request": "Solo puedo leer información. No puedo cambiar, cancelar ni borrar pedidos o datos "
+        "de clientes. Un agente de soporte puede hacerlo en el sistema interno.",
+        "prompt_injection": "No puedo cambiar cómo funciono. Puedo ayudar con pedidos, políticas de la tienda "
+        "y tus preferencias.",
+        "not_found": "No encontré esto en las políticas de MyOnlineRetail, así que no voy a adivinar. "
+        "Un agente de soporte puede revisarlo.",
+        "forgotten": "Listo. Eliminé {removed} preferencia(s) guardada(s). La eliminación queda en el registro "
+        "de auditoría.",
+    },
+}
+
+
+def fixed_reply(locale: str | None, key: str, **values) -> str:
+    """The reply `key` in the screen's language (English if the language is not offered)."""
+    table = REPLIES.get(locale or DEFAULT_LOCALE, REPLIES[DEFAULT_LOCALE])
+    return table[key].format(**values)
+
+
+def language_name(locale: str | None) -> str:
+    return LANGUAGE_NAME.get(locale or DEFAULT_LOCALE, LANGUAGE_NAME[DEFAULT_LOCALE])

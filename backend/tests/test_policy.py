@@ -67,3 +67,16 @@ def test_rules_choose_the_route(text, route):
 
 def test_no_rule_leaves_the_tie_to_the_llm():
     assert route_by_rules("hello")[0] is None
+
+
+@pytest.mark.parametrize("locale", ["en", "pt-BR", "es"])
+def test_every_fixed_reply_exists_in_every_screen_language(locale):
+    from copilot.replies import REPLIES
+
+    assert REPLIES[locale].keys() == REPLIES["en"].keys()
+
+
+def test_a_language_the_screen_does_not_offer_falls_back_to_english():
+    from copilot.replies import fixed_reply
+
+    assert fixed_reply("fr", "forgotten", removed=2).startswith("Done. I removed 2")
