@@ -8,6 +8,7 @@ from copilot.config import Settings
 from copilot.embeddings import embed_texts
 from copilot.graph.build import build_graph
 from copilot.graph.nodes import Deps
+from copilot.knowledge import DEFAULT_LOCALE
 from copilot.llm import CopilotLLM
 from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
@@ -33,9 +34,9 @@ class Agent:
         )
         return cls(deps, build_checkpointer(app_client, settings))
 
-    def ask(self, customer_id: str, session_id: str, text: str) -> dict:
+    def ask(self, customer_id: str, session_id: str, text: str, locale: str = DEFAULT_LOCALE) -> dict:
         config = {"configurable": {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id}}
-        state = self.graph.invoke({"messages": [HumanMessage(text)]}, config)
+        state = self.graph.invoke({"messages": [HumanMessage(text)], "locale": locale}, config)
         return {
             "reply": state["reply"],
             "route": state["route"],

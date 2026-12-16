@@ -212,9 +212,9 @@ def draw(t) -> str:
             s.text(ax + 12, y + 40 + i * 16, ln, "lg", t["text"] if i == 0 else t["sub"], "start")
 
     group(244, 128, "Knowledge · Atlas Vector Search", "copilot_app · read",
-          ["knowledge_documents: 28 policy chunks + embedding",
+          ["knowledge_documents: 140 chunks (70 en + 70 pt-BR) + embedding",
            "index knowledge_vector: 1536 dims, cosine",
-           "pre-filter: tenantId + region ∈ [customer region, GLOBAL]",
+           "pre-filter: tenantId + region ∈ [customer region, GLOBAL] + locale",
            "numCandidates 40 · limit 4 · floor 0.72 (not calibrated yet)",
            "index knowledge_text ($search): only the $rankFusion scene"], t["read"])
     group(384, 112, "Retail domain · synthetic", "retail_ro · find only",

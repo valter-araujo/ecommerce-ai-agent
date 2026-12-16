@@ -23,7 +23,7 @@ from copilot.memory.long_term import LongTermMemory, namespace
 from copilot.routes import Route
 from copilot.tools import guardrails
 from copilot.tools.orders_lookup import MAX_ORDERS, lookup_orders
-from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
+from copilot.tools.semantic_search import KnowledgeQuery, knowledge_locale, search_knowledge
 from copilot.tracing import elapsed_ms, event, traced
 
 HISTORY_WINDOW = 10  # latest messages the LLM sees: enough context, bounded cost
@@ -102,18 +102,19 @@ class CopilotNodes:
 
     @traced
     def retrieve(self, state):
-        """Vector search filtered by tenant and region; hits below the score floor are dropped."""
+        """Vector search filtered by tenant, region and language; hits below the score floor are dropped."""
         customer = state["customer"]
         query = KnowledgeQuery(
             tenant_id=customer["tenantId"],
             region=customer["region"],
             limit=self.settings.retrieval_limit,
             min_score=self.settings.retrieval_min_score,
+            locale=knowledge_locale(state.get("locale")),
         )
         vector = self.deps.embed_query(last_user_text(state))
         result = search_knowledge(self.deps.app_db[db.KNOWLEDGE], vector, query)
         detail = {
-            "filter": {"tenantId": query.tenant_id, "region": query.regions},
+            "filter": {"tenantId": query.tenant_id, "region": query.regions, "locale": query.locale},
             "numCandidates": query.num_candidates,
             "limit": query.limit,
             "min_score": query.min_score,

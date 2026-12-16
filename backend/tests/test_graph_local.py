@@ -78,8 +78,19 @@ def test_retrieval_filters_by_region_and_applies_floor(stack):
     retrieval = next(item for item in turn["trace"] if item["collection"] == db.KNOWLEDGE)
     assert turn["route"] == Route.RETRIEVE
     assert retrieval["detail"]["filter"]["region"] == ["EU", "GLOBAL"]
+    assert retrieval["detail"]["filter"]["locale"] == "en"
     assert all(not h["id"].startswith(("shipping-us",)) for h in retrieval["detail"]["hits"])
     assert all(h["kept"] == (h["score"] >= 0.6) for h in retrieval["detail"]["hits"])
+
+
+def test_portuguese_screen_retrieves_only_portuguese_chunks(stack):
+    agent, _ = stack
+    # English wording on purpose: the routing rules are English, and this test is about the filter.
+    question = "Can I return a coat I bought 40 days ago in Madrid?"
+    turn = agent.ask("CUS-0001", "it-retrieval-pt", question, locale="pt-BR")
+    retrieval = next(item for item in turn["trace"] if item["collection"] == db.KNOWLEDGE)
+    assert retrieval["detail"]["filter"]["locale"] == "pt-BR"
+    assert retrieval["detail"]["hits"] and all(h["id"].startswith("pt-BR/") for h in retrieval["detail"]["hits"])
 
 
 def test_score_floor_gives_not_found_without_llm(stack):

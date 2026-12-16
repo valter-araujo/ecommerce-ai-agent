@@ -34,6 +34,7 @@ class SessionRequest(BaseModel):
 class ChatRequest(BaseModel):
     session_id: str
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
+    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")  # language chosen on the screen
 
 
 @asynccontextmanager
@@ -111,7 +112,7 @@ def chat(body: ChatRequest) -> dict:
         raise HTTPException(401, "unknown session")
     if app.state.agent is None:
         raise HTTPException(503, "agent not available; run make check")
-    return app.state.agent.ask(customer_id, body.session_id, body.message)
+    return app.state.agent.ask(customer_id, body.session_id, body.message, body.locale)
 
 
 @app.get("/api/graph")
