@@ -71,6 +71,7 @@ class Machines:
     vps: Machine
     github: GithubActions
     expected_services: list[str] = field(default_factory=list)
+    projects: set[str] = field(default_factory=set)
 
 
 def local_settings(tracking_dir: str) -> dict:
@@ -226,8 +227,28 @@ def expected_services(repo_root: str) -> list[str]:
             text = fh.read()
     except OSError:
         return []
-    block = text.split("services:", 1)[-1]
-    return re.findall(r"^  ([A-Za-z0-9_.-]+):\s*$", block, re.MULTILINE)
+    # only the keys under the top-level `services:`; `secrets:`, `volumes:` and the rest are not containers
+    m = re.search(r"^services:\s*\n(.*?)(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
+    return re.findall(r"^  ([A-Za-z0-9_.-]+):\s*$", m.group(1), re.MULTILINE) if m else []
+
+
+def compose_projects(repo_root: str) -> set[str]:
+    """Names Docker Compose gives this project's containers: the top-level `name:`, else the folder name."""
+    names = {os.path.basename(os.path.abspath(repo_root)).lower(), "ecommerce-ai-agent"}
+    try:
+        with open(os.path.join(repo_root, "docker-compose.yml"), encoding="utf-8") as fh:
+            m = re.search(r"^name:\s*['\"]?([A-Za-z0-9_.-]+)", fh.read(), re.MULTILINE)
+            if m:
+                names.add(m.group(1).lower())
+    except OSError:
+        pass
+    return names
+
+
+def is_ours(container: str, services: list[str], projects: set[str]) -> bool:
+    """`<project>-<service>-<n>` (or with `_`) for one of this project's names and services."""
+    m = re.fullmatch(r"(.+)[-_]([A-Za-z0-9_.-]+?)[-_]\d+", container.lower())
+    return bool(m) and m.group(1) in projects and m.group(2) in services
 
 
 def keep_last_good(new: Machine, cache: dict | None) -> Machine:

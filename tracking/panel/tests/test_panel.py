@@ -225,6 +225,23 @@ class FlowAndTodayTests(unittest.TestCase):
         self.assertEqual(rows[3].tasks, "outside the plan")
 
 
+class DockerTests(unittest.TestCase):
+    def test_only_services_are_expected_and_only_our_containers_count(self):
+        from tracking.panel import machines as mm
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, "ecommerce-ai-agent")
+            os.mkdir(root)
+            with open(os.path.join(root, "docker-compose.yml"), "w", encoding="utf-8") as fh:
+                fh.write("services:\n  api:\n    build: .\n    secrets:\n      - a\n  web:\n    image: x\n"
+                         "\nsecrets:\n  openai_api_key:\n    file: ./secrets/k\n")
+            services, projects = mm.expected_services(root), mm.compose_projects(root)
+        self.assertEqual(services, ["api", "web"])
+        self.assertTrue(mm.is_ours("ecommerce-ai-agent-api-1", services, projects))
+        self.assertTrue(mm.is_ours("ecommerce-ai-agent_web_1", services, projects))
+        self.assertFalse(mm.is_ours("ravis-api-1", services, projects))
+        self.assertFalse(mm.is_ours("openai_api_key", services, projects))
+
+
 if __name__ == "__main__":
     unittest.main()
 
