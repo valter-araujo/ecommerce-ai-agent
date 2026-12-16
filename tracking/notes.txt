@@ -13,3 +13,4 @@ DECIDED SHARD: sharding option A, app on the M10; M30 with 2 shards only on Dec 
 DECIDED PLAN: sprint plan approved by Valter @2026-12-16T16:31Z
 DECIDED UI-03: one agent, two modes (attendant on the projector, customer on the phone via QR), in Sprint 2 @2026-12-16T20:41Z
 DECIDED DIF-07: WhatsApp channel through the Twilio Sandbox in Sprint 3, after HTTPS on the VPS @2026-12-16T21:03Z
+DECIDED DIF-08: voice input with cloud Whisper through OpenAI, in Sprint 3, after HTTPS and the microphone button preview @2026-12-16T21:19Z
