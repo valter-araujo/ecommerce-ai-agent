@@ -11,6 +11,7 @@ import sys
 from collections import Counter
 
 from openai import OpenAI
+from pymongo.errors import OperationFailure
 
 from copilot import access, db
 from copilot.config import SECRET_NAMES, DbUser, get_settings
@@ -19,6 +20,7 @@ from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from scripts.manage_secrets import legacy_secrets_left, secret_status
 from scripts.seed import load_seed_documents
 
+AUTHENTICATION_FAILED = 18  # MongoDB error code for a wrong user name or password
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
 results: list[tuple[str, str, str]] = []
 
@@ -87,7 +89,8 @@ def check_user(settings, user: DbUser, access: dict | None) -> None:
     """Connect as one database user; for the API users, compare their rights with copilot/access.py."""
     role = user.label
     client = db.connect(settings, user)
-    check_connection(client, role)
+    if not check_connection(client, user):
+        return
     if access is None:
         return
     if not client.admin.command("connectionStatus")["authInfo"]["authenticatedUsers"]:
@@ -98,9 +101,22 @@ def check_user(settings, user: DbUser, access: dict | None) -> None:
     check_least_privilege(role, held, access["must_not_write"])
 
 
-def check_connection(client, role: str) -> None:
-    version = client.admin.command("buildInfo")["version"]
-    report("PASS", f"Atlas connection ({role})", f"MongoDB {version}")
+def check_connection(client, user: DbUser) -> bool:
+    check = f"Atlas connection ({user.label})"
+    try:
+        version = client.admin.command("buildInfo")["version"]
+    except OperationFailure as error:
+        if error.code != AUTHENTICATION_FAILED:
+            raise
+        report(
+            "FAIL",
+            check,
+            f"Atlas refused user {user.username}: user name or password does not match. "
+            f"Copy the password again and run: make secret NAME={user.secret_name}",
+        )
+        return False
+    report("PASS", check, f"MongoDB {version}")
+    return True
 
 
 def check_required_rights(role: str, held: dict[str, set[str]], needs: dict[str, set[str]]) -> None:
