@@ -69,8 +69,9 @@ def main() -> None:
     client = db.connect(settings.mongodb_uri_admin, "indexes")
     database = client[settings.mongodb_db]
     create_regular(database, REGULAR_INDEXES)
-    # The packages create their own key indexes on first use; doing it here, with the
-    # admin user, means the API user never needs index rights.
+    # The packages create their own key indexes on first use. Creating them here, with the
+    # admin user, means the API user only re-asks for indexes that already exist
+    # (see CHECKPOINT_EXTRA in copilot/access.py).
     build_checkpointer(client, settings)  # unique (thread_id, checkpoint_ns, checkpoint_id) + TTL
     MongoDBStore(collection=database[db.MEMORIES])  # unique (namespace_str, key)
     print("index  checkpointer and store key indexes ensured")

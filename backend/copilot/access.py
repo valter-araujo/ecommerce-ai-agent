@@ -7,7 +7,6 @@ the least-privilege checks in scripts/check_env.py.
 from copilot import db
 
 MEMORY = [db.CHECKPOINTS, db.CHECKPOINT_WRITES, db.MEMORIES]
-RETAIL = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
 READ_WRITE = {"find", "insert", "update", "remove", "listIndexes"}
 
 # langgraph-checkpoint-mongodb 0.5.1 re-issues createIndexes for the TTL index
@@ -26,13 +25,13 @@ COPILOT_APP = {
         db.MEMORIES: READ_WRITE,
         db.MEMORY_AUDIT: {"insert"},
     },
-    "must_not_write": RETAIL + [db.KNOWLEDGE],
+    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE],
 }
 
 # retail_ro: resolves the session's customer and looks up orders and shipments.
 RETAIL_RO = {
     "needs": {db.CUSTOMERS: {"find"}, db.ORDERS: {"find"}, db.SHIPMENTS: {"find"}},
-    "must_not_write": RETAIL + [db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT],
+    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT],
 }
 
 # seed_admin: scripts only (seed, create_indexes). Built-in roles readWrite and

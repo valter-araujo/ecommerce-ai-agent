@@ -4,14 +4,12 @@ The filter is built here, never by the LLM: the customer comes from the
 session, so one customer can never read another customer's orders.
 """
 
-import re
-
 from pymongo.database import Database
 
 from copilot import db
+from copilot.tools.guardrails import ORDER_ID
 
 MAX_ORDERS = 5
-ORDER_ID = re.compile(r"\bORD-\d{6}\b", re.I)
 PROJECTION = {"_id": 1, "status": 1, "placedAt": 1, "items.name": 1, "items.qty": 1, "totals.total": 1,
               "totals.currency": 1}
 

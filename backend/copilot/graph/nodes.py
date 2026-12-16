@@ -19,8 +19,8 @@ from copilot.llm import CopilotLLM
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, namespace
 from copilot.tools import guardrails
-from copilot.tools.orders_lookup import lookup_orders
-from copilot.tools.semantic_search import search_knowledge
+from copilot.tools.orders_lookup import MAX_ORDERS, lookup_orders
+from copilot.tools.semantic_search import CANDIDATES_PER_RESULT, regions_for, search_knowledge
 from copilot.tracing import event, traced
 
 
@@ -88,8 +88,8 @@ def make_nodes(deps: Deps) -> dict:
         vector = deps.embed_query(last_user_text(state))
         kept, hits = search_knowledge(deps.app_db[db.KNOWLEDGE], vector, customer["tenantId"], customer["region"],
                                       s.retrieval_limit, s.retrieval_min_score)
-        detail = {"filter": {"tenantId": customer["tenantId"], "region": [customer["region"], "GLOBAL"]},
-                  "numCandidates": s.retrieval_limit * 10, "limit": s.retrieval_limit, "min_score": s.retrieval_min_score,
+        detail = {"filter": {"tenantId": customer["tenantId"], "region": regions_for(customer["region"])},
+                  "numCandidates": s.retrieval_limit * CANDIDATES_PER_RESULT, "limit": s.retrieval_limit, "min_score": s.retrieval_min_score,
                   "hits": [{"id": h["_id"], "score": round(h["score"], 3), "kept": h in kept} for h in hits]}
         return {"context": kept, "no_context": not kept,
                 "trace": state["trace"] + [event("retrieve", "read", db.KNOWLEDGE, detail)]}
@@ -97,7 +97,7 @@ def make_nodes(deps: Deps) -> dict:
     @traced("orders_lookup")
     def orders_lookup(state):
         orders, query = lookup_orders(deps.retail_db, state["customer"], last_user_text(state))
-        detail = {"filter": query, "limit": 5, "user": "retail_ro (read-only)", "found": [o["_id"] for o in orders]}
+        detail = {"filter": query, "limit": MAX_ORDERS, "user": "retail_ro (read-only)", "found": [o["_id"] for o in orders]}
         return {"orders": orders, "trace": state["trace"] + [event("orders_lookup", "read", db.ORDERS, detail)]}
 
     @traced("answer")
