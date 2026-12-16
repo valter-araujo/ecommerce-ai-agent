@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import { api, type CustomerCard } from "../api";
 import { Logo } from "../components/Logo";
-import { Segmented } from "../components/Segmented";
-import { LOCALE_LABEL, LOCALES, type Messages } from "../i18n";
+import { LanguagePicker, ThemePicker } from "../components/Pickers";
+import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
 const STAGE_CUSTOMER = "CUS-0001";
@@ -33,11 +33,10 @@ export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
     <main className="phone welcome">
       <div className="welcome-top">
         <Logo theme={prefs.theme} height={28} />
-        <Segmented
-          options={LOCALES.map((value) => ({ value, label: LOCALE_LABEL[value] }))}
-          value={prefs.locale}
-          onChange={prefs.setLocale}
-        />
+        <LanguagePicker prefs={prefs} />
+      </div>
+      <div className="welcome-theme" role="group" aria-label={t.theme}>
+        <ThemePicker t={t} prefs={prefs} />
       </div>
       <div className="welcome-intro">
         <h1>{t.welcomeTitle}</h1>

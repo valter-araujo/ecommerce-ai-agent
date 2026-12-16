@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, type CustomerCard, type Session } from "../api";
 import { AtlasIO } from "../components/AtlasIO";
 import { Chat } from "../components/Chat";
-import { DisplaySheet } from "../components/DisplaySheet";
+import { LanguagePicker, ThemePicker } from "../components/Pickers";
 import { Logo } from "../components/Logo";
 import { QrCard } from "../components/QrCard";
 import { useConversation } from "../conversation";
@@ -14,7 +14,6 @@ import { CUSTOMER_LIMIT } from "./Welcome";
 export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: Preferences; session: Session }) {
   const [session, setSession] = useState(initial);
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
-  const [sheetOpen, setSheetOpen] = useState(false);
   const conversation = useConversation(session, prefs.locale);
   useEffect(() => {
     api.customers().then(setCustomers).catch(() => setCustomers([]));
@@ -43,13 +42,10 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             ))}
           </select>
         </label>
-        <button type="button" className="round" aria-label={t.display} onClick={() => setSheetOpen(!sheetOpen)}>
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-            <circle cx="16" cy="7" r="2" />
-            <circle cx="10" cy="17" r="2" />
-          </svg>
-        </button>
+        <div className="display-inline" role="group" aria-label={t.display}>
+          <LanguagePicker prefs={prefs} />
+          <ThemePicker t={t} prefs={prefs} />
+        </div>
       </header>
       <div className="columns">
         <section className="conversation" aria-label="Conversation">
@@ -60,7 +56,6 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
           <AtlasIO t={t} steps={conversation.steps} compact={false} />
         </aside>
       </div>
-      {sheetOpen && <DisplaySheet t={t} prefs={prefs} onClose={() => setSheetOpen(false)} />}
     </main>
   );
 }
