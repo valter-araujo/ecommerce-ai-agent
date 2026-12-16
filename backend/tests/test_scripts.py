@@ -2,14 +2,15 @@
 
 from copilot.indexes import search_indexes
 from scripts.check_env import redact
-from scripts.create_indexes import contains
+from scripts.check_env import collections_covered
+from scripts.create_indexes import definition_includes
 
 
-def test_contains_ignores_defaults_added_by_atlas():
+def test_definition_check_ignores_defaults_added_by_atlas():
     wanted = {"mappings": {"dynamic": False, "fields": {"text": {"type": "string"}}}}
     server = {"mappings": {"dynamic": False, "fields": {"text": {"type": "string", "store": True}}}}
-    assert contains(server, wanted)
-    assert not contains({"mappings": {"dynamic": True}}, wanted)
+    assert definition_includes(server, wanted)
+    assert not definition_includes({"mappings": {"dynamic": True}}, wanted)
 
 
 def test_vector_index_declares_the_planned_filters():
@@ -22,3 +23,14 @@ def test_vector_index_declares_the_planned_filters():
 def test_redact_hides_credentials():
     text = redact("failed: mongodb+srv://copilot_app:s3cret@cluster0.example.net/")
     assert "s3cret" not in text and "copilot_app" not in text
+
+
+def test_privilege_on_a_whole_database_covers_every_collection():
+    resource = {"db": "retail_demo", "collection": ""}
+    assert collections_covered(resource, "retail_demo", ["orders", "customers"]) == ["orders", "customers"]
+
+
+def test_privilege_on_one_collection_covers_only_that_one():
+    resource = {"db": "retail_demo", "collection": "orders"}
+    assert collections_covered(resource, "retail_demo", ["orders", "customers"]) == ["orders"]
+    assert collections_covered({"db": "other_db", "collection": ""}, "retail_demo", ["orders"]) == []
