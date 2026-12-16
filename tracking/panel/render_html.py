@@ -8,7 +8,7 @@ from . import VERSION, config
 from .links import IN_PROGRESS, MERGED, WAITING
 from datetime import datetime, timedelta
 
-from . import history
+from . import history, machines
 from .notes import OK
 from .state import State
 from .view import DONE, FAIL, FLOW, NOW, OFF, WAIT, day_text, now_rows, short_id, stamp_date, today_rows
@@ -374,15 +374,17 @@ def _machine_line(m, rows, since, key: str) -> str:
             f'{details}<span class="read">read {_local(m.read_at)}</span></div>')
 
 
-def _docker_line(mac, vps, expected: list[str]) -> str:
+def _docker_line(mac, vps, expected: list[str], projects: set[str]) -> str:
+    """Only this project's containers count; containers of other projects on the same machine are shown apart."""
     sources = [m for m in (vps, mac) if m.connected and m.containers is not None]
     if not sources:
         return f'<div class="line"><strong>Docker</strong>{_not_connected("no container list read on the VPS or this computer")}</div>'
-    rows, marks = [], []
-    names = set()
+    rows, marks, found, others = [], [], set(), []
     for m in sources:
-        for c in m.containers:
-            names.add(c.name)
+        mine = [c for c in m.containers if machines.is_ours(c.name, expected, projects)]
+        others.append(f"{len(m.containers) - len(mine)} on {m.name}")
+        for c in mine:
+            found.add(next(s for s in expected if machines.is_ours(c.name, [s], projects)))
             up = c.state == "running"
             marks.append(MERGED if up else "bad")
             rows.append(f'<tr><td><span class="dot {"ok" if up else "bad"}"></span></td><td class="mono">{h(m.name)}</td>'
@@ -390,17 +392,15 @@ def _docker_line(mac, vps, expected: list[str]) -> str:
                         f'<td>{_meter(c.cpu) + " " + f"{c.cpu:.0f}%" if c.cpu is not None else ""}</td>'
                         f'<td>{_meter(c.mem) + " " + f"{c.mem:.0f}%" if c.mem is not None else ""}</td></tr>')
     running = marks.count(MERGED)
-    missing = [s for s in expected if not any(s in n for n in names)]
-    extra = [n for n in names if not any(s in n for s in expected)] if expected else []
+    missing = [s for s in expected if s not in found]
     marks += ["off"] * len(missing)
-    sub = f"{len(missing)} expected not found ({', '.join(missing)})" if missing else "all expected found"
-    if extra:
-        sub += f" · {len(extra)} extra"
+    sub = f"not started yet: {', '.join(missing)}" if missing else "all expected found"
     return (f'<div class="line"><strong>Docker</strong>{_cells(marks)}<span>{running}/{len(marks)} running</span>'
-            f'<span class="sub small">{h(sub)} · expected from docker-compose.yml: {h(", ".join(expected) or "none")}</span>'
+            f'<span class="sub small">{h(sub)} · expected from docker-compose.yml: {h(", ".join(expected) or "none")}'
+            f' · other projects, not counted: {h(", ".join(others))}</span>'
             f'<details class="more" id="more-docker"><summary>Show details</summary><div class="scroll"><table>'
             f'<thead><tr><th></th><th>Where</th><th>Container</th><th>Status</th><th>CPU</th><th>Memory</th></tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table></div></details></div>')
+            f'<tbody>{"".join(rows) or "<tr><td colspan=6 class=sub>no container of this project yet</td></tr>"}</tbody></table></div></details></div>')
 
 
 def _github_line(g) -> str:
@@ -492,7 +492,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 {_github_line(ext.machines.github)}
 {_machine_line(ext.machines.mac, rows_h, since, "mac")}
 {_machine_line(ext.machines.vps, rows_h, since, "vps")}
-{_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services)}
+{_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects)}
 </div></div>""")
 
     rows = now_rows(st, plan, prs, ext.mac_flow if ext else None)

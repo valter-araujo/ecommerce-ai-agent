@@ -141,7 +141,8 @@ def once(offline: bool) -> str:
     _write_atomic(os.path.join(CACHE_DIR, "machines.json"),
                   json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
                               "mac": machines.to_json(mac)}))
-    m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT))
+    m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT),
+                          machines.compose_projects(REPO_ROOT))
 
     notes, refused = parse_notes(_read("notes.txt"))
     judged = judge(notes, reading.prs, now)
