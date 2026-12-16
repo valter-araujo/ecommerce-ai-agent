@@ -122,12 +122,5 @@ const es: Messages = {
 
 export const MESSAGES: Record<Locale, Messages> = { en, "pt-BR": ptBR, es };
 
-/** The browser's language when the screen offers it, else English. */
-export function initialLocale(languages: readonly string[]): Locale {
-  for (const language of languages) {
-    if (language.toLowerCase().startsWith("pt")) return "pt-BR";
-    if (language.toLowerCase().startsWith("es")) return "es";
-    if (language.toLowerCase().startsWith("en")) return "en";
-  }
-  return "en";
-}
+/** Brazilian Portuguese first (the demo's audience); a visitor can switch on the screen. */
+export const DEFAULT_LOCALE: Locale = "pt-BR";
