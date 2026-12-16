@@ -9,8 +9,24 @@ import { Welcome } from "./screens/Welcome";
 
 const STAGE_CUSTOMER = "CUS-0001";
 const params = new URLSearchParams(location.search);
-const accessCode = params.get("code") ?? "";
 const agentMode = params.get("mode") === "agent";
+const accessCode = takeAccessCode(params);
+
+/**
+ * Read the access code once and take it out of the address bar, so it does not show on the
+ * projector or in screenshots. It stays in this tab (sessionStorage) for a reload.
+ */
+function takeAccessCode(query: URLSearchParams): string {
+  const key = agentMode ? "copilot.code.agent" : "copilot.code.customer";
+  const fromAddress = query.get("code");
+  if (fromAddress) {
+    sessionStorage.setItem(key, fromAddress);
+    query.delete("code");
+    const rest = query.toString();
+    history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : ""));
+  }
+  return fromAddress ?? sessionStorage.getItem(key) ?? "";
+}
 
 // Errors are kept as keys, so they follow the language when the visitor switches it.
 type ErrorKey = keyof Pick<Messages, "errorCode" | "errorGeneric">;
