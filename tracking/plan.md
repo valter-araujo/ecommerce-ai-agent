@@ -26,13 +26,13 @@
 | 0 | **BASE-03** `create_indexes` (vector, text, TTL) | indexes Ready in Atlas | BASE-02 | agent | 16/12 |
 | 0 | **BASE-04** `check_env` | `make check` passes | BASE-01 | agent | 16/12 |
 | 0 | **BASE-05** API in a container (`docker-compose.yml`) | `make api` answers | BASE-01 | agent | 16/12 |
-| 0 | **ATLAS-01** M10 cluster, users `copilot_app`, `orders_ro`, `seed_admin` and IP access list | laptop connects | — | Valter | 16/12 |
+| 0 | **ATLAS-01** M10 cluster, users `copilot_app`, `retail_ro`, `seed_admin` and IP access list | laptop connects | — | Valter | 16/12 |
 | 0 | **ATLAS-02** run `make install seed indexes check` on the laptop | `make check` output pasted in the chat | ATLAS-01, BASE-04 | Valter | 16/12 |
 | 0 | **LLM-01** LLM key with a spending limit, only in `.env` | `check_env` passes | — | Valter | 16/12 |
 | 1 | **AGT-01** LangGraph graph with a checkpointer (short-term memory) | conversation remembers the previous turn | BASE-01 | agent | 17/12 |
 | 1 | **AGT-02** long-term memory with policy and audit | preference saved and audited | AGT-01 | agent | 17/12 |
 | 1 | **AGT-03** semantic search with Atlas Vector Search | answer cites knowledge base passages | BASE-03 | agent | 17/12 |
-| 1 | **AGT-04** read-only orders tool (`orders_ro`) | order lookup answers; writes refused | ATLAS-01 | agent | 17/12 |
+| 1 | **AGT-04** read-only orders tool (`retail_ro`) | order lookup answers; writes refused | ATLAS-01 | agent | 17/12 |
 | 1 | **AGT-05** guardrails | out-of-scope request refused | AGT-01 | agent | 17/12 |
 | 1 | **AGT-06** `smoke` of the 4 scenarios against the M10 | `make smoke` green | AGT-01, AGT-02, AGT-03, AGT-04, AGT-05, ATLAS-02 | agent | 17/12 |
 | 2 | **UI-01** screen preview with UX review | Valter's ok recorded | — | agent + Valter | 17/12 |

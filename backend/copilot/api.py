@@ -52,7 +52,7 @@ async def lifespan(app: FastAPI):
 def load_demo_customers(settings) -> dict[str, str]:
     """First customer of each region, plus the stage customer CUS-0001."""
     try:
-        customers = db.connect(settings.mongodb_uri_orders_ro, "orders_ro")[settings.mongodb_db][db.CUSTOMERS]
+        customers = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")[settings.mongodb_db][db.CUSTOMERS]
         picked = dict(DEMO_CUSTOMERS)
         for region in ("US", "EU", "LATAM", "APAC"):
             doc = customers.find_one({"tenantId": settings.tenant_id, "region": region}, sort=[("_id", 1)])

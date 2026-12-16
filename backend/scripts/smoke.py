@@ -76,7 +76,7 @@ def main() -> int:
 
     settings = get_settings()
     agent = Agent(settings)
-    orders = db.connect(settings.mongodb_uri_orders_ro, "orders_ro")[settings.mongodb_db][db.ORDERS]
+    orders = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")[settings.mongodb_db][db.ORDERS]
     results = run_scenarios(agent, lambda: orders.count_documents({}))
     failed = [name for name, ok, _ in results if not ok]
     print(f"\n{len(results)} checks, {len(failed)} failed")

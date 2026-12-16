@@ -1,4 +1,4 @@
-"""Read-only order lookup. Runs with the orders_ro user, which cannot write.
+"""Read-only order lookup. Runs with the retail_ro user, which cannot write.
 
 The filter is built here, never by the LLM: the customer comes from the
 session, so one customer can never read another customer's orders.

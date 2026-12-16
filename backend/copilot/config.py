@@ -20,7 +20,7 @@ class Settings(BaseSettings):
 
     mongodb_db: str = "retail_demo"
     mongodb_uri: SecretStr | None = None  # copilot_app (API runtime)
-    mongodb_uri_orders_ro: SecretStr | None = None  # orders_ro (read-only tool)
+    mongodb_uri_retail_ro: SecretStr | None = None  # retail_ro (read-only: customers, orders, shipments)
     mongodb_uri_admin: SecretStr | None = None  # seed_admin (scripts only)
 
     openai_api_key: SecretStr | None = None

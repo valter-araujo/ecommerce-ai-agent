@@ -12,7 +12,7 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 ```
 START -> resolve_scope -> load_memory -> route
 route -> retrieve -> answer        pergunta de política ou produto ($vectorSearch + piso de score)
-route -> orders_lookup -> answer   pedidos do próprio cliente (usuário orders_ro, só leitura)
+route -> orders_lookup -> answer   pedidos do próprio cliente (usuário retail_ro, só leitura)
 route -> answer                    conversa ou preferência
 route -> refuse -> END             pedido de escrita ou injeção de prompt
 route -> forget -> END             «forget my preferences»: apaga fatos + auditoria
@@ -66,13 +66,24 @@ O front-end nunca fala com o banco. Só a API fala com o Atlas, com o usuário d
 
 Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custom Roles**.
 
-| Usuário | Onde é usado | Permissões no banco `retail_demo` |
-|---|---|---|
-| `copilot_app` | API (`MONGODB_URI`) | `find` em `knowledge_documents`; `find`, `insert`, `update`, `remove`, `createIndex`, `listIndexes` nas coleções de memória (`short_term_memory`, `checkpoint_writes`, `agent_memories`, `memory_audit`) |
-| `orders_ro` | Ferramenta de pedidos (`MONGODB_URI_ORDERS_RO`) | só `find` em `orders`, `shipments`, `customers`, `products`, `inventory` |
-| `seed_admin` | Só scripts no notebook (`MONGODB_URI_ADMIN`) | papéis prontos `readWrite@retail_demo` e `dbAdmin@retail_demo` |
+| User | Description | Variável | Papel |
+|---|---|---|---|
+| `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `MONGODB_URI` | custom `copilotAppRole` |
+| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `MONGODB_URI_RETAIL_RO` | custom `retailReadRole` |
+| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `MONGODB_URI_ADMIN` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
-O `check_env` confere, sem escrever nada, que `copilot_app` e `orders_ro` não conseguem gravar dados de varejo.
+| Papel | Coleção | Ações |
+|---|---|---|
+| `copilotAppRole` | `knowledge_documents` | find |
+| | `short_term_memory` | find, insert, update, remove, listIndexes, createIndex |
+| | `checkpoint_writes` | find, insert, update, remove, listIndexes, createIndex |
+| | `agent_memories` | find, insert, update, remove, listIndexes |
+| | `memory_audit` | insert (trilha de auditoria não pode ser editada) |
+| `retailReadRole` | `customers` | find |
+| | `orders` | find |
+| | `shipments` | find |
+
+A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
 ## Subir do zero (notebook, macOS)
 
