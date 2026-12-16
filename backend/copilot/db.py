@@ -11,6 +11,11 @@ ORDERS = "orders"
 SHIPMENTS = "shipments"
 # Knowledge base for Atlas Vector Search.
 KNOWLEDGE = "knowledge_documents"
+# Agent memory (written by the API with the copilot_app user).
+CHECKPOINTS = "short_term_memory"  # LangGraph MongoDBSaver: one document per checkpoint
+CHECKPOINT_WRITES = "checkpoint_writes"  # MongoDBSaver: pending writes of each step
+MEMORIES = "agent_memories"  # LangGraph MongoDBStore: one document per fact
+MEMORY_AUDIT = "memory_audit"  # append-only log of every memory decision
 
 
 def connect(uri: SecretStr | None, role: str) -> MongoClient:

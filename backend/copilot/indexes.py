@@ -1,8 +1,8 @@
 """Every index of the demo, as data. scripts/create_indexes.py applies them.
 
 Each entry says which query it serves, so the DBA question "why this index?"
-has an answer next to the definition. Memory indexes (checkpointer TTL and
-long-term store) are added with the graph step.
+has an answer next to the definition. The checkpointer and the store also
+create their own key indexes (see scripts/create_indexes.py).
 """
 
 from pymongo import ASCENDING, DESCENDING
@@ -21,6 +21,22 @@ REGULAR_INDEXES = [
     (db.SHIPMENTS, [("orderId", ASCENDING)], {}, "shipment of an order"),
     (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
 ]
+
+DAY = 24 * 3600
+
+
+def memory_indexes(short_term_ttl_days: int, long_term_ttl_days: int) -> list:
+    """Retention lives in TTL indexes: MongoDB deletes expired documents itself."""
+    return [
+        (db.CHECKPOINTS, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * DAY},
+         f"short-term memory expires after {short_term_ttl_days} days"),
+        (db.CHECKPOINT_WRITES, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * DAY},
+         f"pending writes expire with their checkpoint ({short_term_ttl_days} days)"),
+        (db.MEMORIES, [("updated_at", ASCENDING)], {"expireAfterSeconds": long_term_ttl_days * DAY},
+         f"a fact not confirmed for {long_term_ttl_days} days expires"),
+        (db.MEMORY_AUDIT, [("namespace", ASCENDING), ("ts", DESCENDING)], {}, "audit history of one customer"),
+    ]
+
 
 KNOWLEDGE_VECTOR_INDEX = "knowledge_vector"
 KNOWLEDGE_TEXT_INDEX = "knowledge_text"

@@ -9,15 +9,18 @@ import time
 
 from pymongo.operations import SearchIndexModel
 
+from langgraph.store.mongodb import MongoDBStore
+
 from copilot import db
 from copilot.config import get_settings
-from copilot.indexes import REGULAR_INDEXES, search_indexes
+from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.memory.checkpointer import build_checkpointer
 
 WAIT_SECONDS = 300
 
 
-def create_regular(database) -> None:
-    for collection, keys, options, purpose in REGULAR_INDEXES:
+def create_regular(database, indexes) -> None:
+    for collection, keys, options, purpose in indexes:
         name = database[collection].create_index(keys, **options)
         print(f"index  {collection}.{name:<40} {purpose}")
 
@@ -63,8 +66,15 @@ def wait_queryable(collection, names: list[str]) -> bool:
 
 def main() -> None:
     settings = get_settings()
-    database = db.connect(settings.mongodb_uri_admin, "indexes")[settings.mongodb_db]
-    create_regular(database)
+    client = db.connect(settings.mongodb_uri_admin, "indexes")
+    database = client[settings.mongodb_db]
+    create_regular(database, REGULAR_INDEXES)
+    # The packages create their own key indexes on first use; doing it here, with the
+    # admin user, means the API user never needs index rights.
+    build_checkpointer(client, settings)  # unique (thread_id, checkpoint_ns, checkpoint_id) + TTL
+    MongoDBStore(collection=database[db.MEMORIES])  # unique (namespace_str, key)
+    print("index  checkpointer and store key indexes ensured")
+    create_regular(database, memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days))
     knowledge = database[db.KNOWLEDGE]
     wanted = search_indexes(settings.embedding_dimensions)
     create_search(knowledge, wanted)
