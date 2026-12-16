@@ -11,12 +11,12 @@ from pathlib import Path
 
 from bson import json_util
 
-from copilot.config import DATA_DIR
+from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
 OUT_DIR = DATA_DIR / "seed"
-TENANT = "myonlineretail"
+TENANT = DEFAULT_TENANT_ID
 
 # Region mix from the business case: US 40%, EU 40%, LATAM 10%, APAC 10%.
 REGIONS = {
@@ -48,6 +48,15 @@ CATEGORIES = {
 }
 ADJECTIVES = ["Alder", "Birch", "Cedar", "Drift", "Ember", "Fjord", "Glen", "Harbor", "Isle", "Juniper"]
 COLORS = {"BLK": "black", "NVY": "navy", "OLV": "olive", "SND": "sand", "RED": "red"}
+
+FREE_SHIPPING_FROM = 100  # subtotal, in the order's currency
+SHIPPING_FEE = 6.95
+TAX_RATE = 0.10
+CANCEL_CHANCE = 0.04
+RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
+RETURN_AFTER_DAYS = 10
+# Days after placement of each status step: placed, processing, shipped, delivered, return_requested.
+STEP_OFFSETS_DAYS = [0, 0.5, 1.5, 5, 12]
 
 
 def pick_region(rng: random.Random) -> str:
@@ -124,13 +133,13 @@ def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
 
 
 def status_for_age(rng: random.Random, age_days: int) -> str:
-    if rng.random() < 0.04:
+    if rng.random() < CANCEL_CHANCE:
         return "cancelled"
     if age_days < 2:
         return "processing"
     if age_days < 7:
         return "shipped"
-    if age_days > 10 and rng.random() < 0.06:
+    if age_days > RETURN_AFTER_DAYS and rng.random() < RETURN_CHANCE:
         return "return_requested"
     return "delivered"
 
@@ -143,8 +152,8 @@ def history_for(status: str, placed: datetime) -> list[dict]:
         "return_requested": ["placed", "processing", "shipped", "delivered", "return_requested"],
         "cancelled": ["placed", "cancelled"],
     }[status]
-    offsets = [0, 0.5, 1.5, 5, 12]
-    return [{"status": s, "at": placed + timedelta(days=offsets[n])} for n, s in enumerate(steps)]
+    return [{"status": step, "at": placed + timedelta(days=STEP_OFFSETS_DAYS[number])}
+            for number, step in enumerate(steps)]
 
 
 def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict], list[dict]]:
@@ -157,11 +166,8 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
         items = []
         for product in rng.sample(sellable, k=rng.randint(1, 3)):
             variant = rng.choice(product["variants"])
-            qty = rng.randint(1, 2)
-            # Snapshot of name and price at purchase time: does not change if the catalog changes.
-            items.append({"productId": product["_id"], "sku": variant["sku"], "name": product["name"],
-                          "color": variant["color"], "size": variant["size"], "unitPrice": variant["price"], "qty": qty})
-        orders.append(build_order(rng, i, customer, items, placed, status_for_age(rng, (ANCHOR - placed).days)))
+            items.append(order_item(product, variant, qty=rng.randint(1, 2)))
+        orders.append(build_order(i, customer, items, placed, status_for_age(rng, (ANCHOR - placed).days)))
     apply_fixtures(orders, customers, products)
     for order in orders:
         shipment = build_shipment(rng, order)
@@ -170,10 +176,16 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
     return orders, shipments
 
 
-def build_order(rng, number, customer, items, placed, status) -> dict:
-    subtotal = round(sum(it["unitPrice"] * it["qty"] for it in items), 2)
-    shipping = 0.0 if subtotal >= 100 else 6.95
-    tax = round(subtotal * 0.1, 2)
+def order_item(product: dict, variant: dict, qty: int) -> dict:
+    """Snapshot of name and price at purchase time: does not change if the catalog changes."""
+    return {"productId": product["_id"], "sku": variant["sku"], "name": product["name"], "color": variant["color"],
+            "size": variant["size"], "unitPrice": variant["price"], "qty": qty}
+
+
+def build_order(number, customer, items, placed, status) -> dict:
+    subtotal = round(sum(item["unitPrice"] * item["qty"] for item in items), 2)
+    shipping = 0.0 if subtotal >= FREE_SHIPPING_FROM else SHIPPING_FEE
+    tax = round(subtotal * TAX_RATE, 2)
     return {
         "_id": f"ORD-{100000 + number}",
         "tenantId": TENANT,
@@ -192,18 +204,13 @@ def apply_fixtures(orders, customers, products) -> None:
     """Fixed orders used by the demo script, so stage answers never change."""
     ari = customers[0]
     coat = products[0]
-    variant = next(v for v in coat["variants"] if v["size"] == "M")
-    coat_item = {"productId": coat["_id"], "sku": variant["sku"], "name": coat["name"], "color": variant["color"],
-                 "size": "M", "unitPrice": variant["price"], "qty": 1}
+    coat_size_m = next(variant for variant in coat["variants"] if variant["size"] == "M")
     # ORD-100001: coat bought 40 days ago and delivered (returns scenario).
-    rng = random.Random(1)
-    orders[0] = build_order(rng, 1, ari, [coat_item], ANCHOR - timedelta(days=40), "delivered")
+    orders[0] = build_order(1, ari, [order_item(coat, coat_size_m, qty=1)], ANCHOR - timedelta(days=40), "delivered")
     # ORD-100002: order in transit (where is my order scenario).
-    other = next(p for p in products[1:] if "EU" in p["regionAvailability"])
-    other_variant = other["variants"][0]
-    item = {"productId": other["_id"], "sku": other_variant["sku"], "name": other["name"], "color": other_variant["color"],
-            "size": other_variant["size"], "unitPrice": other_variant["price"], "qty": 1}
-    orders[1] = build_order(rng, 2, ari, [item], ANCHOR - timedelta(days=3), "shipped")
+    other = next(product for product in products[1:] if "EU" in product["regionAvailability"])
+    orders[1] = build_order(2, ari, [order_item(other, other["variants"][0], qty=1)], ANCHOR - timedelta(days=3),
+                            "shipped")
 
 
 def build_shipment(rng: random.Random, order: dict) -> dict | None:

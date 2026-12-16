@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 DATA_DIR = BACKEND_DIR / "data"
 SECRETS_DIR = REPO_ROOT / "secrets"
+DEFAULT_TENANT_ID = "myonlineretail"  # the fictional retailer; also used by the data generator
 
 SECRET_NAMES = (
     "mongodb_copilot_app_password",  # user copilot_app (API runtime)
@@ -69,7 +70,7 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int = 1536
 
-    tenant_id: str = "myonlineretail"
+    tenant_id: str = DEFAULT_TENANT_ID
 
     # Retrieval: vectorSearchScore (cosine mapped to 0..1) below this = "not found".
     # Starting value; calibrate on the real cluster with questions with and without a source.
