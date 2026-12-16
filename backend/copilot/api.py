@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from copilot import db
 from copilot.agent import Agent
 from copilot.config import get_settings
+from copilot.graph.nodes import UnknownCustomer
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -64,6 +65,11 @@ def load_demo_customers(settings) -> dict[str, str]:
 
 
 app = FastAPI(title="Retail Operations Copilot API", lifespan=lifespan)
+
+
+@app.exception_handler(UnknownCustomer)
+def unknown_customer(request, error: UnknownCustomer) -> JSONResponse:
+    return JSONResponse({"detail": f"customer {error} is not in the demo data; run make seed"}, status_code=404)
 
 
 @app.get("/api/health")

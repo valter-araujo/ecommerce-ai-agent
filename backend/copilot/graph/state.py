@@ -10,7 +10,7 @@ class CopilotState(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]  # conversation (short-term memory)
     customer: dict  # resolved by the server from the session, never by the LLM
     facts: dict  # long-term facts loaded for this customer: {type: value}
-    route: str  # retrieve | orders | direct | refuse | forget
+    route: str  # one of copilot.routes.Route
     route_reason: str
     context: list[dict]  # knowledge chunks above the score floor
     orders: list[dict]  # orders read with the read-only user
