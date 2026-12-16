@@ -105,3 +105,13 @@ def test_missing_password_names_the_command_to_fix_it():
     settings = Settings(_env_file=None, mongodb_host="mongodb://localhost")
     with pytest.raises(RuntimeError, match="make secret NAME=mongodb_retail_ro_password"):
         db.connect(settings, settings.retail_user)
+
+
+def test_access_codes_are_created_once_and_kept(tmp_path):
+    from scripts.manage_secrets import create_access_codes
+
+    assert sorted(create_access_codes(tmp_path)) == ["access_code_agent", "access_code_customer"]
+    first = (tmp_path / "access_code_customer").read_text()
+    assert create_access_codes(tmp_path) == []
+    assert (tmp_path / "access_code_customer").read_text() == first
+    assert oct((tmp_path / "access_code_agent").stat().st_mode & 0o777) == "0o400"

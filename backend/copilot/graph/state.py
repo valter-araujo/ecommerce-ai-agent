@@ -9,6 +9,7 @@ from langgraph.graph.message import add_messages
 class CopilotState(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]  # conversation (short-term memory)
     customer: dict  # resolved by the server from the session, never by the LLM
+    role: str  # copilot.roles.Role, from the server session: picks the answer voice only
     locale: str  # language chosen on the screen (en, pt-BR, es); picks the knowledge language
     facts: dict  # long-term facts loaded for this customer: {type: value}
     route: str  # one of copilot.routes.Route

@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status data seed indexes check test api smoke
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link data seed indexes check test api smoke
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -13,7 +13,7 @@ lint:               ## check formatting and lint rules without changing files
 	cd backend && ../.venv/bin/ruff format --check . && ../.venv/bin/ruff check .
 
 secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
-	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_seed_admin_password|openai_api_key>"; exit 1; }
+	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_seed_admin_password|openai_api_key> (access codes: make access-codes)"; exit 1; }
 	cd backend && pbpaste | $(PY) -m scripts.manage_secrets set $(NAME) && pbcopy < /dev/null
 
 secrets-migrate:    ## old format (connection strings in .env or secrets/) -> one password per file, host in .env
@@ -21,6 +21,12 @@ secrets-migrate:    ## old format (connection strings in .env or secrets/) -> on
 
 secrets-status:     ## list which secrets exist and whether only you can read them
 	cd backend && $(PY) -m scripts.manage_secrets status
+
+access-codes:       ## create the access codes of the two modes (support agent, customer) if missing
+	cd backend && $(PY) -m scripts.manage_secrets access-codes
+
+agent-link:         ## copy the projector address (support-agent mode) to the clipboard, without showing it
+	cd backend && $(PY) -m scripts.manage_secrets agent-link | pbcopy && echo "projector address copied; paste it in the browser"
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data

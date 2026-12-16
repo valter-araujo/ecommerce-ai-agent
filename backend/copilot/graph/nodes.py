@@ -20,6 +20,7 @@ from copilot.config import Settings
 from copilot.llm import CopilotLLM
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, namespace
+from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
 from copilot.tools.orders_lookup import MAX_ORDERS, lookup_orders
@@ -66,17 +67,31 @@ class CopilotNodes:
 
     @traced
     def resolve_scope(self, state, config: RunnableConfig):
-        """The customer comes from the server session (config), never from the message or the LLM."""
+        """Customer and role come from the server session (config), never from the message or the LLM."""
         customer_id = config["configurable"]["customer_id"]
+        role = config["configurable"].get("role", Role.CUSTOMER)
+        if role not in Role.ALL:
+            raise ValueError(f"unknown role {role!r}")
         query = {"_id": customer_id, "tenantId": self.settings.tenant_id}
         customer = self.deps.retail_db[db.CUSTOMERS].find_one(query, CUSTOMER_FIELDS)
         if customer is None:
             raise UnknownCustomer(customer_id)
         read = event(
-            "resolve_scope", "read", db.CUSTOMERS, {"filter": {"_id": customer_id}, "region": customer["region"]}
+            "resolve_scope",
+            "read",
+            db.CUSTOMERS,
+            {"filter": {"_id": customer_id}, "region": customer["region"], "role": role},
         )
         # Reset the per-turn fields; messages are kept by the checkpointer.
-        return {"customer": customer, "context": [], "orders": [], "no_context": False, "reply": "", "trace": [read]}
+        return {
+            "customer": customer,
+            "role": role,
+            "context": [],
+            "orders": [],
+            "no_context": False,
+            "reply": "",
+            "trace": [read],
+        }
 
     @traced
     def load_memory(self, state):
@@ -144,7 +159,7 @@ class CopilotNodes:
             decided = event("answer", "decide", None, {"reason": "below_score_floor"})
             return reply_update(state, guardrails.NOT_FOUND, decided)
         started = time.perf_counter()
-        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:])
+        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], state["role"])
         detail = {"model": self.settings.llm_model, "tokens": result.tokens, "llm_ms": elapsed_ms(started)}
         return reply_update(state, result.text, event("answer", "llm", None, detail))
 
@@ -222,7 +237,8 @@ def memory_event(decision: policy.Decision, operation: str) -> dict:
 def context_block(state) -> str:
     """What the LLM sees besides the conversation: facts, numbered sources, orders."""
     customer = state["customer"]
-    lines = [f"Customer region: {customer['region']}, tier: {customer['tier']}"]
+    name = customer.get("displayName", customer["_id"])
+    lines = [f"Customer: {name}, region: {customer['region']}, tier: {customer['tier']}"]
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
     for number, chunk in enumerate(state.get("context", []), start=1):

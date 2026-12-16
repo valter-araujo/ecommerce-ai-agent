@@ -1,13 +1,26 @@
-"""Health endpoint reports Atlas reachability without crashing."""
+"""API contract: health, access codes and roles, limits, and the customer switch."""
 
 import pytest
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 
 from copilot import api
+from copilot.config import Settings
 from copilot.graph.nodes import UnknownCustomer
+from copilot.roles import MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, Role
 
 UNREACHABLE = "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200"
+AGENT_CODE, CUSTOMER_CODE = "agent-test-code", "customer-test-code"
+
+
+def settings_with_codes() -> Settings:
+    return Settings(
+        _env_file=None,
+        mongodb_host=UNREACHABLE,
+        access_code_agent=AGENT_CODE,
+        access_code_customer=CUSTOMER_CODE,
+        public_url="https://demo.example",
+    )
 
 
 def unreachable_atlas(settings, user) -> MongoClient:
@@ -25,6 +38,7 @@ def test_health_is_503_when_atlas_is_unreachable(monkeypatch):
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setattr(api.db, "connect", unreachable_atlas)
+    monkeypatch.setattr(api, "get_settings", settings_with_codes)
     with TestClient(api.app) as test_client:
         yield test_client
 
@@ -43,17 +57,95 @@ def test_chat_rejects_a_language_the_screen_does_not_offer(client):
     assert response.status_code == 422
 
 
+def start(client, code: str, customer_id: str = "CUS-0001"):
+    return client.post("/api/session", json={"access_code": code, "customer_id": customer_id})
+
+
 def test_session_rejects_a_customer_outside_the_demo(client):
-    assert client.post("/api/session", json={"customer_id": "CUS-9999"}).status_code == 404
+    assert start(client, CUSTOMER_CODE, "CUS-9999").status_code == 404
+
+
+def test_session_rejects_a_wrong_access_code(client):
+    assert start(client, "guess").status_code == 403
+
+
+def test_the_access_code_decides_the_role(client):
+    assert start(client, AGENT_CODE).json()["role"] == Role.AGENT
+    customer = start(client, CUSTOMER_CODE).json()
+    assert customer["role"] == Role.CUSTOMER
+    assert customer["messages_left"] == MESSAGES_PER_SESSION[Role.CUSTOMER]
+
+
+def test_role_is_closed_when_its_code_is_not_configured(client):
+    api.app.state.settings = Settings(_env_file=None, access_code_customer=CUSTOMER_CODE)
+    assert start(client, AGENT_CODE).status_code == 403
+
+
+def test_customer_cannot_switch_customer(client):
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    response = client.post("/api/session/customer", json={"session_id": session_id, "customer_id": "CUS-0001"})
+    assert response.status_code == 403
+
+
+class AuditCollection:
+    def __init__(self):
+        self.documents = []
+
+    def insert_one(self, document):
+        self.documents.append(document)
+
+
+class FakeClient(dict):
+    def close(self):
+        pass
+
+
+def test_agent_switch_is_audited(client):
+    audit = AuditCollection()
+    api.app.state.mongo = FakeClient({api.app.state.settings.mongodb_db: {api.db.MEMORY_AUDIT: audit}})
+    session_id = start(client, AGENT_CODE).json()["session_id"]
+    response = client.post("/api/session/customer", json={"session_id": session_id, "customer_id": "CUS-0001"})
+    assert response.status_code == 200
+    assert audit.documents[0]["op"] == "switch_customer"
+
+
+def test_only_the_agent_gets_the_qr_address(client):
+    customer_session = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert client.get("/api/qr", params={"session_id": customer_session}).status_code == 403
+    agent_session = start(client, AGENT_CODE).json()["session_id"]
+    url = client.get("/api/qr", params={"session_id": agent_session}).json()["url"]
+    assert url == f"https://demo.example/?code={CUSTOMER_CODE}"
+
+
+class EchoAgent:
+    def ask(self, customer_id, session_id, text, locale, role):
+        return {"reply": text, "role": role}
+
+
+def test_the_session_role_reaches_the_agent(client):
+    api.app.state.agent = EchoAgent()
+    session_id = start(client, AGENT_CODE).json()["session_id"]
+    turn = client.post("/api/chat", json={"session_id": session_id, "message": "hi"}).json()
+    assert turn["role"] == Role.AGENT
+
+
+def test_customer_messages_per_minute_are_limited(client):
+    api.app.state.agent = EchoAgent()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    codes = [
+        client.post("/api/chat", json={"session_id": session_id, "message": "hi"}).status_code
+        for _ in range(MESSAGES_PER_MINUTE[Role.CUSTOMER] + 1)
+    ]
+    assert codes[-1] == 429 and set(codes[:-1]) == {200}
 
 
 class AgentWithoutCustomer:
-    def ask(self, customer_id, session_id, text, locale):
+    def ask(self, customer_id, session_id, text, locale, role):
         raise UnknownCustomer(customer_id)
 
 
 def test_chat_for_a_customer_missing_from_the_data_is_404(client):
-    session_id = client.post("/api/session", json={"customer_id": "CUS-0001"}).json()["session_id"]
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
     api.app.state.agent = AgentWithoutCustomer()
     response = client.post("/api/chat", json={"session_id": session_id, "message": "hi"})
     assert response.status_code == 404

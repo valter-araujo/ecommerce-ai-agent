@@ -1,13 +1,18 @@
 """HTTP API consumed by the React front-end. The front-end never talks to Atlas.
 
-Session flow: POST /api/session picks a demo customer and returns a session id.
-POST /api/chat sends a message; the server, not the client or the LLM, maps the
-session to the customer. Access code and rate limits come with the QR Code step.
+Session flow: POST /api/session with an access code and a demo customer returns a
+session id. The code decides the role (support agent or customer); the server keeps
+role and customer, so neither the client nor the LLM can change them in a message.
+POST /api/chat sends a message within the role's limits. Only the agent role can
+switch customer (audited) and read the QR Code address for the phones.
 """
 
+import hmac
 import logging
+import time
 import uuid
 from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
@@ -17,6 +22,8 @@ from copilot import db
 from copilot.agent import Agent
 from copilot.config import get_settings
 from copilot.graph.nodes import UnknownCustomer
+from copilot.memory.long_term import AuditEntry
+from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, Role
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -25,10 +32,35 @@ log = logging.getLogger("copilot.api")
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 DEMO_REGIONS = ("US", "EU", "LATAM", "APAC")
 MAX_MESSAGE_CHARS = 500
+CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
+SECONDS_PER_MINUTE = 60
 
 
 class SessionRequest(BaseModel):
+    access_code: str = Field(min_length=1, max_length=100)
     customer_id: str
+
+
+class SwitchCustomerRequest(BaseModel):
+    session_id: str
+    customer_id: str
+
+
+@dataclass
+class Session:
+    """Server-side state of one visitor or of the projector. Lives in memory (one process)."""
+
+    role: str
+    customer_id: str
+    channel: str = "web"
+    sent: list[float] = field(default_factory=list)  # monotonic time of each message
+
+    def messages_left(self) -> int:
+        return MESSAGES_PER_SESSION[self.role] - len(self.sent)
+
+    def over_minute_limit(self, now: float) -> bool:
+        recent = [t for t in self.sent if now - t < SECONDS_PER_MINUTE]
+        return len(recent) >= MESSAGES_PER_MINUTE[self.role]
 
 
 class ChatRequest(BaseModel):
@@ -41,7 +73,8 @@ class ChatRequest(BaseModel):
 async def lifespan(app: FastAPI):
     settings = get_settings()
     app.state.mongo = db.connect(settings, settings.app_user)
-    app.state.sessions = {}  # session_id -> customer_id (one process; enough for the demo)
+    app.state.settings = settings
+    app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
     try:
         app.state.agent = Agent.from_settings(settings)
@@ -52,25 +85,56 @@ async def lifespan(app: FastAPI):
     app.state.mongo.close()
 
 
-def load_demo_customers(settings) -> dict[str, str]:
-    """Customers a visitor can pick: {customer_id: region}. Falls back to the stage customer."""
+def load_demo_customers(settings) -> dict[str, dict]:
+    """Customers a visitor can pick: {customer_id: card}. Falls back to the stage customer."""
     try:
         with db.connect(settings, settings.retail_user) as client:
             return first_customer_per_region(client[settings.mongodb_db][db.CUSTOMERS], settings.tenant_id)
     except Exception as error:  # Atlas unreachable or user missing: the API still starts
         log.warning("demo customers: only the stage customer (%s)", type(error).__name__)
-        return dict(STAGE_CUSTOMER)
+        return {cid: {"id": cid, "region": region} for cid, region in STAGE_CUSTOMER.items()}
 
 
-def first_customer_per_region(customers, tenant_id: str) -> dict[str, str]:
-    picked = dict(STAGE_CUSTOMER)
+def first_customer_per_region(customers, tenant_id: str) -> dict[str, dict]:
+    """The stage customer plus the first customer of each other region, as cards for the screen."""
+    picked = {}
+    for customer_id, region in STAGE_CUSTOMER.items():
+        picked[customer_id] = customer_card(customers.find_one({"_id": customer_id}, CUSTOMER_CARD_FIELDS), region)
     for region in DEMO_REGIONS:
-        if region in picked.values():
+        if region in {card["region"] for card in picked.values()}:
             continue
-        customer = customers.find_one({"tenantId": tenant_id, "region": region}, {"_id": 1}, sort=[("_id", 1)])
+        query = {"tenantId": tenant_id, "region": region}
+        customer = customers.find_one(query, CUSTOMER_CARD_FIELDS, sort=[("_id", 1)])
         if customer:
-            picked[customer["_id"]] = region
+            picked[customer["_id"]] = customer_card(customer, region)
     return picked
+
+
+def customer_card(customer: dict | None, region: str) -> dict:
+    customer = customer or {}
+    return {
+        "id": customer.get("_id"),
+        "region": region,
+        "name": customer.get("displayName"),
+        "country": customer.get("country"),
+        "tier": customer.get("tier"),
+    }
+
+
+def role_for(access_code: str, settings) -> str | None:
+    """The role whose access code matches, compared in constant time. No code configured = role closed."""
+    for role, secret_name in ACCESS_CODE_SECRET.items():
+        expected = getattr(settings, secret_name)
+        if expected and hmac.compare_digest(access_code.encode(), expected.get_secret_value().encode()):
+            return role
+    return None
+
+
+def session_or_401(session_id: str) -> Session:
+    session = app.state.sessions.get(session_id)
+    if session is None:
+        raise HTTPException(401, "unknown session")
+    return session
 
 
 app = FastAPI(title="Retail Operations Copilot API", lifespan=lifespan)
@@ -93,26 +157,77 @@ def health() -> JSONResponse:
 
 @app.get("/api/customers")
 def customers() -> dict:
-    return {"customers": [{"id": cid, "region": region} for cid, region in app.state.demo_customers.items()]}
+    return {"customers": list(app.state.demo_customers.values())}
 
 
 @app.post("/api/session")
 def new_session(body: SessionRequest) -> dict:
+    role = role_for(body.access_code, app.state.settings)
+    if role is None:
+        raise HTTPException(403, "invalid access code")
     if body.customer_id not in app.state.demo_customers:
         raise HTTPException(404, "unknown demo customer")
     session_id = uuid.uuid4().hex
-    app.state.sessions[session_id] = body.customer_id
-    return {"session_id": session_id, "customer_id": body.customer_id}
+    session = Session(role=role, customer_id=body.customer_id)
+    app.state.sessions[session_id] = session
+    return session_view(session_id, session)
+
+
+@app.post("/api/session/customer")
+def switch_customer(body: SwitchCustomerRequest) -> dict:
+    """Support agent only: serve another customer. A new conversation thread starts; the switch is audited."""
+    session = session_or_401(body.session_id)
+    if session.role != Role.AGENT:
+        raise HTTPException(403, "only the support agent can switch customer")
+    if body.customer_id not in app.state.demo_customers:
+        raise HTTPException(404, "unknown demo customer")
+    entry = AuditEntry(
+        op="switch_customer",
+        namespace=(app.state.settings.tenant_id, body.customer_id, "session"),
+        key="customer",
+        before=session.customer_id,
+        after=body.customer_id,
+        reason="support agent switched customer",
+        thread_id=body.session_id,
+    )
+    app.state.mongo[app.state.settings.mongodb_db][db.MEMORY_AUDIT].insert_one(entry.document())
+    session.customer_id = body.customer_id
+    return session_view(body.session_id, session)
+
+
+@app.get("/api/qr")
+def qr_address(session_id: str) -> dict:
+    """Address the projector turns into the QR Code: the phone opens the customer mode with its code."""
+    if session_or_401(session_id).role != Role.AGENT:
+        raise HTTPException(403, "only the support agent can show the QR Code")
+    code = app.state.settings.access_code_customer
+    if code is None:
+        raise HTTPException(503, "customer access code not set; run make access-codes")
+    return {"url": f"{app.state.settings.public_url}/?code={code.get_secret_value()}"}
 
 
 @app.post("/api/chat")
 def chat(body: ChatRequest) -> dict:
-    customer_id = app.state.sessions.get(body.session_id)
-    if customer_id is None:
-        raise HTTPException(401, "unknown session")
+    session = session_or_401(body.session_id)
     if app.state.agent is None:
         raise HTTPException(503, "agent not available; run make check")
-    return app.state.agent.ask(customer_id, body.session_id, body.message, body.locale)
+    now = time.monotonic()
+    if session.messages_left() <= 0:
+        raise HTTPException(429, "message limit of this session reached")
+    if session.over_minute_limit(now):
+        raise HTTPException(429, "too many messages per minute; wait a moment")
+    session.sent.append(now)
+    turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
+    return {**turn, "messages_left": session.messages_left()}
+
+
+def session_view(session_id: str, session: Session) -> dict:
+    return {
+        "session_id": session_id,
+        "role": session.role,
+        "customer": app.state.demo_customers[session.customer_id],
+        "messages_left": session.messages_left(),
+    }
 
 
 @app.get("/api/graph")
