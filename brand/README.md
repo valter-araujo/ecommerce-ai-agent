@@ -7,6 +7,7 @@ Loja fictícia do SA Challenge. Um logo só, usado em todo o projeto (tela da de
 | `myonlineretail-on-dark.svg` | logo horizontal, fundo transparente, para tela escura |
 | `myonlineretail-on-light.svg` | logo horizontal, fundo transparente, para tela clara |
 | `myonlineretail-icon.svg` | só o símbolo, quadrado, transparente; favicon e avatar (legível a 32 px) |
+| `tokens.json`, `palette.md` | paleta de cores e fontes do projeto (fonte única) |
 
 Os SVGs não dependem de fonte: o texto está em contornos (Space Grotesk 500 em «My», 700 em «OnlineRetail»).
 Não precisa de rede para renderizar.
