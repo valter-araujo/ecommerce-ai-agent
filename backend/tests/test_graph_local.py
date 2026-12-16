@@ -126,5 +126,5 @@ def test_demo_customers_one_per_country(stack):
 
     _, database = stack
     cards = first_customer_per_country(database[db.CUSTOMERS], "myonlineretail")
-    assert [card["country"] for card in cards.values()] == ["BR", "ES", "US", "MX", "SG"]
+    assert [card["country"] for card in cards.values()] == ["BR", "MX", "ES", "US", "SG"]
     assert cards["CUS-0020"]["name"] == "Ana Souza"

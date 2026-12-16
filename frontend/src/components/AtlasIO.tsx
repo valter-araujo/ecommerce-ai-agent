@@ -14,6 +14,7 @@ export function AtlasIO({ t, steps, compact }: { t: Messages; steps: Step[]; com
       <h2>
         Atlas I/O {steps.length > 0 && <span className="meta">{t.lastAnswer(steps.length, totalMs(steps))}</span>}
       </h2>
+      {steps.length === 0 && <p className="io-empty">{t.emptyIO}</p>}
       <ol>
         {shown.map((step, index) => (
           <li key={index} className={`step op-${step.op.toLowerCase()}`}>

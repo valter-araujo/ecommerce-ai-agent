@@ -6,6 +6,7 @@ import { Chat } from "../components/Chat";
 import { DisplaySheet } from "../components/DisplaySheet";
 import { Logo } from "../components/Logo";
 import { useConversation } from "../conversation";
+import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
@@ -38,7 +39,13 @@ export function PhoneChat({ t, prefs, session, onChangeCustomer }: {
           </svg>
         </button>
       </header>
-      <Chat t={t} conversation={conversation} placeholder={t.customerPlaceholder} limit={session.messages_left} />
+      <Chat
+        t={t}
+        conversation={conversation}
+        placeholder={t.customerPlaceholder}
+        limit={session.messages_left}
+        suggestions={storyFor(session.customer.id, prefs.locale)?.customerSuggestions}
+      />
       {conversation.steps.length > 0 && <AtlasIO t={t} steps={conversation.steps} compact />}
       {sheetOpen && <DisplaySheet t={t} prefs={prefs} onClose={() => setSheetOpen(false)} />}
     </main>

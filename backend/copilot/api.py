@@ -30,7 +30,7 @@ log = logging.getLogger("copilot.api")
 
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
-DEMO_COUNTRIES = ("BR", "ES", "US", "MX", "SG")  # screen order: Brazil first (pt-BR audience), then the rest
+DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 MAX_MESSAGE_CHARS = 500
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 SECONDS_PER_MINUTE = 60
