@@ -8,8 +8,9 @@ RUN pip install --no-cache-dir -r requirements.txt -c requirements.lock
 COPY copilot ./copilot
 COPY data ./data
 
-# Run as a non-root user.
-RUN useradd --create-home appuser
+# Run as a non-root user with a fixed id: the secret files on the host must be
+# readable by uid 1000 (Compose mounts them as they are, mode 600).
+RUN useradd --create-home --uid 1000 appuser
 USER appuser
 
 EXPOSE 8000

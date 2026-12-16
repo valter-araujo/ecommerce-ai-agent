@@ -54,7 +54,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 
 - **O LLM não decide o que acessar.** Ele recebe texto e devolve texto ou JSON validado (Pydantic). Quem chama a busca, os pedidos e a memória é o grafo, com filtros escritos em código ([`llm.py`](backend/copilot/llm.py)).
 - **O cliente vem da sessão.** `POST /api/session` escolhe um cliente fictício e devolve um `session_id`; em `/api/chat` o servidor troca o `session_id` pelo cliente. Nem a mensagem nem o LLM escolhem o cliente, então um cliente não lê pedido de outro (cenário 4b do `make smoke`).
-- **Cada capacidade, um usuário do Atlas.** `copilot_app` grava só memória e lê conhecimento; `retail_ro` só lê varejo; `seed_admin` fica no notebook. O `docker-compose.yml` zera `MONGODB_URI_ADMIN` no contêiner.
+- **Cada capacidade, um usuário do Atlas.** `copilot_app` grava só memória e lê conhecimento; `retail_ro` só lê varejo; `seed_admin` fica no notebook. O `docker-compose.yml` não monta o segredo do `seed_admin` no contêiner.
 - **A retenção mora no índice.** TTL de 7 dias na memória curta e de 180 dias na longa: o próprio MongoDB apaga, sem job de limpeza. A auditoria não expira.
 - **Tudo o que o grafo faz no Atlas aparece.** Cada nó registra uma linha JSON com a duração e devolve `{node, op, collection, detail}` no campo `trace` da resposta; é isso que o painel «Atlas I/O» vai mostrar.
 
@@ -166,7 +166,8 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 
 | Caminho | O que é |
 |---|---|
-| `backend/copilot/config.py` | Lê o `.env`; segredos como `SecretStr` (nunca aparecem em log) |
+| `backend/copilot/config.py` | Lê configuração do `.env` e segredos de `secrets/`; segredos como `SecretStr` (nunca aparecem em log) |
+| `backend/scripts/manage_secrets.py` | Grava um segredo por arquivo (só o dono lê), migra do `.env`, mostra o estado; nunca imprime valor |
 | `backend/copilot/db.py` | Conexão e nomes das coleções |
 | `backend/copilot/indexes.py` | Todos os índices, cada um com a consulta que atende |
 | `backend/copilot/knowledge.py` | Markdown → trechos citáveis (1 seção = 1 documento) |
@@ -190,11 +191,11 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 
 Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custom Roles**.
 
-| User | Description | Variável | Papel |
+| User | Description | Segredo (arquivo em `secrets/`) | Papel |
 |---|---|---|---|
-| `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `MONGODB_URI` | custom `copilotAppRole` |
-| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `MONGODB_URI_RETAIL_RO` | custom `retailReadRole` |
-| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `MONGODB_URI_ADMIN` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
+| `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_uri` | custom `copilotAppRole` |
+| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `mongodb_uri_retail_ro` | custom `retailReadRole` |
+| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_uri_admin` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
 | Papel | Coleção | Ações |
 |---|---|---|
@@ -213,8 +214,15 @@ A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo a
 
 ```bash
 cd ~/Developer/ecommerce-ai-agent
-cp .env.example .env          # preencha as variáveis no editor; nunca no chat
+cp .env.example .env          # só configuração, sem segredo
 make install                  # cria .venv com Python 3.12 e instala versões fixas
+# Para cada segredo: copie o valor (Cmd+C) e rode o comando; ele lê da área de
+# transferência, grava secrets/<nome> só para você e limpa a área de transferência.
+make secret NAME=mongodb_uri
+make secret NAME=mongodb_uri_retail_ro
+make secret NAME=mongodb_uri_admin
+make secret NAME=openai_api_key
+make secrets-status           # cada um "ok"; nenhum valor aparece na tela
 make test                     # testes sem Atlas e sem LLM
 make seed                     # na 1ª vez calcula 28 embeddings e grava o cache
 make indexes                  # cria índices e espera "queryable"
@@ -226,6 +234,19 @@ Depois do primeiro `make seed`, faça commit de `backend/data/embeddings.cache.j
 (vetores de texto sintético, sem segredo): assim o próximo seed não depende do provedor.
 
 API em contêiner: `docker compose up --build` e abra `http://localhost:8000/api/health`.
+
+## Segredos
+
+| Onde | Como |
+|---|---|
+| Notebook | `secrets/<nome>`, um arquivo por segredo, pasta `700` e arquivos `600`, fora do Git |
+| `.env` | só configuração sem segredo (banco, modelos, tenant) |
+| Contêiner | Docker Compose monta os arquivos em `/run/secrets/`; não aparecem em `docker inspect` |
+| VPS | copie só os 3 da API: `scp secrets/mongodb_uri secrets/mongodb_uri_retail_ro secrets/openai_api_key <vps>:<pasta>/secrets/`; donos uid 1000 |
+
+Já tem segredo no `.env`? `make secrets-migrate` move os valores para `secrets/` e apaga
+essas linhas do `.env`, sem mostrar nenhum valor. O `make check` avisa se sobrar segredo no `.env`
+ou se algum arquivo puder ser lido por outro usuário.
 
 ## Sharding
 
