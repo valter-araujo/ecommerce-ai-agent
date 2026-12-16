@@ -2,6 +2,7 @@
 
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
+from pymongo import MongoClient
 
 from copilot import db
 from copilot.config import Settings
@@ -20,9 +21,12 @@ class Agent:
         self.graph = build_graph(deps, checkpointer)
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "Agent":
-        """The real stack: one Atlas client per database user, the LLM and the embeddings provider."""
-        app_client = db.connect(settings, settings.app_user)
+    def from_settings(cls, settings: Settings, app_client: MongoClient | None = None) -> "Agent":
+        """The real stack: one Atlas client per database user, the LLM and the embeddings provider.
+
+        Pass the process's copilot_app client to share its connection pool instead of opening a second one.
+        """
+        app_client = app_client or db.connect(settings, settings.app_user)
         retail_client = db.connect(settings, settings.retail_user)
         app_db = app_client[settings.mongodb_db]
         deps = Deps(
