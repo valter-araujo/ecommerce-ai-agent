@@ -1,0 +1,48 @@
+"""Synthetic dataset: deterministic, fixtures in place, no personal data."""
+
+import json
+from collections import Counter
+from datetime import timedelta
+
+from bson import json_util
+
+from copilot.config import DATA_DIR
+from scripts import generate_data
+
+
+def load(name):
+    options = json_util.JSONOptions(tz_aware=True)
+    return json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text(), json_options=options)
+
+
+def test_committed_files_match_the_generator(tmp_path, monkeypatch):
+    monkeypatch.setattr(generate_data, "OUT_DIR", tmp_path)
+    generate_data.main()
+    for name in ["customers", "products", "inventory", "orders", "shipments"]:
+        assert (tmp_path / f"{name}.json").read_text() == (DATA_DIR / "seed" / f"{name}.json").read_text(), name
+
+
+def test_demo_fixtures():
+    orders = {o["_id"]: o for o in load("orders")}
+    coat = orders["ORD-100001"]
+    assert coat["customerId"] == "CUS-0001" and coat["region"] == "EU" and coat["status"] == "delivered"
+    assert generate_data.ANCHOR - coat["placedAt"] == timedelta(days=40)
+    assert coat["items"][0]["name"] == "Alder Wool Coat"
+    assert orders["ORD-100002"]["status"] == "shipped"
+
+
+def test_no_personal_data_fields():
+    text = json.dumps([load("customers"), load("orders"), load("shipments")], default=str)
+    for forbidden in ["email", "phone", "address", "@"]:
+        assert forbidden not in text
+
+
+def test_region_mix_follows_the_case():
+    regions = Counter(c["region"] for c in load("customers"))
+    assert set(regions) == {"US", "EU", "LATAM", "APAC"}
+    assert regions["US"] + regions["EU"] > regions["LATAM"] + regions["APAC"]
+
+
+def test_every_shipped_order_has_a_shipment():
+    shipped = {o["_id"] for o in load("orders") if o["status"] not in ("processing", "cancelled")}
+    assert shipped == {s["orderId"] for s in load("shipments")}

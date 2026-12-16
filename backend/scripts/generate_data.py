@@ -245,7 +245,7 @@ def main() -> None:
     orders, shipments = make_orders(rng, customers, products)
     for name, docs in [("customers", customers), ("products", products), ("inventory", inventory),
                        ("orders", orders), ("shipments", shipments)]:
-        print(f"{name:<10} {len(docs):>5} documents -> {write(name, docs).relative_to(DATA_DIR.parent)}")
+        print(f"{name:<10} {len(docs):>5} documents -> {write(name, docs).name}")
 
 
 if __name__ == "__main__":
