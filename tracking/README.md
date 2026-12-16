@@ -20,8 +20,18 @@ echo '{"vps_ssh": "root@189.11.188.159"}' > tracking/.panel-local.json
 O painel roda um único comando de leitura por SSH (`nproc`, `/proc/loadavg`, `free`, `df`, `docker ps`, `docker stats`).
 Não muda nada na VPS. O SSH precisa entrar sem pedir senha (chave já configurada).
 
-**Fontes ainda não ligadas** (aparecem como «not connected»): Agents (`.panel-cache/agents.json`),
-Limits (`.panel-cache/usage.json`) e o consumo pago do GitHub Actions. O formato dos dois arquivos está em `panel/sources.py`.
+**Ligar o Usage (Limits)**: o painel lê o mesmo arquivo do seu outro painel, que já é atualizado a cada 15 min.
+No notebook, na pasta do projeto, ponha no `tracking/.panel-local.json` (junto com a VPS):
+
+```
+{"vps_ssh": "root@189.11.188.159", "usage_file": "~/Developer/ravis-wt/.claude-usage.json"}
+```
+
+Sem `usage_file`, o próprio painel roda `claude -p "/usage"` em segundo plano a cada 15 min
+(`python3 -m tracking.panel.usage`). O CLI responde com o próprio login: não chama modelo e nenhum token passa pelo painel.
+
+**Agents**: lidos das branches `claude/*` no GitHub (push nos últimos 15 min = working; PR aberto = waits for review).
+A lista de threads do projeto não é legível do Mac. O consumo pago do GitHub Actions segue «not connected».
 
 | Arquivo | O que é |
 |---|---|
