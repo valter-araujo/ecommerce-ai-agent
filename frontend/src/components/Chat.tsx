@@ -3,6 +3,7 @@ import { type FormEvent, useRef, useState } from "react";
 import type { Conversation } from "../conversation";
 import type { Suggestion } from "../demoStories";
 import type { Messages } from "../i18n";
+import { useStickToBottom } from "../stickToBottom";
 
 const MESSAGE_MAX = 500; // same limit as the API
 const WARN_WHEN_LEFT = 2;
@@ -24,6 +25,10 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], fu
   const input = useRef<HTMLInputElement>(null);
   const { messages, busy, error, messagesLeft } = conversation;
   const used = limit - messagesLeft;
+  const list = useRef<HTMLDivElement>(null);
+  const lastIsQuestion = messages.at(-1)?.from === "user";
+  // Thinking and error bubbles count as items too, so the list follows them as well.
+  useStickToBottom(list, messages.length + (busy ? 1 : 0) + (error ? 1 : 0), lastIsQuestion);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -44,7 +49,7 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], fu
 
   return (
     <>
-      <div className="messages" aria-live="polite">
+      <div className="messages" aria-live="polite" ref={list}>
         {messages.length === 0 && !busy && <p className="chat-empty">{t.emptyChat}</p>}
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
