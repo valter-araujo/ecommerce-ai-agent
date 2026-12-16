@@ -16,11 +16,11 @@ class Agent:
     def __init__(self, settings: Settings, deps: Deps | None = None, checkpointer=None):
         if deps is None:
             app_client = db.connect(settings.mongodb_uri, "app")
-            orders_client = db.connect(settings.mongodb_uri_orders_ro, "orders_ro")
+            retail_client = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")
             app_db = app_client[settings.mongodb_db]
             deps = Deps(settings=settings, llm=CopilotLLM(settings),
                         embed_query=lambda text: embed_texts(settings, [text])[0],
-                        app_db=app_db, orders_db=orders_client[settings.mongodb_db],
+                        app_db=app_db, retail_db=retail_client[settings.mongodb_db],
                         memory=LongTermMemory(app_db))
             checkpointer = build_checkpointer(app_client, settings)
         self.graph = build_graph(deps, checkpointer)

@@ -6,8 +6,8 @@
 - [ ] Separate Atlas project created
 - [ ] Challenge credit applied
 - [ ] M10 cluster active
-- [ ] Users copilot_app, orders_ro and seed_admin created
-- [ ] orders_ro read-only (writes refused)
+- [ ] Users copilot_app, retail_ro and seed_admin created
+- [ ] retail_ro read-only (writes refused)
 - [ ] Laptop IP in the access list (no 0.0.0.0/0)
 - [ ] Vector and text indexes Ready
 - [ ] M30 cluster with 2 shards (Dec 22), deleted afterwards

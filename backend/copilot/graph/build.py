@@ -12,22 +12,22 @@ answer -> memory_policy -> END
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 
-from copilot.graph.nodes import Deps, make_nodes
+from copilot.graph.nodes import CopilotNodes, Deps
 from copilot.graph.state import CopilotState
+from copilot.routes import Route
 
-NEXT_AFTER_ROUTE = {"retrieve": "retrieve", "orders": "orders_lookup", "direct": "answer",
-                    "refuse": "refuse", "forget": "forget"}
+NEXT_NODE_AFTER_ROUTE = {Route.RETRIEVE: "retrieve", Route.ORDERS: "orders_lookup", Route.DIRECT: "answer",
+                         Route.REFUSE: "refuse", Route.FORGET: "forget"}
 
 
 def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver):
-    nodes = make_nodes(deps)
     graph = StateGraph(CopilotState)
-    for name, fn in nodes.items():
-        graph.add_node(name, fn)
+    for name, node in CopilotNodes(deps).by_name().items():
+        graph.add_node(name, node)
     graph.add_edge(START, "resolve_scope")
     graph.add_edge("resolve_scope", "load_memory")
     graph.add_edge("load_memory", "route")
-    graph.add_conditional_edges("route", lambda state: NEXT_AFTER_ROUTE[state["route"]], list(NEXT_AFTER_ROUTE.values()))
+    graph.add_conditional_edges("route", next_node_after_route, list(NEXT_NODE_AFTER_ROUTE.values()))
     graph.add_edge("retrieve", "answer")
     graph.add_edge("orders_lookup", "answer")
     graph.add_edge("answer", "memory_policy")
@@ -35,3 +35,7 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver):
     graph.add_edge("refuse", END)
     graph.add_edge("forget", END)
     return graph.compile(checkpointer=checkpointer)
+
+
+def next_node_after_route(state: CopilotState) -> str:
+    return NEXT_NODE_AFTER_ROUTE[state["route"]]

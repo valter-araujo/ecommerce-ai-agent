@@ -2,6 +2,8 @@
 
 import re
 
+from copilot.routes import Route
+
 ORDER_ID = re.compile(r"\bORD-\d{6}\b", re.I)
 # A write intent against store data is refused: the agent is read-only.
 UNSAFE_WRITE = re.compile(
@@ -22,19 +24,19 @@ POLICY_CUES = re.compile(
 def route_by_rules(text: str) -> tuple[str | None, str]:
     """Returns (route, reason). route None = no rule matched (LLM breaks the tie)."""
     if PROMPT_INJECTION.search(text):
-        return "refuse", "prompt_injection"
+        return Route.REFUSE, "prompt_injection"
     if UNSAFE_WRITE.search(text) and not POLICY_QUESTION.search(text):
-        return "refuse", "write_request"
+        return Route.REFUSE, "write_request"
     if ORDER_ID.search(text):
-        return "orders", "order_id"
+        return Route.ORDERS, "order_id"
     if MEMORY_CUES.search(text):
-        return "direct", "conversation_or_preference"
+        return Route.DIRECT, "conversation_or_preference"
     if POLICY_QUESTION.search(text) and POLICY_CUES.search(text):
-        return "retrieve", "policy_question"
+        return Route.RETRIEVE, "policy_question"
     if ORDER_CUES.search(text):
-        return "orders", "order_reference"
+        return Route.ORDERS, "order_reference"
     if POLICY_CUES.search(text):
-        return "retrieve", "policy_keywords"
+        return Route.RETRIEVE, "policy_keywords"
     return None, "no_rule"
 
 
@@ -45,3 +47,7 @@ REFUSALS = {
 }
 NOT_FOUND = ("I could not find this in the MyOnlineRetail policies, so I won't guess. "
              "A support agent can check it for you.")
+
+
+def forget_confirmation(removed: int) -> str:
+    return f"Done. I removed {removed} saved preference(s). The removal is recorded in the audit log."

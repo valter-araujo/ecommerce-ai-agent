@@ -9,6 +9,7 @@ PRODUCTS = "products"
 INVENTORY = "inventory"
 ORDERS = "orders"
 SHIPMENTS = "shipments"
+RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS]
 # Knowledge base for Atlas Vector Search.
 KNOWLEDGE = "knowledge_documents"
 # Agent memory (written by the API with the copilot_app user).

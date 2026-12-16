@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from copilot import db
 from copilot.agent import Agent
 from copilot.config import get_settings
+from copilot.graph.nodes import UnknownCustomer
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -52,7 +53,7 @@ async def lifespan(app: FastAPI):
 def load_demo_customers(settings) -> dict[str, str]:
     """First customer of each region, plus the stage customer CUS-0001."""
     try:
-        customers = db.connect(settings.mongodb_uri_orders_ro, "orders_ro")[settings.mongodb_db][db.CUSTOMERS]
+        customers = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")[settings.mongodb_db][db.CUSTOMERS]
         picked = dict(DEMO_CUSTOMERS)
         for region in ("US", "EU", "LATAM", "APAC"):
             doc = customers.find_one({"tenantId": settings.tenant_id, "region": region}, sort=[("_id", 1)])
@@ -64,6 +65,11 @@ def load_demo_customers(settings) -> dict[str, str]:
 
 
 app = FastAPI(title="Retail Operations Copilot API", lifespan=lifespan)
+
+
+@app.exception_handler(UnknownCustomer)
+def unknown_customer(request, error: UnknownCustomer) -> JSONResponse:
+    return JSONResponse({"detail": f"customer {error} is not in the demo data; run make seed"}, status_code=404)
 
 
 @app.get("/api/health")

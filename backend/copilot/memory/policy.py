@@ -20,7 +20,7 @@ MIN_CONFIDENCE = 0.7
 # Words that suggest a durable preference. Without one, the extractor is not called.
 PREFERENCE_CUES = re.compile(r"\b(prefer|preferred|always|usually|my size|i wear|contact me|reach me|language)\b", re.I)
 TEMPORARY_CUES = re.compile(r"\b(today|right now|this time|tonight|for now)\b", re.I)
-# Personal data that must never be stored: e-mail addresses, phone numbers, long digit runs (documents, cards).
+# Personal data that must never be stored: e-mail addresses and phone numbers.
 PII = [
     ("email", re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")),
     ("phone", re.compile(r"\+?\d[\d\s().-]{7,}\d")),

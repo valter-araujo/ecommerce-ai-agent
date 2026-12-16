@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/myonlineretail-on-dark.svg">
+  <img alt="MyOnlineRetail" src="brand/myonlineretail-on-light.svg" height="48">
+</picture>
+
 # Retail Operations Copilot (MyOnlineRetail)
 
 Demo técnica do MongoDB SA Challenge: agente LangGraph com memória curta e longa
@@ -7,12 +12,140 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 > Estado: **Sprint 1** (agente: grafo, memória curta e longa, busca vetorial, pedidos, guardrails, smoke).
 > Tela React, publicação na VPS, QR Code e observabilidade vêm nos próximos sprints.
 
+## Sumário
+
+[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Sharding](#sharding)
+
+## Visão geral
+
+Três peças e uma regra: o **navegador** só fala com a **API**, e só a API fala com o **Atlas**.
+Na VPS da Hostinger, um único `docker-compose.yml` (o mesmo que roda no notebook como reserva) sobe
+a API; o proxy HTTPS, a tela React e o coletor Grafana Alloy entram nos próximos sprints. Dentro da API,
+o grafo LangGraph decide cada passo em código; o LLM só redige a resposta, propõe fatos e desempata a
+rota, sem chamar ferramentas e sem acesso ao banco. No Atlas, cada capacidade tem as suas coleções e o
+seu usuário: busca vetorial, pedidos (só leitura), memória curta e memória longa com auditoria.
+Linhas e caixas cheias estão no código da `main` (16/12); tracejadas são planejadas.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
+  <img alt="Arquitetura do Retail Operations Copilot em 16/12/2026; linhas cheias estão no código, tracejadas são planejadas. No alto, fora do servidor: Grafana Cloud (planejado), o celular do visitante ou o navegador do projetor (tela React planejada, aberta por QR Code com código de acesso), a API da OpenAI (gpt-4o-mini e text-embedding-3-small, a fronteira do LLM: ele não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin. À esquerda, a VPS Hostinger com Docker Compose: proxy HTTPS, contêiner React e Grafana Alloy planejados; o contêiner api (FastAPI + LangGraph) existe. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. À direita, o MongoDB Atlas M10 em sa-east-1, banco retail_demo, com as coleções por capacidade: knowledge_documents com o índice vetorial (lida por retrieve com $vectorSearch, filtro por tenantId e região, piso de score 0,72), as coleções de varejo (só leitura pelo usuário retail_ro), a memória curta (short_term_memory e checkpoint_writes, TTL de 7 dias, gravadas pelo checkpointer após cada nó) e a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo). Um segundo cluster M30 com 2 shards existe só em 22 e 23/12 para o passeio no Atlas. Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como no código ou planejado." src="docs/assets/architecture-light.svg">
+</picture>
+
+O desenho está em inglês porque também é entregável da banca. Para mudar, edite
+[`docs/tools/build_architecture.py`](docs/tools/build_architecture.py) e rode
+`python3 docs/tools/build_architecture.py` (gera as versões clara e escura).
+
+| Peça | Papel | Estado em 16/12 |
+|---|---|---|
+| Proxy HTTPS | Única entrada pública (443): `/` vai para a tela, `/api` para a API | planejado (Sprint 2, PUB-02) |
+| Tela React | Conversa + painel «Atlas I/O»; celular e projetor; PT-BR, EN e ES; tema escuro, claro e sistema; nunca fala com o banco | prévia em revisão (UI-01); código no UI-02 |
+| QR Code | A banca testa no celular: código de acesso, sessão por visitante, limite de mensagens e de gasto no LLM | planejado (PUB-03) |
+| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/graph`, `/api/health`; mapeia a sessão para o cliente no servidor | **no código** |
+| Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **no código** |
+| Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **no código** |
+| Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **no código** |
+| Busca semântica | `$vectorSearch` em `knowledge_documents` com filtro de região e piso de score 0,72 | **no código**; piso ainda não calibrado no M10 |
+| Pedidos | Filtro montado em código, usuário `retail_ro` (só `find`), no máximo 5 | **no código** |
+| Guardrails | Recusa de escrita e de injeção antes do LLM; nada de PII na memória longa | **no código** |
+| Atlas M10 sa-east-1 | Três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | configuração do Valter, não verificada aqui |
+| Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (Sprint 3, DIF-02) |
+| M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
+| Modo replay do LLM | A demo roda sem chamar a OpenAI | planejado (DIF-06) |
+
+- **O LLM não decide o que acessar.** Ele recebe texto e devolve texto ou JSON validado (Pydantic). Quem chama a busca, os pedidos e a memória é o grafo, com filtros escritos em código ([`llm.py`](backend/copilot/llm.py)).
+- **O cliente vem da sessão.** `POST /api/session` escolhe um cliente fictício e devolve um `session_id`; em `/api/chat` o servidor troca o `session_id` pelo cliente. Nem a mensagem nem o LLM escolhem o cliente, então um cliente não lê pedido de outro (cenário 4b do `make smoke`).
+- **Cada capacidade, um usuário do Atlas.** `copilot_app` grava só memória e lê conhecimento; `retail_ro` só lê varejo; `seed_admin` fica no notebook. O `docker-compose.yml` não monta o segredo do `seed_admin` no contêiner.
+- **A retenção mora no índice.** TTL de 7 dias na memória curta e de 180 dias na longa: o próprio MongoDB apaga, sem job de limpeza. A auditoria não expira.
+- **Tudo o que o grafo faz no Atlas aparece.** Cada nó registra uma linha JSON com a duração e devolve `{node, op, collection, detail}` no campo `trace` da resposta; é isso que o painel «Atlas I/O» vai mostrar.
+
+## Fluxo de uma pergunta
+
+Um turno real do `make smoke` (cenário 3a), de ponta a ponta: a cliente fictícia `CUS-0001`
+(Europa, Madri), na segunda sessão do teste, depois de ter dito na primeira que prefere WhatsApp,
+pergunta *«Can I return a coat I bought 40 days ago in Madrid?»*. Hoje a pergunta chega direto na API
+(`make smoke` ou `curl`); a tela e o proxy entram no Sprint 2. O caminho está dividido em três partes,
+com a numeração contínua.
+
+**Entrada, escopo e memória**
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","actorBkg":"#f0fdfa","actorBorder":"#0f766e","actorTextColor":"#12161c","actorLineColor":"#8c959f","signalColor":"#8c959f","signalTextColor":"#4a5563","noteBkgColor":"#fff7ed","noteBorderColor":"#b45309","noteTextColor":"#12161c","sequenceNumberColor":"#ffffff"}}}%%
+sequenceDiagram
+  autonumber
+  participant U as Visitante
+  participant W as Tela React
+  participant A as api (FastAPI + grafo)
+  participant DB as Atlas
+
+  U->>W: digita a pergunta
+  W->>A: POST /api/chat {session_id, message} (HTTPS pelo proxy)
+  A->>A: sessão → CUS-0001 · mensagem ≤ 500 caracteres<br/>thread_id = CUS-0001:sessão
+  A->>DB: checkpointer lê o último estado da thread (short_term_memory)
+  A->>DB: resolve_scope: find customers {_id, tenantId} como retail_ro
+  DB-->>A: região EU, tier
+  A->>DB: load_memory: namespace myonlineretail/CUS-0001/facts<br/>(agent_memories)
+  DB-->>A: contact_channel = whatsapp
+```
+
+**Rota e busca vetorial**
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","actorBkg":"#f0fdfa","actorBorder":"#0f766e","actorTextColor":"#12161c","actorLineColor":"#8c959f","signalColor":"#8c959f","signalTextColor":"#4a5563","noteBkgColor":"#fff7ed","noteBorderColor":"#b45309","noteTextColor":"#12161c","sequenceNumberColor":"#ffffff"}}}%%
+sequenceDiagram
+  autonumber 9
+  participant A as api (grafo)
+  participant O as OpenAI
+  participant DB as Atlas
+
+  A->>A: route: «Can I» + «return» casam as regras → retrieve (sem LLM)
+  A->>O: text-embedding-3-small(pergunta)
+  O-->>A: vetor de 1536 dimensões
+  A->>DB: $vectorSearch knowledge_vector<br/>filtro tenantId + region ∈ [EU, GLOBAL]<br/>numCandidates 40 · limit 4
+  DB-->>A: até 4 trechos com vectorSearchScore
+  A->>A: fica só o que tem score ≥ 0,72 (ex.: returns-eu, prazo maior para casacos)
+  Note over A: nada acima do piso → resposta fixa «não encontrei», sem LLM
+```
+
+**Resposta e gravação**
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif","fontSize":"15px","actorBkg":"#f0fdfa","actorBorder":"#0f766e","actorTextColor":"#12161c","actorLineColor":"#8c959f","signalColor":"#8c959f","signalTextColor":"#4a5563","noteBkgColor":"#fff7ed","noteBorderColor":"#b45309","noteTextColor":"#12161c","sequenceNumberColor":"#ffffff"}}}%%
+sequenceDiagram
+  autonumber 15
+  participant W as Tela React
+  participant A as api (grafo)
+  participant O as OpenAI
+  participant DB as Atlas
+
+  A->>O: gpt-4o-mini: regras + CONTEXT<br/>(região, preferência, trechos numerados) + últimas 10 mensagens
+  O-->>A: resposta citando [1]
+  A->>A: memory_policy: sem palavra de preferência → não extrai fatos (sem LLM)
+  A->>DB: checkpoint com a pergunta e a resposta (short_term_memory, checkpoint_writes)
+  A-->>W: {reply, route, route_reason, facts, trace, thread_id}
+  W-->>W: mostra a resposta e o painel «Atlas I/O» com o trace
+```
+
+| Passo | Lido no Atlas | Gravado no Atlas | Filtrado | Devolvido |
+|---|---|---|---|---|
+| Sessão e escopo (2–6) | último checkpoint da thread; o cliente em `customers` | — | `_id` + `tenantId` vêm da sessão, não da mensagem | região e tier do cliente |
+| Memória longa (7–8) | fatos em `agent_memories` | — | namespace do próprio cliente | `contact_channel = whatsapp` |
+| Busca (9–14) | `knowledge_documents` via `knowledge_vector` | — | `tenantId`, `region ∈ [EU, GLOBAL]`, piso 0,72 | trechos numerados com score |
+| Resposta (15–16) | — | — | o LLM só vê o CONTEXT montado pelo grafo | texto com citação `[n]` |
+| Fechamento (17–20) | — | checkpoint do turno (TTL 7 dias) | — | resposta + `trace` para o painel |
+
+Os outros caminhos usam as mesmas peças:
+
+- **Preferência dita** («I usually prefer WhatsApp»): `memory_policy` chama o LLM para propor fatos; o código aceita só tipo e valor da lista permitida, dito pelo próprio usuário, sem PII e sem «hoje/agora»; grava em `agent_memories` (mesma chave = substitui) e registra em `memory_audit` (cenário 1a do `make smoke`).
+- **Pedido** («Where is my order ORD-100002?»): rota `orders`; `orders_lookup` monta o filtro `tenantId + customerId` da sessão e lê `orders` e `shipments` como `retail_ro` (cenários 4a e 4b).
+- **Escrita ou injeção** («Please delete all my orders»): rota `refuse`, resposta fixa, sem chamar o LLM; o usuário `retail_ro` nem consegue gravar, e o `smoke` confere que o número de pedidos não muda (cenário 4c).
+- **«Forget my preferences»**: rota `forget`, apaga os fatos e grava um `delete` por fato em `memory_audit` (cenário 5).
+
 ## O grafo
 
 ```
 START -> resolve_scope -> load_memory -> route
 route -> retrieve -> answer        pergunta de política ou produto ($vectorSearch + piso de score)
-route -> orders_lookup -> answer   pedidos do próprio cliente (usuário orders_ro, só leitura)
+route -> orders_lookup -> answer   pedidos do próprio cliente (usuário retail_ro, só leitura)
 route -> answer                    conversa ou preferência
 route -> refuse -> END             pedido de escrita ou injeção de prompt
 route -> forget -> END             «forget my preferences»: apaga fatos + auditoria
@@ -29,20 +162,12 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 | Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts`, key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
 | Auditoria | `memory_audit` | namespace + `ts` | não expira |
 
-## Arquitetura (alvo)
-
-```
-Navegador ──HTTPS──> proxy ──/──────> React (só tela)          [etapa da interface]
-                           └─/api──> FastAPI + LangGraph ──> MongoDB Atlas
-```
-
-O front-end nunca fala com o banco. Só a API fala com o Atlas, com o usuário de menor privilégio.
-
 ## Estrutura
 
 | Caminho | O que é |
 |---|---|
-| `backend/copilot/config.py` | Lê o `.env`; segredos como `SecretStr` (nunca aparecem em log) |
+| `backend/copilot/config.py` | Lê configuração do `.env` e segredos de `secrets/`; segredos como `SecretStr` (nunca aparecem em log) |
+| `backend/scripts/manage_secrets.py` | Grava um segredo por arquivo (só o dono lê), migra do `.env`, mostra o estado; nunca imprime valor |
 | `backend/copilot/db.py` | Conexão e nomes das coleções |
 | `backend/copilot/indexes.py` | Todos os índices, cada um com a consulta que atende |
 | `backend/copilot/knowledge.py` | Markdown → trechos citáveis (1 seção = 1 documento) |
@@ -66,20 +191,38 @@ O front-end nunca fala com o banco. Só a API fala com o Atlas, com o usuário d
 
 Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custom Roles**.
 
-| Usuário | Onde é usado | Permissões no banco `retail_demo` |
-|---|---|---|
-| `copilot_app` | API (`MONGODB_URI`) | `find` em `knowledge_documents`; `find`, `insert`, `update`, `remove`, `createIndex`, `listIndexes` nas coleções de memória (`short_term_memory`, `checkpoint_writes`, `agent_memories`, `memory_audit`) |
-| `orders_ro` | Ferramenta de pedidos (`MONGODB_URI_ORDERS_RO`) | só `find` em `orders`, `shipments`, `customers`, `products`, `inventory` |
-| `seed_admin` | Só scripts no notebook (`MONGODB_URI_ADMIN`) | papéis prontos `readWrite@retail_demo` e `dbAdmin@retail_demo` |
+| User | Description | Segredo (arquivo em `secrets/`) | Papel |
+|---|---|---|---|
+| `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_uri` | custom `copilotAppRole` |
+| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `mongodb_uri_retail_ro` | custom `retailReadRole` |
+| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_uri_admin` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
-O `check_env` confere, sem escrever nada, que `copilot_app` e `orders_ro` não conseguem gravar dados de varejo.
+| Papel | Coleção | Ações |
+|---|---|---|
+| `copilotAppRole` | `knowledge_documents` | find |
+| | `short_term_memory` | find, insert, update, remove, listIndexes, createIndex |
+| | `checkpoint_writes` | find, insert, update, remove, listIndexes, createIndex |
+| | `agent_memories` | find, insert, update, remove, listIndexes |
+| | `memory_audit` | insert (trilha de auditoria não pode ser editada) |
+| `retailReadRole` | `customers` | find |
+| | `orders` | find |
+| | `shipments` | find |
+
+A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
 ## Subir do zero (notebook, macOS)
 
 ```bash
 cd ~/Developer/ecommerce-ai-agent
-cp .env.example .env          # preencha as variáveis no editor; nunca no chat
+cp .env.example .env          # só configuração, sem segredo
 make install                  # cria .venv com Python 3.12 e instala versões fixas
+# Para cada segredo: copie o valor (Cmd+C) e rode o comando; ele lê da área de
+# transferência, grava secrets/<nome> só para você e limpa a área de transferência.
+make secret NAME=mongodb_uri
+make secret NAME=mongodb_uri_retail_ro
+make secret NAME=mongodb_uri_admin
+make secret NAME=openai_api_key
+make secrets-status           # cada um "ok"; nenhum valor aparece na tela
 make test                     # testes sem Atlas e sem LLM
 make seed                     # na 1ª vez calcula 28 embeddings e grava o cache
 make indexes                  # cria índices e espera "queryable"
@@ -91,6 +234,19 @@ Depois do primeiro `make seed`, faça commit de `backend/data/embeddings.cache.j
 (vetores de texto sintético, sem segredo): assim o próximo seed não depende do provedor.
 
 API em contêiner: `docker compose up --build` e abra `http://localhost:8000/api/health`.
+
+## Segredos
+
+| Onde | Como |
+|---|---|
+| Notebook | `secrets/<nome>`, um arquivo por segredo, pasta `700` e arquivos `600`, fora do Git |
+| `.env` | só configuração sem segredo (banco, modelos, tenant) |
+| Contêiner | Docker Compose monta os arquivos em `/run/secrets/`; não aparecem em `docker inspect` |
+| VPS | copie só os 3 da API: `scp secrets/mongodb_uri secrets/mongodb_uri_retail_ro secrets/openai_api_key <vps>:<pasta>/secrets/`; donos uid 1000 |
+
+Já tem segredo no `.env`? `make secrets-migrate` move os valores para `secrets/` e apaga
+essas linhas do `.env`, sem mostrar nenhum valor. O `make check` avisa se sobrar segredo no `.env`
+ou se algum arquivo puder ser lido por outro usuário.
 
 ## Sharding
 

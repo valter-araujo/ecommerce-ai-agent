@@ -22,17 +22,17 @@ REGULAR_INDEXES = [
     (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
 ]
 
-DAY = 24 * 3600
+SECONDS_PER_DAY = 24 * 3600
 
 
 def memory_indexes(short_term_ttl_days: int, long_term_ttl_days: int) -> list:
     """Retention lives in TTL indexes: MongoDB deletes expired documents itself."""
     return [
-        (db.CHECKPOINTS, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * DAY},
+        (db.CHECKPOINTS, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * SECONDS_PER_DAY},
          f"short-term memory expires after {short_term_ttl_days} days"),
-        (db.CHECKPOINT_WRITES, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * DAY},
+        (db.CHECKPOINT_WRITES, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * SECONDS_PER_DAY},
          f"pending writes expire with their checkpoint ({short_term_ttl_days} days)"),
-        (db.MEMORIES, [("updated_at", ASCENDING)], {"expireAfterSeconds": long_term_ttl_days * DAY},
+        (db.MEMORIES, [("updated_at", ASCENDING)], {"expireAfterSeconds": long_term_ttl_days * SECONDS_PER_DAY},
          f"a fact not confirmed for {long_term_ttl_days} days expires"),
         (db.MEMORY_AUDIT, [("namespace", ASCENDING), ("ts", DESCENDING)], {}, "audit history of one customer"),
     ]

@@ -1,6 +1,6 @@
 """Pre-flight check for rehearsals and demo day. Read-only: it writes nothing.
 
-Checks .env, the three Atlas users and their rights, seeded data, indexes,
+Checks the secrets, the three Atlas users and their rights, seeded data, indexes,
 one vector query, $rankFusion/$scoreFusion support and the LLM provider.
 Never prints secrets. Exit code 1 if any check FAILs.
 Run: python -m scripts.check_env
@@ -9,15 +9,15 @@ Run: python -m scripts.check_env
 import re
 import sys
 
-from bson import json_util
 from openai import OpenAI
 
-from copilot import db
-from copilot.config import DATA_DIR, get_settings
+from copilot import access, db
+from copilot.config import REPO_ROOT, SECRET_NAMES, get_settings, secrets_dir
+from scripts.manage_secrets import parse_env_line, secret_status
+from scripts.seed import load_seed_documents
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
 
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
-RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
 results: list[tuple[str, str, str]] = []
 
 
@@ -38,48 +38,60 @@ def run(check: str, fn) -> None:
         report("FAIL", check, redact(f"{type(exc).__name__}: {exc}"))
 
 
-def check_env_vars(settings) -> None:
-    names = {"MONGODB_URI": settings.mongodb_uri, "MONGODB_URI_ORDERS_RO": settings.mongodb_uri_orders_ro,
-             "MONGODB_URI_ADMIN": settings.mongodb_uri_admin, "OPENAI_API_KEY": settings.openai_api_key}
-    missing = [name for name, value in names.items() if value is None]
-    report("FAIL" if missing else "PASS", ".env variables", "missing: " + ", ".join(missing) if missing else "all set")
+def check_secrets(settings) -> None:
+    missing = [name for name in SECRET_NAMES if getattr(settings, name) is None]
+    report("FAIL" if missing else "PASS", "secrets set", "missing: " + ", ".join(missing) if missing else "all set")
+    loose = {name: state for name, state in secret_status(secrets_dir()).items() if state.startswith("too open")}
+    report("FAIL" if loose else "PASS", "secret file permissions",
+           "; ".join(f"{n} {s}" for n, s in loose.items()) if loose else "owner only")
+    in_env = secrets_left_in_env(REPO_ROOT / ".env")
+    report("WARN" if in_env else "PASS", "no secrets in .env",
+           "move them: make secrets-migrate (" + ", ".join(in_env) + ")" if in_env else "none")
 
 
-def write_rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
-    """Write actions the authenticated user holds on each collection."""
+def secrets_left_in_env(env_file) -> list[str]:
+    if not env_file.is_file():
+        return []
+    lines = env_file.read_text(encoding="utf-8").splitlines()
+    return [name for name, value in map(parse_env_line, lines) if name in SECRET_NAMES and value]
+
+
+def rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
+    """Actions the authenticated user holds on each collection (from connectionStatus)."""
     status = client.admin.command("connectionStatus", showPrivileges=True)
-    privileges = status["authInfo"].get("authenticatedUserPrivileges", [])
-    found: dict[str, set[str]] = {}
-    for priv in privileges:
+    found: dict[str, set[str]] = {c: set() for c in collections}
+    for priv in status["authInfo"].get("authenticatedUserPrivileges", []):
         res = priv.get("resource", {})
         if res.get("anyResource") or res.get("db") in ("", database):
-            targets = collections if res.get("anyResource") or res.get("collection", "") == "" else [res.get("collection")]
-            for coll in targets:
-                if coll in collections:
-                    found.setdefault(coll, set()).update(WRITE_ACTIONS & set(priv.get("actions", [])))
-    return {coll: acts for coll, acts in found.items() if acts}
+            whole_db = res.get("anyResource") or res.get("collection", "") == ""
+            for coll in collections if whole_db else [res.get("collection")]:
+                if coll in found:
+                    found[coll].update(priv.get("actions", []))
+    return found
 
 
-def check_user(settings, uri, role: str, must_not_write: list[str]) -> None:
+def check_user(settings, uri, role: str, access: dict | None) -> None:
     client = db.connect(uri, role)
     version = client.admin.command("buildInfo")["version"]
     report("PASS", f"Atlas connection ({role})", f"MongoDB {version}")
-    if not must_not_write:
+    if access is None:
         return
-    status = client.admin.command("connectionStatus")
-    if not status["authInfo"]["authenticatedUsers"]:
+    if not client.admin.command("connectionStatus")["authInfo"]["authenticatedUsers"]:
         report("WARN", f"least privilege ({role})", "no authentication (local server?); rights not checked")
         return
-    extra = write_rights(client, settings.mongodb_db, must_not_write)
-    if extra:
-        report("FAIL", f"least privilege ({role})", "can write: " + ", ".join(f"{c} {sorted(a)}" for c, a in extra.items()))
-    else:
-        report("PASS", f"least privilege ({role})", "no write on " + ", ".join(must_not_write))
+    held = rights(client, settings.mongodb_db, list(access["needs"]) + access["must_not_write"])
+    missing = {c: sorted(a - held[c]) for c, a in access["needs"].items() if a - held[c]}
+    report("FAIL" if missing else "PASS", f"required rights ({role})",
+           "missing: " + "; ".join(f"{c} {a}" for c, a in missing.items()) if missing else "all present")
+    extra = {c: sorted(WRITE_ACTIONS & held[c]) for c in access["must_not_write"] if WRITE_ACTIONS & held[c]}
+    report("FAIL" if extra else "PASS", f"least privilege ({role})",
+           "can write: " + "; ".join(f"{c} {a}" for c, a in extra.items()) if extra else
+           f"no write on {len(access['must_not_write'])} protected collections")
 
 
 def check_data(database) -> None:
-    for name in RETAIL_COLLECTIONS:
-        expected = len(json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text()))
+    for name in db.RETAIL_COLLECTIONS:
+        expected = len(load_seed_documents(name))
         actual = database[name].count_documents({})
         report("PASS" if actual == expected else "FAIL", f"data {name}", f"{actual} of {expected} documents")
     with_vectors = database[db.KNOWLEDGE].count_documents({"embedding": {"$exists": True}})
@@ -154,11 +166,11 @@ def check_dimensions(settings, client) -> None:
 
 def main() -> int:
     settings = get_settings()
-    check_env_vars(settings)
-    run("Atlas connection (admin)", lambda: check_user(settings, settings.mongodb_uri_admin, "admin", []))
-    run("Atlas connection (app)", lambda: check_user(settings, settings.mongodb_uri, "app", RETAIL_COLLECTIONS))
-    run("Atlas connection (orders_ro)", lambda: check_user(
-        settings, settings.mongodb_uri_orders_ro, "orders_ro", RETAIL_COLLECTIONS + [db.KNOWLEDGE]))
+    check_secrets(settings)
+    run("Atlas connection (admin)", lambda: check_user(settings, settings.mongodb_uri_admin, "admin", None))
+    run("Atlas connection (app)", lambda: check_user(settings, settings.mongodb_uri, "app", access.COPILOT_APP))
+    run("Atlas connection (retail_ro)", lambda: check_user(
+        settings, settings.mongodb_uri_retail_ro, "retail_ro", access.RETAIL_RO))
     admin_db = None
     try:
         admin_db = db.connect(settings.mongodb_uri_admin, "admin")[settings.mongodb_db]

@@ -1,5 +1,7 @@
-"""The graph nodes. Each one is a plain function: state in, partial state out.
+"""The graph nodes: one method per node, in the order the graph runs them.
 
+Each node takes the state and returns only the fields it changes, plus the
+"Atlas I/O" events of what it read, wrote or decided.
 Deterministic: resolve_scope, load_memory, route (rules), retrieve, orders_lookup,
 refuse, forget, memory_policy. Delegated to the LLM: answer, the routing tie-break
 and the fact proposal inside memory_policy.
@@ -18,10 +20,18 @@ from copilot.config import Settings
 from copilot.llm import CopilotLLM
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, namespace
+from copilot.routes import Route
 from copilot.tools import guardrails
-from copilot.tools.orders_lookup import lookup_orders
-from copilot.tools.semantic_search import search_knowledge
-from copilot.tracing import event, traced
+from copilot.tools.orders_lookup import MAX_ORDERS, lookup_orders
+from copilot.tools.semantic_search import CANDIDATES_PER_RESULT, regions_for, search_knowledge
+from copilot.tracing import elapsed_ms, event, traced
+
+HISTORY_WINDOW = 10  # latest messages the LLM sees: enough context, bounded cost
+CUSTOMER_FIELDS = {"_id": 1, "tenantId": 1, "region": 1, "tier": 1, "displayName": 1}
+
+
+class UnknownCustomer(LookupError):
+    """The session points to a customer that is not in this tenant's data."""
 
 
 @dataclass
@@ -30,136 +40,170 @@ class Deps:
     llm: CopilotLLM
     embed_query: Callable[[str], list[float]]
     app_db: Database  # copilot_app: memory and knowledge
-    orders_db: Database  # orders_ro: read-only retail data
+    retail_db: Database  # retail_ro: read-only retail data (customers, orders, shipments)
     memory: LongTermMemory
+
+
+class CopilotNodes:
+    NAMES = ("resolve_scope", "load_memory", "route", "retrieve", "orders_lookup",
+             "answer", "refuse", "forget", "memory_policy")
+
+    def __init__(self, deps: Deps):
+        self.deps = deps
+        self.settings = deps.settings
+
+    def by_name(self) -> dict[str, Callable]:
+        return {name: getattr(self, name) for name in self.NAMES}
+
+    @traced
+    def resolve_scope(self, state, config: RunnableConfig):
+        """The customer comes from the server session (config), never from the message or the LLM."""
+        customer_id = config["configurable"]["customer_id"]
+        query = {"_id": customer_id, "tenantId": self.settings.tenant_id}
+        customer = self.deps.retail_db[db.CUSTOMERS].find_one(query, CUSTOMER_FIELDS)
+        if customer is None:
+            raise UnknownCustomer(customer_id)
+        read = event("resolve_scope", "read", db.CUSTOMERS, {"filter": {"_id": customer_id}, "region": customer["region"]})
+        # Reset the per-turn fields; messages are kept by the checkpointer.
+        return {"customer": customer, "context": [], "orders": [], "no_context": False, "reply": "", "trace": [read]}
+
+    @traced
+    def load_memory(self, state):
+        """Short-term memory arrives with the thread; long-term facts are read from the store."""
+        customer = state["customer"]
+        facts = self.deps.memory.load(customer)
+        reads = [
+            event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])}),
+            event("load_memory", "read", db.MEMORIES, {"namespace": "/".join(namespace(customer)), "facts": facts}),
+        ]
+        return {"facts": facts, "trace": state["trace"] + reads}
+
+    @traced
+    def route(self, state):
+        """Rules decide first; the LLM only breaks a tie, and only among safe routes."""
+        text = last_user_text(state)
+        chosen, reason = route_by_rules(text)
+        operation = "decide"
+        if chosen is None:
+            chosen, reason, operation = self.deps.llm.classify_route(text), "llm_tie_break", "llm"
+        decided = event("route", operation, None, {"route": chosen, "reason": reason})
+        return {"route": chosen, "route_reason": reason, "trace": state["trace"] + [decided]}
+
+    @traced
+    def retrieve(self, state):
+        """Vector search filtered by tenant and region; hits below the score floor are dropped."""
+        customer, settings = state["customer"], self.settings
+        vector = self.deps.embed_query(last_user_text(state))
+        kept, hits = search_knowledge(self.deps.app_db[db.KNOWLEDGE], vector, customer["tenantId"],
+                                      customer["region"], settings.retrieval_limit, settings.retrieval_min_score)
+        detail = {
+            "filter": {"tenantId": customer["tenantId"], "region": regions_for(customer["region"])},
+            "numCandidates": settings.retrieval_limit * CANDIDATES_PER_RESULT,
+            "limit": settings.retrieval_limit,
+            "min_score": settings.retrieval_min_score,
+            "hits": [{"id": hit["_id"], "score": round(hit["score"], 3), "kept": hit in kept} for hit in hits],
+        }
+        read = event("retrieve", "read", db.KNOWLEDGE, detail)
+        return {"context": kept, "no_context": not kept, "trace": state["trace"] + [read]}
+
+    @traced
+    def orders_lookup(self, state):
+        """Read-only: the filter always carries the session's customer."""
+        orders, query = lookup_orders(self.deps.retail_db, state["customer"], last_user_text(state))
+        detail = {"filter": query, "limit": MAX_ORDERS, "user": "retail_ro (read-only)",
+                  "found": [order["_id"] for order in orders]}
+        return {"orders": orders, "trace": state["trace"] + [event("orders_lookup", "read", db.ORDERS, detail)]}
+
+    @traced
+    def answer(self, state):
+        """No source above the floor means a fixed "not found", without calling the LLM."""
+        if state["route"] == Route.RETRIEVE and state["no_context"]:
+            decided = event("answer", "decide", None, {"reason": "below_score_floor"})
+            return reply_update(state, guardrails.NOT_FOUND, decided)
+        started = time.perf_counter()
+        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:])
+        detail = {"model": self.settings.llm_model, "tokens": result.tokens, "llm_ms": elapsed_ms(started)}
+        return reply_update(state, result.text, event("answer", "llm", None, detail))
+
+    @traced
+    def refuse(self, state):
+        reason = state["route_reason"]
+        return reply_update(state, guardrails.REFUSALS[reason], event("refuse", "decide", None, {"reason": reason}))
+
+    @traced
+    def forget(self, state, config: RunnableConfig):
+        """Deletes every long-term fact of the customer; each deletion is audited."""
+        removed = self.deps.memory.forget_all(state["customer"], thread_of(config))
+        update = reply_update(state, guardrails.forget_confirmation(removed),
+                              event("forget", "write", db.MEMORIES, {"deleted": removed}),
+                              event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": removed}))
+        return {**update, "facts": {}}
+
+    @traced
+    def memory_policy(self, state, config: RunnableConfig):
+        """The LLM proposes facts from the user's words; policy.decide accepts or rejects each one."""
+        text = last_user_text(state)
+        if not policy.should_extract(text):
+            skipped = event("memory_policy", "decide", None, {"extract": False, "reason": "no_preference_cue"})
+            return {"trace": state["trace"] + [skipped]}
+        facts = dict(state.get("facts", {}))
+        events = []
+        for candidate in self.deps.llm.extract_facts(text):
+            decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
+            operation = self.apply_decision(decision, state["customer"], thread_of(config))
+            if decision.accepted:
+                facts[decision.type] = decision.value
+            events.append(memory_event(decision, operation))
+        return {"facts": facts, "trace": state["trace"] + events}
+
+    def apply_decision(self, decision: policy.Decision, customer: dict, thread_id: str) -> str:
+        """Returns the operation: create | supersede | unchanged | reject."""
+        if decision.accepted:
+            return self.deps.memory.remember(customer, decision.type, decision.value, thread_id)
+        self.deps.memory.reject(customer, decision.type, decision.value, decision.reason, thread_id)
+        return "reject"
+
+
+def route_by_rules(text: str) -> tuple[str | None, str]:
+    if policy.is_forget_request(text):
+        return Route.FORGET, "forget_request"
+    return guardrails.route_by_rules(text)
 
 
 def last_user_text(state) -> str:
     """The latest HUMAN message. After `answer`, the last message is the AI reply,
     and facts must never come from the AI's own words."""
-    return next(m.content for m in reversed(state["messages"]) if m.type == "human")
+    return next(message.content for message in reversed(state["messages"]) if message.type == "human")
 
 
 def thread_of(config: RunnableConfig) -> str:
     return config["configurable"]["thread_id"]
 
 
-def make_nodes(deps: Deps) -> dict:
-    s = deps.settings
+def reply_update(state, reply: str, *events: dict) -> dict:
+    """The state update of a node that ends the turn with a reply."""
+    return {"reply": reply, "messages": [AIMessage(reply)], "trace": state["trace"] + list(events)}
 
-    @traced("resolve_scope")
-    def resolve_scope(state, config: RunnableConfig):
-        # The customer comes from the server session (config), never from the message or the LLM.
-        customer_id = config["configurable"]["customer_id"]
-        customer = deps.orders_db[db.CUSTOMERS].find_one(
-            {"_id": customer_id, "tenantId": s.tenant_id}, {"_id": 1, "tenantId": 1, "region": 1, "tier": 1, "displayName": 1})
-        if customer is None:
-            raise ValueError(f"unknown customer {customer_id}")
-        trace = [event("resolve_scope", "read", db.CUSTOMERS, {"filter": {"_id": customer_id}, "region": customer["region"]})]
-        # Reset per-turn fields; messages are kept by the checkpointer.
-        return {"customer": customer, "context": [], "orders": [], "no_context": False, "reply": "", "trace": trace}
 
-    @traced("load_memory")
-    def load_memory(state):
-        facts = deps.memory.load(state["customer"])
-        turns = len(state["messages"])
-        trace = state["trace"] + [
-            event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": turns}),
-            event("load_memory", "read", db.MEMORIES, {"namespace": "/".join(namespace(state["customer"])), "facts": facts}),
-        ]
-        return {"facts": facts, "trace": trace}
-
-    @traced("route")
-    def route(state):
-        text = last_user_text(state)
-        if policy.is_forget_request(text):
-            chosen, reason = "forget", "forget_request"
-        else:
-            chosen, reason = guardrails.route_by_rules(text)
-        op = "decide"
-        if chosen is None:  # no rule matched: the LLM breaks the tie among safe routes only
-            chosen, reason, op = deps.llm.classify_route(text), "llm_tie_break", "llm"
-        return {"route": chosen, "route_reason": reason,
-                "trace": state["trace"] + [event("route", op, None, {"route": chosen, "reason": reason})]}
-
-    @traced("retrieve")
-    def retrieve(state):
-        customer = state["customer"]
-        vector = deps.embed_query(last_user_text(state))
-        kept, hits = search_knowledge(deps.app_db[db.KNOWLEDGE], vector, customer["tenantId"], customer["region"],
-                                      s.retrieval_limit, s.retrieval_min_score)
-        detail = {"filter": {"tenantId": customer["tenantId"], "region": [customer["region"], "GLOBAL"]},
-                  "numCandidates": s.retrieval_limit * 10, "limit": s.retrieval_limit, "min_score": s.retrieval_min_score,
-                  "hits": [{"id": h["_id"], "score": round(h["score"], 3), "kept": h in kept} for h in hits]}
-        return {"context": kept, "no_context": not kept,
-                "trace": state["trace"] + [event("retrieve", "read", db.KNOWLEDGE, detail)]}
-
-    @traced("orders_lookup")
-    def orders_lookup(state):
-        orders, query = lookup_orders(deps.orders_db, state["customer"], last_user_text(state))
-        detail = {"filter": query, "limit": 5, "user": "orders_ro (read-only)", "found": [o["_id"] for o in orders]}
-        return {"orders": orders, "trace": state["trace"] + [event("orders_lookup", "read", db.ORDERS, detail)]}
-
-    @traced("answer")
-    def answer(state):
-        if state["route"] == "retrieve" and state["no_context"]:
-            reply, op, detail = guardrails.NOT_FOUND, "decide", {"reason": "below_score_floor"}
-        else:
-            started = time.perf_counter()
-            reply = deps.llm.answer(context_block(state), state["messages"][-10:])
-            op = "llm"
-            detail = {"model": s.llm_model, "tokens": deps.llm.usage, "llm_ms": round((time.perf_counter() - started) * 1000)}
-        return {"reply": reply, "messages": [AIMessage(reply)], "trace": state["trace"] + [event("answer", op, None, detail)]}
-
-    @traced("refuse")
-    def refuse(state):
-        reply = guardrails.REFUSALS[state["route_reason"]]
-        return {"reply": reply, "messages": [AIMessage(reply)],
-                "trace": state["trace"] + [event("refuse", "decide", None, {"reason": state["route_reason"]})]}
-
-    @traced("forget")
-    def forget(state, config: RunnableConfig):
-        removed = deps.memory.forget_all(state["customer"], thread_of(config))
-        reply = f"Done. I removed {removed} saved preference(s). The removal is recorded in the audit log."
-        trace = state["trace"] + [event("forget", "write", db.MEMORIES, {"deleted": removed}),
-                                  event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": removed})]
-        return {"reply": reply, "messages": [AIMessage(reply)], "facts": {}, "trace": trace}
-
-    @traced("memory_policy")
-    def memory_policy(state, config: RunnableConfig):
-        text = last_user_text(state)
-        trace = list(state["trace"])
-        if not policy.should_extract(text):
-            trace.append(event("memory_policy", "decide", None, {"extract": False, "reason": "no_preference_cue"}))
-            return {"trace": trace}
-        facts = dict(state.get("facts", {}))
-        for candidate in deps.llm.extract_facts(text):
-            decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
-            if decision.accepted:
-                op = deps.memory.remember(state["customer"], decision.type, decision.value, thread_of(config))
-                facts[decision.type] = decision.value
-            else:
-                deps.memory.reject(state["customer"], decision.type, decision.value, decision.reason, thread_of(config))
-                op = "reject"
-            trace.append(event("memory_policy", "write" if op != "unchanged" else "decide", db.MEMORIES if decision.accepted else db.MEMORY_AUDIT,
-                               {"type": decision.type, "value": decision.value, "op": op, "reason": decision.reason}))
-        return {"facts": facts, "trace": trace}
-
-    return {"resolve_scope": resolve_scope, "load_memory": load_memory, "route": route, "retrieve": retrieve,
-            "orders_lookup": orders_lookup, "answer": answer, "refuse": refuse, "forget": forget,
-            "memory_policy": memory_policy}
+def memory_event(decision: policy.Decision, operation: str) -> dict:
+    """Accepted facts go to the store; rejected ones only to the audit log."""
+    collection = db.MEMORIES if decision.accepted else db.MEMORY_AUDIT
+    kind = "decide" if operation == "unchanged" else "write"
+    detail = {"type": decision.type, "value": decision.value, "op": operation, "reason": decision.reason}
+    return event("memory_policy", kind, collection, detail)
 
 
 def context_block(state) -> str:
     """What the LLM sees besides the conversation: facts, numbered sources, orders."""
-    lines = [f"Customer region: {state['customer']['region']}, tier: {state['customer']['tier']}"]
+    customer = state["customer"]
+    lines = [f"Customer region: {customer['region']}, tier: {customer['tier']}"]
     if state.get("facts"):
-        lines.append("Saved preferences: " + ", ".join(f"{k}={v}" for k, v in state["facts"].items()))
-    for n, chunk in enumerate(state.get("context", []), start=1):
-        lines.append(f"[{n}] {chunk['source']} - {chunk['section']}: {chunk['text']}")
+        lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
+    for number, chunk in enumerate(state.get("context", []), start=1):
+        lines.append(f"[{number}] {chunk['source']} - {chunk['section']}: {chunk['text']}")
     for order in state.get("orders", []):
         lines.append(f"Order {order['_id']}: status={order['status']}, placed={order['placedAt']:%Y-%m-%d}, "
-                     f"items={[i['name'] for i in order['items']]}, shipment={order.get('shipment')}")
-    if state["route"] == "orders" and not state.get("orders"):
+                     f"items={[item['name'] for item in order['items']]}, shipment={order.get('shipment')}")
+    if state["route"] == Route.ORDERS and not state.get("orders"):
         lines.append("No order found for this customer with that reference.")
     return "\n".join(lines)

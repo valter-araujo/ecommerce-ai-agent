@@ -13,7 +13,12 @@ from copilot.config import DATA_DIR, get_settings
 from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
 from copilot.knowledge import embedding_input, load_chunks
 
-RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
+SEED_DIR = DATA_DIR / "seed"
+
+
+def load_seed_documents(collection: str) -> list[dict]:
+    """The committed synthetic documents of one retail collection."""
+    return json_util.loads((SEED_DIR / f"{collection}.json").read_text())
 
 
 def key_filter(doc: dict) -> dict:
@@ -58,9 +63,8 @@ def main() -> None:
     settings = get_settings()
     database = db.connect(settings.mongodb_uri_admin, "seed")[settings.mongodb_db]
     print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6}")
-    for name in RETAIL_COLLECTIONS:
-        docs = json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text())
-        report(name, upsert_all(database[name], docs))
+    for name in db.RETAIL_COLLECTIONS:
+        report(name, upsert_all(database[name], load_seed_documents(name)))
     chunks = load_chunks(settings.tenant_id)
     from_cache, computed = attach_embeddings(settings, chunks)
     report(db.KNOWLEDGE, upsert_all(database[db.KNOWLEDGE], chunks))

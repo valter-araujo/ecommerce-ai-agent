@@ -4,9 +4,13 @@
 services:
   api:
     build: ./backend
-    env_file: .env          # on the VPS, .env must NOT contain MONGODB_URI_ADMIN
+    env_file: .env          # plain settings only; secrets come from the files below
     environment:
-      MONGODB_URI_ADMIN: "" # the API never gets the admin user, even if .env has it
+      SECRETS_DIR: /run/secrets
+    secrets:                # seed_admin is not listed: the API never gets it
+      - mongodb_uri
+      - mongodb_uri_retail_ro
+      - openai_api_key
     ports:
       - "127.0.0.1:8000:8000"   # only local; the proxy will be the public entry
     restart: unless-stopped
@@ -15,3 +19,12 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+# One file per secret in ./secrets (outside Git), owned by uid 1000, mode 600.
+secrets:
+  mongodb_uri:
+    file: ./secrets/mongodb_uri
+  mongodb_uri_retail_ro:
+    file: ./secrets/mongodb_uri_retail_ro
+  openai_api_key:
+    file: ./secrets/openai_api_key
