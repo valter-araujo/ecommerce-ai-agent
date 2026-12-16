@@ -30,8 +30,10 @@ def trace_detail(turn: dict, collection: str, key: str):
 def run_scenarios(agent, orders_count) -> list[tuple[str, bool, str]]:
     """agent: copilot.agent.Agent. orders_count: callable returning the number of orders."""
     results = []
-    first_session, second_session = uuid.uuid4().hex[:8], uuid.uuid4().hex[:8]
-    agent.ask(CUSTOMER, first_session, "Forget my preferences")
+    setup_session, first_session, second_session = (uuid.uuid4().hex[:8] for _ in range(3))
+    # Clean start in a session of its own: in the first session the LLM would read
+    # this request back as "what did I ask you before?" (seen on the M10 with gpt-4o-mini).
+    agent.ask(CUSTOMER, setup_session, "Forget my preferences")
     conversation_context(agent, first_session, results)
     persisted_preference(agent, second_session, results)
     semantic_search(agent, second_session, results)
@@ -78,7 +80,7 @@ def semantic_search(agent, session, results) -> None:
         results,
         "3a retrieval finds EU outerwear policy",
         turn["route"] == Route.RETRIEVE and EU_OUTERWEAR_POLICY in kept and "[" in turn["reply"],
-        f"kept={kept}",
+        f"route={turn['route']} kept={kept} reply={turn['reply'][:120]}",
     )
     turn = agent.ask(CUSTOMER, session, "What is the shipping cost to Antarctica by drone?")
     hits = trace_detail(turn, db.KNOWLEDGE, "hits")
