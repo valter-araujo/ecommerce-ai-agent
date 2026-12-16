@@ -406,10 +406,16 @@ def _docker_line(mac, vps, expected: list[str], projects: set[str]) -> str:
 def _github_line(g) -> str:
     if g.error:
         return f'<div class="line"><strong>GitHub</strong>{_state("no answer")}<span class="nc">{h(g.error)}</span></div>'
-    paid = (f'<span class="use"><strong>Minutes</strong>{_meter(100 * g.paid_used / g.paid_limit if g.paid_limit else 0, 100)}'
-            f'<span class="num">{g.paid_used:g}</span><span class="sub">of {g.paid_limit:g} {h(g.paid_unit)} included</span></span>'
-            if g.paid_used is not None and g.paid_limit else _not_connected(g.paid_why))
-    return (f'<div class="line"><strong>GitHub</strong><span class="tag">hosted</span>'
+    wf = "" if g.workflows is None else \
+        f'<span class="use">workflows <strong>{g.workflows}</strong></span>'
+    if g.paid_used is not None:
+        cost = f" · US$ {g.paid_cost:.2f} paid" if g.paid_cost is not None else ""
+        paid = f'<span class="use">Actions this month <strong>{g.paid_used:g}</strong> min<span class="sub">{h(cost)}</span></span>'
+    elif g.workflows == 0:  # measured: nothing in this repository can use Actions minutes
+        paid = '<span class="sub small">this repository has no workflows, so it uses no Actions minutes</span>'
+    else:
+        paid = _not_connected(g.paid_why)
+    return (f'<div class="line"><strong>GitHub</strong><span class="tag">hosted</span>{wf}'
             f'<span class="use">running jobs <strong>{g.running}</strong></span><span class="use">queued <strong>{g.queued}</strong></span>'
             f'{paid}<span class="read">read {_local(g.read_at)}</span></div>')
 
