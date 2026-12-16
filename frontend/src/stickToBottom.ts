@@ -2,6 +2,7 @@
 import { type RefObject, useEffect, useRef } from "react";
 
 const NEAR_BOTTOM_PX = 80;
+const SCROLL_SETTLE_MS = 500; // fallback where the browser has no scrollend event
 
 /** True when the list shows (almost) its last item. */
 export function isNearBottom(list: Pick<HTMLElement, "scrollHeight" | "scrollTop" | "clientHeight">): boolean {
@@ -14,21 +15,36 @@ export function isNearBottom(list: Pick<HTMLElement, "scrollHeight" | "scrollTop
  */
 export function useStickToBottom(list: RefObject<HTMLElement | null>, size: number, force: boolean): void {
   const following = useRef(true);
+  // While our own smooth scroll runs, its scroll events must not count as the reader leaving the end.
+  const scrolling = useRef(false);
 
   useEffect(() => {
     const element = list.current;
     if (!element) return;
     const onScroll = () => {
-      following.current = isNearBottom(element);
+      if (!scrolling.current) following.current = isNearBottom(element);
+    };
+    const onScrollEnd = () => {
+      scrolling.current = false;
     };
     element.addEventListener("scroll", onScroll, { passive: true });
-    return () => element.removeEventListener("scroll", onScroll);
+    element.addEventListener("scrollend", onScrollEnd);
+    return () => {
+      element.removeEventListener("scroll", onScroll);
+      element.removeEventListener("scrollend", onScrollEnd);
+    };
   }, [list]);
 
   useEffect(() => {
     const element = list.current;
     if (!element || !(force || following.current)) return;
-    element.scrollTo({ top: element.scrollHeight, behavior: "smooth" });
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    scrolling.current = true;
     following.current = true;
+    element.scrollTo({ top: element.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+    const settle = setTimeout(() => {
+      scrolling.current = false;
+    }, SCROLL_SETTLE_MS);
+    return () => clearTimeout(settle);
   }, [list, size, force]);
 }
