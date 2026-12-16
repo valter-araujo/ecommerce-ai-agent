@@ -75,7 +75,7 @@ def main() -> int:
     from copilot.agent import Agent
 
     settings = get_settings()
-    agent = Agent(settings)
+    agent = Agent.from_settings(settings)
     orders = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")[settings.mongodb_db][db.ORDERS]
     results = run_scenarios(agent, lambda: orders.count_documents({}))
     failed = [name for name, ok, _ in results if not ok]
