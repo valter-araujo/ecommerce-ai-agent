@@ -31,7 +31,10 @@ class PlanTests(unittest.TestCase):
     def test_reads_real_plan(self):
         with open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") as fh:
             plan = parse_plan(fh.read())
-        self.assertEqual(len(plan.tasks), 33)
+        # the plan grows with Valter's decisions: every task row is read, once
+        rows = sum(1 for line in open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") if line.startswith("| ") and "| **" in line)
+        self.assertEqual(len(plan.tasks), rows)
+        self.assertEqual(len({t.id for t in plan.tasks}), rows)
         self.assertTrue(plan.approved)
         self.assertEqual(plan.sprints(), ["0", "1", "2", "D", "3", "4", "X"])
         agt6 = next(t for t in plan.tasks if t.id == "AGT-06")

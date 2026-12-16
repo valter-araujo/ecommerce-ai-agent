@@ -4,10 +4,12 @@
 # Always write through a temp file + rename.
 YOU DRY: Tell the time and format of Friday's dry run | WHERE: MongoDB SA Challenge project chat | SAY: "dry run Friday at HH:MM, in person" (or "by video") @2026-12-16T16:25Z ttl=72h
 DONE ATLAS-01: cluster retail-demo ACTIVE (M10, AWS, project ecommerce-ai-agent); IP list VPS + laptop /32, no 0.0.0.0/0; users copilot_app, retail_ro, seed_admin with custom roles (Valter screenshots 14:20-16:03 BRT) @2026-12-16T19:35Z
-YOU ATLAS-02: Save the 3 Atlas connection strings in secrets/, then load the data from the laptop | WHERE: laptop terminal, in ~/Developer/ecommerce-ai-agent: `make secret NAME=mongodb_uri` (also mongodb_uri_retail_ro, mongodb_uri_admin), then `make install seed indexes check` | SAY: paste in the chat the output of `make secrets-status` and `make check` @2026-12-16T19:35Z ttl=72h
-YOU LLM-01: Create the LLM key with a spending limit and save it only in secrets/ | WHERE: LLM provider console, then laptop terminal: `make secret NAME=openai_api_key` | SAY: "key in secrets/, check passed" @2026-12-16T19:35Z ttl=72h
+DONE ATLAS-02: data loaded on the M10, `make check` 26/26 at 17:31 BRT; `make smoke` 9/9 at 17:36 (main 67e0e79) @2026-12-16T21:05Z
+DONE LLM-01: OpenAI key and credit in place at 17:09 BRT, used by check and smoke; spending limit not verified @2026-12-16T21:05Z
 DONE VPS: VPS prepared (user deploy, ufw 22/80/443, Docker 29.10.2, root and password login off in SSH), measured on the Mac at 16:32 BRT @2026-12-16T19:35Z
-YOU PUB-01: Share the Hostinger VPS domain (VPS ready, domain and HTTPS missing) | WHERE: MongoDB SA Challenge project chat | SAY: "VPS domain: <y>" @2026-12-16T19:35Z ttl=72h
+DONE PUB-01: domain retail-demo.logusconsultoria.com.br points to the VPS IP (17:34 BRT); HTTPS is PUB-02 @2026-12-16T21:05Z
 DECIDED D6: React + FastAPI in Docker Compose, Hostinger VPS with HTTPS; compose also on the laptop as a fallback @2026-12-16T16:06Z
 DECIDED SHARD: sharding option A, app on the M10; M30 with 2 shards only on Dec 22 and 23, deleted afterwards @2026-12-16T16:17Z
 DECIDED PLAN: sprint plan approved by Valter @2026-12-16T16:31Z
+DECIDED UI-03: one agent, two modes (attendant on the projector, customer on the phone via QR), in Sprint 2 @2026-12-16T20:41Z
+DECIDED DIF-07: WhatsApp channel through the Twilio Sandbox in Sprint 3, after HTTPS on the VPS @2026-12-16T21:03Z

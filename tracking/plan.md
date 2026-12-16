@@ -4,6 +4,7 @@
 > The panel reads only the two tables below. Rules: task id in **bold**; first cell = sprint
 > (0 to 4, D = dry run, X = demo); dates as dd/mm (BRT); owner = `agent`, `Valter` or `agent + Valter`.
 > To drop a task, delete its row (writing "moved" inside the row does not drop it).
+> Dec 16: UI-03 added (Valter, 17:41 BRT, "one agent, two modes") and DIF-07 added (Valter, 18:03 BRT, "Twilio Sandbox in Sprint 3").
 
 ## Sprints
 
@@ -28,7 +29,7 @@
 | 0 | **BASE-05** API in a container (`docker-compose.yml`) | `make api` answers | BASE-01 | agent | 16/12 |
 | 0 | **ATLAS-01** M10 cluster, users `copilot_app`, `retail_ro`, `seed_admin` and IP access list | laptop connects | — | Valter | 16/12 |
 | 0 | **ATLAS-02** run `make install seed indexes check` on the laptop | `make check` output pasted in the chat | ATLAS-01, BASE-04 | Valter | 16/12 |
-| 0 | **LLM-01** LLM key with a spending limit, only in `.env` | `check_env` passes | — | Valter | 16/12 |
+| 0 | **LLM-01** LLM key with a spending limit, only in `secrets/` | `check_env` passes | — | Valter | 16/12 |
 | 1 | **AGT-01** LangGraph graph with a checkpointer (short-term memory) | conversation remembers the previous turn | BASE-01 | agent | 17/12 |
 | 1 | **AGT-02** long-term memory with policy and audit | preference saved and audited | AGT-01 | agent | 17/12 |
 | 1 | **AGT-03** semantic search with Atlas Vector Search | answer cites knowledge base passages | BASE-03 | agent | 17/12 |
@@ -37,6 +38,7 @@
 | 1 | **AGT-06** `smoke` of the 4 scenarios against the M10 | `make smoke` green | AGT-01, AGT-02, AGT-03, AGT-04, AGT-05, ATLAS-02 | agent | 17/12 |
 | 2 | **UI-01** screen preview with UX review | Valter's ok recorded | — | agent + Valter | 17/12 |
 | 2 | **UI-02** mobile React screen with the "Atlas I/O" panel | the 4 scenarios run on the screen | UI-01, AGT-06 | agent | 18/12 |
+| 2 | **UI-03** one agent, two modes: attendant on the projector, customer on the phone through the QR code | both modes run on the screen | UI-02 | agent | 18/12 |
 | 2 | **PUB-01** Hostinger VPS ready, IP and domain shared | IP and domain in the chat (IP shared Dec 16) | — | Valter | 17/12 |
 | 2 | **PUB-02** Docker on the VPS with HTTPS | page opens over HTTPS | PUB-01, UI-02 | agent | 18/12 |
 | 2 | **PUB-03** QR code with protections (access code, limits, per-visitor session) | phone opens it and runs the 4 scenarios | PUB-02 | agent | 18/12 |
@@ -47,6 +49,7 @@
 | 3 | **DIF-04** live failure (primary election) | app keeps answering | AGT-06 | agent | 20/12 |
 | 3 | **DIF-05** execution plan (`explain`) in Atlas | query uses an index | AGT-04 | agent | 20/12 |
 | 3 | **DIF-06** LLM replay mode | demo runs without calling the LLM | AGT-06 | agent | 20/12 |
+| 3 | **DIF-07** WhatsApp channel through the Twilio Sandbox (research: `pesquisa/whatsapp-canal.md` in the project files) | a WhatsApp message gets the agent's answer | PUB-02 | agent + Valter | 20/12 |
 | 4 | **FIM-01** architecture diagram | diagram in the repository | AGT-06 | agent | 21/12 |
 | 4 | **FIM-02** line-by-line README | README reviewed by Valter | AGT-06 | agent | 21/12 |
 | 4 | **FIM-03** objection handling sheet | short file in the repository | — | agent | 21/12 |
