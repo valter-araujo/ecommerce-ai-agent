@@ -14,3 +14,4 @@ DECIDED PLAN: sprint plan approved by Valter @2026-12-16T16:31Z
 DECIDED UI-03: one agent, two modes (attendant on the projector, customer on the phone via QR), in Sprint 2 @2026-12-16T20:41Z
 DECIDED DIF-07: WhatsApp channel through the Twilio Sandbox in Sprint 3, after HTTPS on the VPS @2026-12-16T21:03Z
 DECIDED DIF-08: voice input with cloud Whisper through OpenAI, in Sprint 3, after HTTPS and the microphone button preview @2026-12-16T21:19Z
+DONE DEPLOY: demo published on the VPS at https://retail-demo.logusconsultoria.com.br (commit 411fdb5); caddy, web and api Up, api healthy; Let's Encrypt certificate valid until Mar 16 2027, HTTP/2 200; /api/health ok, mongodb ok, agent true (measured by the build thread 18:30 BRT). Not verified: a phone reading the QR code, a real agent answer through the domain @2026-12-16T21:30Z

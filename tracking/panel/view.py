@@ -29,8 +29,10 @@ class FlowStep:
     why: str = ""
 
 
-def flow(pr: PullRequest, on_mac: bool | None, mac_at: datetime | None = None) -> list[FlowStep]:
-    """on_mac: True when the merge commit is in the Mac folder's HEAD, False when not yet, None when unknown."""
+def flow(pr: PullRequest, on_mac: bool | None, mac_at: datetime | None = None,
+         on_vps: bool | None = None, vps_commit: str = "") -> list[FlowStep]:
+    """on_mac: True when the merge commit is in the Mac folder's HEAD, False when not yet, None when unknown.
+    on_vps: the same against the commit the VPS containers were built from (their com.myonlineretail.commit label)."""
     merged = pr.state == "MERGED"
     tests = {"pass": FlowStep("Tests", DONE, why="CI green"), "fail": FlowStep("Tests", FAIL, why="CI red"),
              "pending": FlowStep("Tests", NOW, why="CI running")}.get(
@@ -47,7 +49,10 @@ def flow(pr: PullRequest, on_mac: bool | None, mac_at: datetime | None = None) -
             tests,
             FlowStep("Merge", DONE, pr.merged_at) if merged else FlowStep("Merge", NOW if not pr.is_draft else WAIT),
             mac,
-            FlowStep("VPS", OFF, why="not connected: no deploy on the VPS yet (Sprint 2)"),
+            (FlowStep("VPS", DONE, why=f"in the commit running on the VPS ({vps_commit})") if merged and on_vps else
+             FlowStep("VPS", NOW, why=f"merged, the VPS runs {vps_commit}, which does not have it yet") if merged and on_vps is False else
+             FlowStep("VPS", WAIT) if not merged and vps_commit else
+             FlowStep("VPS", OFF, why="not connected: no commit label read from the VPS containers")),
             FlowStep("Atlas", OFF, why="not connected: no check against Atlas M10 yet")]
 
 
@@ -70,10 +75,14 @@ def step_text(pr: PullRequest, steps: list[FlowStep]) -> tuple[str, str]:
         return "ready to merge", "Merge"
     if cur.name == "Mac" and cur.state == NOW:
         return "waits for the Mac", "Mac"
+    if cur.name == "VPS" and cur.state == NOW:
+        return "waits for deploy", "VPS"
     if cur.name == "Tests":
         return "waits for CI", "Tests"
     if cur.name == "Mac":
         return "on the Mac", "Mac"
+    if cur.name == "VPS":
+        return "on the VPS", "VPS"
     return "done so far", cur.name
 
 
@@ -92,19 +101,20 @@ def now_rows(st: State, plan, prs: list[PullRequest], mac: dict[int, tuple[bool 
              ) -> list[NowRow]:
     """Every open PR, and every PR merged today that has not reached the Mac folder or was merged in the last hour,
     each with its place in FLOW. The full list of the day is in today_rows.
-    mac maps a merged PR number to (merge commit in the Mac folder?, first time the panel saw it there)."""
+    mac maps a PR number to (merge commit in the Mac folder?, first time the panel saw it there,
+    merge commit in the commit running on the VPS?, that VPS commit)."""
     mac = mac or {}
     tz, day, known = st.now_local.tzinfo, st.now_local.date(), plan.ids()
     sprint_of = {t.id: t.sprint for t in plan.tasks}
     rows: list[NowRow] = []
     for pr in sorted(prs, key=lambda p: p.number, reverse=True):
         merged_today = pr.state == "MERGED" and pr.merged_at and pr.merged_at.astimezone(tz).date() == day
-        on_mac, mac_at = mac.get(pr.number, (None, None))
+        on_mac, mac_at, on_vps, vps_commit = (tuple(mac.get(pr.number, ())) + (None, None, None, ""))[:4]
         recent = merged_today and st.now_local - pr.merged_at <= timedelta(hours=1)
-        if pr.state != "OPEN" and not (merged_today and (on_mac is not True or recent)):
+        if pr.state != "OPEN" and not (merged_today and (on_mac is not True or on_vps is False or recent)):
             continue
         ids = [i for i in named_ids(pr, known) if i in known]
-        steps = flow(pr, on_mac, mac_at)
+        steps = flow(pr, on_mac, mac_at, on_vps, vps_commit or "")
         status, step = step_text(pr, steps)
         label = {"PR": "opened", "Merge": "merged", "Mac": "seen on the Mac"}
         times = " · ".join(f"{label[x.name]} {x.at.astimezone(tz):%H:%M}" for x in steps if x.at and x.name in label)

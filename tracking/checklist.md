@@ -20,7 +20,7 @@
 
 ## Network and plan B
 - [ ] Connection test at the venue or on the hotspot
-- [ ] VPS with HTTPS and its IP in the Atlas list
+- [x] VPS with HTTPS and its IP in the Atlas list (https://retail-demo.logusconsultoria.com.br, certificate valid to Mar 16 2027, /api/health mongodb ok, 18:30 BRT; IP /32 in the list, screenshot 14:27)
 - [ ] QR code with access code and limits
 - [ ] LLM replay mode
 - [ ] Plan B video and screenshots

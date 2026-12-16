@@ -23,7 +23,8 @@ por SSH na VPS: use o usuário `deploy`.
 
 **Now e Today**: cada PR aparece no caminho real até produção, Branch → PR → Tests → Merge → Mac → VPS → Atlas.
 Tests fica «not connected» (não há CI; a thread roda os testes antes do merge), Mac é medido pelo `git` desta pasta
-(o commit do merge já está no HEAD?), VPS e Atlas ficam «not connected» até existir deploy (Sprint 2).
+(o commit do merge já está no HEAD?), VPS é medida pelo commit que os containers da VPS rodam (rótulo
+`com.myonlineretail.commit`, lido pelo mesmo SSH só leitura) e Atlas fica «not connected».
 Now mostra PRs abertos e merges da última hora ou que ainda não chegaram ao Mac; Today mostra tudo do dia, com as
 notas DONE e DECIDED.
 

@@ -21,7 +21,7 @@ VPS_COMMAND = (
     "free -b | awk '/^Mem:/{print $2, $3}'; echo ---; "
     "df -P / | awk 'NR==2{print $5}'; echo ---; "
     "(journalctl -k --since '-1h' 2>/dev/null | grep -ci 'out of memory' || true); echo ---; "
-    "(docker ps -a --format '{{.Names}}\t{{.State}}\t{{.Status}}' 2>/dev/null || echo NO_DOCKER); echo ---; "
+    "(docker ps -a --format '{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label \"com.myonlineretail.commit\"}}' 2>/dev/null || echo NO_DOCKER); echo ---; "
     "(docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemPerc}}' 2>/dev/null || true)"
 )
 
@@ -33,6 +33,7 @@ class Container:
     status: str
     cpu: float | None = None
     mem: float | None = None
+    commit: str = ""  # label com.myonlineretail.commit: the short commit the image was built from
 
 
 @dataclass
@@ -74,6 +75,7 @@ class Machines:
     github: GithubActions
     expected_services: list[str] = field(default_factory=list)
     projects: set[str] = field(default_factory=set)
+    fixed_names: dict = field(default_factory=dict)
 
 
 def local_settings(tracking_dir: str) -> dict:
@@ -124,9 +126,9 @@ def parse_vps(out: str) -> Machine:
         m.containers = []
         for line in parts[6].splitlines():
             f = line.split("\t")
-            if len(f) == 3:
+            if len(f) in (3, 4):
                 cpu, mem_pct = stats.get(f[0], (None, None))
-                m.containers.append(Container(f[0], f[1], f[2], cpu, mem_pct))
+                m.containers.append(Container(f[0], f[1], f[2], cpu, mem_pct, f[3].strip() if len(f) == 4 else ""))
     return m
 
 
@@ -186,11 +188,12 @@ def read_local(run=subprocess.run) -> Machine:
         du = shutil.disk_usage("/")
         m.disk_pct = round(100 * du.used / du.total)
         if shutil.which("docker"):
-            out = run(["docker", "ps", "-a", "--format", "{{.Names}}\t{{.State}}\t{{.Status}}"],
+            out = run(["docker", "ps", "-a", "--format",
+                       '{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label "com.myonlineretail.commit"}}'],
                       capture_output=True, text=True, timeout=5)
             if out.returncode == 0:
-                m.containers = [Container(*line.split("\t")) for line in out.stdout.splitlines()
-                                if line.count("\t") == 2]
+                m.containers = [Container(*f[:3], commit=f[3].strip() if len(f) > 3 else "")
+                                for f in (line.split("\t") for line in out.stdout.splitlines()) if len(f) >= 3]
     except (subprocess.SubprocessError, OSError, ValueError) as exc:
         m.error = type(exc).__name__
     return m
@@ -226,35 +229,70 @@ def read_github_actions(run=subprocess.run) -> GithubActions:
     return g
 
 
-def expected_services(repo_root: str) -> list[str]:
-    """Service names in docker-compose.yml: the containers the demo expects."""
-    try:
-        with open(os.path.join(repo_root, "docker-compose.yml"), encoding="utf-8") as fh:
-            text = fh.read()
-    except OSError:
-        return []
+COMPOSE_FILES = ("docker-compose.yml", "docker-compose.vps.yml")
+
+
+def _compose_texts(repo_root: str) -> list[str]:
+    out = []
+    for name in COMPOSE_FILES:
+        try:
+            with open(os.path.join(repo_root, name), encoding="utf-8") as fh:
+                out.append(fh.read())
+        except OSError:
+            pass
+    return out
+
+
+def _services_block(text: str) -> str:
     # only the keys under the top-level `services:`; `secrets:`, `volumes:` and the rest are not containers
     m = re.search(r"^services:\s*\n(.*?)(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
-    return re.findall(r"^  ([A-Za-z0-9_.-]+):\s*$", m.group(1), re.MULTILINE) if m else []
+    return m.group(1) if m else ""
+
+
+def expected_services(repo_root: str) -> list[str]:
+    """Service names in docker-compose.yml and docker-compose.vps.yml: the containers the demo expects."""
+    names: list[str] = []
+    for text in _compose_texts(repo_root):
+        for s in re.findall(r"^  ([A-Za-z0-9_.-]+):\s*$", _services_block(text), re.MULTILINE):
+            if s not in names:
+                names.append(s)
+    return names
+
+
+def container_names(repo_root: str) -> dict[str, str]:
+    """Fixed `container_name:` of each service, when the compose files set one."""
+    out = {}
+    for text in _compose_texts(repo_root):
+        for svc, body in re.findall(r"^  ([A-Za-z0-9_.-]+):\s*\n((?:^(?:    .*|\s*)\n)*)", _services_block(text), re.MULTILINE):
+            m = re.search(r"^    container_name:\s*['\"]?([A-Za-z0-9_.-]+)", body, re.MULTILINE)
+            if m:
+                out[svc] = m.group(1)
+    return out
 
 
 def compose_projects(repo_root: str) -> set[str]:
     """Names Docker Compose gives this project's containers: the top-level `name:`, else the folder name."""
     names = {os.path.basename(os.path.abspath(repo_root)).lower(), "ecommerce-ai-agent"}
-    try:
-        with open(os.path.join(repo_root, "docker-compose.yml"), encoding="utf-8") as fh:
-            m = re.search(r"^name:\s*['\"]?([A-Za-z0-9_.-]+)", fh.read(), re.MULTILINE)
-            if m:
-                names.add(m.group(1).lower())
-    except OSError:
-        pass
+    for text in _compose_texts(repo_root):
+        m = re.search(r"^name:\s*['\"]?([A-Za-z0-9_.-]+)", text, re.MULTILINE)
+        if m:
+            names.add(m.group(1).lower())
     return names
 
 
-def is_ours(container: str, services: list[str], projects: set[str]) -> bool:
-    """`<project>-<service>-<n>` (or with `_`) for one of this project's names and services."""
+def service_of(container: str, services: list[str], projects: set[str], fixed: dict[str, str] | None = None) -> str | None:
+    """Which of this project's services a container is: its fixed container_name, or `<project>-<service>-<n>`."""
+    for svc, name in (fixed or {}).items():
+        if container == name:
+            return svc
     m = re.fullmatch(r"(.+)[-_]([A-Za-z0-9_.-]+?)[-_]\d+", container.lower())
-    return bool(m) and m.group(1) in projects and m.group(2) in services
+    if m and m.group(1) in projects and m.group(2) in services:
+        return m.group(2)
+    return None
+
+
+def is_ours(container: str, services: list[str], projects: set[str], fixed: dict[str, str] | None = None) -> bool:
+    return service_of(container, services, projects, fixed) is not None
 
 
 def keep_last_good(new: Machine, cache: dict | None) -> Machine:
