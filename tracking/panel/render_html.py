@@ -4,6 +4,9 @@ from html import escape as h
 
 from . import VERSION, config
 from .links import IN_PROGRESS, MERGED, WAITING
+from datetime import datetime, timedelta
+
+from . import history
 from .notes import OK
 from .state import State
 from .view import day_text, now_rows, short_id, stamp_date
@@ -36,7 +39,7 @@ h1 .version { display:block; font-family:var(--data); font-size:9px; font-weight
 .tools svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 .countdown { border:1px solid var(--edge); border-radius:10px; padding:0 8px; font-size:var(--t-sm); white-space:nowrap; color:var(--ink) }
 .countdown.key { border-color:var(--warn); color:var(--warn) }
-.band { margin:4px 0 -8px 2px; font-size:var(--t-xs); font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--soft) }
+.band { margin:4px 0 0 2px; font-size:var(--t-xs); font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--soft) }
 .box, .lines, details { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 16px }
 .lines { padding:0 }
 .line { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:6px 16px; min-height:40px }
@@ -71,6 +74,44 @@ ul.ck li.head { font-weight:600; color:var(--soft); margin-top:6px }
   header { align-items:flex-start } .right { justify-content:flex-start } .stamp { text-align:left }
   .stack thead { display:none } .stack tr { display:grid; padding:6px 0; border-bottom:1px solid var(--line) }
   .stack td { border:0; padding:1px 0 } }
+
+/* meter: the fill is what is used, the line is the limit, the arrow is how much of the window has gone */
+.use { display:inline-flex; align-items:center; gap:6px; white-space:nowrap }
+.meter { position:relative; display:inline-block; width:90px; height:8px; margin:6px 0; vertical-align:middle }
+.meter .rail { position:absolute; inset:0; background:var(--line); border-radius:4px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--edge) }
+.fill { display:block; height:100%; background:var(--ok) } .fill.warn { background:var(--warn) } .fill.bad { background:var(--bad) }
+.meter .stop { position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:var(--ink) }
+.meter .clock { position:absolute; top:-7px; width:0; height:0; margin-left:-4px; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid var(--soft) }
+.num.warn { color:var(--warn) } .num.bad { color:var(--bad) }
+.cells.dots i { border-radius:50% } .cells.slots i { width:18px; height:9px; border-radius:5px }
+.cells i.bad { background:var(--bad); border-color:var(--bad) } .cells i.off { border-style:dashed }
+.nc { color:var(--soft); font-size:var(--t-sm) } .nc b { color:var(--warn); font-weight:600 }
+.more { background:none; border:0; padding:0; margin:0 0 0 auto }
+.more > summary { display:inline-block; list-style:none; font-size:var(--t-sm); font-weight:400; border:1px solid var(--edge); border-radius:6px; padding:3px 10px }
+.more > summary::-webkit-details-marker { display:none }
+.line .more[open] { flex-basis:100%; margin-left:0 } .line .more[open] > summary { margin-bottom:6px }
+.more p { margin:4px 0 }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px }
+.filter { font:inherit; font-size:var(--t-sm); padding:4px 12px; border-radius:99px; border:1px solid var(--edge); background:var(--panel); color:var(--ink); cursor:pointer; min-height:32px }
+.filter[aria-pressed="true"] { background:var(--you-bg); border-color:var(--you); color:var(--you); font-weight:600 }
+tr[hidden] { display:none }
+svg.spark { width:80px; height:18px; vertical-align:middle } svg.spark polyline { fill:none; stroke:var(--accent); stroke-width:1.5 }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--soft) } .dot.ok { background:var(--ok) } .dot.bad { background:var(--bad) }
+html.monitor .page { max-width:none; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:12px 16px }
+html.monitor header, html.monitor .band-reset { grid-column:1 / -1 } html.monitor .more, html.monitor .sortable-handle .grip { display:none }
+
+/* blocks: drag a title to move the block; Alt + arrow keys too; the order is kept in this browser */
+.block { position:relative } .page > .block { order:var(--o, 50) }
+.sortable-handle { cursor:grab; width:fit-content; border-radius:4px; position:relative }
+.sortable-handle:focus-visible { outline:2px solid var(--you); outline-offset:2px }
+.sortable-handle .grip { position:absolute; left:-16px; top:0; opacity:0; transition:opacity .15s; font-weight:400 }
+details > summary.sortable-handle .grip { left:-28px }
+.block:hover > .sortable-handle .grip, .sortable-handle:focus-visible .grip { opacity:.7 }
+.block.dragging { opacity:.45 }
+.block.drop-before { box-shadow:0 -3px 0 0 var(--you) } .block.drop-after { box-shadow:0 3px 0 0 var(--you) }
+.band-reset { display:block; margin:-12px 0 -8px auto; background:none; border:0; color:var(--soft); font:inherit; font-size:var(--t-xs); cursor:pointer; text-decoration:underline; order:0 }
+.band-reset[hidden] { display:none }
+.band-box .band { margin:0 0 6px 2px }
 """
 
 JS = """
@@ -78,42 +119,279 @@ JS = """
 const root = document.documentElement, KEY = 'panel-theme', SKEY = 'panel-reload';
 const get = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
 const set = (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} };
+
+const ORDER_KEY = 'panel-block-order', OPEN_KEY = 'panel-open';
+const blocks = () => Array.from(document.querySelectorAll('.page > .block'));
+const STANDARD = blocks().map(b => b.dataset.block);
+const handleOf = b => b.querySelector(':scope > .band, :scope > h2, :scope > summary');
+const savedOrder = () => {
+  try { const s = JSON.parse(get(ORDER_KEY)); if (Array.isArray(s)) return s.filter(k => STANDARD.includes(k)).concat(STANDARD.filter(k => !s.includes(k))) } catch (e) {}
+  return STANDARD;
+};
+const visual = () => blocks().sort((a, b) => (+a.style.getPropertyValue('--o') || 0) - (+b.style.getPropertyValue('--o') || 0)).map(b => b.dataset.block);
+const applyOrder = () => {
+  const order = savedOrder();
+  blocks().forEach(b => {
+    b.style.setProperty('--o', String(order.indexOf(b.dataset.block) + 1));
+    const hd = handleOf(b);
+    if (hd && !hd.classList.contains('sortable-handle')) {
+      hd.classList.add('sortable-handle'); if (hd.tagName !== 'SUMMARY') hd.tabIndex = 0;
+      hd.title = 'Drag to move this block (Alt + arrow keys also work)';
+      const g = document.createElement('span'); g.className = 'grip'; g.textContent = '⠿'; g.setAttribute('aria-hidden', 'true'); hd.prepend(g);
+    }
+  });
+  document.getElementById('band-reset').hidden = order.join() === STANDARD.join();
+};
+const keepOrder = keys => { set(ORDER_KEY, JSON.stringify(keys)); applyOrder() };
+let dragged = null;
+const clearMarks = () => blocks().forEach(b => b.classList.remove('drop-before', 'drop-after', 'dragging'));
+const blockOf = t => t.closest ? t.closest('.page > .block') : null;
+document.addEventListener('mousedown', e => { const b = blockOf(e.target); if (b && e.target.closest('.sortable-handle')) b.draggable = true });
+document.addEventListener('mouseup', () => { if (!dragged) blocks().forEach(b => { b.draggable = false }) });
+document.addEventListener('dragstart', e => {
+  const b = blockOf(e.target); if (!b || !b.draggable) return;
+  dragged = b; b.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', b.dataset.block);
+});
+document.addEventListener('dragover', e => {
+  const over = blockOf(e.target); if (!dragged || !over || over === dragged) return;
+  e.preventDefault();
+  const r = over.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+  blocks().forEach(b => b.classList.remove('drop-before', 'drop-after'));
+  over.classList.add(after ? 'drop-after' : 'drop-before');
+});
+document.addEventListener('drop', e => {
+  const over = blockOf(e.target); if (!dragged || !over || over === dragged) return;
+  e.preventDefault();
+  const after = over.classList.contains('drop-after');
+  const keys = visual().filter(k => k !== dragged.dataset.block);
+  keys.splice(keys.indexOf(over.dataset.block) + (after ? 1 : 0), 0, dragged.dataset.block);
+  keepOrder(keys);
+});
+document.addEventListener('dragend', () => { if (dragged) dragged.draggable = false; dragged = null; clearMarks() });
+document.addEventListener('keydown', e => {
+  const hd = e.target.closest && e.target.closest('.sortable-handle');
+  if (!hd || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  const b = blockOf(hd), keys = visual(), at = keys.indexOf(b.dataset.block), to = at + (e.key === 'ArrowUp' ? -1 : 1);
+  if (to < 0 || to >= keys.length) return;
+  e.preventDefault(); keys.splice(at, 1); keys.splice(to, 0, b.dataset.block); keepOrder(keys); hd.focus();
+});
+document.getElementById('band-reset').addEventListener('click', () => { try { localStorage.removeItem(ORDER_KEY) } catch (e) {} applyOrder() });
+applyOrder();
+// the page reloads every minute: a block the reader opened or shut stays that way
+let opened = {}; try { opened = JSON.parse(get(OPEN_KEY)) || {} } catch (e) {}
+document.querySelectorAll('details[id]').forEach(d => {
+  if (d.id in opened) d.open = opened[d.id];
+  d.addEventListener('toggle', () => { opened[d.id] = d.open; set(OPEN_KEY, JSON.stringify(opened)) });
+});
+
 const theme = get(KEY); if (theme) root.dataset.theme = theme;
 document.getElementById('theme').addEventListener('click', () => {
   const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.theme = dark ? 'light' : 'dark'; set(KEY, root.dataset.theme);
 });
-let left = 60, paused = get(SKEY) === 'paused';
+// a choice equal to the Mac's own theme is no choice: the page follows the Mac again
+if (theme && (theme === 'dark') === matchMedia('(prefers-color-scheme: dark)').matches) { delete root.dataset.theme; try { localStorage.removeItem(KEY) } catch (e) {} }
+// reload for the next reading, but never while the reader types; the focus comes back where it was
+const allowed = v => Math.min(3600, Math.max(10, parseInt(v, 10) || 60));
+let seconds = allowed(get(SKEY + '-seconds')), left = seconds, paused = get(SKEY) === 'paused';
 const sec = document.getElementById('seconds'), pause = document.getElementById('pause');
-const draw = () => { sec.textContent = paused ? 'pausado' : left + 's'; pause.setAttribute('aria-pressed', paused) };
+const draw = () => { sec.textContent = paused ? 'paused' : left + 's'; pause.setAttribute('aria-pressed', paused) };
+const reload = () => { try { sessionStorage.setItem('panel-focus', document.activeElement && document.activeElement.id || '') } catch (e) {} location.reload() };
+try { const f = sessionStorage.getItem('panel-focus'); if (f && document.getElementById(f)) document.getElementById(f).focus({ preventScroll: true }) } catch (e) {}
 pause.addEventListener('click', () => { paused = !paused; set(SKEY, paused ? 'paused' : 'on'); draw() });
-document.getElementById('now').addEventListener('click', () => location.reload());
-draw(); setInterval(() => { if (paused) return; left -= 1; if (left <= 0) location.reload(); else draw() }, 1000);
+sec.addEventListener('click', () => {
+  const input = document.createElement('input'); input.type = 'number'; input.min = 10; input.max = 3600; input.value = seconds;
+  input.id = 'seconds-input'; input.setAttribute('aria-label', 'Seconds between reloads');
+  sec.replaceWith(input); input.focus(); input.select();
+  const done = () => { seconds = allowed(input.value); left = seconds; set(SKEY + '-seconds', seconds); input.replaceWith(sec); draw() };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { input.replaceWith(sec); draw() } });
+  input.addEventListener('blur', done);
+});
+document.getElementById('now').addEventListener('click', reload);
+draw(); setInterval(() => {
+  if (paused || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return;
+  left -= 1; if (left <= 0) reload(); else draw();
+}, 1000);
+// one table of what asks for attention, filtered by status; the choice is remembered
+const FKEY = 'panel-filter', filters = Array.from(document.querySelectorAll('.filter'));
+const applyFilter = f => {
+  filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  document.querySelectorAll('#attention-rows tr[data-kind]').forEach(tr => { tr.hidden = f !== 'all' && tr.dataset.kind !== f });
+};
+filters.forEach(b => b.addEventListener('click', () => { set(FKEY, b.dataset.filter); applyFilter(b.dataset.filter) }));
+applyFilter(filters.some(b => b.dataset.filter === get(FKEY)) ? get(FKEY) : 'all');
+// monitor mode (#monitor or the M key): the blocks in two columns, in the reader's order, details closed but attention
+const kiosk = document.getElementById('kiosk');
+const inMonitor = () => location.hash === '#monitor';
+const drawMonitor = () => { root.classList.toggle('monitor', inMonitor()); kiosk.setAttribute('aria-pressed', String(inMonitor())) };
+const toggleKiosk = () => { if (inMonitor()) { history.replaceState(null, '', location.pathname + location.search); drawMonitor() } else location.hash = '#monitor' };
+kiosk.addEventListener('click', toggleKiosk);
+addEventListener('hashchange', drawMonitor);
+document.addEventListener('keydown', e => { if (e.key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) toggleKiosk() });
+drawMonitor();
 }
 """
 
 STATE_CLASS = {MERGED: "ok", IN_PROGRESS: "warn", WAITING: "soft", "waits for you": "you", "failed": "bad",
                "late": "warn", "status old": "warn", "waits for review": "warn", "waits for CI": "warn",
-               "stale": "warn", "contradicted": "bad", OK: "soft"}
+               "stale": "warn", "contradicted": "bad", OK: "soft", "normal": "soft", "busy": "warn", "overloaded": "bad",
+               "not connected": "warn", "no answer": "bad"}
+GIB = 1024 ** 3
 
 
 def _state(word: str) -> str:
     return f'<span class="state {STATE_CLASS.get(word, "soft")}">{h(word)}</span>'
 
 
-def _cells(states: list[str], you: set[int] = frozenset()) -> str:
-    cls = {MERGED: "done", IN_PROGRESS: "run", WAITING: ""}
-    return '<span class="cells">' + "".join(
-        f'<i class="{"you" if i in you and s == WAITING else cls[s]}"></i>' for i, s in enumerate(states)) + "</span>"
+def _cells(states: list[str], you: set[int] = frozenset(), kind: str = "") -> str:
+    cls = {MERGED: "done", IN_PROGRESS: "run", WAITING: "", "bad": "bad", "off": "off"}
+    return f'<span class="cells {kind}">' + "".join(
+        f'<i class="{"you" if i in you and s == WAITING else cls.get(s, "")}"></i>' for i, s in enumerate(states)) + "</span>"
 
 
 def _pr_link(n: int) -> str:
     return f'<a href="https://github.com/{config.REPO}/pull/{n}">#{n}</a>'
 
 
-def render(st: State, plan, prs) -> str:
+def _local(dt) -> str:
+    if dt is None:
+        return "never"
+    if isinstance(dt, str):
+        dt = datetime.fromisoformat(dt)
+    return f"{dt.astimezone(config.TIMEZONE):%H:%M:%S}"
+
+
+def _meter(pct: float | None, stop: float | None = None, clock: float | None = None) -> str:
+    p = max(0.0, min(100.0, pct or 0))
+    level = "bad" if p >= 95 else "warn" if p >= 80 else ""
+    return (f'<span class="meter" role="img" aria-label="{p:.0f}%"><span class="rail"><span class="fill {level}" style="width:{p:.0f}%"></span></span>'
+            + (f'<span class="stop" style="left:{stop:.0f}%"></span>' if stop is not None else "")
+            + (f'<span class="clock" style="left:{clock:.0f}%"></span>' if clock is not None else "") + "</span>")
+
+
+def _spark(values: list[float]) -> str:
+    if len(values) < 2:
+        return ""
+    lo, hi = min(values), max(values)
+    span = (hi - lo) or 1
+    pts = " ".join(f"{i * 80 / (len(values) - 1):.1f},{17 - (v - lo) * 16 / span:.1f}" for i, v in enumerate(values))
+    return f'<svg class="spark" viewBox="0 0 80 18" aria-hidden="true"><polyline points="{pts}"/></svg>'
+
+
+def _range(rows, key: str, since, unit: str = "", scale: float = 1, fmt: str = "{:.0f}") -> str:
+    ex = history.extremes(rows, key, since)
+    if not ex:
+        return "no history yet"
+    now, lo, lo_at, hi, hi_at = ex
+    f = lambda v: fmt.format(v / scale) + unit
+    return (f"now {f(now)} · lowest {f(lo)} at {lo_at.astimezone(config.TIMEZONE):%H:%M}"
+            f" · highest {f(hi)} at {hi_at.astimezone(config.TIMEZONE):%H:%M}")
+
+
+def _not_connected(why: str) -> str:
+    return f'<span class="nc"><b>not connected</b> · {h(why.replace("not connected: ", ""))}</span>'
+
+
+def _load_word(m) -> str:
+    if m.load is None or not m.cpus:
+        return "normal"
+    r = m.load / m.cpus
+    return "overloaded" if r > 2 else "busy" if r > 1 else "normal"
+
+
+def _machine_line(m, rows, since, key: str) -> str:
+    if not m.connected:
+        return f'<div class="line"><strong>{h(m.name)}</strong>{_not_connected(m.why)}</div>'
+    if m.read_at is None:
+        return (f'<div class="line"><strong>{h(m.name)}</strong>{_state("no answer")}'
+                f'<span class="nc">{h(m.error)}</span><span class="read">never read</span></div>')
+    mem = (f"{(m.mem_total - m.mem_used) / GIB:.1f} GiB free of {m.mem_total / GIB:.1f}"
+           if m.mem_total and m.mem_used is not None else "memory not read")
+    facts = [f"load {m.load:g} (ok ≤ {m.cpus})" if m.load is not None else "", mem,
+             f"disk {m.disk_pct}%" if m.disk_pct is not None else "",
+             f"{m.oom_1h} OOM/1h" if m.oom_1h is not None else ""]
+    stale = f' <span class="tag warn">old · {h(m.error)}</span>' if m.error else ""
+    cpu_series = history.series(rows, f"{key}_cpu", since)
+    details = (f'<details class="more" id="more-{key}"><summary>Show details</summary><div class="band">CPU and memory</div>'
+               f'<p class="sub">CPU: {_range(rows, key + "_cpu", since, "%")}</p>'
+               f'<p class="sub">Memory used: {_range(rows, key + "_mem", since, " GiB", GIB, "{:.1f}")}</p></details>')
+    return (f'<div class="line"><strong>{h(m.name)}</strong>{_state(_load_word(m))}'
+            f'<span class="use">CPU {_spark(cpu_series)} {m.cpu_pct if m.cpu_pct is not None else "?"}%</span>'
+            f'<span class="sub small">{h(" · ".join(x for x in facts if x))}</span>{stale}'
+            f'{details}<span class="read">read {_local(m.read_at)}</span></div>')
+
+
+def _docker_line(mac, vps, expected: list[str]) -> str:
+    sources = [m for m in (vps, mac) if m.connected and m.containers is not None]
+    if not sources:
+        return f'<div class="line"><strong>Docker</strong>{_not_connected("no container list read on the VPS or this computer")}</div>'
+    rows, marks = [], []
+    names = set()
+    for m in sources:
+        for c in m.containers:
+            names.add(c.name)
+            up = c.state == "running"
+            marks.append(MERGED if up else "bad")
+            rows.append(f'<tr><td><span class="dot {"ok" if up else "bad"}"></span></td><td class="mono">{h(m.name)}</td>'
+                        f'<td class="wrap">{h(c.name)}</td><td>{h(c.status)}</td>'
+                        f'<td>{_meter(c.cpu) + " " + f"{c.cpu:.0f}%" if c.cpu is not None else ""}</td>'
+                        f'<td>{_meter(c.mem) + " " + f"{c.mem:.0f}%" if c.mem is not None else ""}</td></tr>')
+    running = marks.count(MERGED)
+    missing = [s for s in expected if not any(s in n for n in names)]
+    extra = [n for n in names if not any(s in n for s in expected)] if expected else []
+    marks += ["off"] * len(missing)
+    sub = f"{len(missing)} expected not found ({', '.join(missing)})" if missing else "all expected found"
+    if extra:
+        sub += f" · {len(extra)} extra"
+    return (f'<div class="line"><strong>Docker</strong>{_cells(marks)}<span>{running}/{len(marks)} running</span>'
+            f'<span class="sub small">{h(sub)} · expected from docker-compose.yml: {h(", ".join(expected) or "none")}</span>'
+            f'<details class="more" id="more-docker"><summary>Show details</summary><div class="scroll"><table>'
+            f'<thead><tr><th></th><th>Where</th><th>Container</th><th>Status</th><th>CPU</th><th>Memory</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div></details></div>')
+
+
+def _github_line(g) -> str:
+    if g.error:
+        return f'<div class="line"><strong>GitHub</strong>{_state("no answer")}<span class="nc">{h(g.error)}</span></div>'
+    paid = (f'<span class="use"><strong>Minutes</strong>{_meter(100 * g.paid_used / g.paid_limit if g.paid_limit else 0, 100)}'
+            f'<span class="num">{g.paid_used:g}</span><span class="sub">of {g.paid_limit:g} {h(g.paid_unit)} included</span></span>'
+            if g.paid_used is not None and g.paid_limit else _not_connected(g.paid_why))
+    return (f'<div class="line"><strong>GitHub</strong><span class="tag">hosted</span>'
+            f'<span class="use">running jobs <strong>{g.running}</strong></span><span class="use">queued <strong>{g.queued}</strong></span>'
+            f'{paid}<span class="read">read {_local(g.read_at)}</span></div>')
+
+
+def _usage_line(u, now) -> str:
+    if not u.connected:
+        return f'<div class="line"><strong>Usage</strong>{_not_connected(u.why)}</div>'
+    parts = []
+    for w in u.items:
+        resets = w.get("resets_at")
+        until = f'until {datetime.fromisoformat(resets).astimezone(config.TIMEZONE):%b %d %H:%M}' if resets else ""
+        parts.append(f'<span class="use"><strong>{h(str(w.get("label", "")))}</strong>{_meter(w.get("pct"), 100)}'
+                     f'<span class="num">{w.get("pct", 0):.0f}%</span><span class="sub">{h(until)}</span></span>')
+    return f'<div class="line"><strong>Usage</strong>{"".join(parts)}<span class="read">read {_local(u.read_at)}</span></div>'
+
+
+def _agents_line(a, you_count: int) -> str:
+    if not a.connected:
+        return f'<div class="line"><strong>Agents</strong>{_not_connected(a.why)}</div>'
+    working = [x for x in a.items if x.get("state") == "working"]
+    marks = [MERGED if x.get("state") == "working" else WAITING for x in a.items]
+    local = sum(1 for x in a.items if x.get("where") == "local")
+    wait_you = sum(1 for x in a.items if x.get("state") == "waits for you")
+    review = sum(1 for x in a.items if x.get("state") == "waits for review")
+    return (f'<div class="line"><strong>Agents</strong>{_cells(marks, kind="dots")}<span>{len(working)}/{len(a.items)}</span>'
+            f'<span class="sub small">· {local} local · {len(a.items) - local} cloud · wait {wait_you} you, {review} review</span>'
+            f'<span class="read">read {_local(a.read_at)}</span></div>')
+
+
+def render(st: State, plan, prs, ext=None) -> str:
     c, e = st.counts, st.extra_counts
     today = st.now_local.date()
+    now_utc = st.now_local.astimezone(config.TIMEZONE)
+    since = now_utc - timedelta(hours=24)
+    rows_h = ext.history if ext else []
     sprint = plan.current_sprint(today)
     you_items = [a for a in st.attention if a.status == "waits for you"]
     you_tasks = {a.id[3:] for a in you_items}
@@ -123,88 +401,131 @@ def render(st: State, plan, prs) -> str:
     key_day = bool(st.day_label) or st.days_left <= 2
 
     parts = [f"""<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel de sprints · Retail Operations Copilot</title><style>{CSS}</style></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprint panel · Retail Operations Copilot</title><style>{CSS}</style></head>
 <body><div class="page">
-<header><h1><span class="eyebrow">Retail Operations Copilot</span>{h(title)}<small class="version">v{VERSION} · lido {st.now_local:%d/%m %H:%M}</small></h1>
+<header><h1><span class="eyebrow">Retail Operations Copilot</span>{h(title)}<small class="version">v{VERSION} · read {st.now_local:%b %d %H:%M}</small></h1>
 <div class="right"><span class="tools">
-<button type="button" id="theme" title="Tema claro ou escuro" aria-label="Tema claro ou escuro"><svg viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg></button>
-<span id="seconds" class="seconds" title="Segundos até recarregar"></span>
-<button type="button" id="pause" title="Pausar a recarga" aria-label="Pausar a recarga"><svg viewBox="0 0 16 16"><path d="M6 4v8M10 4v8"/></svg></button>
-<button type="button" id="now" title="Recarregar agora" aria-label="Recarregar agora"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v3h-3"/></svg></button>
-</span><span class="countdown{' key' if key_day else ''}">{h(day_text(st))} · demo qua 23/12 14h</span>
+<button type="button" id="theme" title="Light or dark theme" aria-label="Light or dark theme"><svg viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg></button>
+<button type="button" id="kiosk" title="Monitor mode (M)" aria-label="Monitor mode (M)" aria-pressed="false"><svg viewBox="0 0 16 16"><rect x="1.8" y="2.4" width="12.4" height="8.4" rx="1.4"/><path d="M5.6 13.6h4.8M8 10.8v2.8"/></svg></button>
+<button type="button" id="seconds" class="seconds" title="Change the seconds between reloads"></button>
+<button type="button" id="pause" title="Pause reloading" aria-label="Pause reloading"><svg viewBox="0 0 16 16"><path d="M6 4v8M10 4v8"/></svg></button>
+<button type="button" id="now" title="Reload now" aria-label="Reload now"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v3h-3"/></svg></button>
+</span><span class="countdown{' key' if key_day else ''}">{h(day_text(st))} · demo Wed Dec 23, 2 pm</span>
 <p class="stamp"><span class="eyebrow">{h(stamp_date(st))}</span><b>{st.now_local:%H:%M:%S}</b></p></div></header>
-<div class="band">Sprint</div>
+<button type="button" class="band-reset" id="band-reset" hidden>Reset block order</button>
+<div class="block band-box" data-block="sprint"><div class="band">Sprint</div>
 <div class="lines">
-<div class="line"><strong>Tarefas do plano</strong>{_cells(plan_states, {i for i, t in enumerate(plan.tasks) if t.id in you_tasks})}
+<div class="line"><strong>Tasks planned</strong>{_cells(plan_states, {i for i, t in enumerate(plan.tasks) if t.id in you_tasks})}
 <span>{c[MERGED]}/{c['total']} merged <span class="sub small">· {c[IN_PROGRESS]} in progress · {c[WAITING]} waiting</span></span>
-{'' if st.plan_approved else '<span class="tag warn">plano: PROPOSTA</span>'}<span class="read">plano lido {st.now_local:%H:%M:%S}</span></div>
-<div class="line"><strong>Tarefas extra</strong>{_cells([x.state for x in st.extras])}
-<span>{e[MERGED]}/{e['total']} merged <span class="sub small">· {e[IN_PROGRESS]} in progress{(' · sem id de tarefa: ' + ' '.join(f'#{n}' for n in no_id[:6]) + (f' +{len(no_id) - 6}' if len(no_id) > 6 else '')) if no_id else ''}</span></span></div>
-<div class="line"><strong>Precisa de você</strong><span class="state you">{len(you_items)}</span><span class="sub small">pedidos com onde e frase exata, abaixo</span></div>
-</div>"""]
+{'' if st.plan_approved else '<span class="tag warn">plan: PROPOSAL</span>'}
+<details class="more" id="more-tasks"><summary>Show history</summary><p class="sub">Merged: {h(_range(rows_h, "planned_merged", since))}</p>
+<p class="sub">{_spark(history.series(rows_h, "planned_merged", since))}</p></details><span class="read">plan read {st.now_local:%H:%M:%S}</span></div>
+<div class="line"><strong>Tasks extra</strong>{_cells([x.state for x in st.extras])}
+<span>{e[MERGED]}/{e['total']} merged <span class="sub small">· {e[IN_PROGRESS]} in progress{(' · no task id: ' + ' '.join(f'#{n}' for n in no_id[:6]) + (f' +{len(no_id) - 6}' if len(no_id) > 6 else '')) if no_id else ''}</span></span></div>
+{_agents_line(ext.agents, len(you_items)) if ext else ''}
+<div class="line"><strong>Waits for you</strong><span class="state you">{len(you_items)}</span><span class="sub small">asks with where and what to say, in Needs attention</span></div>
+</div></div>"""]
+
+    if ext:
+        parts.append(f"""<div class="block band-box" data-block="limits"><div class="band">Limits</div><div class="lines">{_usage_line(ext.usage, now_utc)}</div></div>
+<div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
+{_github_line(ext.machines.github)}
+{_machine_line(ext.machines.mac, rows_h, since, "mac")}
+{_machine_line(ext.machines.vps, rows_h, since, "vps")}
+{_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services)}
+</div></div>""")
 
     rows = now_rows(st, plan, prs)
     body = "".join(f'<tr><td class="mono">{h(r.sprint)}</td><td>{_state(r.status)}</td><td class="wrap"><b>{h(r.task)}</b></td>'
                    f'<td>{h(r.step)}</td><td>{_pr_link(r.pr)}</td><td class="hide-sm sub">{h(r.detail)}</td></tr>' for r in rows)
-    parts.append(f"""<section class="box"><h2>Agora <span class="sub">({c[IN_PROGRESS]} in progress no plano · +{len([r for r in rows if r.sprint == 'EX'])} fora do plano)</span></h2>
-<div class="scroll"><table class="stack"><thead><tr><th>S</th><th>Status</th><th>Tarefa</th><th>Step</th><th>PR</th><th class="hide-sm">Detalhe</th></tr></thead>
-<tbody>{body or '<tr><td colspan="6" class="sub">nada em andamento</td></tr>'}</tbody></table></div></section>""")
-
-    you_rows = "".join(f'<tr><td class="id">{h(short_id("A", a.what))}</td><td class="wrap"><b>{h(a.what)}</b></td>'
-                       f'<td class="wrap">{h(a.where)}</td><td class="wrap">{_state("waits for you")}<br>{h(a.say)}</td></tr>'
-                       for a in you_items)
-    other = [a for a in st.attention if a.status != "waits for you"]
-    other_rows = "".join(f'<tr><td class="id">{h(short_id("A", a.what + a.why))}</td><td>{_state(a.status)}</td>'
-                         f'<td class="wrap">{h(a.what)}</td><td class="wrap sub">{h(a.why)}</td></tr>' for a in other)
-    parts.append(f"""<details class="you" open><summary class="{'blink' if you_items else ''}">Precisa de você ({len(you_items)})</summary>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>O quê</th><th>Onde</th><th>Frase exata</th></tr></thead><tbody>{you_rows or '<tr><td colspan="4" class="sub">nada</td></tr>'}</tbody></table></div></details>
-<details{' open' if other else ''}><summary>Precisa de atenção ({len(other)})</summary>
-<div class="scroll"><table><thead><tr><th>ID</th><th>Status</th><th>O quê</th><th>Por quê</th></tr></thead><tbody>{other_rows or '<tr><td colspan="4" class="sub">nada</td></tr>'}</tbody></table></div></details>""")
+    merges = [p for p in prs if p.merged_at and p.merged_at >= since]
+    parts.append(f"""<section class="box block" data-block="now"><h2>Now <span class="sub">({c[IN_PROGRESS]} in progress in the plan · +{len([r for r in rows if r.sprint == 'EX'])} outside the plan)</span></h2>
+<div class="scroll"><table class="stack"><thead><tr><th>S</th><th>Status</th><th>Task</th><th>Step</th><th>PR</th><th class="hide-sm">Detail (checks)</th></tr></thead>
+<tbody>{body or '<tr><td colspan="6" class="sub">nothing in progress</td></tr>'}</tbody></table></div>
+<details class="more" id="more-merges" style="margin:8px 0 0"><summary>Show merge history</summary><p class="sub">{len(merges)} merges in the last 24 h: {' '.join(_pr_link(p.number) for p in sorted(merges, key=lambda p: p.merged_at)) or 'none'}</p></details></section>""")
 
     srows = []
     for s in plan.sprint_list:
         ts = [t for t in plan.tasks if t.sprint == s.key]
         states = [st.tasks[t.id].state for t in ts]
         done = states.count(MERGED)
-        now_mark = ' <span class="tag">hoje</span>' if sprint and s.key == sprint.key else ""
+        now_mark = ' <span class="tag">today</span>' if sprint and s.key == sprint.key else ""
         srows.append(f'<tr><td class="mono">{h(s.key)}</td><td><b>{h(s.name)}</b>{now_mark}</td>'
                      f'<td>{_cells(states, {i for i, t in enumerate(ts) if t.id in you_tasks})}</td><td>{done}/{len(ts)}</td>'
-                     f'<td class="mono hide-sm">{s.start:%d/%m}–{s.end:%d/%m}</td>'
+                     f'<td class="mono hide-sm">{s.start:%b %d}–{s.end:%b %d}</td>'
                      f'<td class="sub hide-sm">{states.count(IN_PROGRESS)} in progress · {states.count(WAITING)} waiting</td></tr>')
-    parts.append(f"""<section class="box"><h2>Sprints</h2><div class="scroll"><table><thead><tr><th>S</th><th>Sprint</th><th>Progresso</th><th>Feito</th><th class="hide-sm">Datas</th><th class="hide-sm">Status</th></tr></thead>
+    parts.append(f"""<section class="box block" data-block="sprints"><h2>Sprints</h2><div class="scroll"><table><thead><tr><th>S</th><th>Sprint</th><th>Progress</th><th>Done</th><th class="hide-sm">Dates</th><th class="hide-sm">Status</th></tr></thead>
 <tbody>{''.join(srows)}</tbody></table></div></section>""")
+
+    kind = {"waits for you": "you", "failed": "alert", "late": "alert", "status old": "old"}
+    arows = []
+    for a in st.attention:
+        k = kind.get(a.status, "alert")
+        why = (f'<b>Where:</b> {h(a.where)}<br><b>Say:</b> {h(a.say)}' if a.status == "waits for you" else h(a.why))
+        arows.append(f'<tr data-kind="{k}"><td class="id">{h(short_id("A", a.what + a.why))}</td><td>{_state(a.status)}</td>'
+                     f'<td class="wrap"><b>{h(a.what)}</b></td><td class="wrap">{why}</td></tr>')
+    counts = {k: sum(1 for a in st.attention if kind.get(a.status, "alert") == k) for k in ("you", "alert", "old")}
+    fbtn = lambda key, label, n: f'<button type="button" class="filter" id="filter-{key}" data-filter="{key}" aria-pressed="false">{label} ({n})</button>'
+    parts.append(f"""<details class="block{' you' if you_items else ''}" data-block="attention" id="d-attention" open><summary class="{'blink' if you_items else ''}">Needs attention ({len(st.attention)})</summary>
+<div class="filters">{fbtn('all', 'All', len(st.attention))}{fbtn('you', 'Waits for you', counts['you'])}{fbtn('alert', 'Alert', counts['alert'])}{fbtn('old', 'Status old', counts['old'])}</div>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Status</th><th>What</th><th>How long / why</th></tr></thead><tbody id="attention-rows">{''.join(arows) or '<tr><td colspan="4" class="sub">nothing</td></tr>'}</tbody></table></div></details>""")
 
     trows = []
     for t in plan.tasks:
         ts = st.tasks[t.id]
         word = "waits for you" if t.id in you_tasks and ts.state == WAITING else ts.state
-        pr = " ".join(_pr_link(n) for n in ts.prs) or ("nota DONE" if ts.by_note else "")
+        pr = " ".join(_pr_link(n) for n in ts.prs) or ("DONE note" if ts.by_note else "")
+        due = f"{t.due:%b %d}" if t.due else ""
         trows.append(f'<tr><td class="id">{h(t.id)}</td><td class="mono">{h(t.sprint)}</td><td>{_state(word)}</td>'
                      f'<td class="wrap">{h(t.text)}</td><td class="hide-sm sub">{h(t.owner)}</td>'
-                     f'<td class="mono">{t.due:%d/%m}</td><td>{pr}</td></tr>' if t.due else "")
-    parts.append(f"""<details><summary>Tarefas ({c['total']})</summary><div class="scroll"><table><thead><tr><th>ID</th><th>S</th><th>Status</th><th>Tarefa</th><th class="hide-sm">Dono</th><th>Prazo</th><th>PR</th></tr></thead>
+                     f'<td class="mono">{due}</td><td>{pr}</td></tr>')
+    parts.append(f"""<details class="block" data-block="tasks" id="d-tasks"><summary>Tasks ({c['total']})</summary><div class="scroll"><table><thead><tr><th>ID</th><th>S</th><th>Status</th><th>Task</th><th class="hide-sm">Owner</th><th>Due</th><th>PR</th></tr></thead>
 <tbody>{''.join(trows)}</tbody></table></div></details>""")
 
     total = sum(len(g.items) for g in st.checklist)
     done = sum(g.done for g in st.checklist)
     items = "".join(f'<li class="head">{h(g.name)} {g.done}/{len(g.items)}</li>' +
                     "".join(f'<li>{"[x]" if ok else "[ ]"} {h(text)}</li>' for ok, text in g.items) for g in st.checklist)
-    parts.append(f'<details><summary>Checklist da demo ({done}/{total})</summary><ul class="ck">{items}</ul></details>')
+    parts.append(f'<details class="block" data-block="checklist" id="d-checklist"><summary>Demo checklist ({done}/{total})</summary><ul class="ck">{items}</ul></details>')
 
     visible = [j for j in st.notes if j.verdict != "hidden" and j.note.tag != "YOU"]
     nrows = "".join(f'<tr><td class="id">{h(short_id("N", j.note.raw))}</td><td class="mono">{h(j.note.tag.lower())}</td>'
                     f'<td>{_state(j.verdict)}</td><td class="wrap">{h(j.note.text)}</td><td class="sub">{h(j.why)}</td></tr>'
                     for j in visible)
-    parts.append(f"""<details><summary>Notas e decisões ({len(visible)})</summary><div class="scroll"><table><thead><tr><th>ID</th><th>Tag</th><th>Veredito</th><th>Texto</th><th>Por quê</th></tr></thead>
-<tbody>{nrows or '<tr><td colspan="5" class="sub">nenhuma</td></tr>'}</tbody></table></div></details>""")
+    parts.append(f"""<details class="block" data-block="notes" id="d-notes"><summary>Notes and decisions ({len(visible)})</summary><div class="scroll"><table><thead><tr><th>ID</th><th>Type</th><th>Verdict</th><th>Note</th><th>Why</th></tr></thead>
+<tbody>{nrows or '<tr><td colspan="5" class="sub">none</td></tr>'}</tbody></table></div></details>""")
 
-    gh = "nunca lido" if st.github_read_at is None else \
-        f"{st.github_read_at.astimezone(config.TIMEZONE):%d/%m %H:%M:%S}" + (" · STALE" if st.github_stale else "")
+    evs = ext.events if ext else []
+    erows = "".join(f'<tr><td class="id">{h(short_id("E", ev.kind + ev.text + ev.at.isoformat()))}</td><td class="mono">{ev.at.astimezone(config.TIMEZONE):%H:%M}</td>'
+                    f'<td>{h(ev.kind)}</td><td class="wrap">{h(ev.text)}</td></tr>' for ev in evs)
+    parts.append(f"""<details class="block" data-block="events" id="d-events"><summary>Events of the last 24 h ({len(evs)})</summary><div class="scroll"><table><thead><tr><th>ID</th><th>When</th><th>Type</th><th>Event</th></tr></thead>
+<tbody>{erows or '<tr><td colspan="4" class="sub">none</td></tr>'}</tbody></table></div></details>""")
+
+    fnd, nchecks = (ext.findings, ext.checks) if ext else ([], 0)
+    frows = "".join(f'<tr><td class="id">{h(short_id("F", f.check + f.detail))}</td><td>{h(f.check)}</td><td class="wrap">{h(f.detail)}</td></tr>' for f in fnd)
+    kinds = {}
+    for j in st.notes:
+        k = kinds.setdefault(j.note.tag, {"written": 0, OK: 0, "old": 0, "ended": 0})
+        k["written"] += 1
+        k[OK if j.verdict == OK else "ended" if j.verdict == "hidden" else "old"] += 1
+    krows = "".join(f'<tr><td class="mono">{h(t)}</td><td>{k["written"]}</td><td>{k[OK]}</td><td>{k["old"]}</td><td>{k["ended"]}</td></tr>' for t, k in kinds.items())
+    gh = "never read" if st.github_read_at is None else f"{st.github_read_at.astimezone(config.TIMEZONE):%b %d %H:%M:%S}"
+    src = [("GitHub (pull requests)", gh, "STALE" if st.github_stale else "ok"),
+           ("Plan, notes and checklist", f"{st.now_local:%b %d %H:%M:%S}", "ok"), (".env", "never read", "by design")]
+    if ext:
+        m = ext.machines
+        src += [("GitHub Actions", _local(m.github.read_at), m.github.error or "ok"),
+                (m.mac.name, _local(m.mac.read_at), m.mac.error or "ok"),
+                ("VPS Hostinger", _local(m.vps.read_at) if m.vps.connected else "—", (m.vps.error or "ok") if m.vps.connected else "not connected"),
+                ("Claude usage", _local(ext.usage.read_at) if ext.usage.connected else "—", "ok" if ext.usage.connected else "not connected"),
+                ("Agents (threads)", _local(ext.agents.read_at) if ext.agents.connected else "—", "ok" if ext.agents.connected else "not connected")]
+    srcrows = "".join(f'<tr><td>{h(a)}</td><td class="mono">{h(b)}</td><td>{_state(c2) if c2 in STATE_CLASS else h(c2)}</td></tr>' for a, b, c2 in src)
     refused = "".join(f"<li>{h(r)}</li>" for r in st.refused_notes)
-    parts.append(f"""<details><summary>Sobre o painel ({len(st.refused_notes)} notas recusadas)</summary>
-<table><tbody><tr><td>GitHub (PRs)</td><td class="mono">{h(gh)}</td></tr>
-<tr><td>Plano, notas e checklist</td><td class="mono">{st.now_local:%d/%m %H:%M:%S} · tracking/</td></tr>
-<tr><td>.env</td><td>nunca lido</td></tr></tbody></table>{f'<ul>{refused}</ul>' if refused else ''}</details>""")
+    parts.append(f"""<details class="block" data-block="about" id="d-about"><summary>About the panel ({len(fnd)} findings)</summary>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Check</th><th>Finding</th></tr></thead><tbody>{frows or f'<tr><td colspan="3" class="sub">none in {nchecks} checks</td></tr>'}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>Written</th><th>Shown as true</th><th>Old</th><th>Ended</th></tr></thead><tbody>{krows}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Read at</th><th>State</th></tr></thead><tbody>{srcrows}</tbody></table></div>
+{f'<ul>{refused}</ul>' if refused else ''}<p class="sub">built in {ext.build_s:.1f} s{f' (slowest: {h(ext.slowest)})' if ext and ext.slowest else ''}</p></details>""" if ext else "</details>")
     parts.append(f"</div><script>{JS}</script></body></html>")
     return "\n".join(parts)

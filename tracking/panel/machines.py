@@ -1,0 +1,244 @@
+"""Read the machines with read-only commands: this Mac (or Linux), the VPS over SSH, Docker, GitHub Actions.
+
+Every reading keeps its time. A failed reading keeps the last good one with its real age;
+a source with no setup is reported as "not connected", never as a guessed value.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+
+from . import config
+
+SSH_TIMEOUT_S = 10
+# One read-only command line on the VPS. It changes nothing there.
+VPS_COMMAND = (
+    "nproc; echo ---; cat /proc/loadavg; echo ---; "
+    "head -1 /proc/stat; sleep 1; head -1 /proc/stat; echo ---; "
+    "free -b | awk '/^Mem:/{print $2, $3}'; echo ---; "
+    "df -P / | awk 'NR==2{print $5}'; echo ---; "
+    "(journalctl -k --since '-1h' 2>/dev/null | grep -ci 'out of memory' || true); echo ---; "
+    "(docker ps -a --format '{{.Names}}\t{{.State}}\t{{.Status}}' 2>/dev/null || echo NO_DOCKER); echo ---; "
+    "(docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemPerc}}' 2>/dev/null || true)"
+)
+
+
+@dataclass
+class Container:
+    name: str
+    state: str
+    status: str
+    cpu: float | None = None
+    mem: float | None = None
+
+
+@dataclass
+class Machine:
+    name: str
+    connected: bool
+    why: str = ""  # what is missing when not connected, or the last error
+    read_at: str | None = None  # ISO UTC
+    cpus: int | None = None
+    cpu_pct: float | None = None
+    load: float | None = None
+    mem_total: int | None = None
+    mem_used: int | None = None
+    disk_pct: int | None = None
+    oom_1h: int | None = None
+    containers: list[Container] | None = None
+    error: str = ""
+
+
+@dataclass
+class GithubActions:
+    connected: bool
+    read_at: str | None = None
+    running: int | None = None
+    queued: int | None = None
+    paid_used: float | None = None  # minutes or US$, as the API gives it
+    paid_limit: float | None = None
+    paid_unit: str = ""
+    paid_why: str = "billing not readable with this gh login"
+    error: str = ""
+
+
+@dataclass
+class Machines:
+    mac: Machine
+    vps: Machine
+    github: GithubActions
+    expected_services: list[str] = field(default_factory=list)
+
+
+def local_settings(tracking_dir: str) -> dict:
+    """tracking/.panel-local.json (not in Git): {"vps_ssh": "root@1.2.3.4"}."""
+    try:
+        with open(os.path.join(tracking_dir, ".panel-local.json"), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _cpu_from_stat(a: str, b: str) -> float | None:
+    try:
+        x = [int(v) for v in a.split()[1:]]
+        y = [int(v) for v in b.split()[1:]]
+    except ValueError:
+        return None
+    idle = (y[3] + y[4]) - (x[3] + x[4])
+    total = sum(y) - sum(x)
+    return round(100 * (1 - idle / total), 1) if total > 0 else None
+
+
+def parse_vps(out: str) -> Machine:
+    parts = [p.strip() for p in out.split("---")]
+    m = Machine("VPS Hostinger", True, read_at=_now_iso())
+    m.cpus = int(parts[0]) if parts[0].isdigit() else None
+    m.load = float(parts[1].split()[0]) if parts[1] else None
+    stat = parts[2].splitlines()
+    if len(stat) == 2:
+        m.cpu_pct = _cpu_from_stat(stat[0], stat[1])
+    mem = parts[3].split()
+    if len(mem) == 2:
+        m.mem_total, m.mem_used = int(mem[0]), int(mem[1])
+    m.disk_pct = int(parts[4].rstrip("%")) if parts[4].rstrip("%").isdigit() else None
+    m.oom_1h = int(parts[5]) if parts[5].isdigit() else None
+    if parts[6] == "NO_DOCKER":
+        m.containers = None
+    else:
+        stats = {}
+        for line in (parts[7] if len(parts) > 7 else "").splitlines():
+            f = line.split("\t")
+            if len(f) == 3:
+                stats[f[0]] = (_pct(f[1]), _pct(f[2]))
+        m.containers = []
+        for line in parts[6].splitlines():
+            f = line.split("\t")
+            if len(f) == 3:
+                cpu, mem_pct = stats.get(f[0], (None, None))
+                m.containers.append(Container(f[0], f[1], f[2], cpu, mem_pct))
+    return m
+
+
+def _pct(s: str) -> float | None:
+    try:
+        return float(s.strip().rstrip("%"))
+    except ValueError:
+        return None
+
+
+def read_vps(target: str | None, run=subprocess.run) -> Machine:
+    if not target:
+        return Machine("VPS Hostinger", False,
+                       why='not connected: create tracking/.panel-local.json with {"vps_ssh": "root@<IP>"}')
+    cmd = ["ssh", "-o", "BatchMode=yes", "-o", f"ConnectTimeout={SSH_TIMEOUT_S // 2}", target, VPS_COMMAND]
+    try:
+        out = run(cmd, capture_output=True, text=True, timeout=SSH_TIMEOUT_S, check=True)
+        return parse_vps(out.stdout)
+    except subprocess.CalledProcessError as exc:
+        err = (exc.stderr or "").strip().splitlines()
+        return Machine("VPS Hostinger", True, error=(err[-1] if err else f"ssh exit {exc.returncode}")[:120])
+    except (subprocess.SubprocessError, OSError, ValueError, IndexError) as exc:
+        return Machine("VPS Hostinger", True, error=type(exc).__name__)
+
+
+def _mac_memory(run) -> tuple[int | None, int | None]:
+    if os.path.exists("/proc/meminfo"):
+        info = {}
+        with open("/proc/meminfo", encoding="utf-8") as fh:
+            for line in fh:
+                k, v = line.split(":", 1)
+                info[k] = int(v.split()[0]) * 1024
+        total = info.get("MemTotal")
+        return total, (total - info.get("MemAvailable", 0)) if total else None
+    try:
+        total = int(run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=3).stdout)
+        vm = run(["vm_stat"], capture_output=True, text=True, timeout=3).stdout
+        page = int(re.search(r"page size of (\d+)", vm).group(1))
+        pages = {k.strip(): int(v.strip().rstrip(".")) for k, v in
+                 (line.split(":", 1) for line in vm.splitlines()[1:] if ":" in line)}
+        free = (pages.get("Pages free", 0) + pages.get("Pages inactive", 0) + pages.get("Pages speculative", 0)) * page
+        return total, total - free
+    except (subprocess.SubprocessError, OSError, ValueError, AttributeError):
+        return None, None
+
+
+def read_local(run=subprocess.run) -> Machine:
+    name = "Mac" if os.uname().sysname == "Darwin" else "This computer"
+    m = Machine(name, True, read_at=_now_iso())
+    try:
+        m.cpus = os.cpu_count()
+        m.load = round(os.getloadavg()[0], 2)
+        ps = run(["ps", "-A", "-o", "%cpu="], capture_output=True, text=True, timeout=3).stdout
+        total = sum(float(x) for x in ps.split() if re.fullmatch(r"[\d.]+", x))
+        m.cpu_pct = round(min(100.0, total / (m.cpus or 1)), 1)
+        m.mem_total, m.mem_used = _mac_memory(run)
+        du = shutil.disk_usage("/")
+        m.disk_pct = round(100 * du.used / du.total)
+        if shutil.which("docker"):
+            out = run(["docker", "ps", "-a", "--format", "{{.Names}}\t{{.State}}\t{{.Status}}"],
+                      capture_output=True, text=True, timeout=5)
+            if out.returncode == 0:
+                m.containers = [Container(*line.split("\t")) for line in out.stdout.splitlines()
+                                if line.count("\t") == 2]
+    except (subprocess.SubprocessError, OSError, ValueError) as exc:
+        m.error = type(exc).__name__
+    return m
+
+
+def read_github_actions(run=subprocess.run) -> GithubActions:
+    def gh(path: str):
+        out = run(["gh", "api", path], capture_output=True, text=True,
+                  timeout=config.GITHUB_TIMEOUT_S, check=True)
+        return json.loads(out.stdout)
+
+    g = GithubActions(True, read_at=_now_iso())
+    try:
+        g.running = gh(f"repos/{config.REPO}/actions/runs?status=in_progress&per_page=1")["total_count"]
+        g.queued = gh(f"repos/{config.REPO}/actions/runs?status=queued&per_page=1")["total_count"]
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+        return GithubActions(True, error=type(exc).__name__)
+    owner = config.REPO.split("/")[0]
+    try:
+        b = gh(f"users/{owner}/settings/billing/actions")
+        g.paid_used = b.get("total_paid_minutes_used")
+        g.paid_limit = b.get("included_minutes")
+        g.paid_unit = "min"
+        g.paid_why = ""
+        if b.get("total_minutes_used") is not None:
+            g.paid_used = b["total_minutes_used"]
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError):
+        pass
+    return g
+
+
+def expected_services(repo_root: str) -> list[str]:
+    """Service names in docker-compose.yml: the containers the demo expects."""
+    try:
+        with open(os.path.join(repo_root, "docker-compose.yml"), encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        return []
+    block = text.split("services:", 1)[-1]
+    return re.findall(r"^  ([A-Za-z0-9_.-]+):\s*$", block, re.MULTILINE)
+
+
+def keep_last_good(new: Machine, cache: dict | None) -> Machine:
+    """A failed read keeps the last good reading, with its own time, and the error."""
+    if new.error and cache and cache.get("read_at"):
+        old = Machine(**{**cache, "containers": [Container(**c) for c in cache["containers"]]
+                         if cache.get("containers") is not None else None})
+        old.error = new.error
+        return old
+    return new
+
+
+def to_json(m: Machine) -> dict:
+    return asdict(m)

@@ -40,13 +40,13 @@ class State:
 
 def day_label(today) -> str:
     if today == config.DEMO_DATE:
-        return "DEMO HOJE"
+        return "DEMO TODAY"
     if today > config.DEMO_DATE:
-        return "demo encerrada"
+        return "demo over"
     if today == config.FREEZE_DATE:
-        return "congelamento"
+        return "code freeze"
     if today == config.DRY_RUN_DATE:
-        return "dry run hoje"
+        return "dry run today"
     return ""
 
 
@@ -67,23 +67,23 @@ def build(plan: Plan, reading: Reading, judged: list[Judged], refused: list[str]
     for n in live_notes:
         if n.tag == "YOU":
             attention.append(Attention(f"#A-{n.subject or 'X'}", "waits for you", n.what,
-                                       "pedido ao Valter", n.where, n.say))
+                                       "ask to Valter", n.where, n.say))
     for pr in reading.prs:
         if pr.state != "OPEN":
             continue
         if pr.checks == "fail":
-            attention.append(Attention(f"#A-PR{pr.number}", "failed", pr.title, "CI falhou"))
+            attention.append(Attention(f"#A-PR{pr.number}", "failed", pr.title, "CI failed"))
         if pr.conflict:
-            attention.append(Attention(f"#A-PR{pr.number}", "failed", pr.title, "conflito com a main"))
+            attention.append(Attention(f"#A-PR{pr.number}", "failed", pr.title, "conflict with main"))
     for t in plan.tasks:
         if t.due and t.due < today and tasks[t.id].state != MERGED:
             attention.append(Attention(f"#A-{t.id}", "late", t.text,
-                                       f"prazo {t.due:%d/%m} passou e não está merged"))
+                                       f"due {t.due:%b %d} and not merged"))
     stale = reading.stale(now)
     if stale:
-        why = "GitHub nunca lido" if reading.read_at is None else \
-            f"GitHub sem resposta desde {reading.read_at.astimezone(config.TIMEZONE):%H:%M}"
-        attention.append(Attention("#A-GH", "status old", "Lista de PRs", why))
+        why = "GitHub never read" if reading.read_at is None else \
+            f"GitHub not answering since {reading.read_at.astimezone(config.TIMEZONE):%H:%M}"
+        attention.append(Attention("#A-GH", "status old", "Pull request list", why))
 
     return State(
         now_local=local, days_left=(config.DEMO_DATE - today).days, day_label=day_label(today),

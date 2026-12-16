@@ -1,30 +1,30 @@
-# Checklist da demo
+# Demo checklist
 
-> Fonte: infra-checklist.md (arquivo do projeto) e decisões do Valter de 16/12. Marque `[x]` só com evidência.
+> Source: infra-checklist.md (project file) and Valter's decisions of Dec 16. Tick `[x]` only with evidence.
 
 ## Atlas
-- [ ] Projeto Atlas separado criado
-- [ ] Crédito do challenge aplicado
-- [ ] Cluster M10 ativo
-- [ ] Usuários copilot_app, orders_ro e seed_admin criados
-- [ ] orders_ro só leitura (escrita recusada)
-- [ ] IP do notebook na lista de acesso (sem 0.0.0.0/0)
-- [ ] Índices vetorial e de texto Ready
-- [ ] Cluster M30 com 2 shards (22/12) e apagado depois
+- [ ] Separate Atlas project created
+- [ ] Challenge credit applied
+- [ ] M10 cluster active
+- [ ] Users copilot_app, orders_ro and seed_admin created
+- [ ] orders_ro read-only (writes refused)
+- [ ] Laptop IP in the access list (no 0.0.0.0/0)
+- [ ] Vector and text indexes Ready
+- [ ] M30 cluster with 2 shards (Dec 22), deleted afterwards
 
 ## LLM
-- [ ] Chave com limite de gasto só no .env
-- [ ] Modelo ativo conferido no dia
-- [ ] Cache de embeddings commitado
+- [ ] Key with a spending limit, only in .env
+- [ ] Model checked active on the day
+- [ ] Embeddings cache committed
 
-## Rede e plano B
-- [ ] Teste de conexão no local ou no hotspot
-- [ ] VPS com HTTPS e IP na lista do Atlas
-- [ ] QR Code com código de acesso e limites
-- [ ] Modo replay do LLM
-- [ ] Vídeo e capturas do plano B
+## Network and plan B
+- [ ] Connection test at the venue or on the hotspot
+- [ ] VPS with HTTPS and its IP in the Atlas list
+- [ ] QR code with access code and limits
+- [ ] LLM replay mode
+- [ ] Plan B video and screenshots
 
-## Ensaios
-- [ ] Dry run de sexta 18/12
-- [ ] Ensaio do zero em cluster limpo
-- [ ] Congelamento 22/12
+## Rehearsals
+- [ ] Friday Dec 18 dry run
+- [ ] From-scratch rehearsal
+- [ ] Code freeze Dec 22
