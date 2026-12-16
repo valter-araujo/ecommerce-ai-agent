@@ -31,6 +31,16 @@ def test_demo_fixtures():
     assert orders["ORD-100002"]["status"] == "shipped"
 
 
+def test_brazilian_customer_fixture():
+    ana = next(c for c in load("customers") if c["_id"] == "CUS-0020")
+    assert (ana["displayName"], ana["country"], ana["region"], ana["locale"]) == ("Ana Souza", "BR", "LATAM", "pt-BR")
+    orders = {o["_id"]: o for o in load("orders") if o["customerId"] == "CUS-0020"}
+    assert sorted(orders) == ["ORD-100006", "ORD-100064"]
+    assert orders["ORD-100006"]["status"] == "shipped"
+    assert orders["ORD-100064"]["status"] == "delivered"
+    assert {order["totals"]["currency"] for order in orders.values()} == {"BRL"}
+
+
 def test_no_personal_data_fields():
     text = json.dumps([load("customers"), load("orders"), load("shipments")], default=str)
     for forbidden in ["email", "phone", "address", "@"]:

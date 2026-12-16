@@ -6,7 +6,6 @@ import { LanguagePicker, ThemePicker } from "../components/Pickers";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
-const STAGE_CUSTOMER = "CUS-0001";
 export const CUSTOMER_LIMIT = 20; // same as roles.MESSAGES_PER_SESSION in the API
 
 interface WelcomeProps {
@@ -23,11 +22,17 @@ function countryName(code: string | null, locale: string): string | null {
 
 export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
-  const [picked, setPicked] = useState(STAGE_CUSTOMER);
+  const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => {
-    api.customers().then(setCustomers).catch(() => setCustomers([]));
+    api
+      .customers()
+      .then((cards) => {
+        setCustomers(cards);
+        setPicked((current) => current ?? cards[0]?.id ?? null); // the first card (Brazil) starts selected
+      })
+      .catch(() => setCustomers([]));
   }, []);
-  const pickedName = customers.find((customer) => customer.id === picked)?.name ?? picked;
+  const pickedName = customers.find((customer) => customer.id === picked)?.name ?? picked ?? "";
 
   return (
     <main className="phone welcome">
@@ -58,7 +63,7 @@ export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
       </ul>
       <div className="spacer" />
       <p className="fine-print">{t.footer(CUSTOMER_LIMIT)}</p>
-      <button type="button" className="primary" onClick={() => onStart(picked)}>
+      <button type="button" className="primary" disabled={!picked} onClick={() => picked && onStart(picked)}>
         {t.startAs} {pickedName}
       </button>
     </main>

@@ -17,6 +17,9 @@ SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
 OUT_DIR = DATA_DIR / "seed"
 TENANT = DEFAULT_TENANT_ID
+# CUS-0020: the first Brazilian customer the generator creates; ORD-100006 and ORD-100064 are hers.
+BRAZIL_CUSTOMER_INDEX = 19
+BRAZIL_ORDERS = [(6, 3, "shipped"), (64, 10, "delivered")]  # (order number, age in days, status)
 
 # Region mix from the business case: US 40%, EU 40%, LATAM 10%, APAC 10%.
 REGIONS = {
@@ -107,6 +110,8 @@ def make_customers(rng: random.Random, count: int = 60) -> list[dict]:
         )
     # Demo fixture: the customer used on stage lives in Madrid (EU).
     customers[0].update({"displayName": "Ari Brightwater", "region": "EU", "country": "ES", "tier": "standard"})
+    # Demo fixture: the first Brazilian customer has a common Brazilian name and speaks Portuguese.
+    customers[BRAZIL_CUSTOMER_INDEX].update({"displayName": "Ana Souza", "locale": "pt-BR"})
     return customers
 
 
@@ -249,6 +254,18 @@ def build_order(number, customer, items, placed, status) -> dict:
 
 def apply_fixtures(orders, customers, products) -> None:
     """Fixed orders used by the demo script, so stage answers never change."""
+    apply_stage_fixtures(orders, customers, products)
+    apply_brazil_fixtures(orders, customers[BRAZIL_CUSTOMER_INDEX])
+
+
+def apply_brazil_fixtures(orders, ana) -> None:
+    """Ana's two orders keep their ids and items; only their dates and status move to demo-friendly ones."""
+    for number, age_days, status in BRAZIL_ORDERS:
+        index = number - 1
+        orders[index] = build_order(number, ana, orders[index]["items"], ANCHOR - timedelta(days=age_days), status)
+
+
+def apply_stage_fixtures(orders, customers, products) -> None:
     ari = customers[0]
     coat = products[0]
     coat_size_m = next(variant for variant in coat["variants"] if variant["size"] == "M")

@@ -119,3 +119,12 @@ def test_checkpoints_and_audit_are_written(stack):
     ops = {(a["op"], a["reason"]) for a in audit}
     assert ("create", "allowed") in ops and ("reject", "pii:email") in ops
     assert all("example.com" not in str(a) for a in audit)  # PII never stored, not even in the audit
+
+
+def test_demo_customers_one_per_country(stack):
+    from copilot.api import first_customer_per_country
+
+    _, database = stack
+    cards = first_customer_per_country(database[db.CUSTOMERS], "myonlineretail")
+    assert [card["country"] for card in cards.values()] == ["BR", "ES", "US", "MX", "SG"]
+    assert cards["CUS-0020"]["name"] == "Ana Souza"

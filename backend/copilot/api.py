@@ -28,9 +28,9 @@ from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
 
-# The stage customer is always offered; the first customer of each region is added from Atlas.
+# The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
-DEMO_REGIONS = ("US", "EU", "LATAM", "APAC")
+DEMO_COUNTRIES = ("BR", "ES", "US", "MX", "SG")  # screen order: Brazil first (pt-BR audience), then the rest
 MAX_MESSAGE_CHARS = 500
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 SECONDS_PER_MINUTE = 60
@@ -89,25 +89,27 @@ def load_demo_customers(settings) -> dict[str, dict]:
     """Customers a visitor can pick: {customer_id: card}. Falls back to the stage customer."""
     try:
         with db.connect(settings, settings.retail_user) as client:
-            return first_customer_per_region(client[settings.mongodb_db][db.CUSTOMERS], settings.tenant_id)
+            return first_customer_per_country(client[settings.mongodb_db][db.CUSTOMERS], settings.tenant_id)
     except Exception as error:  # Atlas unreachable or user missing: the API still starts
         log.warning("demo customers: only the stage customer (%s)", type(error).__name__)
         return {cid: {"id": cid, "region": region} for cid, region in STAGE_CUSTOMER.items()}
 
 
-def first_customer_per_region(customers, tenant_id: str) -> dict[str, dict]:
-    """The stage customer plus the first customer of each other region, as cards for the screen."""
+def first_customer_per_country(customers, tenant_id: str) -> dict[str, dict]:
+    """The stage customer plus the first customer of each other demo country, as cards in DEMO_COUNTRIES order."""
     picked = {}
     for customer_id, region in STAGE_CUSTOMER.items():
         picked[customer_id] = customer_card(customers.find_one({"_id": customer_id}, CUSTOMER_CARD_FIELDS), region)
-    for region in DEMO_REGIONS:
-        if region in {card["region"] for card in picked.values()}:
+    for country in DEMO_COUNTRIES:
+        if country in {card["country"] for card in picked.values()}:
             continue
-        query = {"tenantId": tenant_id, "region": region}
+        query = {"tenantId": tenant_id, "country": country}
         customer = customers.find_one(query, CUSTOMER_CARD_FIELDS, sort=[("_id", 1)])
         if customer:
-            picked[customer["_id"]] = customer_card(customer, region)
-    return picked
+            picked[customer["_id"]] = customer_card(customer, customer["region"])
+    position = {country: index for index, country in enumerate(DEMO_COUNTRIES)}
+    ordered = sorted(picked.values(), key=lambda card: position.get(card["country"], len(position)))
+    return {card["id"]: card for card in ordered}
 
 
 def customer_card(customer: dict | None, region: str) -> dict:
