@@ -42,6 +42,17 @@ A tag é sempre o commit curto (`git rev-parse --short=7 HEAD`). Nenhum comando 
 
 Cada comando começa com `cd ~/Developer/ecommerce-ai-agent &&`. Nenhuma senha passa pelo chat ou pela tela: os arquivos vão do Mac direto para a VPS por SSH.
 
+## Trocar os códigos de acesso
+
+Quando um código aparece numa captura de tela ou no chat:
+
+```
+cd ~/Developer/ecommerce-ai-agent && make vps-rotate-codes
+cd ~/Developer/ecommerce-ai-agent && PUBLIC_URL=https://retail-demo.logusconsultoria.com.br make agent-link
+```
+
+O primeiro gera os dois códigos novos no Mac, leva à VPS e recria só o `retail-copilot-api`. Links antigos e o QR antigo param de funcionar; o QR do projetor se atualiza ao recarregar a página. O segundo copia o link novo do projetor para o clipboard, sem mostrar.
+
 ## Voltar para a versão anterior
 
 As imagens antigas ficam na VPS. Ver a anterior e voltar:
