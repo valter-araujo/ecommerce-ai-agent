@@ -1,71 +1,99 @@
-"""Secrets live in one file each, readable only by the owner, and beat leftovers in .env."""
+"""Secrets: one value per file, owner-only, never part of a connection string."""
 
 import stat
 
 import pytest
 
-from copilot.config import Settings
-from scripts.manage_secrets import migrate_from_env, save_secret, secret_status
+from copilot import db
+from copilot.config import SecretFileError, Settings, read_secret
+from scripts.manage_secrets import migrate, save_secret, secret_status, split_connection_string
+
+
+@pytest.fixture
+def secrets_folder(tmp_path, monkeypatch):
+    folder = tmp_path / "secrets"
+    for name in ("mongodb_copilot_app_password", "mongodb_retail_ro_password", "mongodb_seed_admin_password",
+                 "openai_api_key"):
+        monkeypatch.setenv(f"{name.upper()}_FILE", str(folder / name))
+    return folder
 
 
 def mode_of(path):
     return stat.S_IMODE(path.stat().st_mode)
 
 
-def test_saved_secret_is_readable_only_by_owner(tmp_path):
-    folder = tmp_path / "secrets"
-    save_secret(folder, "openai_api_key", "sk-test-value\n")
+def test_saved_secret_is_read_only_for_its_owner(secrets_folder):
+    save_secret(secrets_folder, "openai_api_key", "sk-test-value\n")
 
-    assert (folder / "openai_api_key").read_text() == "sk-test-value\n"
-    assert mode_of(folder / "openai_api_key") == 0o600
-    assert mode_of(folder) == 0o700
+    assert (secrets_folder / "openai_api_key").read_text() == "sk-test-value\n"
+    assert mode_of(secrets_folder / "openai_api_key") == 0o400
+    assert mode_of(secrets_folder) == 0o700
+    assert read_secret("openai_api_key").get_secret_value() == "sk-test-value"
 
 
-@pytest.mark.parametrize("name, value", [("not_a_secret", "x"), ("openai_api_key", "  \n")])
-def test_unknown_name_or_empty_value_is_refused(tmp_path, name, value):
+def test_saving_again_replaces_a_read_only_file(secrets_folder):
+    save_secret(secrets_folder, "openai_api_key", "first")
+    save_secret(secrets_folder, "openai_api_key", "second")
+    assert read_secret("openai_api_key").get_secret_value() == "second"
+
+
+@pytest.mark.parametrize("name, value", [("not_a_secret", "x"), ("openai_api_key", "  \n"),
+                                         ("openai_api_key", "two words")])
+def test_unknown_name_empty_or_spaced_value_is_refused(secrets_folder, name, value):
     with pytest.raises(ValueError):
-        save_secret(tmp_path / "secrets", name, value)
-    assert not (tmp_path / "secrets" / name).exists()
+        save_secret(secrets_folder, name, value)
+    assert not (secrets_folder / name).exists()
 
 
-def test_migrate_moves_secrets_and_keeps_plain_settings(tmp_path):
-    env_file, folder = tmp_path / ".env", tmp_path / "secrets"
-    env_file.write_text(
-        "MONGODB_DB=retail_demo\n"
-        "MONGODB_URI=mongodb+srv://app:pw@host/?retryWrites=true\n"
-        "MONGODB_URI_ADMIN=\n"
-        "OPENAI_API_KEY='sk-test'\n"
-    )
+def test_a_file_others_can_read_is_refused_and_flagged(secrets_folder):
+    save_secret(secrets_folder, "mongodb_copilot_app_password", "pw")
+    (secrets_folder / "mongodb_copilot_app_password").chmod(0o644)
 
-    moved = migrate_from_env(env_file, folder)
-
-    assert moved == ["mongodb_uri", "openai_api_key"]
-    assert env_file.read_text() == "MONGODB_DB=retail_demo\n"
-    assert (folder / "mongodb_uri").read_text().strip() == "mongodb+srv://app:pw@host/?retryWrites=true"
-    assert (folder / "openai_api_key").read_text().strip() == "sk-test"
+    with pytest.raises(SecretFileError):
+        read_secret("mongodb_copilot_app_password")
+    assert secret_status()["mongodb_copilot_app_password"] == "too open (mode 644)"
+    assert secret_status()["openai_api_key"] == "missing"
 
 
-def test_status_flags_a_file_others_can_read(tmp_path):
-    folder = tmp_path / "secrets"
-    save_secret(folder, "mongodb_uri", "mongodb://x")
-    (folder / "mongodb_uri").chmod(0o644)
-
-    status = secret_status(folder)
-
-    assert status["mongodb_uri"] == "too open (mode 644)"
-    assert status["openai_api_key"] == "missing"
+def test_connection_string_splits_into_host_user_and_decoded_password():
+    host, user, password = split_connection_string("mongodb+srv://copilot_app:p%40ss%2Fw@c0.x.mongodb.net/?w=majority")
+    assert (host, user, password) == ("mongodb+srv://c0.x.mongodb.net/?w=majority", "copilot_app", "p@ss/w")
 
 
-def test_secret_file_beats_env_file_and_empty_lines_are_ignored(tmp_path, monkeypatch):
-    for name in ("MONGODB_URI", "MONGODB_URI_RETAIL_RO", "OPENAI_API_KEY", "LLM_MODEL"):
-        monkeypatch.delenv(name, raising=False)
-    env_file, folder = tmp_path / ".env", tmp_path / "secrets"
-    env_file.write_text("MONGODB_URI=from-env-file\nMONGODB_URI_RETAIL_RO=\nLLM_MODEL=gpt-test\n")
-    save_secret(folder, "mongodb_uri", "from-secret-file")
-    save_secret(folder, "mongodb_uri_retail_ro", "retail-secret")
+def test_migrate_keeps_only_passwords_from_env_and_old_secret_files(secrets_folder, tmp_path):
+    env_file = tmp_path / ".env"
+    env_file.write_text("MONGODB_DB=retail_demo\n"
+                        "MONGODB_URI=mongodb+srv://copilot_app:app-pw@c0.x.mongodb.net/?w=majority\n"
+                        "MONGODB_URI_ADMIN=\n"
+                        "OPENAI_API_KEY='sk-test'\n")
+    secrets_folder.mkdir()
+    (secrets_folder / "mongodb_uri_retail_ro").write_text("mongodb+srv://reader:ro-pw@c0.x.mongodb.net/?w=majority\n")
 
-    settings = Settings(_env_file=env_file, _secrets_dir=folder)
+    saved = migrate(env_file, secrets_folder)
 
-    assert settings.mongodb_uri.get_secret_value() == "from-secret-file"
-    assert settings.mongodb_uri_retail_ro.get_secret_value() == "retail-secret"
-    assert settings.llm_model == "gpt-test"
+    assert sorted(saved) == ["mongodb_copilot_app_password", "mongodb_retail_ro_password", "openai_api_key"]
+    assert read_secret("mongodb_copilot_app_password").get_secret_value() == "app-pw"
+    assert read_secret("mongodb_retail_ro_password").get_secret_value() == "ro-pw"
+    assert not (secrets_folder / "mongodb_uri_retail_ro").exists()
+    assert env_file.read_text() == ("MONGODB_DB=retail_demo\n"
+                                    "MONGODB_HOST=mongodb+srv://c0.x.mongodb.net/?w=majority\n"
+                                    "MONGODB_RETAIL_USER=reader\n")
+
+
+def test_driver_gets_user_and_password_as_separate_arguments(monkeypatch):
+    received = {}
+    monkeypatch.setattr(db, "MongoClient", lambda **arguments: received.update(arguments))
+    settings = Settings(_env_file=None, mongodb_host="mongodb+srv://c0.x.mongodb.net/",
+                        mongodb_copilot_app_password="p@ss:w/rd")
+
+    db.connect(settings, settings.app_user)
+
+    assert received["host"] == "mongodb+srv://c0.x.mongodb.net/"
+    assert (received["username"], received["password"]) == ("copilot_app", "p@ss:w/rd")
+    assert "p@ss" not in received["host"]
+
+
+def test_missing_password_names_the_command_to_fix_it():
+    settings = Settings(_env_file=None, mongodb_host="mongodb://localhost")
+    with pytest.raises(RuntimeError, match="make secret NAME=mongodb_retail_ro_password"):
+        db.connect(settings, settings.retail_user)

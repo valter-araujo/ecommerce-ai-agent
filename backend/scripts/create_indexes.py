@@ -2,7 +2,7 @@
 
 Idempotent: create_index is a no-op when the same index exists; a search index
 with a different definition is updated in place.
-Run: python -m scripts.create_indexes   (uses MONGODB_URI_ADMIN)
+Run: python -m scripts.create_indexes   (as seed_admin)
 """
 
 import time
@@ -67,7 +67,7 @@ def wait_queryable(collection, names: list[str]) -> bool:
 
 def main() -> None:
     settings = get_settings()
-    client = db.connect(settings.mongodb_uri_admin, "indexes")
+    client = db.connect(settings, settings.admin_user)
     database = client[settings.mongodb_db]
     create_regular(database, REGULAR_INDEXES)
     # The packages create their own key indexes on first use. Creating them here, with the

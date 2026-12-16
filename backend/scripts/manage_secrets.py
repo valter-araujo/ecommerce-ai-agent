@@ -1,10 +1,10 @@
-"""Keep secrets in secrets/, one file per secret, readable only by you.
+"""Keep secrets in secrets/, one value per file, readable only by you (mode 400).
 
 Never prints a secret value, only names and lengths.
 
   python -m scripts.manage_secrets set openai_api_key   # value from stdin (pbpaste) or a hidden prompt
-  python -m scripts.manage_secrets migrate              # move secrets out of .env into secrets/
   python -m scripts.manage_secrets status               # which secrets exist, and their permissions
+  python -m scripts.manage_secrets migrate              # old format (URIs in .env or secrets/) -> passwords
 """
 
 import getpass
@@ -12,60 +12,48 @@ import os
 import stat
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit, urlunsplit
 
-from copilot.config import REPO_ROOT, SECRET_NAMES, secrets_dir
+from copilot.config import REPO_ROOT, SECRET_NAMES, SECRETS_DIR, secret_path
 
 DIR_MODE = 0o700
-FILE_MODE = 0o600
+FILE_MODE = 0o400
+ENV_FILE = REPO_ROOT / ".env"
+
+# Old format (PR 11 and before): a whole connection string per user, in .env or secrets/.
+# old name -> (password secret, .env setting for a non-default user name, default user name)
+LEGACY_URIS = {
+    "mongodb_uri": ("mongodb_copilot_app_password", "MONGODB_APP_USER", "copilot_app"),
+    "mongodb_uri_retail_ro": ("mongodb_retail_ro_password", "MONGODB_RETAIL_USER", "retail_ro"),
+    "mongodb_uri_admin": ("mongodb_seed_admin_password", "MONGODB_ADMIN_USER", "seed_admin"),
+}
+LEGACY_ENV_SECRETS = set(LEGACY_URIS) | {"openai_api_key"}
 
 
 def save_secret(folder: Path, name: str, value: str) -> None:
     if name not in SECRET_NAMES:
         raise ValueError(f"unknown secret '{name}'; expected one of: {', '.join(SECRET_NAMES)}")
     value = value.strip()
-    if not value:
-        raise ValueError(f"empty value for '{name}'; nothing saved")
+    if not value or any(character.isspace() for character in value):
+        raise ValueError(f"'{name}' is empty or contains spaces; nothing saved")
     folder.mkdir(mode=DIR_MODE, exist_ok=True)
     folder.chmod(DIR_MODE)
-    write_private(folder / name, value + "\n")
+    write_private(folder / name, value + "\n", FILE_MODE)
 
 
-def write_private(path: Path, text: str) -> None:
-    """Write through a temporary file created with owner-only permissions, then rename."""
+def write_private(path: Path, text: str, mode: int) -> None:
+    """Write a temporary file created with `mode`, then rename it over `path` (atomic)."""
     temporary = path.with_name(path.name + ".tmp")
-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, FILE_MODE)
+    temporary.unlink(missing_ok=True)
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
     with os.fdopen(descriptor, "w", encoding="utf-8") as file:
         file.write(text)
     os.replace(temporary, path)
 
 
-def migrate_from_env(env_file: Path, folder: Path) -> list[str]:
-    """Move each filled secret line of .env into its file and remove that line from .env."""
-    if not env_file.is_file():
-        raise ValueError(f"{env_file} not found")
-    kept_lines, moved = [], []
-    for line in env_file.read_text(encoding="utf-8").splitlines(keepends=True):
-        name, value = parse_env_line(line)
-        if name in SECRET_NAMES:
-            if value:
-                save_secret(folder, name, value)
-                moved.append(name)
-            continue
-        kept_lines.append(line)
-    write_private(env_file, "".join(kept_lines))
-    return moved
-
-
-def parse_env_line(line: str) -> tuple[str | None, str]:
-    if "=" not in line or line.lstrip().startswith("#"):
-        return None, ""
-    key, value = line.split("=", 1)
-    return key.strip().lower(), value.strip().strip("'\"")
-
-
-def secret_status(folder: Path) -> dict[str, str]:
+def secret_status() -> dict[str, str]:
     """For each secret: 'ok', 'missing' or 'too open (mode 644)'."""
-    return {name: file_status(folder / name) for name in SECRET_NAMES}
+    return {name: file_status(secret_path(name)) for name in SECRET_NAMES}
 
 
 def file_status(path: Path) -> str:
@@ -73,6 +61,82 @@ def file_status(path: Path) -> str:
         return "missing"
     mode = stat.S_IMODE(path.stat().st_mode)
     return "ok" if mode & 0o077 == 0 else f"too open (mode {mode:o})"
+
+
+def legacy_secrets_left(env_file: Path = ENV_FILE, folder: Path = SECRETS_DIR) -> list[str]:
+    """Old-format secrets still present: lines in .env or files in secrets/."""
+    in_env = [name for name, value in read_env(env_file) if name in LEGACY_ENV_SECRETS and value]
+    in_folder = [f"secrets/{name}" for name in LEGACY_URIS if (folder / name).is_file()]
+    return in_env + in_folder
+
+
+def migrate(env_file: Path = ENV_FILE, folder: Path = SECRETS_DIR) -> list[str]:
+    """Turn every old-format secret into the new files and remove the old copies.
+
+    From each connection string only the password becomes a secret; the
+    cluster address goes to MONGODB_HOST in .env, without credentials.
+    """
+    saved, settings = [], {}
+    for old_name, value in legacy_values(env_file, folder):
+        if old_name == "openai_api_key":
+            save_secret(folder, old_name, value)
+            saved.append(old_name)
+            continue
+        password_name, user_setting, default_user = LEGACY_URIS[old_name]
+        host, username, password = split_connection_string(value)
+        save_secret(folder, password_name, password)
+        saved.append(password_name)
+        settings["MONGODB_HOST"] = host
+        if username != default_user:
+            settings[user_setting] = username
+    rewrite_env(env_file, settings)
+    for old_name in LEGACY_URIS:
+        (folder / old_name).unlink(missing_ok=True)
+    return saved
+
+
+def legacy_values(env_file: Path, folder: Path) -> list[tuple[str, str]]:
+    from_env = [(name, value) for name, value in read_env(env_file) if name in LEGACY_ENV_SECRETS and value]
+    from_folder = [(name, (folder / name).read_text(encoding="utf-8").strip())
+                   for name in LEGACY_URIS if (folder / name).is_file()]
+    return from_env + from_folder
+
+
+def split_connection_string(uri: str) -> tuple[str, str, str]:
+    """mongodb+srv://user:pass@host/?opts -> ("mongodb+srv://host/?opts", "user", "pass")."""
+    parts = urlsplit(uri)
+    credentials, separator, hosts = parts.netloc.rpartition("@")
+    username, _, password = credentials.partition(":")
+    if not separator or not password:
+        raise ValueError("an old connection string has no user and password; save the password with make secret")
+    host = urlunsplit((parts.scheme, hosts, parts.path, parts.query, parts.fragment))
+    return host, unquote(username), unquote(password)
+
+
+def rewrite_env(env_file: Path, settings: dict[str, str]) -> None:
+    """Drop old secret lines from .env and set the given plain settings."""
+    if not env_file.is_file():
+        return
+    kept = [line for line in env_file.read_text(encoding="utf-8").splitlines(keepends=True)
+            if parse_env_line(line)[0] not in LEGACY_ENV_SECRETS | {key.lower() for key in settings}]
+    if kept and not kept[-1].endswith("\n"):
+        kept[-1] += "\n"
+    kept += [f"{key}={value}\n" for key, value in settings.items()]
+    write_private(env_file, "".join(kept), 0o600)
+
+
+def read_env(env_file: Path) -> list[tuple[str, str]]:
+    if not env_file.is_file():
+        return []
+    pairs = map(parse_env_line, env_file.read_text(encoding="utf-8").splitlines())
+    return [(name, value) for name, value in pairs if name]
+
+
+def parse_env_line(line: str) -> tuple[str | None, str]:
+    if "=" not in line or line.lstrip().startswith("#"):
+        return None, ""
+    key, value = line.split("=", 1)
+    return key.strip().lower(), value.strip().strip("'\"")
 
 
 def read_value_from_user(name: str) -> str:
@@ -83,17 +147,17 @@ def read_value_from_user(name: str) -> str:
 
 def main(argv: list[str]) -> int:
     command = argv[0] if argv else ""
-    folder = secrets_dir()
     if command == "set" and len(argv) == 2:
         value = read_value_from_user(argv[1])
-        save_secret(folder, argv[1], value)
-        print(f"saved {argv[1]} ({len(value.strip())} characters) in {folder}")
+        save_secret(SECRETS_DIR, argv[1], value)
+        print(f"saved {argv[1]} ({len(value.strip())} characters) in {SECRETS_DIR}")
     elif command == "migrate":
-        moved = migrate_from_env(REPO_ROOT / ".env", folder)
-        print(f"moved to {folder}: {', '.join(moved) or 'nothing'}; those lines were removed from .env")
+        saved = migrate()
+        print(f"saved in {SECRETS_DIR}: {', '.join(saved) or 'nothing to migrate'}")
+        print("old connection strings removed; the cluster address is MONGODB_HOST in .env")
     elif command == "status":
-        for name, state in secret_status(folder).items():
-            print(f"{name:<24} {state}")
+        for name, state in secret_status().items():
+            print(f"{name:<30} {state}")
     else:
         print(__doc__)
         return 2
