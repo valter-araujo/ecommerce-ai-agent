@@ -37,6 +37,35 @@ class Extra:
     checks: int = 0
     build_s: float = 0.0
     slowest: str = ""
+    mac_flow: dict = field(default_factory=dict)
+
+
+def mac_flow(prs, now: datetime) -> dict:
+    """For each PR merged in the last 48 h: is its merge commit in this folder's HEAD, and since when.
+    Reads only the local git; never fetches. Unknown (None) when git or the commit cannot be read."""
+    path = os.path.join(CACHE_DIR, "flow.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            seen = json.load(fh)
+    except (OSError, ValueError):
+        seen = {}
+    out = {}
+    for pr in prs:
+        if not (pr.merge_sha and pr.merged_at and now - pr.merged_at < timedelta(hours=48)):
+            continue
+        try:
+            rc = subprocess.run(["git", "merge-base", "--is-ancestor", pr.merge_sha, "HEAD"], cwd=REPO_ROOT,
+                                capture_output=True, timeout=5).returncode
+        except (OSError, subprocess.SubprocessError):
+            out[pr.number] = (None, None)
+            continue
+        here = rc == 0  # 1: not an ancestor; 128: the commit is not in this folder yet
+        if here:
+            seen.setdefault(str(pr.number), now.isoformat())
+        at = seen.get(str(pr.number))
+        out[pr.number] = (here, datetime.fromisoformat(at) if here and at else None)
+    _write_atomic(path, json.dumps(seen))
+    return out
 
 
 def _read(name: str) -> str:
@@ -130,6 +159,7 @@ def once(offline: bool) -> str:
     agents = f_agents.result() if f_agents else sources.Optional(False, why="offline")
     ext = Extra(m, usage, agents, rows,
                 about.events(reading.prs, judged, now))
+    ext.mac_flow = mac_flow(reading.prs, now)
     ext.findings, ext.checks = about.findings(st, plan, reading.prs, m)
     times = {"pull_requests": t_prs, "this_computer": t_mac, "vps": t_vps, "github_actions": t_gha}
     slow = max(times, key=times.get)
@@ -140,7 +170,8 @@ def once(offline: bool) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Sprint panel: terminal board and tracking/panel.html")
-    ap.add_argument("--watch", action="store_true", help="recompute every 30 s")
+    ap.add_argument("--watch", action="store_true", help="recompute every --every seconds; the page reloads itself")
+    ap.add_argument("--every", type=int, default=60, help="seconds between builds with --watch (default 60, minimum 30)")
     ap.add_argument("--offline", action="store_true", help="do not call gh; use the last good answer")
     args = ap.parse_args()
     while True:
@@ -151,7 +182,7 @@ def main() -> int:
         print(f"\npage: {OUT}")
         if not args.watch:
             return 0
-        time.sleep(30)
+        time.sleep(max(30, args.every))
 
 
 if __name__ == "__main__":

@@ -188,6 +188,43 @@ class StateTests(unittest.TestCase):
         self.assertEqual(st.now_local.strftime("%H:%M"), "13:30")
 
 
+class FlowAndTodayTests(unittest.TestCase):
+    """Now shows each change on the real path Branch → PR → Tests → Merge → Mac → VPS → Atlas; Today lists the day."""
+
+    def setUp(self):
+        from tracking.panel.view import now_rows, today_rows
+        self.now_rows, self.today_rows = now_rows, today_rows
+        self.plan = parse_plan(plan_text())
+        self.prs = [
+            pr(1, "T-01: open work", created_at=NOW - timedelta(minutes=5)),
+            pr(2, "T-02: merged, not on the Mac", state="MERGED", merged_at=NOW - timedelta(hours=3),
+               created_at=NOW - timedelta(hours=4), merge_sha="b"),
+            pr(3, "merged and on the Mac long ago", state="MERGED", merged_at=NOW - timedelta(hours=3), merge_sha="c"),
+            pr(4, "yesterday", state="MERGED", merged_at=NOW - timedelta(days=1), merge_sha="d")]
+        notes, _ = parse_notes("DONE T-03: Atlas cluster ready @2026-12-16T15:00Z\nDECIDED X: old @2026-12-15T15:00Z")
+        self.st = build(self.plan, Reading(self.prs, NOW), judge(notes, self.prs, NOW), [], [], NOW)
+        self.mac = {2: (False, None), 3: (True, NOW - timedelta(hours=2)), 4: (True, None)}
+
+    def test_now_keeps_open_and_not_yet_on_the_mac(self):
+        rows = self.now_rows(self.st, self.plan, self.prs, self.mac)
+        self.assertEqual([r.pr for r in rows], [2, 1])
+        by = {r.pr: r for r in rows}
+        self.assertEqual((by[2].status, by[2].step), ("waits for the Mac", "Mac"))
+        self.assertEqual((by[1].status, by[1].step), ("ready to merge", "Merge"))
+        self.assertEqual([x.state for x in by[2].steps], ["done", "done", "off", "done", "now", "off", "off"])
+        self.assertNotIn("review", " ".join(r.status for r in rows))
+
+    def test_unknown_mac_is_not_connected(self):
+        rows = self.now_rows(self.st, self.plan, self.prs, {})
+        self.assertEqual({r.pr: r.steps[4].state for r in rows}[2], "off")
+
+    def test_today_lists_merges_opened_prs_and_notes_of_the_local_day(self):
+        rows = self.today_rows(self.st, self.plan, self.prs)
+        self.assertEqual([(r.what, r.pr) for r in rows], [("opened", 1), ("done", None), ("merged", 2), ("merged", 3)])
+        self.assertEqual(rows[2].tasks, "T-02")
+        self.assertEqual(rows[3].tasks, "outside the plan")
+
+
 if __name__ == "__main__":
     unittest.main()
 

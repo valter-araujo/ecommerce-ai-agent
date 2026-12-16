@@ -34,6 +34,9 @@ class PullRequest:
     is_draft: bool = False
     checks: str = "none"  # pass, fail, pending or none
     conflict: bool = False
+    created_at: datetime | None = None
+    closed_at: datetime | None = None
+    merge_sha: str = ""
 
 
 def title_ids(title: str) -> list[str]:

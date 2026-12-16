@@ -1,8 +1,9 @@
 """Shared view helpers for both renderers: short ids, PR step and status, rows of «Now»."""
 import hashlib
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
-from .links import IN_PROGRESS, PullRequest
+from .links import IN_PROGRESS, PullRequest, named_ids
 from .state import State
 
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -13,30 +14,67 @@ def short_id(prefix: str, text: str) -> str:
     return f"#{prefix}-{hashlib.sha1(text.encode()).hexdigest()[:3].upper()}"
 
 
-def pr_step(pr: PullRequest) -> str:
-    """Step is only a phase of the delivery flow; the state goes in pr_status."""
-    if pr.state == "MERGED":
-        return "Merge"
+# The real path of a change in this project, from a branch to production. A step the panel cannot measure yet is
+# "not connected", like every other source: there is no CI in this repository, no deploy on the VPS yet (Sprint 2)
+# and no reading from Atlas.
+FLOW = ["Branch", "PR", "Tests", "Merge", "Mac", "VPS", "Atlas"]
+DONE, NOW, WAIT, FAIL, OFF = "done", "now", "wait", "fail", "off"
+
+
+@dataclass
+class FlowStep:
+    name: str
+    state: str          # done, now, wait, fail or off (not connected)
+    at: datetime | None = None
+    why: str = ""
+
+
+def flow(pr: PullRequest, on_mac: bool | None, mac_at: datetime | None = None) -> list[FlowStep]:
+    """on_mac: True when the merge commit is in the Mac folder's HEAD, False when not yet, None when unknown."""
+    merged = pr.state == "MERGED"
+    tests = {"pass": FlowStep("Tests", DONE, why="CI green"), "fail": FlowStep("Tests", FAIL, why="CI red"),
+             "pending": FlowStep("Tests", NOW, why="CI running")}.get(
+        pr.checks, FlowStep("Tests", OFF, why="not connected: no CI; the thread runs the tests before the merge"))
+    if merged:
+        mac = FlowStep("Mac", DONE, mac_at, "merge commit in the Mac folder") if on_mac else \
+            FlowStep("Mac", OFF, why="not connected: Mac folder not read") if on_mac is None else \
+            FlowStep("Mac", NOW, why="merged, the Mac folder does not have it yet")
+    else:
+        mac = FlowStep("Mac", WAIT)
+    return [FlowStep("Branch", DONE, pr.created_at, pr.branch),
+            FlowStep("PR", FAIL if pr.conflict else DONE, pr.created_at, "conflict" if pr.conflict else
+                     ("draft" if pr.is_draft else "open" if not merged else "")),
+            tests,
+            FlowStep("Merge", DONE, pr.merged_at) if merged else FlowStep("Merge", NOW if not pr.is_draft else WAIT),
+            mac,
+            FlowStep("VPS", OFF, why="not connected: no deploy on the VPS yet (Sprint 2)"),
+            FlowStep("Atlas", OFF, why="not connected: no check against Atlas M10 yet")]
+
+
+def current_step(steps: list[FlowStep]) -> FlowStep:
+    """The first step that is failing or running; if none, the last one done."""
+    for x in steps:
+        if x.state in (FAIL, NOW):
+            return x
+    return [x for x in steps if x.state == DONE][-1]
+
+
+def step_text(pr: PullRequest, steps: list[FlowStep]) -> tuple[str, str]:
+    """(status word, step name) for the Now table."""
+    cur = current_step(steps)
+    if cur.state == FAIL:
+        return "failed", cur.name
     if pr.is_draft:
-        return "Build"
-    if pr.conflict:
-        return "Pull request - conflict"
-    return {"fail": "CI - failed", "pending": "CI - running"}.get(pr.checks, "Review")
-
-
-def pr_status(pr: PullRequest) -> str:
-    if pr.checks == "fail" or pr.conflict:
-        return "failed"
-    if pr.is_draft:
-        return "in progress"
-    if pr.checks == "pending":
-        return "waits for CI"
-    return "waits for review"
-
-
-def pr_detail(pr: PullRequest) -> str:
-    checks = {"pass": "CI green", "fail": "CI red", "pending": "CI running", "none": "no CI"}[pr.checks]
-    return checks + (" · conflict" if pr.conflict else "") + (" · draft" if pr.is_draft else "")
+        return "in progress", "PR"
+    if cur.name == "Merge":
+        return "ready to merge", "Merge"
+    if cur.name == "Mac" and cur.state == NOW:
+        return "waits for the Mac", "Mac"
+    if cur.name == "Tests":
+        return "waits for CI", "Tests"
+    if cur.name == "Mac":
+        return "on the Mac", "Mac"
+    return "done so far", cur.name
 
 
 @dataclass
@@ -47,26 +85,68 @@ class NowRow:
     step: str
     pr: int
     detail: str
+    steps: list[FlowStep]
 
 
-def now_rows(st: State, plan, prs: list[PullRequest]) -> list[NowRow]:
-    by_number = {p.number: p for p in prs}
+def now_rows(st: State, plan, prs: list[PullRequest], mac: dict[int, tuple[bool | None, datetime | None]] | None = None,
+             ) -> list[NowRow]:
+    """Every open PR, and every PR merged today that has not reached the Mac folder or was merged in the last hour,
+    each with its place in FLOW. The full list of the day is in today_rows.
+    mac maps a merged PR number to (merge commit in the Mac folder?, first time the panel saw it there)."""
+    mac = mac or {}
+    tz, day, known = st.now_local.tzinfo, st.now_local.date(), plan.ids()
+    sprint_of = {t.id: t.sprint for t in plan.tasks}
     rows: list[NowRow] = []
-    for t in plan.tasks:
-        ts = st.tasks[t.id]
-        if ts.state != IN_PROGRESS:
+    for pr in sorted(prs, key=lambda p: p.number, reverse=True):
+        merged_today = pr.state == "MERGED" and pr.merged_at and pr.merged_at.astimezone(tz).date() == day
+        on_mac, mac_at = mac.get(pr.number, (None, None))
+        recent = merged_today and st.now_local - pr.merged_at <= timedelta(hours=1)
+        if pr.state != "OPEN" and not (merged_today and (on_mac is not True or recent)):
             continue
-        for n in ts.prs:
-            pr = by_number[n]
-            rows.append(NowRow(t.sprint, pr_status(pr), f"{t.id} {t.text}", pr_step(pr), n, pr_detail(pr)))
-    for e in st.extras:
-        if e.state != IN_PROGRESS:
-            continue
-        for n in e.prs:
-            pr = by_number[n]
-            if pr.state == "OPEN":
-                detail = pr_detail(pr) + (" · no task id in the title" if e.name.startswith("PR#") else "")
-                rows.append(NowRow("EX", pr_status(pr), f"{e.name} {pr.title}", pr_step(pr), n, detail))
+        ids = [i for i in named_ids(pr, known) if i in known]
+        steps = flow(pr, on_mac, mac_at)
+        status, step = step_text(pr, steps)
+        label = {"PR": "opened", "Merge": "merged", "Mac": "seen on the Mac"}
+        times = " · ".join(f"{label[x.name]} {x.at.astimezone(tz):%H:%M}" for x in steps if x.at and x.name in label)
+        rows.append(NowRow(sprint_of.get(ids[0], "EX") if ids else "EX", status, pr.title, step, pr.number,
+                           times, steps))
+    return rows
+
+
+@dataclass
+class TodayRow:
+    at: datetime  # local time
+    what: str     # merged, opened, closed, done, decided
+    pr: int | None
+    text: str
+    tasks: str    # plan task ids, or "outside the plan"
+
+
+def today_rows(st: State, plan, prs: list[PullRequest]) -> list[TodayRow]:
+    """Everything that happened on the local calendar day: PRs merged, opened or closed, and DONE or DECIDED notes.
+    The page is a snapshot, so a PR opened and merged between two builds still shows here, not in Now."""
+    tz, day, known = st.now_local.tzinfo, st.now_local.date(), plan.ids()
+    rows: list[TodayRow] = []
+
+    def local(t):
+        return t.astimezone(tz) if t else None
+
+    for pr in prs:
+        ids = [i for i in named_ids(pr, known) if i in known]
+        tasks = ", ".join(ids) or "outside the plan"
+        merged, created, closed = local(pr.merged_at), local(pr.created_at), local(pr.closed_at)
+        if merged and merged.date() == day:
+            rows.append(TodayRow(merged, "merged", pr.number, pr.title, tasks))
+        elif pr.state == "CLOSED" and closed and closed.date() == day:
+            rows.append(TodayRow(closed, "closed", pr.number, pr.title, tasks))
+        if pr.state == "OPEN" and created and created.date() == day:
+            rows.append(TodayRow(created, "opened", pr.number, pr.title, tasks))
+    for j in st.notes:
+        n = j.note
+        at = local(n.written_at)
+        if n.tag in ("DONE", "DECIDED") and at and at.date() == day:
+            rows.append(TodayRow(at, n.tag.lower(), None, n.what or n.text, n.subject or "outside the plan"))
+    rows.sort(key=lambda r: r.at, reverse=True)
     return rows
 
 
