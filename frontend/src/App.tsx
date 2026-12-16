@@ -7,7 +7,7 @@ import { PhoneChat } from "./screens/PhoneChat";
 import { Projector } from "./screens/Projector";
 import { Welcome } from "./screens/Welcome";
 
-const STAGE_CUSTOMER = "CUS-0001";
+const STAGE_CUSTOMER = "CUS-0020"; // the projector opens serving Ana Souza (Brazil), the first card
 const params = new URLSearchParams(location.search);
 const agentMode = params.get("mode") === "agent";
 const accessCode = takeAccessCode(params);

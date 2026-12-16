@@ -1,6 +1,7 @@
 // The conversation and the message box. Same component on the phone and the projector.
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import type { Conversation } from "../conversation";
+import type { Suggestion } from "../demoStories";
 import type { Messages } from "../i18n";
 
 const MESSAGE_MAX = 500; // same limit as the API
@@ -11,10 +12,14 @@ interface ChatProps {
   conversation: Conversation;
   placeholder: string;
   limit: number;
+  suggestions?: Suggestion[];
+  /** Shows the full question on each chip (projector) instead of its short label (phone). */
+  fullSuggestions?: boolean;
 }
 
-export function Chat({ t, conversation, placeholder, limit }: ChatProps) {
+export function Chat({ t, conversation, placeholder, limit, suggestions = [], fullSuggestions = false }: ChatProps) {
   const [draft, setDraft] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const { messages, busy, error, messagesLeft } = conversation;
   const used = limit - messagesLeft;
 
@@ -24,6 +29,15 @@ export function Chat({ t, conversation, placeholder, limit }: ChatProps) {
     if (!text || busy || messagesLeft <= 0) return;
     setDraft("");
     void conversation.send(text);
+  }
+
+  /** A suggestion fills the box, it never sends: the visitor reads or edits it first. */
+  function fillWith(text: string) {
+    setDraft(text);
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      input.current?.setSelectionRange(text.length, text.length);
+    });
   }
 
   return (
@@ -41,12 +55,28 @@ export function Chat({ t, conversation, placeholder, limit }: ChatProps) {
       <p className={messagesLeft <= WARN_WHEN_LEFT ? "counter warn" : "counter"}>
         {messagesLeft <= WARN_WHEN_LEFT ? t.lastMessages(messagesLeft) : t.counter(used, limit)}
       </p>
+      {suggestions.length > 0 && (
+        <div className={fullSuggestions ? "suggestions wrap" : "suggestions"} role="group" aria-label={t.examples}>
+          {fullSuggestions && <span className="try">{t.tryAsking}</span>}
+          {suggestions.map((suggestion) => (
+            <button
+              key={suggestion.text}
+              type="button"
+              aria-label={suggestion.text}
+              onClick={() => fillWith(suggestion.text)}
+            >
+              {fullSuggestions ? suggestion.text : suggestion.label}
+            </button>
+          ))}
+        </div>
+      )}
       <form className="composer" onSubmit={submit}>
         <label htmlFor="message" className="visually-hidden">
           {placeholder}
         </label>
         <input
           id="message"
+          ref={input}
           value={draft}
           maxLength={MESSAGE_MAX}
           placeholder={placeholder}

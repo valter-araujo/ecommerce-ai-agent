@@ -1,11 +1,11 @@
 // Bottom sheet with the two display choices on the phone chat: language and theme.
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
-import { LanguagePicker, ThemePicker } from "./Pickers";
+import { LanguagePicker, ThemeButton } from "./Pickers";
 
 export function DisplaySheet({ t, prefs, onClose }: { t: Messages; prefs: Preferences; onClose: () => void }) {
   return (
-    <div role="dialog" aria-label={t.display} className="sheet">
+    <div role="dialog" aria-modal="true" aria-label={t.display} className="sheet">
       <div className="sheet-head">
         <h2>{t.display}</h2>
         <button type="button" className="link-button" onClick={onClose}>
@@ -16,10 +16,9 @@ export function DisplaySheet({ t, prefs, onClose }: { t: Messages; prefs: Prefer
         <legend>{t.language}</legend>
         <LanguagePicker prefs={prefs} />
       </fieldset>
-      <fieldset>
-        <legend>{t.theme}</legend>
-        <ThemePicker t={t} prefs={prefs} />
-      </fieldset>
+      <div className="sheet-theme">
+        <ThemeButton t={t} prefs={prefs} named />
+      </div>
     </div>
   );
 }

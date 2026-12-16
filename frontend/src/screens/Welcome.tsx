@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { api, type CustomerCard } from "../api";
 import { Logo } from "../components/Logo";
-import { LanguagePicker, ThemePicker } from "../components/Pickers";
+import { LanguageButton, ThemeButton } from "../components/Pickers";
+import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
@@ -37,11 +38,11 @@ export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
   return (
     <main className="phone welcome">
       <div className="welcome-top">
-        <Logo theme={prefs.theme} height={28} />
-        <LanguagePicker prefs={prefs} />
-      </div>
-      <div className="welcome-theme" role="group" aria-label={t.theme}>
-        <ThemePicker t={t} prefs={prefs} />
+        <Logo theme={prefs.theme} height={24} />
+        <div className="settings" role="group" aria-label={t.display}>
+          <LanguageButton t={t} prefs={prefs} />
+          <ThemeButton t={t} prefs={prefs} />
+        </div>
       </div>
       <div className="welcome-intro">
         <h1>{t.welcomeTitle}</h1>
@@ -49,17 +50,30 @@ export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
       </div>
       {error && <p className="error-box">{error}</p>}
       <ul aria-label={t.customers} className="customers">
-        {customers.map((customer) => (
-          <li key={customer.id}>
-            <button type="button" aria-pressed={customer.id === picked} onClick={() => setPicked(customer.id)}>
-              <span className="region">{customer.region}</span>
-              <span className="who">
-                <strong>{customer.name ?? customer.id}</strong>
-                <span>{[countryName(customer.country, prefs.locale), customer.tier].filter(Boolean).join(" · ")}</span>
-              </span>
-            </button>
-          </li>
-        ))}
+        {customers.map((customer) => {
+          const story = storyFor(customer.id, prefs.locale);
+          const country = countryName(customer.country, prefs.locale);
+          return (
+            <li key={customer.id}>
+              <button type="button" aria-pressed={customer.id === picked} onClick={() => setPicked(customer.id)}>
+                <span className="region">{customer.region}</span>
+                <span className="who">
+                  <strong>{customer.name ?? customer.id}</strong>
+                  {story && <span className="ask">“{story.ask}”</span>}
+                  <span className="meta">
+                    {country}
+                    {story && (
+                      <>
+                        {" · "}
+                        <span className="order">{story.order}</span> {story.status}
+                      </>
+                    )}
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <div className="spacer" />
       <p className="fine-print">{t.footer(CUSTOMER_LIMIT)}</p>

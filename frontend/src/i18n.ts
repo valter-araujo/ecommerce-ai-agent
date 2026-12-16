@@ -2,6 +2,8 @@
 export type Locale = "en" | "pt-BR" | "es";
 export const LOCALES: Locale[] = ["pt-BR", "en", "es"];
 export const LOCALE_LABEL: Record<Locale, string> = { "pt-BR": "PT-BR", en: "EN", es: "ES" };
+/** Each language in its own words, for screen readers. */
+export const LOCALE_NAME: Record<Locale, string> = { "pt-BR": "Português (Brasil)", en: "English", es: "Español" };
 
 const en = {
   customerTagline: "Customer assistant · synthetic data",
@@ -12,7 +14,7 @@ const en = {
   youAre: (name: string) => `You are ${name}. Change who you are`,
   welcomeTitle: "Try it as a customer",
   welcomeText:
-    "Pick who you are. On the projector, a support agent uses the same agent and the same Atlas memory. Each visitor gets a private session: your chat and saved preferences are not shared with anyone else.",
+    "Pick who you are. Each visitor gets a private session: your chat and preferences are not shared with anyone.",
   customers: "Customer profiles",
   startAs: "Start as",
   footer: (limit: number) => `All customers, orders and policies are synthetic. Limit: ${limit} messages per session.`,
@@ -23,6 +25,10 @@ const en = {
   dark: "Dark",
   light: "Light",
   system: "System",
+  systemNow: (current: string) => `System (${current})`,
+  switchTo: (setting: string, current: string, next: string) => `${setting}: ${current}. Switch to ${next}`,
+  examples: "Example questions",
+  tryAsking: "Try:",
   send: "Send",
   customerPlaceholder: "Ask about an order or a policy",
   agentPlaceholder: "Ask about this customer's orders, policies or preferences",
@@ -52,7 +58,7 @@ const ptBR: Messages = {
   youAre: (name) => `Você é ${name}. Trocar quem você é`,
   welcomeTitle: "Experimente como cliente",
   welcomeText:
-    "Escolha quem você é. No projetor, um atendente usa o mesmo agente e a mesma memória no Atlas. Cada visitante tem uma sessão própria: sua conversa e suas preferências não são compartilhadas com ninguém.",
+    "Escolha quem você é. Cada visitante tem uma sessão própria: sua conversa e suas preferências não são compartilhadas com ninguém.",
   customers: "Perfis de cliente",
   startAs: "Começar como",
   footer: (limit) => `Clientes, pedidos e políticas são sintéticos. Limite: ${limit} mensagens por sessão.`,
@@ -63,6 +69,10 @@ const ptBR: Messages = {
   dark: "Escuro",
   light: "Claro",
   system: "Sistema",
+  systemNow: (current) => `Sistema (${current})`,
+  switchTo: (setting, current, next) => `${setting}: ${current}. Mudar para ${next}`,
+  examples: "Perguntas de exemplo",
+  tryAsking: "Experimente:",
   send: "Enviar",
   customerPlaceholder: "Pergunte sobre um pedido ou política",
   agentPlaceholder: "Pergunte sobre pedidos, políticas ou preferências deste cliente",
@@ -91,7 +101,7 @@ const es: Messages = {
   youAre: (name) => `Eres ${name}. Cambiar quién eres`,
   welcomeTitle: "Pruébalo como cliente",
   welcomeText:
-    "Elige quién eres. En el proyector, un agente de soporte usa el mismo agente y la misma memoria en Atlas. Cada visitante tiene su propia sesión: tu chat y tus preferencias no se comparten con nadie.",
+    "Elige quién eres. Cada visitante tiene su propia sesión: tu chat y tus preferencias no se comparten con nadie.",
   customers: "Perfiles de cliente",
   startAs: "Empezar como",
   footer: (limit) => `Clientes, pedidos y políticas son sintéticos. Límite: ${limit} mensajes por sesión.`,
@@ -102,6 +112,10 @@ const es: Messages = {
   dark: "Oscuro",
   light: "Claro",
   system: "Sistema",
+  systemNow: (current) => `Sistema (${current})`,
+  switchTo: (setting, current, next) => `${setting}: ${current}. Cambiar a ${next}`,
+  examples: "Preguntas de ejemplo",
+  tryAsking: "Prueba:",
   send: "Enviar",
   customerPlaceholder: "Pregunta por un pedido o una política",
   agentPlaceholder: "Pregunta por pedidos, políticas o preferencias de este cliente",
