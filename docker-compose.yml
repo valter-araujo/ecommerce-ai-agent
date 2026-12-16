@@ -1,0 +1,17 @@
+# Same file on the VPS and on the notebook (fallback).
+# This step runs only the API. The React front-end and the HTTPS proxy are
+# added in the interface step, after the screen preview is approved.
+services:
+  api:
+    build: ./backend
+    env_file: .env          # on the VPS, .env must NOT contain MONGODB_URI_ADMIN
+    environment:
+      MONGODB_URI_ADMIN: "" # the API never gets the admin user, even if .env has it
+    ports:
+      - "127.0.0.1:8000:8000"   # only local; the proxy will be the public entry
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
