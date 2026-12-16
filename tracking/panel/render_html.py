@@ -396,22 +396,28 @@ def _usage_line(u, now) -> str:
     parts = []
     for w in u.items:
         resets = w.get("resets_at")
-        until = f'until {datetime.fromisoformat(resets).astimezone(config.TIMEZONE):%b %d %H:%M}' if resets else ""
-        parts.append(f'<span class="use"><strong>{h(str(w.get("label", "")))}</strong>{_meter(w.get("pct"), 100)}'
-                     f'<span class="num">{w.get("pct", 0):.0f}%</span><span class="sub">{h(until)}</span></span>')
-    return f'<div class="line"><strong>Usage</strong>{"".join(parts)}<span class="read">read {_local(u.read_at)}</span></div>'
+        until = (f'until {datetime.fromisoformat(resets.replace("Z", "+00:00")).astimezone(config.TIMEZONE):%b %d %H:%M}'
+                 if resets else "")
+        tip = f'{w["pct"]:.0f}% used' + (f'; arrow: {w["passed"]:.0f}% of the window has passed' if w.get("passed") is not None else "")
+        parts.append(f'<span class="use" title="{h(tip)}"><strong>{h(w["label"])}</strong>{_meter(w["pct"], None, w.get("passed"))}'
+                     f'<span class="num">{w["pct"]:.0f}%</span><span class="sub">{h(until)}</span></span>')
+    old = '<span class="tag warn">STALE</span>' if u.stale else ""
+    return (f'<div class="line"><strong>Usage</strong>{"".join(parts)}{old}'
+            f'<span class="read" title="{h(u.source)}">read {_local(u.read_at)}</span></div>')
 
 
 def _agents_line(a, you_count: int) -> str:
     if not a.connected:
         return f'<div class="line"><strong>Agents</strong>{_not_connected(a.why)}</div>'
-    working = [x for x in a.items if x.get("state") == "working"]
-    marks = [MERGED if x.get("state") == "working" else WAITING for x in a.items]
-    local = sum(1 for x in a.items if x.get("where") == "local")
-    wait_you = sum(1 for x in a.items if x.get("state") == "waits for you")
-    review = sum(1 for x in a.items if x.get("state") == "waits for review")
-    return (f'<div class="line"><strong>Agents</strong>{_cells(marks, kind="dots")}<span>{len(working)}/{len(a.items)}</span>'
-            f'<span class="sub small">· {local} local · {len(a.items) - local} cloud · wait {wait_you} you, {review} review</span>'
+    working = [x for x in a.items if x["state"] == "working"]
+    review = [x for x in a.items if x["state"] == "waits for review"]
+    marks = [MERGED if x["state"] == "working" else IN_PROGRESS if x["state"] == "waits for review" else WAITING
+             for x in a.items]
+    names = " · ".join(f'{x["name"]} {x["state"]}' + (f' #{x["pr"]}' if x.get("pr") else "") for x in a.items)
+    return (f'<div class="line"><strong>Agents</strong>{_cells(marks, kind="dots")}<span>{len(working)}/{len(a.items)} working</span>'
+            f'<span class="sub small">· {len(review)} wait review · wait {you_count} you · cloud threads, from their GitHub branches</span>'
+            f'<details class="more" id="more-agents"><summary>Show details</summary><p class="sub">{h(names) or "no thread branch in the last 24 h"}</p>'
+            f'<p class="sub">Not read: the list of this project\'s threads (a thread with no push shows here only through its branch).</p></details>'
             f'<span class="read">read {_local(a.read_at)}</span></div>')
 
 
@@ -547,7 +553,7 @@ def render(st: State, plan, prs, ext=None) -> str:
         src += [("GitHub Actions", _local(m.github.read_at), m.github.error or "ok"),
                 (m.mac.name, _local(m.mac.read_at), m.mac.error or "ok"),
                 ("VPS Hostinger", _local(m.vps.read_at) if m.vps.connected else "—", (m.vps.error or "ok") if m.vps.connected else "not connected"),
-                ("Claude usage", _local(ext.usage.read_at) if ext.usage.connected else "—", "ok" if ext.usage.connected else "not connected"),
+                ("Claude usage", _local(ext.usage.read_at) if ext.usage.connected else "—", ("stale" if ext.usage.stale else "ok") if ext.usage.connected else "not connected"),
                 ("Agents (threads)", _local(ext.agents.read_at) if ext.agents.connected else "—", "ok" if ext.agents.connected else "not connected")]
     srcrows = "".join(f'<tr><td>{h(a)}</td><td class="mono">{h(b)}</td><td>{_state(c2) if c2 in STATE_CLASS else h(c2)}</td></tr>' for a, b, c2 in src)
     refused = "".join(f"<li>{h(r)}</li>" for r in st.refused_notes)

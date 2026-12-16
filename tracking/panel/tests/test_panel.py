@@ -233,3 +233,48 @@ class BrandTests(unittest.TestCase):
         self.assertEqual(logo.count("<svg"), 2)
         self.assertNotIn("<script", logo)
         self.assertIn('rel="icon"', render_html._favicon())
+
+
+class UsageAndAgentsTests(unittest.TestCase):
+    TEXT = ("Current session: 48% used · resets Dec 16 at 6pm (America/Sao_Paulo)\n"
+            "Current week (all models): 72% used · resets Dec 22 at 12am (America/Sao_Paulo)\n"
+            "Current week (Fable): 47% used · resets Dec 21 at 11:59pm (America/Sao_Paulo)\n")
+
+    def test_parse_usage_answer(self):
+        from tracking.panel.usage import parse
+        r = parse(self.TEXT, NOW.timestamp())
+        self.assertEqual((r["five"], r["week"], r["fable"]), (48, 72, 47))
+        self.assertIn("five_resets", r)
+        with self.assertRaises(ValueError):
+            parse("something else", NOW.timestamp())
+
+    def test_read_usage_file_and_staleness(self):
+        from tracking.panel.sources import read_usage
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "u.json")
+            self.assertFalse(read_usage(path, NOW).connected)
+            with open(path, "w") as fh:
+                json.dump({"ts": int((NOW - timedelta(hours=2)).timestamp()), "five": 38,
+                           "five_resets": "2026-12-16T19:00:00Z", "week": 44, "week_resets": "2026-12-22T03:00:00Z",
+                           "fable": 28}, fh)
+            u = read_usage(path, NOW)
+            self.assertTrue(u.connected and u.stale)
+            self.assertEqual([i["label"] for i in u.items], ["5 h", "Week", "Fable"])
+            self.assertAlmostEqual(u.items[0]["passed"], 50.0)  # 2.5 h of 5 h left
+
+    def test_agents_from_branches(self):
+        from tracking.panel.sources import read_agents
+        answers = {
+            "branches": [{"name": "claude/a", "commit": {"sha": "s1"}}, {"name": "claude/b", "commit": {"sha": "s2"}},
+                         {"name": "main", "commit": {"sha": "s3"}}],
+            "pulls?state=open": [{"number": 9, "head": {"ref": "claude/b"}}],
+            "commits/s1": {"commit": {"committer": {"date": "2026-12-16T16:25:00Z"}}},
+            "commits/s2": {"commit": {"committer": {"date": "2026-12-16T10:00:00Z"}}},
+        }
+
+        def run(cmd, **k):
+            key = next(k for k in answers if k in cmd[-1])
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
+
+        a = read_agents(NOW, run=run)
+        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "waits for review"})

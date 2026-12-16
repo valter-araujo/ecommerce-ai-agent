@@ -2,12 +2,14 @@
 import argparse
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import about, history, machines, render_html, render_text, sources
 from .checklist import parse_checklist
@@ -64,6 +66,23 @@ def _machine_cache() -> dict:
         return {}
 
 
+def _refresh_usage_in_background() -> None:
+    """Start `python3 -m tracking.panel.usage` once, detached; the next run shows its reading."""
+    lock = os.path.join(CACHE_DIR, "usage-refresh.started")
+    try:
+        if time.time() - os.path.getmtime(lock) < 15 * 60:
+            return
+    except OSError:
+        pass
+    if not shutil.which("claude"):
+        return
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    with open(lock, "w", encoding="utf-8"):
+        pass
+    subprocess.Popen([sys.executable, "-m", "tracking.panel.usage"], cwd=REPO_ROOT, start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 def once(offline: bool) -> str:
     started = time.monotonic()
     now = datetime.now(timezone.utc)
@@ -83,6 +102,7 @@ def once(offline: bool) -> str:
         f_mac = pool.submit(_timed, machines.read_local)
         f_vps = pool.submit(_timed, machines.read_vps, local.get("vps_ssh"))
         f_gha = pool.submit(_timed, machines.read_github_actions) if not offline else None
+        f_agents = pool.submit(sources.read_agents, now) if not offline else None
         if f_prs:
             reading, t_prs = f_prs.result()
         mac, t_mac = f_mac.result()
@@ -104,7 +124,11 @@ def once(offline: bool) -> str:
         "mac_cpu": mac.cpu_pct, "mac_mem": mac.mem_used,
         "vps_cpu": vps.cpu_pct if vps.read_at and not vps.error else None,
         "vps_mem": vps.mem_used if vps.read_at and not vps.error else None})
-    ext = Extra(m, sources.read_usage(CACHE_DIR), sources.read_agents(CACHE_DIR), rows,
+    usage = sources.read_usage(sources.usage_path(TRACKING, local), now)
+    if not local.get("usage_file") and (not usage.connected or now - usage.read_at > timedelta(minutes=15)):
+        _refresh_usage_in_background()
+    agents = f_agents.result() if f_agents else sources.Optional(False, why="offline")
+    ext = Extra(m, usage, agents, rows,
                 about.events(reading.prs, judged, now))
     ext.findings, ext.checks = about.findings(st, plan, reading.prs, m)
     times = {"pull_requests": t_prs, "this_computer": t_mac, "vps": t_vps, "github_actions": t_gha}
