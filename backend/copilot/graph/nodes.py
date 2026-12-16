@@ -30,7 +30,7 @@ class Deps:
     llm: CopilotLLM
     embed_query: Callable[[str], list[float]]
     app_db: Database  # copilot_app: memory and knowledge
-    orders_db: Database  # orders_ro: read-only retail data
+    retail_db: Database  # retail_ro: read-only retail data (customers, orders, shipments)
     memory: LongTermMemory
 
 
@@ -51,7 +51,7 @@ def make_nodes(deps: Deps) -> dict:
     def resolve_scope(state, config: RunnableConfig):
         # The customer comes from the server session (config), never from the message or the LLM.
         customer_id = config["configurable"]["customer_id"]
-        customer = deps.orders_db[db.CUSTOMERS].find_one(
+        customer = deps.retail_db[db.CUSTOMERS].find_one(
             {"_id": customer_id, "tenantId": s.tenant_id}, {"_id": 1, "tenantId": 1, "region": 1, "tier": 1, "displayName": 1})
         if customer is None:
             raise ValueError(f"unknown customer {customer_id}")
@@ -96,8 +96,8 @@ def make_nodes(deps: Deps) -> dict:
 
     @traced("orders_lookup")
     def orders_lookup(state):
-        orders, query = lookup_orders(deps.orders_db, state["customer"], last_user_text(state))
-        detail = {"filter": query, "limit": 5, "user": "orders_ro (read-only)", "found": [o["_id"] for o in orders]}
+        orders, query = lookup_orders(deps.retail_db, state["customer"], last_user_text(state))
+        detail = {"filter": query, "limit": 5, "user": "retail_ro (read-only)", "found": [o["_id"] for o in orders]}
         return {"orders": orders, "trace": state["trace"] + [event("orders_lookup", "read", db.ORDERS, detail)]}
 
     @traced("answer")
