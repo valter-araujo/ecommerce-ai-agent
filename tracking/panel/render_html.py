@@ -57,7 +57,7 @@ h1 .version { display:block; font-family:var(--data); font-size:9px; font-weight
 .logo-dark { display:none }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-light { display:none } :root:not([data-theme="light"]) .logo-dark { display:block } }
 :root[data-theme="dark"] .logo-light { display:none } :root[data-theme="dark"] .logo-dark { display:block }
-.eyebrow { display:block; font-size:var(--t-xs); font-weight:600; letter-spacing:0.08em; color:var(--brand); text-transform:uppercase }
+.eyebrow { display:block; font-size:var(--t-xxs); font-weight:600; letter-spacing:0.08em; color:var(--brand); text-transform:uppercase }
 .right { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:flex-end; gap:8px 12px }
 .stamp { margin:0; text-align:right; font-family:var(--data); color:var(--soft) }
 .stamp .eyebrow { font-family:var(--text); font-size:var(--t-xs); color:var(--soft) }
