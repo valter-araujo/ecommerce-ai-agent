@@ -4,7 +4,7 @@ import textwrap
 from . import config
 from .links import IN_PROGRESS, MERGED, WAITING
 from .state import State
-from .view import day_text, now_rows, short_id
+from .view import FLOW, day_text, now_rows, short_id, today_rows
 
 WIDTH = 100
 RULE = "─" * WIDTH
@@ -35,12 +35,21 @@ def render(st: State, plan, prs, ext=None) -> str:
         for a in other:
             out += _fit(f" {short_id('A', a.what + a.why):8} {a.status} · {a.what} · {a.why}")
     out += [RULE, "NOW"]
-    rows = now_rows(st, plan, prs)
+    rows = now_rows(st, plan, prs, ext.mac_flow if ext else None)
+    mark = {"done": "█", "now": "▒", "wait": "░", "fail": "✗", "off": "·"}
+    out.append(f" flow: {' → '.join(FLOW)}   █ done ▒ now ░ not yet ✗ failed · not connected")
     for r in rows:
         label = "EX" if r.sprint == "EX" else f"S{r.sprint}"
-        out += _fit(f" {label} · {r.status} · {r.task} · {r.step} · #{r.pr} · {r.detail}")
+        cells = "".join(mark[x.state] for x in r.steps)
+        out += _fit(f" {label} #{r.pr:<4} {cells} {r.step:6} {r.status} · {r.task} · {r.detail}")
     if not rows:
-        out.append(" nothing in progress")
+        out.append(" nothing open, and every merge of today is on the Mac")
+    trows = today_rows(st, plan, prs)
+    out += [RULE, f"TODAY ({len(trows)})"]
+    for r in trows[:10]:
+        out += _fit(f" {r.at:%H:%M} {r.what:8} {('#' + str(r.pr)) if r.pr else '':5} {r.text}")
+    if len(trows) > 10:
+        out.append(f" +{len(trows) - 10} more on the page")
     out += [RULE, "SPRINTS"]
     for s in plan.sprint_list:
         ids = [t.id for t in plan.tasks if t.sprint == s.key]

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import history
 from .notes import OK
 from .state import State
-from .view import day_text, now_rows, short_id, stamp_date
+from .view import DONE, FAIL, FLOW, NOW, OFF, WAIT, day_text, now_rows, short_id, stamp_date, today_rows
 
 BRAND = Path(__file__).resolve().parents[2] / "brand"
 
@@ -114,6 +114,7 @@ ul.ck li.head { font-weight:600; color:var(--soft); margin-top:6px }
 .num.warn { color:var(--warn) } .num.bad { color:var(--bad) }
 .cells.dots i { border-radius:50% } .cells.slots i { width:18px; height:9px; border-radius:5px }
 .cells i.bad { background:var(--bad); border-color:var(--bad) } .cells i.off { border-style:dashed }
+.cells.flow i { width:14px; height:10px; border-radius:2px } .flow-key { margin:0 0 6px } td.nowrap { white-space:nowrap }
 .nc { color:var(--soft); font-size:var(--t-sm) } .nc b { color:var(--warn); font-weight:600 }
 .more { background:none; border:0; padding:0; margin:0 }
 /* every Show button sits in one column at the right end of its line, and every read time in one column left of it */
@@ -269,6 +270,8 @@ drawMonitor();
 
 STATE_CLASS = {MERGED: "ok", IN_PROGRESS: "warn", WAITING: "soft", "waits for you": "you", "failed": "bad",
                "late": "warn", "status old": "warn", "waits for review": "warn", "waits for CI": "warn",
+               "ready to merge": "warn", "waits for the Mac": "warn", "done so far": "ok", "on the Mac": "ok", "merged": "ok", "opened": "warn",
+               "closed": "soft", "done": "ok", "decided": "soft",
                "stale": "warn", "contradicted": "bad", OK: "soft", "normal": "soft", "busy": "warn", "overloaded": "bad",
                "not connected": "warn", "no answer": "bad"}
 GIB = 1024 ** 3
@@ -282,6 +285,21 @@ def _cells(states: list[str], you: set[int] = frozenset(), kind: str = "") -> st
     cls = {MERGED: "done", IN_PROGRESS: "run", WAITING: "", "bad": "bad", "off": "off"}
     return f'<span class="cells {kind}">' + "".join(
         f'<i class="{"you" if i in you and s == WAITING else cls.get(s, "")}"></i>' for i, s in enumerate(states)) + "</span>"
+
+
+FLOW_CLASS = {DONE: "done", NOW: "run", WAIT: "", FAIL: "bad", OFF: "off"}
+FLOW_WORD = {DONE: "done", NOW: "now", WAIT: "not yet", FAIL: "failed", OFF: "not connected"}
+
+
+def _flow(steps) -> str:
+    return '<span class="cells flow">' + "".join(
+        f'<i class="{FLOW_CLASS[x.state]}" title="{h(x.name)}: {h(FLOW_WORD[x.state])}{(" · " + h(x.why)) if x.why else ""}"></i>'
+        for x in steps) + "</span>"
+
+
+def _flow_key() -> str:
+    return " ".join(f'<span class="cells flow"><i class="{FLOW_CLASS[k]}"></i></span> {FLOW_WORD[k]}'
+                    for k in (DONE, NOW, WAIT, FAIL, OFF))
 
 
 def _pr_link(n: int) -> str:
@@ -477,14 +495,23 @@ def render(st: State, plan, prs, ext=None) -> str:
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services)}
 </div></div>""")
 
-    rows = now_rows(st, plan, prs)
+    rows = now_rows(st, plan, prs, ext.mac_flow if ext else None)
     body = "".join(f'<tr><td class="mono">{h(r.sprint)}</td><td>{_state(r.status)}</td><td class="wrap"><b>{h(r.task)}</b></td>'
-                   f'<td>{h(r.step)}</td><td>{_pr_link(r.pr)}</td><td class="hide-sm sub">{h(r.detail)}</td></tr>' for r in rows)
-    merges = [p for p in prs if p.merged_at and p.merged_at >= since]
-    parts.append(f"""<section class="box block" data-block="now"><h2>Now <span class="sub">({c[IN_PROGRESS]} in progress in the plan · +{len([r for r in rows if r.sprint == 'EX'])} outside the plan)</span></h2>
-<div class="scroll"><table class="stack"><thead><tr><th>S</th><th>Status</th><th>Task</th><th>Step</th><th>PR</th><th class="hide-sm">Detail (checks)</th></tr></thead>
-<tbody>{body or '<tr><td colspan="6" class="sub">nothing in progress</td></tr>'}</tbody></table></div>
-<details class="more" id="more-merges" style="margin:8px 0 0"><summary>Show merge history</summary><p class="sub">{len(merges)} merges in the last 24 h: {' '.join(_pr_link(p.number) for p in sorted(merges, key=lambda p: p.merged_at)) or 'none'}</p></details></section>""")
+                   f'<td class="nowrap">{_flow(r.steps)} <span class="sub small">{h(r.step)}</span></td><td>{_pr_link(r.pr)}</td>'
+                   f'<td class="hide-sm sub small">{h(r.detail)}</td></tr>' for r in rows)
+    n_open = sum(1 for p in prs if p.state == "OPEN")
+    parts.append(f"""<section class="box block" data-block="now"><h2>Now <span class="sub">({n_open} open · {len(rows) - n_open} merged in the last hour or not on the Mac yet · all of today in Today)</span></h2>
+<p class="sub small flow-key">Flow: {' → '.join(FLOW)} · {_flow_key()}</p>
+<div class="scroll"><table class="stack"><thead><tr><th>S</th><th>Status</th><th>Task</th><th>Flow · step</th><th>PR</th><th class="hide-sm">Times</th></tr></thead>
+<tbody>{body or '<tr><td colspan="6" class="sub">nothing open, and every merge of today is on the Mac</td></tr>'}</tbody></table></div></section>""")
+
+    trows = today_rows(st, plan, prs)
+    tbody = "".join(f'<tr><td class="mono">{r.at:%H:%M}</td><td>{_state(r.what)}</td><td>{_pr_link(r.pr) if r.pr else ""}</td>'
+                    f'<td class="wrap">{h(r.text)}</td><td class="sub hide-sm">{h(r.tasks)}</td></tr>' for r in trows)
+    counts = {w: sum(1 for r in trows if r.what == w) for w in ("merged", "opened", "done", "decided")}
+    parts.append(f"""<details class="block" data-block="today" id="d-today" open><summary>Today ({counts['merged']} merged · {counts['opened']} opened · {counts['done']} done · {counts['decided']} decided)</summary>
+<div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>What</th><th>PR</th><th>Title or note</th><th class="hide-sm">Plan task</th></tr></thead>
+<tbody>{tbody or '<tr><td colspan="5" class="sub">nothing yet today</td></tr>'}</tbody></table></div></details>""")
 
     srows = []
     for s in plan.sprint_list:

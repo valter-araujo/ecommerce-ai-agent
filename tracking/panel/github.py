@@ -41,7 +41,8 @@ def to_prs(raw: list[dict]) -> list[PullRequest]:
         state=r.get("state", "OPEN"), merged_at=_parse_time(r.get("mergedAt")),
         body=r.get("body") or "", is_draft=bool(r.get("isDraft")),
         checks=_checks(r.get("statusCheckRollup") or []),
-        conflict=r.get("mergeable") == "CONFLICTING") for r in raw]
+        conflict=r.get("mergeable") == "CONFLICTING",
+        created_at=_parse_time(r.get("createdAt")), closed_at=_parse_time(r.get("closedAt")), merge_sha=r.get("mergeCommit") or "") for r in raw]
 
 
 def _save_cache(path: str, raw: list[dict], read_at: datetime) -> None:
@@ -74,7 +75,9 @@ def _from_rest(run, pulls: list[dict]) -> list[dict]:
         state = "MERGED" if p.get("merged_at") else ("OPEN" if p["state"] == "open" else "CLOSED")
         item = {"number": p["number"], "title": p["title"], "headRefName": p["head"]["ref"],
                 "state": state, "mergedAt": p.get("merged_at"), "isDraft": p.get("draft", False),
-                "body": p.get("body") or "", "statusCheckRollup": [], "mergeable": None}
+                "body": p.get("body") or "", "statusCheckRollup": [], "mergeable": None,
+                "createdAt": p.get("created_at"), "closedAt": p.get("closed_at"),
+                "mergeCommit": p.get("merge_commit_sha") if state == "MERGED" else ""}
         if state == "OPEN":
             runs = _gh_json(run, f"repos/{config.REPO}/commits/{p['head']['sha']}/check-runs")
             item["statusCheckRollup"] = [{"conclusion": (r.get("conclusion") or r.get("status") or "")}
