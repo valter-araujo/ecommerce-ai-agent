@@ -14,6 +14,7 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
 DATA_DIR = BACKEND_DIR / "data"
+DEFAULT_TENANT_ID = "myonlineretail"  # the fictional retailer; also used by the data generator
 
 # Each one is a file named after the field, e.g. secrets/openai_api_key.
 SECRET_NAMES = ("mongodb_uri", "mongodb_uri_retail_ro", "mongodb_uri_admin", "openai_api_key")
@@ -44,7 +45,7 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     embedding_dimensions: int = 1536
 
-    tenant_id: str = "myonlineretail"
+    tenant_id: str = DEFAULT_TENANT_ID
 
     # Retrieval: vectorSearchScore (cosine mapped to 0..1) below this = "not found".
     # Starting value; calibrate on the real cluster with questions with and without a source.
