@@ -14,10 +14,20 @@ REGULAR_INDEXES = [
     (db.CUSTOMERS, [("tenantId", ASCENDING), ("region", ASCENDING)], {}, "customers of a tenant by region"),
     (db.PRODUCTS, [("category", ASCENDING)], {}, "catalog by category"),
     (db.PRODUCTS, [("variants.sku", ASCENDING)], {}, "product that owns a SKU (multikey)"),
-    (db.INVENTORY, [("sku", ASCENDING), ("warehouse", ASCENDING)], {"unique": True}, "one stock row per SKU and warehouse"),
+    (
+        db.INVENTORY,
+        [("sku", ASCENDING), ("warehouse", ASCENDING)],
+        {"unique": True},
+        "one stock row per SKU and warehouse",
+    ),
     (db.INVENTORY, [("region", ASCENDING), ("sku", ASCENDING)], {}, "stock of a SKU in a region"),
     (db.ORDERS, [("customerId", ASCENDING), ("placedAt", DESCENDING)], {}, "a customer's latest orders (order tool)"),
-    (db.ORDERS, [("region", ASCENDING), ("status", ASCENDING), ("placedAt", DESCENDING)], {}, "operations view: orders by region and status"),
+    (
+        db.ORDERS,
+        [("region", ASCENDING), ("status", ASCENDING), ("placedAt", DESCENDING)],
+        {},
+        "operations view: orders by region and status",
+    ),
     (db.SHIPMENTS, [("orderId", ASCENDING)], {}, "shipment of an order"),
     (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
 ]
@@ -28,12 +38,24 @@ SECONDS_PER_DAY = 24 * 3600
 def memory_indexes(short_term_ttl_days: int, long_term_ttl_days: int) -> list:
     """Retention lives in TTL indexes: MongoDB deletes expired documents itself."""
     return [
-        (db.CHECKPOINTS, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * SECONDS_PER_DAY},
-         f"short-term memory expires after {short_term_ttl_days} days"),
-        (db.CHECKPOINT_WRITES, [("created_at", ASCENDING)], {"expireAfterSeconds": short_term_ttl_days * SECONDS_PER_DAY},
-         f"pending writes expire with their checkpoint ({short_term_ttl_days} days)"),
-        (db.MEMORIES, [("updated_at", ASCENDING)], {"expireAfterSeconds": long_term_ttl_days * SECONDS_PER_DAY},
-         f"a fact not confirmed for {long_term_ttl_days} days expires"),
+        (
+            db.CHECKPOINTS,
+            [("created_at", ASCENDING)],
+            {"expireAfterSeconds": short_term_ttl_days * SECONDS_PER_DAY},
+            f"short-term memory expires after {short_term_ttl_days} days",
+        ),
+        (
+            db.CHECKPOINT_WRITES,
+            [("created_at", ASCENDING)],
+            {"expireAfterSeconds": short_term_ttl_days * SECONDS_PER_DAY},
+            f"pending writes expire with their checkpoint ({short_term_ttl_days} days)",
+        ),
+        (
+            db.MEMORIES,
+            [("updated_at", ASCENDING)],
+            {"expireAfterSeconds": long_term_ttl_days * SECONDS_PER_DAY},
+            f"a fact not confirmed for {long_term_ttl_days} days expires",
+        ),
         (db.MEMORY_AUDIT, [("namespace", ASCENDING), ("ts", DESCENDING)], {}, "audit history of one customer"),
     ]
 

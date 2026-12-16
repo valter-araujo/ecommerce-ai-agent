@@ -44,14 +44,23 @@ def check_secrets(settings) -> None:
     missing = [name for name in SECRET_NAMES if getattr(settings, name) is None]
     report("FAIL" if missing else "PASS", "secrets set", "missing: " + ", ".join(missing) if missing else "all set")
     loose = {name: state for name, state in secret_status().items() if state.startswith("too open")}
-    report("FAIL" if loose else "PASS", "secret file permissions",
-           "; ".join(f"{name} {state}" for name, state in loose.items()) if loose else "owner only")
+    report(
+        "FAIL" if loose else "PASS",
+        "secret file permissions",
+        "; ".join(f"{name} {state}" for name, state in loose.items()) if loose else "owner only",
+    )
     leftovers = legacy_secrets_left()
-    report("WARN" if leftovers else "PASS", "no secrets outside secrets/",
-           "move them: make secrets-migrate (" + ", ".join(leftovers) + ")" if leftovers else "none")
+    report(
+        "WARN" if leftovers else "PASS",
+        "no secrets outside secrets/",
+        "move them: make secrets-migrate (" + ", ".join(leftovers) + ")" if leftovers else "none",
+    )
     host_has_credentials = "@" in (settings.mongodb_host or "")
-    report("FAIL" if host_has_credentials else "PASS", "MONGODB_HOST without credentials",
-           "remove user and password from MONGODB_HOST" if host_has_credentials else settings.mongodb_host or "not set")
+    report(
+        "FAIL" if host_has_credentials else "PASS",
+        "MONGODB_HOST without credentials",
+        "remove user and password from MONGODB_HOST" if host_has_credentials else settings.mongodb_host or "not set",
+    )
 
 
 def rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
@@ -95,17 +104,26 @@ def check_connection(client, role: str) -> None:
 
 
 def check_required_rights(role: str, held: dict[str, set[str]], needs: dict[str, set[str]]) -> None:
-    missing = {collection: sorted(actions - held[collection])
-               for collection, actions in needs.items() if actions - held[collection]}
+    missing = {
+        collection: sorted(actions - held[collection])
+        for collection, actions in needs.items()
+        if actions - held[collection]
+    }
     detail = "missing: " + "; ".join(f"{c} {a}" for c, a in missing.items()) if missing else "all present"
     report("FAIL" if missing else "PASS", f"required rights ({role})", detail)
 
 
 def check_least_privilege(role: str, held: dict[str, set[str]], protected: list[str]) -> None:
-    writes = {collection: sorted(WRITE_ACTIONS & held[collection])
-              for collection in protected if WRITE_ACTIONS & held[collection]}
-    detail = ("can write: " + "; ".join(f"{c} {a}" for c, a in writes.items()) if writes
-              else f"no write on {len(protected)} protected collections")
+    writes = {
+        collection: sorted(WRITE_ACTIONS & held[collection])
+        for collection in protected
+        if WRITE_ACTIONS & held[collection]
+    }
+    detail = (
+        "can write: " + "; ".join(f"{c} {a}" for c, a in writes.items())
+        if writes
+        else f"no write on {len(protected)} protected collections"
+    )
     report("FAIL" if writes else "PASS", f"least privilege ({role})", detail)
 
 
@@ -119,8 +137,9 @@ def check_data(database) -> None:
 
 
 def check_indexes(database, settings) -> None:
-    check_regular_indexes(database, REGULAR_INDEXES + memory_indexes(settings.short_term_ttl_days,
-                                                                      settings.long_term_ttl_days))
+    check_regular_indexes(
+        database, REGULAR_INDEXES + memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days)
+    )
     check_search_indexes(database[db.KNOWLEDGE], search_indexes(settings.embedding_dimensions))
 
 
@@ -162,10 +181,19 @@ def check_fusion(database) -> None:
     """Checklist item 11: does this cluster run $rankFusion and $scoreFusion?"""
     text = {"$search": {"index": KNOWLEDGE_TEXT_INDEX, "text": {"query": "return window", "path": "text"}}}
     probes = {
-        "$rankFusion": {"$rankFusion": {"input": {"pipelines": {
-            "byText": [text, {"$limit": 5}], "byId": [{"$match": {}}, {"$sort": {"_id": 1}}, {"$limit": 5}]}}}},
-        "$scoreFusion": {"$scoreFusion": {"input": {"pipelines": {"byText": [text, {"$limit": 5}]},
-                                                    "normalization": "sigmoid"}}},
+        "$rankFusion": {
+            "$rankFusion": {
+                "input": {
+                    "pipelines": {
+                        "byText": [text, {"$limit": 5}],
+                        "byId": [{"$match": {}}, {"$sort": {"_id": 1}}, {"$limit": 5}],
+                    }
+                }
+            }
+        },
+        "$scoreFusion": {
+            "$scoreFusion": {"input": {"pipelines": {"byText": [text, {"$limit": 5}]}, "normalization": "sigmoid"}}
+        },
     }
     for stage, pipeline_stage in probes.items():
         try:
@@ -191,10 +219,17 @@ def check_model(client, model: str) -> None:
 
 
 def check_dimensions(settings, client) -> None:
-    vector = client.embeddings.create(model=settings.embedding_model, input="ping",
-                                      dimensions=settings.embedding_dimensions).data[0].embedding
+    vector = (
+        client.embeddings.create(model=settings.embedding_model, input="ping", dimensions=settings.embedding_dimensions)
+        .data[0]
+        .embedding
+    )
     ok = len(vector) == settings.embedding_dimensions
-    report("PASS" if ok else "FAIL", "embedding dimensions", f"{len(vector)} (index expects {settings.embedding_dimensions})")
+    report(
+        "PASS" if ok else "FAIL",
+        "embedding dimensions",
+        f"{len(vector)} (index expects {settings.embedding_dimensions})",
+    )
 
 
 def main() -> int:

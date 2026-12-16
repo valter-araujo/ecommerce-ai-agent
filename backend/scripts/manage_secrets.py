@@ -97,8 +97,9 @@ def migrate(env_file: Path = ENV_FILE, folder: Path = SECRETS_DIR) -> list[str]:
 
 def legacy_values(env_file: Path, folder: Path) -> list[tuple[str, str]]:
     from_env = [(name, value) for name, value in read_env(env_file) if name in LEGACY_ENV_SECRETS and value]
-    from_folder = [(name, (folder / name).read_text(encoding="utf-8").strip())
-                   for name in LEGACY_URIS if (folder / name).is_file()]
+    from_folder = [
+        (name, (folder / name).read_text(encoding="utf-8").strip()) for name in LEGACY_URIS if (folder / name).is_file()
+    ]
     return from_env + from_folder
 
 
@@ -117,8 +118,11 @@ def rewrite_env(env_file: Path, settings: dict[str, str]) -> None:
     """Drop old secret lines from .env and set the given plain settings."""
     if not env_file.is_file():
         return
-    kept = [line for line in env_file.read_text(encoding="utf-8").splitlines(keepends=True)
-            if parse_env_line(line)[0] not in LEGACY_ENV_SECRETS | {key.lower() for key in settings}]
+    kept = [
+        line
+        for line in env_file.read_text(encoding="utf-8").splitlines(keepends=True)
+        if parse_env_line(line)[0] not in LEGACY_ENV_SECRETS | {key.lower() for key in settings}
+    ]
     if kept and not kept[-1].endswith("\n"):
         kept[-1] += "\n"
     kept += [f"{key}={value}\n" for key, value in settings.items()]

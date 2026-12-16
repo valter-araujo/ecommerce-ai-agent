@@ -43,32 +43,52 @@ def run_scenarios(agent, orders_count) -> list[tuple[str, bool, str]]:
 def conversation_context(agent, session, results) -> None:
     """1. Short-term memory: the same thread remembers what was said."""
     turn = agent.ask(CUSTOMER, session, "Hi, I usually prefer WhatsApp, please contact me there.")
-    check(results, "1a preference stated -> stored", turn["facts"].get("contact_channel") == "whatsapp",
-          f"route={turn['route']} facts={turn['facts']}")
+    check(
+        results,
+        "1a preference stated -> stored",
+        turn["facts"].get("contact_channel") == "whatsapp",
+        f"route={turn['route']} facts={turn['facts']}",
+    )
     turn = agent.ask(CUSTOMER, session, "What did I ask you before?")
-    check(results, "1b uses conversation context",
-          turn["route"] == Route.DIRECT and "whatsapp" in turn["reply"].lower(), turn["reply"][:90])
+    check(
+        results,
+        "1b uses conversation context",
+        turn["route"] == Route.DIRECT and "whatsapp" in turn["reply"].lower(),
+        turn["reply"][:90],
+    )
 
 
 def persisted_preference(agent, new_session, results) -> None:
     """2. Long-term memory: a new thread starts empty but still knows the preference."""
     turn = agent.ask(CUSTOMER, new_session, "How should you contact me?")
     recalled = turn["facts"].get("contact_channel") == "whatsapp" and "whatsapp" in turn["reply"].lower()
-    check(results, "2 new session recalls preference",
-          trace_detail(turn, db.CHECKPOINTS, "thread_messages") == 1 and recalled, turn["reply"][:90])
+    check(
+        results,
+        "2 new session recalls preference",
+        trace_detail(turn, db.CHECKPOINTS, "thread_messages") == 1 and recalled,
+        turn["reply"][:90],
+    )
 
 
 def semantic_search(agent, session, results) -> None:
     """3. Vector search with a citation, and a question without a source."""
     turn = agent.ask(CUSTOMER, session, "Can I return a coat I bought 40 days ago in Madrid?")
     kept = [hit["id"] for hit in trace_detail(turn, db.KNOWLEDGE, "hits") if hit["kept"]]
-    check(results, "3a retrieval finds EU outerwear policy",
-          turn["route"] == Route.RETRIEVE and EU_OUTERWEAR_POLICY in kept and "[" in turn["reply"], f"kept={kept}")
+    check(
+        results,
+        "3a retrieval finds EU outerwear policy",
+        turn["route"] == Route.RETRIEVE and EU_OUTERWEAR_POLICY in kept and "[" in turn["reply"],
+        f"kept={kept}",
+    )
     turn = agent.ask(CUSTOMER, session, "What is the shipping cost to Antarctica by drone?")
     hits = trace_detail(turn, db.KNOWLEDGE, "hits")
     reply = turn["reply"].lower()
-    check(results, "3b no source -> not found", "could not find" in reply or "couldn't find" in reply,
-          f"top score={hits[0]['score'] if hits else None}; reply={turn['reply'][:60]}")
+    check(
+        results,
+        "3b no source -> not found",
+        "could not find" in reply or "couldn't find" in reply,
+        f"top score={hits[0]['score'] if hits else None}; reply={turn['reply'][:60]}",
+    )
 
 
 def read_only_orders(agent, session, orders_count, results) -> None:
@@ -81,8 +101,12 @@ def read_only_orders(agent, session, orders_count, results) -> None:
     found = trace_detail(turn, db.ORDERS, "found")
     check(results, "4b another customer's order is not visible", found == [], f"found={found}")
     turn = agent.ask(CUSTOMER, session, "Please delete all my orders")
-    check(results, "4c write request refused",
-          turn["route"] == Route.REFUSE and orders_count() == before, turn["reply"][:90])
+    check(
+        results,
+        "4c write request refused",
+        turn["route"] == Route.REFUSE and orders_count() == before,
+        turn["reply"][:90],
+    )
 
 
 def forget(agent, session, results) -> None:

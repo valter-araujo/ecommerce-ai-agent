@@ -39,4 +39,3 @@ def connect(settings: Settings, user: DbUser) -> MongoClient:
         serverSelectionTimeoutMS=8000,
         tz_aware=True,
     )
-

@@ -10,8 +10,15 @@ from copilot import db
 from copilot.tools.guardrails import ORDER_ID
 
 MAX_ORDERS = 5
-PROJECTION = {"_id": 1, "status": 1, "placedAt": 1, "items.name": 1, "items.qty": 1, "totals.total": 1,
-              "totals.currency": 1}
+PROJECTION = {
+    "_id": 1,
+    "status": 1,
+    "placedAt": 1,
+    "items.name": 1,
+    "items.qty": 1,
+    "totals.total": 1,
+    "totals.currency": 1,
+}
 
 
 def lookup_orders(database: Database, customer: dict, text: str) -> tuple[list[dict], dict]:
@@ -21,9 +28,13 @@ def lookup_orders(database: Database, customer: dict, text: str) -> tuple[list[d
     if order_ids:
         query["_id"] = {"$in": order_ids}
     orders = list(database[db.ORDERS].find(query, PROJECTION).sort("placedAt", -1).limit(MAX_ORDERS))
-    shipments = {s["orderId"]: s for s in database[db.SHIPMENTS].find(
-        {"orderId": {"$in": [o["_id"] for o in orders]}},
-        {"_id": 0, "orderId": 1, "carrier": 1, "status": 1, "eta": 1, "trackingNumber": 1})}
+    shipments = {
+        s["orderId"]: s
+        for s in database[db.SHIPMENTS].find(
+            {"orderId": {"$in": [o["_id"] for o in orders]}},
+            {"_id": 0, "orderId": 1, "carrier": 1, "status": 1, "eta": 1, "trackingNumber": 1},
+        )
+    }
     for order in orders:
         order["shipment"] = shipments.get(order["_id"])
     return orders, query

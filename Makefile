@@ -1,10 +1,16 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install secret secrets-migrate secrets-status data seed indexes check test api smoke
+.PHONY: install fmt lint secret secrets-migrate secrets-status data seed indexes check test api smoke
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
+
+fmt:                ## format the code and sort imports (ruff, rules in backend/ruff.toml)
+	cd backend && ../.venv/bin/ruff format . && ../.venv/bin/ruff check --select I --fix .
+
+lint:               ## check formatting and lint rules without changing files
+	cd backend && ../.venv/bin/ruff format --check . && ../.venv/bin/ruff check .
 
 secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
 	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_seed_admin_password|openai_api_key>"; exit 1; }

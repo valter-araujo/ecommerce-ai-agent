@@ -21,7 +21,12 @@ TENANT = DEFAULT_TENANT_ID
 # Region mix from the business case: US 40%, EU 40%, LATAM 10%, APAC 10%.
 REGIONS = {
     "US": {"weight": 40, "currency": "USD", "countries": ["US"], "carriers": ["ParcelJet", "Coastline Freight"]},
-    "EU": {"weight": 40, "currency": "EUR", "countries": ["ES", "DE", "FR", "IT"], "carriers": ["EuroDash", "Rapido Post"]},
+    "EU": {
+        "weight": 40,
+        "currency": "EUR",
+        "countries": ["ES", "DE", "FR", "IT"],
+        "carriers": ["EuroDash", "Rapido Post"],
+    },
     "LATAM": {"weight": 10, "currency": "BRL", "countries": ["BR", "MX"], "carriers": ["Andes Express"]},
     "APAC": {"weight": 10, "currency": "SGD", "countries": ["SG", "AU"], "carriers": ["Lotus Logistics"]},
 }
@@ -35,16 +40,36 @@ FIRST = ["Ari", "Bel", "Cato", "Dara", "Eno", "Fia", "Gil", "Hana", "Ivo", "Juno
 LAST = ["Brightwater", "Copperfield", "Dunmore", "Elmsworth", "Fairhollow", "Greystone", "Hartwell", "Ivybridge"]
 
 CATEGORIES = {
-    "outerwear": {"nouns": ["Rain Jacket", "Parka", "Wool Coat", "Puffer Jacket"], "sizes": ["S", "M", "L", "XL"], "price": (89, 249),
-                  "attributes": {"material": ["recycled nylon", "wool blend", "cotton canvas"], "waterproof": [True, False]}},
-    "footwear": {"nouns": ["Trail Runner", "Leather Boot", "Canvas Sneaker"], "sizes": ["38", "40", "42", "44"], "price": (59, 179),
-                 "attributes": {"material": ["leather", "mesh", "canvas"], "sole": ["rubber", "EVA foam"]}},
-    "tops": {"nouns": ["Merino Sweater", "Linen Shirt", "Cotton Tee"], "sizes": ["S", "M", "L", "XL"], "price": (19, 99),
-             "attributes": {"material": ["merino", "linen", "organic cotton"], "fit": ["regular", "relaxed"]}},
-    "bottoms": {"nouns": ["Chino Trousers", "Denim Jeans", "Cargo Shorts"], "sizes": ["28", "30", "32", "34"], "price": (39, 119),
-                "attributes": {"material": ["denim", "twill", "ripstop"], "fit": ["slim", "straight"]}},
-    "accessories": {"nouns": ["Wool Beanie", "Leather Belt", "Canvas Tote"], "sizes": ["ONE"], "price": (15, 69),
-                    "attributes": {"material": ["wool", "leather", "canvas"]}},
+    "outerwear": {
+        "nouns": ["Rain Jacket", "Parka", "Wool Coat", "Puffer Jacket"],
+        "sizes": ["S", "M", "L", "XL"],
+        "price": (89, 249),
+        "attributes": {"material": ["recycled nylon", "wool blend", "cotton canvas"], "waterproof": [True, False]},
+    },
+    "footwear": {
+        "nouns": ["Trail Runner", "Leather Boot", "Canvas Sneaker"],
+        "sizes": ["38", "40", "42", "44"],
+        "price": (59, 179),
+        "attributes": {"material": ["leather", "mesh", "canvas"], "sole": ["rubber", "EVA foam"]},
+    },
+    "tops": {
+        "nouns": ["Merino Sweater", "Linen Shirt", "Cotton Tee"],
+        "sizes": ["S", "M", "L", "XL"],
+        "price": (19, 99),
+        "attributes": {"material": ["merino", "linen", "organic cotton"], "fit": ["regular", "relaxed"]},
+    },
+    "bottoms": {
+        "nouns": ["Chino Trousers", "Denim Jeans", "Cargo Shorts"],
+        "sizes": ["28", "30", "32", "34"],
+        "price": (39, 119),
+        "attributes": {"material": ["denim", "twill", "ripstop"], "fit": ["slim", "straight"]},
+    },
+    "accessories": {
+        "nouns": ["Wool Beanie", "Leather Belt", "Canvas Tote"],
+        "sizes": ["ONE"],
+        "price": (15, 69),
+        "attributes": {"material": ["wool", "leather", "canvas"]},
+    },
 }
 ADJECTIVES = ["Alder", "Birch", "Cedar", "Drift", "Ember", "Fjord", "Glen", "Harbor", "Isle", "Juniper"]
 COLORS = {"BLK": "black", "NVY": "navy", "OLV": "olive", "SND": "sand", "RED": "red"}
@@ -68,16 +93,18 @@ def make_customers(rng: random.Random, count: int = 60) -> list[dict]:
     customers = []
     for i in range(1, count + 1):
         region = pick_region(rng)
-        customers.append({
-            "_id": f"CUS-{i:04d}",
-            "tenantId": TENANT,
-            "displayName": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
-            "region": region,
-            "country": rng.choice(REGIONS[region]["countries"]),
-            "tier": rng.choices(["standard", "plus"], weights=[80, 20])[0],
-            "locale": "en",
-            "createdAt": ANCHOR - timedelta(days=rng.randint(100, 900)),
-        })
+        customers.append(
+            {
+                "_id": f"CUS-{i:04d}",
+                "tenantId": TENANT,
+                "displayName": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
+                "region": region,
+                "country": rng.choice(REGIONS[region]["countries"]),
+                "tier": rng.choices(["standard", "plus"], weights=[80, 20])[0],
+                "locale": "en",
+                "createdAt": ANCHOR - timedelta(days=rng.randint(100, 900)),
+            }
+        )
     # Demo fixture: the customer used on stage lives in Madrid (EU).
     customers[0].update({"displayName": "Ari Brightwater", "region": "EU", "country": "ES", "tier": "standard"})
     return customers
@@ -94,20 +121,25 @@ def make_products(rng: random.Random, count: int = 50) -> list[dict]:
         colors = rng.sample(list(COLORS), k=2)
         variants = [
             {"sku": f"PRD-{i:04d}-{c}-{s}", "color": COLORS[c], "size": s, "price": price}
-            for c in colors for s in spec["sizes"]
+            for c in colors
+            for s in spec["sizes"]
         ]
-        products.append({
-            "_id": f"PRD-{i:04d}",
-            "tenantId": TENANT,
-            "name": name,
-            "category": category,
-            "description": f"{name} from the MyOnlineRetail {category} line.",
-            "attributes": {k: rng.choice(v) for k, v in spec["attributes"].items()},
-            "variants": variants,
-            "regionAvailability": sorted(rng.sample(list(REGIONS), k=rng.randint(2, 4))),
-        })
+        products.append(
+            {
+                "_id": f"PRD-{i:04d}",
+                "tenantId": TENANT,
+                "name": name,
+                "category": category,
+                "description": f"{name} from the MyOnlineRetail {category} line.",
+                "attributes": {k: rng.choice(v) for k, v in spec["attributes"].items()},
+                "variants": variants,
+                "regionAvailability": sorted(rng.sample(list(REGIONS), k=rng.randint(2, 4))),
+            }
+        )
     # Demo fixture: product 1 is a coat sold in the EU.
-    products[0].update({"name": "Alder Wool Coat", "description": "Alder Wool Coat from the MyOnlineRetail outerwear line."})
+    products[0].update(
+        {"name": "Alder Wool Coat", "description": "Alder Wool Coat from the MyOnlineRetail outerwear line."}
+    )
     if "EU" not in products[0]["regionAvailability"]:
         products[0]["regionAvailability"] = sorted(products[0]["regionAvailability"] + ["EU"])
     return products
@@ -119,16 +151,18 @@ def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
         for region in product["regionAvailability"]:
             for warehouse in WAREHOUSES[region]:
                 for variant in product["variants"]:
-                    rows.append({
-                        "_id": f"{variant['sku']}@{warehouse}",
-                        "sku": variant["sku"],
-                        "productId": product["_id"],
-                        "warehouse": warehouse,
-                        "region": region,
-                        "onHand": rng.randint(0, 40),
-                        "reserved": rng.randint(0, 3),
-                        "updatedAt": ANCHOR - timedelta(hours=rng.randint(1, 72)),
-                    })
+                    rows.append(
+                        {
+                            "_id": f"{variant['sku']}@{warehouse}",
+                            "sku": variant["sku"],
+                            "productId": product["_id"],
+                            "warehouse": warehouse,
+                            "region": region,
+                            "onHand": rng.randint(0, 40),
+                            "reserved": rng.randint(0, 3),
+                            "updatedAt": ANCHOR - timedelta(hours=rng.randint(1, 72)),
+                        }
+                    )
     return rows
 
 
@@ -152,8 +186,9 @@ def history_for(status: str, placed: datetime) -> list[dict]:
         "return_requested": ["placed", "processing", "shipped", "delivered", "return_requested"],
         "cancelled": ["placed", "cancelled"],
     }[status]
-    return [{"status": step, "at": placed + timedelta(days=STEP_OFFSETS_DAYS[number])}
-            for number, step in enumerate(steps)]
+    return [
+        {"status": step, "at": placed + timedelta(days=STEP_OFFSETS_DAYS[number])} for number, step in enumerate(steps)
+    ]
 
 
 def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict], list[dict]]:
@@ -178,8 +213,15 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
 
 def order_item(product: dict, variant: dict, qty: int) -> dict:
     """Snapshot of name and price at purchase time: does not change if the catalog changes."""
-    return {"productId": product["_id"], "sku": variant["sku"], "name": product["name"], "color": variant["color"],
-            "size": variant["size"], "unitPrice": variant["price"], "qty": qty}
+    return {
+        "productId": product["_id"],
+        "sku": variant["sku"],
+        "name": product["name"],
+        "color": variant["color"],
+        "size": variant["size"],
+        "unitPrice": variant["price"],
+        "qty": qty,
+    }
 
 
 def build_order(number, customer, items, placed, status) -> dict:
@@ -194,8 +236,13 @@ def build_order(number, customer, items, placed, status) -> dict:
         "status": status,
         "placedAt": placed,
         "items": items,
-        "totals": {"subtotal": subtotal, "shipping": shipping, "tax": tax,
-                   "total": round(subtotal + shipping + tax, 2), "currency": REGIONS[customer["region"]]["currency"]},
+        "totals": {
+            "subtotal": subtotal,
+            "shipping": shipping,
+            "tax": tax,
+            "total": round(subtotal + shipping + tax, 2),
+            "currency": REGIONS[customer["region"]]["currency"],
+        },
         "statusHistory": history_for(status, placed),
     }
 
@@ -209,8 +256,9 @@ def apply_fixtures(orders, customers, products) -> None:
     orders[0] = build_order(1, ari, [order_item(coat, coat_size_m, qty=1)], ANCHOR - timedelta(days=40), "delivered")
     # ORD-100002: order in transit (where is my order scenario).
     other = next(product for product in products[1:] if "EU" in product["regionAvailability"])
-    orders[1] = build_order(2, ari, [order_item(other, other["variants"][0], qty=1)], ANCHOR - timedelta(days=3),
-                            "shipped")
+    orders[1] = build_order(
+        2, ari, [order_item(other, other["variants"][0], qty=1)], ANCHOR - timedelta(days=3), "shipped"
+    )
 
 
 def build_shipment(rng: random.Random, order: dict) -> dict | None:
@@ -218,8 +266,7 @@ def build_shipment(rng: random.Random, order: dict) -> dict | None:
         return None
     shipped_at = next(h["at"] for h in order["statusHistory"] if h["status"] == "shipped")
     delivered = order["status"] in ("delivered", "return_requested")
-    events = [{"status": "picked_up", "at": shipped_at},
-              {"status": "in_transit", "at": shipped_at + timedelta(days=1)}]
+    events = [{"status": "picked_up", "at": shipped_at}, {"status": "in_transit", "at": shipped_at + timedelta(days=1)}]
     if delivered:
         delivered_at = next(h["at"] for h in order["statusHistory"] if h["status"] == "delivered")
         events.append({"status": "delivered", "at": delivered_at})
@@ -250,8 +297,13 @@ def main() -> None:
     products = make_products(rng)
     inventory = make_inventory(rng, products)
     orders, shipments = make_orders(rng, customers, products)
-    for name, docs in [("customers", customers), ("products", products), ("inventory", inventory),
-                       ("orders", orders), ("shipments", shipments)]:
+    for name, docs in [
+        ("customers", customers),
+        ("products", products),
+        ("inventory", inventory),
+        ("orders", orders),
+        ("shipments", shipments),
+    ]:
         print(f"{name:<10} {len(docs):>5} documents -> {write(name, docs).name}")
 
 

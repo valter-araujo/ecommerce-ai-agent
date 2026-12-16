@@ -87,7 +87,9 @@ class Settings(BaseSettings):
 
     @property
     def retail_user(self) -> "DbUser":
-        return DbUser("retail_ro", self.mongodb_retail_user, "mongodb_retail_ro_password", self.mongodb_retail_ro_password)
+        return DbUser(
+            "retail_ro", self.mongodb_retail_user, "mongodb_retail_ro_password", self.mongodb_retail_ro_password
+        )
 
     @property
     def admin_user(self) -> "DbUser":
