@@ -18,3 +18,7 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Sprint panel output and cache
+tracking/panel.html
+tracking/.panel-cache/
