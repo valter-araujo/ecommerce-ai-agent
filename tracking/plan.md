@@ -1,10 +1,23 @@
 # Plano de sprints: Retail Operations Copilot
 
-> **PROPOSTA, ainda não aprovada pelo Valter** (proposta do coordenador em 16/12/2026, 13:25 BRT).
-> Quando ele aprovar, troque esta linha por «Aprovado por Valter em dd/mm hh:mm BRT».
+> Aprovado por Valter em 16/12 13:31 BRT («plano de sprint aprovados»).
 > O painel lê só a tabela abaixo. Regras: id em **negrito**; 1ª célula = sprint (0 a 4, D = dry run, X = demo);
 > «Prazo» em dd/mm (BRT); «Dono» = `agente`, `Valter` ou `agente + Valter`.
 > Para tirar uma tarefa, apague a linha (escrever «movida» dentro dela não tira).
+
+## Sprints
+
+| Sprint | Nome | Início | Fim |
+|---|---|---|---|
+| 0 | Base | 16/12 | 16/12 |
+| 1 | Agente | 16/12 | 17/12 |
+| 2 | Tela e publicação | 17/12 | 18/12 |
+| D | Dry run | 18/12 | 18/12 |
+| 3 | Diferenciais | 19/12 | 20/12 |
+| 4 | Fechamento | 21/12 | 22/12 |
+| X | Demo | 23/12 | 23/12 |
+
+## Tarefas
 
 | Sprint | Tarefa | Entrega | Depende de | Dono | Prazo |
 |---|---|---|---|---|---|
@@ -24,7 +37,7 @@
 | 1 | **AGT-06** `smoke` dos 4 cenários contra o M10 | `make smoke` verde | AGT-01, AGT-02, AGT-03, AGT-04, AGT-05, ATLAS-02 | agente | 17/12 |
 | 2 | **UI-01** prévia da tela com revisão de UX | ok do Valter registrado | — | agente + Valter | 17/12 |
 | 2 | **UI-02** tela React para celular com painel «Atlas I/O» | os 4 cenários rodam na tela | UI-01, AGT-06 | agente | 18/12 |
-| 2 | **PUB-01** VPS Hostinger pronta, IP e domínio informados | IP e domínio no chat | — | Valter | 17/12 |
+| 2 | **PUB-01** VPS Hostinger pronta, IP e domínio informados | IP e domínio no chat (IP informado 16/12) | — | Valter | 17/12 |
 | 2 | **PUB-02** Docker na VPS com HTTPS | página abre por HTTPS | PUB-01, UI-02 | agente | 18/12 |
 | 2 | **PUB-03** QR Code com proteções (código de acesso, limites, sessão por visitante) | celular abre e roda os 4 cenários | PUB-02 | agente | 18/12 |
 | D | **DRY-01** dry run com pessoas da MongoDB | lista de ajustes anotada | AGT-06, UI-02 | Valter | 18/12 |

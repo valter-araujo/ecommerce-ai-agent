@@ -2,12 +2,12 @@
 # Tags: YOU (só o Valter faz; precisa de ONDE e FRASE), NEXT, HOLD, DONE, DECIDED.
 # Modificadores: @AAAA-MM-DDTHH:MMZ (hora de escrita, UTC) e ttl=Nh.
 # Escreva sempre por arquivo temporário + rename (tracking/note.sh faz isso).
-YOU PLAN: Aprovar o plano de sprints | ONDE: chat do projeto MongoDB SA Challenge | FRASE: «plano de sprints aprovado, pode seguir» (ou o que muda) @2026-12-16T16:25Z ttl=72h
 YOU DRY: Informar hora e formato do dry run de sexta | ONDE: chat do projeto MongoDB SA Challenge | FRASE: «dry run sexta às HH:MM, presencial» (ou «por vídeo») @2026-12-16T16:25Z ttl=72h
 YOU ATLAS-01: Criar cluster M10, os 3 usuários e a lista de IPs | ONDE: cloud.mongodb.com > projeto da demo > Database / Database Access / Network Access | FRASE: «cluster pronto, região <qual>» @2026-12-16T16:25Z ttl=72h
 YOU ATLAS-02: Rodar a carga no notebook | ONDE: terminal do notebook, na pasta ~/Developer/ecommerce-ai-agent | FRASE: colar no chat a saída de `make install seed indexes check` @2026-12-16T16:25Z ttl=72h
 YOU LLM-01: Criar a chave do LLM com limite de gasto e pôr só no .env | ONDE: painel do provedor do LLM e arquivo .env do notebook | FRASE: «chave no .env, check_env passou» @2026-12-16T16:25Z ttl=72h
 YOU PR-1: Revisar o PR 1 (Sprint 0) | ONDE: github.com/valter-araujo/ecommerce-ai-agent/pull/1 | FRASE: aprovar e fazer merge, ou comentar no PR @2026-12-16T16:25Z ttl=72h
-YOU PUB-01: Informar IP e domínio da VPS Hostinger | ONDE: chat do projeto MongoDB SA Challenge | FRASE: «VPS pronta: IP <x>, domínio <y>» @2026-12-16T16:25Z ttl=72h
+YOU PUB-01: Informar o domínio da VPS Hostinger (IP já informado) | ONDE: chat do projeto MongoDB SA Challenge | FRASE: «domínio da VPS: <y>» @2026-12-16T16:26Z ttl=72h
 DECIDED D6: React + FastAPI no Docker Compose, VPS Hostinger com HTTPS; compose também no notebook como reserva @2026-12-16T16:06Z
 DECIDED SHARD: sharding opção A, app no M10; M30 com 2 shards só em 22 e 23/12, apagado depois @2026-12-16T16:17Z
+DECIDED PLAN: plano de sprints aprovado pelo Valter @2026-12-16T16:31Z
