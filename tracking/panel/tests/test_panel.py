@@ -119,7 +119,11 @@ class NoteTests(unittest.TestCase):
         with open(os.path.join(TRACKING, "notes.txt"), encoding="utf-8") as fh:
             notes, refused = parse_notes(fh.read())
         self.assertEqual(refused, [])
-        self.assertEqual(sum(1 for n in notes if n.tag == "YOU"), 5)
+        # the real file changes as Valter does his part: it must parse, and every YOU note must say WHERE and what to SAY
+        self.assertTrue(notes)
+        for n in notes:
+            if n.tag == "YOU":
+                self.assertTrue(n.where and n.say, n.text)
 
     def test_atomic_write(self):
         with tempfile.TemporaryDirectory() as d:
