@@ -1,6 +1,6 @@
 // Language and theme chosen on the screen, kept in this browser only.
 import { useEffect, useState } from "react";
-import { initialLocale, type Locale, LOCALES } from "./i18n";
+import { DEFAULT_LOCALE, type Locale, LOCALES } from "./i18n";
 import { applyTheme, resolveTheme, type ThemeChoice, type ThemeName } from "./theme";
 
 const STORAGE = { locale: "copilot.locale", theme: "copilot.theme" };
@@ -12,7 +12,7 @@ function stored<T extends string>(key: string, allowed: readonly T[], fallback: 
 }
 
 export function usePreferences() {
-  const [locale, setLocale] = useState<Locale>(() => stored(STORAGE.locale, LOCALES, initialLocale(navigator.languages)));
+  const [locale, setLocale] = useState<Locale>(() => stored(STORAGE.locale, LOCALES, DEFAULT_LOCALE));
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(() =>
     stored(STORAGE.theme, ["dark", "light", "system"] as const, "system"),
   );
