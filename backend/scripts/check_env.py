@@ -93,7 +93,7 @@ def check_user(settings, user: DbUser, access: dict | None) -> None:
         return
     if access is None:
         return
-    if not client.admin.command("connectionStatus")["authInfo"]["authenticatedUsers"]:
+    if not authenticated_as(client):
         report("WARN", f"least privilege ({role})", "no authentication (local server?); rights not checked")
         return
     held = rights(client, settings.mongodb_db, list(access["needs"]) + access["must_not_write"])
@@ -115,8 +115,23 @@ def check_connection(client, user: DbUser) -> bool:
             f"Copy the password again and run: make secret NAME={user.secret_name}",
         )
         return False
-    report("PASS", check, f"MongoDB {version}")
+    report("PASS", check, f"MongoDB {version}" + describe_login(authenticated_as(client)))
     return True
+
+
+def authenticated_as(client) -> dict:
+    """Who the server says this client is, so a wrong user or an extra role shows in the report."""
+    info = client.admin.command("connectionStatus")["authInfo"]
+    if not info["authenticatedUsers"]:
+        return {}
+    return {
+        "user": info["authenticatedUsers"][0]["user"],
+        "roles": sorted(f"{role['role']}@{role['db']}" for role in info["authenticatedUserRoles"]),
+    }
+
+
+def describe_login(login: dict) -> str:
+    return f" as {login['user']}, roles: {', '.join(login['roles'])}" if login else ""
 
 
 def check_required_rights(role: str, held: dict[str, set[str]], needs: dict[str, set[str]]) -> None:
