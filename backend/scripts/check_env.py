@@ -8,14 +8,16 @@ Run: python -m scripts.check_env
 
 import re
 import sys
+from collections import Counter
 
 from openai import OpenAI
 
 from copilot import access, db
 from copilot.config import REPO_ROOT, SECRET_NAMES, get_settings, secrets_dir
+from copilot.indexes import KNOWLEDGE_TEXT_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from scripts.manage_secrets import parse_env_line, secret_status
 from scripts.seed import load_seed_documents
-from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
 
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
 results: list[tuple[str, str, str]] = []
@@ -59,34 +61,55 @@ def secrets_left_in_env(env_file) -> list[str]:
 def rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
     """Actions the authenticated user holds on each collection (from connectionStatus)."""
     status = client.admin.command("connectionStatus", showPrivileges=True)
-    found: dict[str, set[str]] = {c: set() for c in collections}
-    for priv in status["authInfo"].get("authenticatedUserPrivileges", []):
-        res = priv.get("resource", {})
-        if res.get("anyResource") or res.get("db") in ("", database):
-            whole_db = res.get("anyResource") or res.get("collection", "") == ""
-            for coll in collections if whole_db else [res.get("collection")]:
-                if coll in found:
-                    found[coll].update(priv.get("actions", []))
-    return found
+    held: dict[str, set[str]] = {collection: set() for collection in collections}
+    for privilege in status["authInfo"].get("authenticatedUserPrivileges", []):
+        for collection in collections_covered(privilege.get("resource", {}), database, collections):
+            held[collection].update(privilege.get("actions", []))
+    return held
+
+
+def collections_covered(resource: dict, database: str, collections: list[str]) -> list[str]:
+    """Which of our collections one privilege resource applies to."""
+    if resource.get("anyResource"):
+        return collections
+    if resource.get("db") not in ("", database):
+        return []
+    named = resource.get("collection", "")
+    return collections if named == "" else [named] if named in collections else []
 
 
 def check_user(settings, uri, role: str, access: dict | None) -> None:
+    """Connect as one database user; for the API users, compare their rights with copilot/access.py."""
     client = db.connect(uri, role)
-    version = client.admin.command("buildInfo")["version"]
-    report("PASS", f"Atlas connection ({role})", f"MongoDB {version}")
+    check_connection(client, role)
     if access is None:
         return
     if not client.admin.command("connectionStatus")["authInfo"]["authenticatedUsers"]:
         report("WARN", f"least privilege ({role})", "no authentication (local server?); rights not checked")
         return
     held = rights(client, settings.mongodb_db, list(access["needs"]) + access["must_not_write"])
-    missing = {c: sorted(a - held[c]) for c, a in access["needs"].items() if a - held[c]}
-    report("FAIL" if missing else "PASS", f"required rights ({role})",
-           "missing: " + "; ".join(f"{c} {a}" for c, a in missing.items()) if missing else "all present")
-    extra = {c: sorted(WRITE_ACTIONS & held[c]) for c in access["must_not_write"] if WRITE_ACTIONS & held[c]}
-    report("FAIL" if extra else "PASS", f"least privilege ({role})",
-           "can write: " + "; ".join(f"{c} {a}" for c, a in extra.items()) if extra else
-           f"no write on {len(access['must_not_write'])} protected collections")
+    check_required_rights(role, held, access["needs"])
+    check_least_privilege(role, held, access["must_not_write"])
+
+
+def check_connection(client, role: str) -> None:
+    version = client.admin.command("buildInfo")["version"]
+    report("PASS", f"Atlas connection ({role})", f"MongoDB {version}")
+
+
+def check_required_rights(role: str, held: dict[str, set[str]], needs: dict[str, set[str]]) -> None:
+    missing = {collection: sorted(actions - held[collection])
+               for collection, actions in needs.items() if actions - held[collection]}
+    detail = "missing: " + "; ".join(f"{c} {a}" for c, a in missing.items()) if missing else "all present"
+    report("FAIL" if missing else "PASS", f"required rights ({role})", detail)
+
+
+def check_least_privilege(role: str, held: dict[str, set[str]], protected: list[str]) -> None:
+    writes = {collection: sorted(WRITE_ACTIONS & held[collection])
+              for collection in protected if WRITE_ACTIONS & held[collection]}
+    detail = ("can write: " + "; ".join(f"{c} {a}" for c, a in writes.items()) if writes
+              else f"no write on {len(protected)} protected collections")
+    report("FAIL" if writes else "PASS", f"least privilege ({role})", detail)
 
 
 def check_data(database) -> None:
@@ -99,35 +122,43 @@ def check_data(database) -> None:
 
 
 def check_indexes(database, settings) -> None:
+    check_regular_indexes(database, REGULAR_INDEXES + memory_indexes(settings.short_term_ttl_days,
+                                                                      settings.long_term_ttl_days))
+    check_search_indexes(database[db.KNOWLEDGE], search_indexes(settings.embedding_dimensions))
+
+
+def check_regular_indexes(database, wanted: list) -> None:
     missing = []
-    wanted_regular = REGULAR_INDEXES + memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days)
-    for collection, keys, _, _ in wanted_regular:
-        existing = [list(ix["key"].items()) for ix in database[collection].list_indexes()]
-        if [(k, v) for k, v in keys] not in existing:
+    for collection, keys, _, _ in wanted:
+        existing = [list(index["key"].items()) for index in database[collection].list_indexes()]
+        if list(keys) not in existing:
             missing.append(f"{collection}{keys}")
-    report("FAIL" if missing else "PASS", "regular indexes", "missing: " + "; ".join(missing) if missing else f"{len(wanted_regular)} present")
-    wanted = [spec["name"] for spec in search_indexes(settings.embedding_dimensions)]
-    status = {ix["name"]: ix for ix in database[db.KNOWLEDGE].list_search_indexes()}
-    for name in wanted:
-        ix = status.get(name)
-        ok = bool(ix and ix.get("queryable"))
-        report("PASS" if ok else "FAIL", f"search index {name}", ix.get("status", "?") if ix else "not created")
+    detail = "missing: " + "; ".join(missing) if missing else f"{len(wanted)} present"
+    report("FAIL" if missing else "PASS", "regular indexes", detail)
+
+
+def check_search_indexes(knowledge, wanted: list[dict]) -> None:
+    on_server = {index["name"]: index for index in knowledge.list_search_indexes()}
+    for spec in wanted:
+        index = on_server.get(spec["name"])
+        queryable = bool(index and index.get("queryable"))
+        detail = index.get("status", "?") if index else "not created"
+        report("PASS" if queryable else "FAIL", f"search index {spec['name']}", detail)
 
 
 def check_vector_query(settings) -> None:
-    """Query with a stored vector: the same chunk must come back first (no provider call)."""
-    knowledge = db.connect(settings.mongodb_uri, "app")[settings.mongodb_db][db.KNOWLEDGE]
-    probe = knowledge.find_one({"embedding": {"$exists": True}}, {"embedding": 1, "region": 1})
-    if probe is None:
-        report("FAIL", "$vectorSearch query", "no chunk to probe; run make seed")
-        return
-    hits = list(knowledge.aggregate([
-        {"$vectorSearch": {"index": KNOWLEDGE_VECTOR_INDEX, "path": "embedding", "queryVector": probe["embedding"],
-                           "numCandidates": 50, "limit": 3, "filter": {"tenantId": settings.tenant_id}}},
-        {"$project": {"score": {"$meta": "vectorSearchScore"}}},
-    ]))
-    ok = bool(hits) and hits[0]["_id"] == probe["_id"]
-    report("PASS" if ok else "FAIL", "$vectorSearch query", f"top hit {hits[0]['_id']} score {hits[0]['score']:.3f}" if hits else "no hits")
+    """The agent's own search, as copilot_app, with a stored vector: that chunk must come back first."""
+    with db.connect(settings.mongodb_uri, "app") as client:
+        knowledge = client[settings.mongodb_db][db.KNOWLEDGE]
+        probe = knowledge.find_one({"embedding": {"$exists": True}}, {"embedding": 1, "region": 1})
+        if probe is None:
+            report("FAIL", "$vectorSearch query", "no chunk to probe; run make seed")
+            return
+        query = KnowledgeQuery(tenant_id=settings.tenant_id, region=probe["region"], limit=3, min_score=0)
+        hits = search_knowledge(knowledge, probe["embedding"], query).hits
+    found_itself = bool(hits) and hits[0]["_id"] == probe["_id"]
+    detail = f"top hit {hits[0]['_id']} score {hits[0]['score']:.3f}" if hits else "no hits"
+    report("PASS" if found_itself else "FAIL", "$vectorSearch query", detail)
 
 
 def check_fusion(database) -> None:
@@ -153,8 +184,13 @@ def check_llm(settings) -> None:
         return
     client = OpenAI(api_key=settings.openai_api_key.get_secret_value())
     for model in (settings.llm_model, settings.embedding_model):
-        run(f"model {model}", lambda m=model: (client.models.retrieve(m), report("PASS", f"model {m}", "available"))[1])
+        run(f"model {model}", lambda name=model: check_model(client, name))
     run("embedding dimensions", lambda: check_dimensions(settings, client))
+
+
+def check_model(client, model: str) -> None:
+    client.models.retrieve(model)  # raises if the key cannot use this model
+    report("PASS", f"model {model}", "available")
 
 
 def check_dimensions(settings, client) -> None:
@@ -171,20 +207,29 @@ def main() -> int:
     run("Atlas connection (app)", lambda: check_user(settings, settings.mongodb_uri, "app", access.COPILOT_APP))
     run("Atlas connection (retail_ro)", lambda: check_user(
         settings, settings.mongodb_uri_retail_ro, "retail_ro", access.RETAIL_RO))
-    admin_db = None
-    try:
-        admin_db = db.connect(settings.mongodb_uri_admin, "admin")[settings.mongodb_db]
-    except Exception as exc:
-        report("SKIP", "data and indexes", redact(exc))
-    if admin_db is not None:
-        run("data", lambda: check_data(admin_db))
-        run("indexes", lambda: check_indexes(admin_db, settings))
-        run("$vectorSearch query", lambda: check_vector_query(settings))
-        run("fusion stages", lambda: check_fusion(admin_db))
+    if settings.mongodb_uri_admin is None:
+        report("SKIP", "data and indexes", "no seed_admin secret")
+    else:
+        run("data and indexes", lambda: check_cluster_contents(settings))
     run("LLM provider", lambda: check_llm(settings))
-    failed = sum(1 for status, _, _ in results if status == "FAIL")
-    print(f"\n{len(results)} checks: {failed} FAIL, {sum(1 for s, _, _ in results if s == 'WARN')} WARN")
-    return 1 if failed else 0
+    return print_summary()
+
+
+def check_cluster_contents(settings) -> None:
+    """Data, indexes and query features, read with the seed_admin user."""
+    with db.connect(settings.mongodb_uri_admin, "admin") as client:
+        database = client[settings.mongodb_db]
+        run("data", lambda: check_data(database))
+        run("indexes", lambda: check_indexes(database, settings))
+        run("$vectorSearch query", lambda: check_vector_query(settings))
+        run("fusion stages", lambda: check_fusion(database))
+
+
+def print_summary() -> int:
+    """Exit code 1 when any check failed."""
+    counts = Counter(status for status, _, _ in results)
+    print(f"\n{len(results)} checks: {counts['FAIL']} FAIL, {counts['WARN']} WARN")
+    return 1 if counts["FAIL"] else 0
 
 
 if __name__ == "__main__":
