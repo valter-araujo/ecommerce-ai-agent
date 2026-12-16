@@ -1,5 +1,6 @@
 """Health endpoint reports Atlas reachability without crashing."""
 
+import pytest
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 
@@ -21,12 +22,24 @@ def test_health_is_503_when_atlas_is_unreachable(monkeypatch):
     assert response.json()["status"] == "degraded"
 
 
-def test_chat_rejects_unknown_session(monkeypatch):
+@pytest.fixture
+def client(monkeypatch):
     monkeypatch.setattr(api.db, "connect", unreachable_atlas)
-    with TestClient(api.app) as client:
-        assert client.post("/api/chat", json={"session_id": "nope", "message": "hi"}).status_code == 401
-        assert client.post("/api/chat", json={"session_id": "nope", "message": "x" * 501}).status_code == 422
-        assert client.post("/api/session", json={"customer_id": "CUS-9999"}).status_code == 404
+    with TestClient(api.app) as test_client:
+        yield test_client
+
+
+def test_chat_rejects_an_unknown_session(client):
+    assert client.post("/api/chat", json={"session_id": "nope", "message": "hi"}).status_code == 401
+
+
+def test_chat_rejects_a_message_over_the_limit(client):
+    too_long = "x" * (api.MAX_MESSAGE_CHARS + 1)
+    assert client.post("/api/chat", json={"session_id": "nope", "message": too_long}).status_code == 422
+
+
+def test_session_rejects_a_customer_outside_the_demo(client):
+    assert client.post("/api/session", json={"customer_id": "CUS-9999"}).status_code == 404
 
 
 class AgentWithoutCustomer:
@@ -34,11 +47,9 @@ class AgentWithoutCustomer:
         raise UnknownCustomer(customer_id)
 
 
-def test_chat_for_a_customer_missing_from_the_data_is_404(monkeypatch):
-    monkeypatch.setattr(api.db, "connect", unreachable_atlas)
-    with TestClient(api.app) as client:
-        session_id = client.post("/api/session", json={"customer_id": "CUS-0001"}).json()["session_id"]
-        api.app.state.agent = AgentWithoutCustomer()
-        response = client.post("/api/chat", json={"session_id": session_id, "message": "hi"})
+def test_chat_for_a_customer_missing_from_the_data_is_404(client):
+    session_id = client.post("/api/session", json={"customer_id": "CUS-0001"}).json()["session_id"]
+    api.app.state.agent = AgentWithoutCustomer()
+    response = client.post("/api/chat", json={"session_id": session_id, "message": "hi"})
     assert response.status_code == 404
     assert "CUS-0001" in response.json()["detail"]

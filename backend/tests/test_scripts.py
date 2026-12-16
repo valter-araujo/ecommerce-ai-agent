@@ -14,7 +14,7 @@ def test_definition_check_ignores_defaults_added_by_atlas():
 
 
 def test_vector_index_declares_the_planned_filters():
-    vector = next(ix for ix in search_indexes(1536) if ix["type"] == "vectorSearch")
+    vector = next(index for index in search_indexes(1536) if index["type"] == "vectorSearch")
     fields = vector["definition"]["fields"]
     assert fields[0] == {"type": "vector", "path": "embedding", "numDimensions": 1536, "similarity": "cosine"}
     assert {f["path"] for f in fields[1:]} == {"tenantId", "region", "topic", "docType", "locale"}

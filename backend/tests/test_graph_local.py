@@ -22,6 +22,7 @@ from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
 from copilot.knowledge import embedding_input, load_chunks
 from copilot.memory.checkpointer import build_checkpointer
 from copilot.memory.long_term import LongTermMemory
+from copilot.routes import Route
 from scripts.create_indexes import create_regular, create_search, wait_queryable
 from scripts.seed import load_seed_documents, upsert_all
 from scripts.smoke import run_scenarios
@@ -67,9 +68,9 @@ def test_demo_scenarios_offline(stack):
 
 def test_retrieval_filters_by_region_and_applies_floor(stack):
     agent, _ = stack
-    r = agent.ask("CUS-0001", "it-retrieval", "Can I return a coat I bought 40 days ago in Madrid?")
-    retrieval = next(e for e in r["trace"] if e["collection"] == db.KNOWLEDGE)
-    assert r["route"] == "retrieve"
+    turn = agent.ask("CUS-0001", "it-retrieval", "Can I return a coat I bought 40 days ago in Madrid?")
+    retrieval = next(item for item in turn["trace"] if item["collection"] == db.KNOWLEDGE)
+    assert turn["route"] == Route.RETRIEVE
     assert retrieval["detail"]["filter"]["region"] == ["EU", "GLOBAL"]
     assert all(not h["id"].startswith(("shipping-us",)) for h in retrieval["detail"]["hits"])
     assert all(h["kept"] == (h["score"] >= 0.6) for h in retrieval["detail"]["hits"])
@@ -81,9 +82,9 @@ def test_score_floor_gives_not_found_without_llm(stack):
     deps = Deps(settings=strict_settings, llm=FakeLLM(), embed_query=hashing_embed, app_db=database,
                 retail_db=database, memory=LongTermMemory(database))
     strict = Agent(deps, agent.graph.checkpointer)
-    r = strict.ask("CUS-0001", "it-floor", "What is the shipping cost to Antarctica by drone?")
-    assert r["route"] == "retrieve" and "could not find" in r["reply"]
-    assert next(e for e in r["trace"] if e["node"] == "answer")["op"] == "decide"  # no LLM call
+    turn = strict.ask("CUS-0001", "it-floor", "What is the shipping cost to Antarctica by drone?")
+    assert turn["route"] == Route.RETRIEVE and "could not find" in turn["reply"]
+    assert next(item for item in turn["trace"] if item["node"] == "answer")["op"] == "decide"  # no LLM call
 
 
 def test_checkpoints_and_audit_are_written(stack):
