@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status data seed indexes check test api smoke
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check test api smoke
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -66,6 +66,11 @@ vps-deploy:         ## publish the committed HEAD on the VPS, images tagged with
 
 vps-rollback:       ## start an earlier tag again on the VPS: make vps-rollback TAG=<short commit>
 	deploy/vps.sh rollback $(TAG)
+
+vps-rotate-codes:   ## new access codes (agent, customer) here and on the VPS; old links and QR stop working
+	cd backend && $(PY) -m scripts.manage_secrets access-codes --rotate
+	deploy/vps.sh secrets
+	deploy/vps.sh restart-api
 
 vps-status:         ## containers of the demo on the VPS, HTTPS certificate and /api/health
 	deploy/vps.sh status

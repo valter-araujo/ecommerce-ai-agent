@@ -115,3 +115,14 @@ def test_access_codes_are_created_once_and_kept(tmp_path):
     assert create_access_codes(tmp_path) == []
     assert (tmp_path / "access_code_customer").read_text() == first
     assert oct((tmp_path / "access_code_agent").stat().st_mode & 0o777) == "0o400"
+
+
+def test_rotate_replaces_both_codes(tmp_path):
+    from scripts.manage_secrets import create_access_codes
+
+    create_access_codes(tmp_path)
+    before = {name: (tmp_path / name).read_text() for name in ("access_code_agent", "access_code_customer")}
+    assert sorted(create_access_codes(tmp_path, rotate=True)) == sorted(before)
+    for name, old in before.items():
+        assert (tmp_path / name).read_text() != old
+        assert oct((tmp_path / name).stat().st_mode & 0o777) == "0o400"

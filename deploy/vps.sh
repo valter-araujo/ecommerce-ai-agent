@@ -4,6 +4,7 @@
 #   deploy/vps.sh secrets          copy .env and the API secrets (owner uid 1000, mode 400); values never printed
 #   deploy/vps.sh release          ship the committed HEAD, build images tagged with its short commit, start
 #   deploy/vps.sh rollback <tag>   start an earlier tag again (images stay on the server), no build
+#   deploy/vps.sh restart-api      recreate only the api container (reads the secret files again), same tag
 #   deploy/vps.sh status           containers of this project, certificate, /api/health
 # Conventions (names, tags, labels): docs/deploy-vps.md.
 set -euo pipefail
@@ -87,6 +88,10 @@ rollback() {
   echo "running $version"
 }
 
+restart_api() {
+  "${SSH[@]}" "$REMOTE_COMPOSE up -d --force-recreate --no-build api"
+}
+
 status() {
   "${SSH[@]}" "docker ps --filter label=$PROJECT_LABEL --format '{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'"
   echo "== https://$DOMAIN"
@@ -96,6 +101,7 @@ status() {
 
 case "${1:-}" in
   check | secrets | release | status) "$1" ;;
+  restart-api) restart_api ;;
   rollback) rollback "${2:-}" ;;
-  *) sed -n '2,7p' "$0"; exit 1 ;;
+  *) sed -n '2,8p' "$0"; exit 1 ;;
 esac

@@ -6,6 +6,7 @@ Never prints a secret value, only names and lengths.
   python -m scripts.manage_secrets status               # which secrets exist, and their permissions
   python -m scripts.manage_secrets migrate              # old format (URIs in .env or secrets/) -> passwords
   python -m scripts.manage_secrets access-codes         # create the missing access codes (random)
+  python -m scripts.manage_secrets access-codes --rotate  # replace both codes (old links stop working)
   python -m scripts.manage_secrets agent-link           # projector address with the agent code (pipe it to pbcopy)
 """
 
@@ -46,11 +47,14 @@ def save_secret(folder: Path, name: str, value: str) -> None:
     write_private(folder / name, value + "\n", FILE_MODE)
 
 
-def create_access_codes(folder: Path = SECRETS_DIR) -> list[str]:
-    """Random code for each role that has none yet; an existing code is kept (the QR stays valid)."""
+def create_access_codes(folder: Path = SECRETS_DIR, rotate: bool = False) -> list[str]:
+    """Random code for each role that has none yet; an existing code is kept (the QR stays valid).
+
+    rotate=True replaces both codes, e.g. after one showed up in a screenshot; old links stop working.
+    """
     created = []
     for name in ACCESS_CODE_SECRET.values():
-        if not (folder / name).is_file():
+        if rotate or not (folder / name).is_file():
             save_secret(folder, name, secrets.token_urlsafe(ACCESS_CODE_BYTES))
             created.append(name)
     return created
@@ -182,7 +186,7 @@ def main(argv: list[str]) -> int:
         print(f"saved in {SECRETS_DIR}: {', '.join(saved) or 'nothing to migrate'}")
         print("old connection strings removed; the cluster address is MONGODB_HOST in .env")
     elif command == "access-codes":
-        created = create_access_codes()
+        created = create_access_codes(rotate=argv[1:] == ["--rotate"])
         print(f"created in {SECRETS_DIR}: {', '.join(created) or 'nothing (both codes exist)'}")
     elif command == "agent-link":
         sys.stdout.write(agent_link())
