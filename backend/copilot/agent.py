@@ -20,8 +20,8 @@ class Agent:
     @classmethod
     def from_settings(cls, settings: Settings) -> "Agent":
         """The real stack: one Atlas client per database user, the LLM and the embeddings provider."""
-        app_client = db.connect(settings.mongodb_uri, "app")
-        retail_client = db.connect(settings.mongodb_uri_retail_ro, "retail_ro")
+        app_client = db.connect(settings, settings.app_user)
+        retail_client = db.connect(settings, settings.retail_user)
         app_db = app_client[settings.mongodb_db]
         deps = Deps(settings=settings, llm=CopilotLLM(settings),
                     embed_query=lambda text: embed_texts(settings, [text])[0],

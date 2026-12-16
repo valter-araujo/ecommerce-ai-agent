@@ -39,7 +39,7 @@ class ChatRequest(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    app.state.mongo = db.connect(settings.mongodb_uri, "app")
+    app.state.mongo = db.connect(settings, settings.app_user)
     app.state.sessions = {}  # session_id -> customer_id (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
     try:
@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
 def load_demo_customers(settings) -> dict[str, str]:
     """Customers a visitor can pick: {customer_id: region}. Falls back to the stage customer."""
     try:
-        with db.connect(settings.mongodb_uri_retail_ro, "retail_ro") as client:
+        with db.connect(settings, settings.retail_user) as client:
             return first_customer_per_region(client[settings.mongodb_db][db.CUSTOMERS], settings.tenant_id)
     except Exception as error:  # Atlas unreachable or user missing: the API still starts
         log.warning("demo customers: only the stage customer (%s)", type(error).__name__)

@@ -1,7 +1,8 @@
 """MongoDB connection helpers and the collection names used by the demo."""
 
-from pydantic import SecretStr
 from pymongo import MongoClient
+
+from copilot.config import DbUser, Settings
 
 # Retail domain (seeded with synthetic data).
 CUSTOMERS = "customers"
@@ -19,13 +20,23 @@ MEMORIES = "agent_memories"  # LangGraph MongoDBStore: one document per fact
 MEMORY_AUDIT = "memory_audit"  # append-only log of every memory decision
 
 
-def connect(uri: SecretStr | None, role: str) -> MongoClient:
-    """Open a client for one database user. `role` names it in Atlas logs."""
-    if uri is None:
-        raise RuntimeError(f"Missing connection string for {role}. Fill it in .env")
+def connect(settings: Settings, user: DbUser) -> MongoClient:
+    """Open a client for one database user.
+
+    Host, user name and password go to the driver as separate arguments, so no
+    connection string with the password inside is ever built, logged or encoded.
+    """
+    if not settings.mongodb_host:
+        raise RuntimeError("MONGODB_HOST is not set in .env (cluster address, without user or password)")
+    if user.password is None:
+        raise RuntimeError(f"No password for {user.username}: run make secret NAME={user.secret_name}")
     return MongoClient(
-        uri.get_secret_value(),
-        appname=f"retail-copilot-{role}",
+        host=settings.mongodb_host,
+        username=user.username,
+        password=user.password.get_secret_value(),
+        authSource="admin",
+        appname=f"retail-copilot-{user.label}",
         serverSelectionTimeoutMS=8000,
         tz_aware=True,
     )
+

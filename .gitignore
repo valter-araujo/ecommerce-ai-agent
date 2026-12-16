@@ -1,5 +1,6 @@
-# Secrets: never commit. secrets/ holds one file per secret (make secret NAME=...).
-secrets/
+# Secrets: never commit. secrets/ holds one value per file (make secret NAME=...).
+secrets/*
+!secrets/.gitkeep
 # Plain settings: copy .env.example to .env.
 .env
 .env.*

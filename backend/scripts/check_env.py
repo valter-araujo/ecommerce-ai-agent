@@ -13,10 +13,10 @@ from collections import Counter
 from openai import OpenAI
 
 from copilot import access, db
-from copilot.config import REPO_ROOT, SECRET_NAMES, get_settings, secrets_dir
+from copilot.config import SECRET_NAMES, DbUser, get_settings
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
 from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
-from scripts.manage_secrets import parse_env_line, secret_status
+from scripts.manage_secrets import legacy_secrets_left, secret_status
 from scripts.seed import load_seed_documents
 
 WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
@@ -43,19 +43,15 @@ def run(check: str, fn) -> None:
 def check_secrets(settings) -> None:
     missing = [name for name in SECRET_NAMES if getattr(settings, name) is None]
     report("FAIL" if missing else "PASS", "secrets set", "missing: " + ", ".join(missing) if missing else "all set")
-    loose = {name: state for name, state in secret_status(secrets_dir()).items() if state.startswith("too open")}
+    loose = {name: state for name, state in secret_status().items() if state.startswith("too open")}
     report("FAIL" if loose else "PASS", "secret file permissions",
-           "; ".join(f"{n} {s}" for n, s in loose.items()) if loose else "owner only")
-    in_env = secrets_left_in_env(REPO_ROOT / ".env")
-    report("WARN" if in_env else "PASS", "no secrets in .env",
-           "move them: make secrets-migrate (" + ", ".join(in_env) + ")" if in_env else "none")
-
-
-def secrets_left_in_env(env_file) -> list[str]:
-    if not env_file.is_file():
-        return []
-    lines = env_file.read_text(encoding="utf-8").splitlines()
-    return [name for name, value in map(parse_env_line, lines) if name in SECRET_NAMES and value]
+           "; ".join(f"{name} {state}" for name, state in loose.items()) if loose else "owner only")
+    leftovers = legacy_secrets_left()
+    report("WARN" if leftovers else "PASS", "no secrets outside secrets/",
+           "move them: make secrets-migrate (" + ", ".join(leftovers) + ")" if leftovers else "none")
+    host_has_credentials = "@" in (settings.mongodb_host or "")
+    report("FAIL" if host_has_credentials else "PASS", "MONGODB_HOST without credentials",
+           "remove user and password from MONGODB_HOST" if host_has_credentials else settings.mongodb_host or "not set")
 
 
 def rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
@@ -78,9 +74,10 @@ def collections_covered(resource: dict, database: str, collections: list[str]) -
     return collections if named == "" else [named] if named in collections else []
 
 
-def check_user(settings, uri, role: str, access: dict | None) -> None:
+def check_user(settings, user: DbUser, access: dict | None) -> None:
     """Connect as one database user; for the API users, compare their rights with copilot/access.py."""
-    client = db.connect(uri, role)
+    role = user.label
+    client = db.connect(settings, user)
     check_connection(client, role)
     if access is None:
         return
@@ -148,7 +145,7 @@ def check_search_indexes(knowledge, wanted: list[dict]) -> None:
 
 def check_vector_query(settings) -> None:
     """The agent's own search, as copilot_app, with a stored vector: that chunk must come back first."""
-    with db.connect(settings.mongodb_uri, "app") as client:
+    with db.connect(settings, settings.app_user) as client:
         knowledge = client[settings.mongodb_db][db.KNOWLEDGE]
         probe = knowledge.find_one({"embedding": {"$exists": True}}, {"embedding": 1, "region": 1})
         if probe is None:
@@ -203,12 +200,11 @@ def check_dimensions(settings, client) -> None:
 def main() -> int:
     settings = get_settings()
     check_secrets(settings)
-    run("Atlas connection (admin)", lambda: check_user(settings, settings.mongodb_uri_admin, "admin", None))
-    run("Atlas connection (app)", lambda: check_user(settings, settings.mongodb_uri, "app", access.COPILOT_APP))
-    run("Atlas connection (retail_ro)", lambda: check_user(
-        settings, settings.mongodb_uri_retail_ro, "retail_ro", access.RETAIL_RO))
-    if settings.mongodb_uri_admin is None:
-        report("SKIP", "data and indexes", "no seed_admin secret")
+    run("Atlas connection (admin)", lambda: check_user(settings, settings.admin_user, None))
+    run("Atlas connection (app)", lambda: check_user(settings, settings.app_user, access.COPILOT_APP))
+    run("Atlas connection (retail_ro)", lambda: check_user(settings, settings.retail_user, access.RETAIL_RO))
+    if settings.admin_user.password is None:
+        report("SKIP", "data and indexes", "no seed_admin password")
     else:
         run("data and indexes", lambda: check_cluster_contents(settings))
     run("LLM provider", lambda: check_llm(settings))
@@ -217,7 +213,7 @@ def main() -> int:
 
 def check_cluster_contents(settings) -> None:
     """Data, indexes and query features, read with the seed_admin user."""
-    with db.connect(settings.mongodb_uri_admin, "admin") as client:
+    with db.connect(settings, settings.admin_user) as client:
         database = client[settings.mongodb_db]
         run("data", lambda: check_data(database))
         run("indexes", lambda: check_indexes(database, settings))
