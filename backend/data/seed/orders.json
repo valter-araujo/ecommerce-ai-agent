@@ -310,9 +310,9 @@
   "tenantId": "myonlineretail",
   "customerId": "CUS-0020",
   "region": "LATAM",
-  "status": "delivered",
+  "status": "shipped",
   "placedAt": {
-   "$date": "2026-10-21T18:00:00Z"
+   "$date": "2026-12-19T12:00:00Z"
   },
   "items": [
    {
@@ -336,25 +336,19 @@
    {
     "status": "placed",
     "at": {
-     "$date": "2026-10-21T18:00:00Z"
+     "$date": "2026-12-19T12:00:00Z"
     }
    },
    {
     "status": "processing",
     "at": {
-     "$date": "2026-10-22T06:00:00Z"
+     "$date": "2026-12-20T00:00:00Z"
     }
    },
    {
     "status": "shipped",
     "at": {
-     "$date": "2026-10-23T06:00:00Z"
-    }
-   },
-   {
-    "status": "delivered",
-    "at": {
-     "$date": "2026-10-26T18:00:00Z"
+     "$date": "2026-12-21T00:00:00Z"
     }
    }
   ]
@@ -3888,7 +3882,7 @@
   "region": "LATAM",
   "status": "delivered",
   "placedAt": {
-   "$date": "2026-10-02T15:00:00Z"
+   "$date": "2026-12-12T12:00:00Z"
   },
   "items": [
    {
@@ -3912,25 +3906,25 @@
    {
     "status": "placed",
     "at": {
-     "$date": "2026-10-02T15:00:00Z"
+     "$date": "2026-12-12T12:00:00Z"
     }
    },
    {
     "status": "processing",
     "at": {
-     "$date": "2026-10-03T03:00:00Z"
+     "$date": "2026-12-13T00:00:00Z"
     }
    },
    {
     "status": "shipped",
     "at": {
-     "$date": "2026-10-04T03:00:00Z"
+     "$date": "2026-12-14T00:00:00Z"
     }
    },
    {
     "status": "delivered",
     "at": {
-     "$date": "2026-10-07T15:00:00Z"
+     "$date": "2026-12-17T12:00:00Z"
     }
    }
   ]

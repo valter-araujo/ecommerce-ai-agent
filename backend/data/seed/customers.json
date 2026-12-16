@@ -230,11 +230,11 @@
  {
   "_id": "CUS-0020",
   "tenantId": "myonlineretail",
-  "displayName": "Bel Fairhollow",
+  "displayName": "Ana Souza",
   "region": "LATAM",
   "country": "BR",
   "tier": "standard",
-  "locale": "en",
+  "locale": "pt-BR",
   "createdAt": {
    "$date": "2024-11-03T12:00:00Z"
   }

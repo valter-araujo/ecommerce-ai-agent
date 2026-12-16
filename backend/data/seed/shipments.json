@@ -160,27 +160,21 @@
   "region": "LATAM",
   "carrier": "Andes Express",
   "trackingNumber": "TRK1000067589",
-  "status": "delivered",
+  "status": "in_transit",
   "eta": {
-   "$date": "2026-10-27T06:00:00Z"
+   "$date": "2026-12-25T00:00:00Z"
   },
   "events": [
    {
     "status": "picked_up",
     "at": {
-     "$date": "2026-10-23T06:00:00Z"
+     "$date": "2026-12-21T00:00:00Z"
     }
    },
    {
     "status": "in_transit",
     "at": {
-     "$date": "2026-10-24T06:00:00Z"
-    }
-   },
-   {
-    "status": "delivered",
-    "at": {
-     "$date": "2026-10-26T18:00:00Z"
+     "$date": "2026-12-22T00:00:00Z"
     }
    }
   ]
@@ -1878,25 +1872,25 @@
   "trackingNumber": "TRK1000646447",
   "status": "delivered",
   "eta": {
-   "$date": "2026-10-08T03:00:00Z"
+   "$date": "2026-12-18T00:00:00Z"
   },
   "events": [
    {
     "status": "picked_up",
     "at": {
-     "$date": "2026-10-04T03:00:00Z"
+     "$date": "2026-12-14T00:00:00Z"
     }
    },
    {
     "status": "in_transit",
     "at": {
-     "$date": "2026-10-05T03:00:00Z"
+     "$date": "2026-12-15T00:00:00Z"
     }
    },
    {
     "status": "delivered",
     "at": {
-     "$date": "2026-10-07T15:00:00Z"
+     "$date": "2026-12-17T12:00:00Z"
     }
    }
   ]
