@@ -1,0 +1,98 @@
+"""Whole graph against a local Atlas (mongodb-atlas-local image), offline LLM.
+
+Skipped unless LOCAL_ATLAS_URI is set, for example:
+  docker run -d -p 27017:27017 mongodb/mongodb-atlas-local:8
+  LOCAL_ATLAS_URI="mongodb://localhost:27017/?directConnection=true" pytest tests/test_graph_local.py
+Uses its own database (retail_demo_it) and drops it first. Retrieval QUALITY is
+not tested here (the offline embedder is not semantic); only the mechanics.
+"""
+
+import os
+import time
+
+import pytest
+from bson import json_util
+from langgraph.store.mongodb import MongoDBStore
+from pymongo import MongoClient
+
+from copilot import db
+from copilot.agent import Agent
+from copilot.config import DATA_DIR, Settings
+from copilot.graph.nodes import Deps
+from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.knowledge import embedding_input, load_chunks
+from copilot.memory.checkpointer import build_checkpointer
+from copilot.memory.long_term import LongTermMemory
+from scripts.create_indexes import create_regular, create_search, wait_queryable
+from scripts.seed import RETAIL_COLLECTIONS, upsert_all
+from scripts.smoke import run_scenarios
+from tests.fakes import FakeLLM, hashing_embed
+
+URI = os.environ.get("LOCAL_ATLAS_URI")
+pytestmark = pytest.mark.skipif(not URI, reason="LOCAL_ATLAS_URI not set")
+DB = "retail_demo_it"
+
+
+@pytest.fixture(scope="module")
+def stack():
+    client = MongoClient(URI, tz_aware=True)
+    client.drop_database(DB)
+    database = client[DB]
+    for name in RETAIL_COLLECTIONS:
+        upsert_all(database[name], json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text()))
+    chunks = load_chunks("myonlineretail")
+    for chunk in chunks:
+        chunk["embedding"] = hashing_embed(embedding_input(chunk))
+    upsert_all(database[db.KNOWLEDGE], chunks)
+    settings = Settings(mongodb_db=DB, retrieval_min_score=0.6, _env_file=None)
+    create_regular(database, REGULAR_INDEXES)
+    build_checkpointer(client, settings)
+    MongoDBStore(collection=database[db.MEMORIES])
+    create_regular(database, memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days))
+    create_search(database[db.KNOWLEDGE], search_indexes(1536))
+    assert wait_queryable(database[db.KNOWLEDGE], ["knowledge_vector", "knowledge_text"])
+    time.sleep(2)  # let mongot catch up with the inserted vectors
+    deps = Deps(settings=settings, llm=FakeLLM(), embed_query=hashing_embed, app_db=database,
+                orders_db=database, memory=LongTermMemory(database))
+    agent = Agent(settings, deps=deps, checkpointer=build_checkpointer(client, settings))
+    yield agent, database
+    client.close()
+
+
+def test_demo_scenarios_offline(stack):
+    agent, database = stack
+    results = run_scenarios(agent, lambda: database[db.ORDERS].count_documents({}))
+    failures = [(name, detail) for name, ok, detail in results if not ok and not name.startswith("3")]
+    assert failures == []
+
+
+def test_retrieval_filters_by_region_and_applies_floor(stack):
+    agent, _ = stack
+    r = agent.ask("CUS-0001", "it-retrieval", "Can I return a coat I bought 40 days ago in Madrid?")
+    retrieval = next(e for e in r["trace"] if e["collection"] == db.KNOWLEDGE)
+    assert r["route"] == "retrieve"
+    assert retrieval["detail"]["filter"]["region"] == ["EU", "GLOBAL"]
+    assert all(not h["id"].startswith(("shipping-us",)) for h in retrieval["detail"]["hits"])
+    assert all(h["kept"] == (h["score"] >= 0.6) for h in retrieval["detail"]["hits"])
+
+
+def test_score_floor_gives_not_found_without_llm(stack):
+    agent, database = stack
+    strict_settings = Settings(mongodb_db=DB, retrieval_min_score=0.999, _env_file=None)
+    deps = Deps(settings=strict_settings, llm=FakeLLM(), embed_query=hashing_embed, app_db=database,
+                orders_db=database, memory=LongTermMemory(database))
+    strict = Agent(strict_settings, deps=deps, checkpointer=agent.graph.checkpointer)
+    r = strict.ask("CUS-0001", "it-floor", "What is the shipping cost to Antarctica by drone?")
+    assert r["route"] == "retrieve" and "could not find" in r["reply"]
+    assert next(e for e in r["trace"] if e["node"] == "answer")["op"] == "decide"  # no LLM call
+
+
+def test_checkpoints_and_audit_are_written(stack):
+    agent, database = stack
+    agent.ask("CUS-0002", "it-audit", "I prefer email, my address is someone@example.com")
+    assert database[db.CHECKPOINTS].count_documents({"thread_id": "CUS-0002:it-audit"}) > 0
+    assert database[db.CHECKPOINTS].find_one({"thread_id": "CUS-0002:it-audit"})["created_at"]
+    audit = list(database[db.MEMORY_AUDIT].find({"namespace": "myonlineretail/CUS-0002/facts"}))
+    ops = {(a["op"], a["reason"]) for a in audit}
+    assert ("create", "allowed") in ops and ("reject", "pii:email") in ops
+    assert all("example.com" not in str(a) for a in audit)  # PII never stored, not even in the audit
