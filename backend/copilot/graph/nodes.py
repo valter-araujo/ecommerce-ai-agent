@@ -23,7 +23,7 @@ from copilot.memory.long_term import LongTermMemory, namespace
 from copilot.routes import Route
 from copilot.tools import guardrails
 from copilot.tools.orders_lookup import MAX_ORDERS, lookup_orders
-from copilot.tools.semantic_search import CANDIDATES_PER_RESULT, regions_for, search_knowledge
+from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from copilot.tracing import elapsed_ms, event, traced
 
 HISTORY_WINDOW = 10  # latest messages the LLM sees: enough context, bounded cost
@@ -92,19 +92,21 @@ class CopilotNodes:
     @traced
     def retrieve(self, state):
         """Vector search filtered by tenant and region; hits below the score floor are dropped."""
-        customer, settings = state["customer"], self.settings
+        customer = state["customer"]
+        query = KnowledgeQuery(tenant_id=customer["tenantId"], region=customer["region"],
+                               limit=self.settings.retrieval_limit, min_score=self.settings.retrieval_min_score)
         vector = self.deps.embed_query(last_user_text(state))
-        kept, hits = search_knowledge(self.deps.app_db[db.KNOWLEDGE], vector, customer["tenantId"],
-                                      customer["region"], settings.retrieval_limit, settings.retrieval_min_score)
+        result = search_knowledge(self.deps.app_db[db.KNOWLEDGE], vector, query)
         detail = {
-            "filter": {"tenantId": customer["tenantId"], "region": regions_for(customer["region"])},
-            "numCandidates": settings.retrieval_limit * CANDIDATES_PER_RESULT,
-            "limit": settings.retrieval_limit,
-            "min_score": settings.retrieval_min_score,
-            "hits": [{"id": hit["_id"], "score": round(hit["score"], 3), "kept": hit in kept} for hit in hits],
+            "filter": {"tenantId": query.tenant_id, "region": query.regions},
+            "numCandidates": query.num_candidates,
+            "limit": query.limit,
+            "min_score": query.min_score,
+            "hits": [{"id": hit["_id"], "score": round(hit["score"], 3), "kept": hit in result.kept}
+                     for hit in result.hits],
         }
         read = event("retrieve", "read", db.KNOWLEDGE, detail)
-        return {"context": kept, "no_context": not kept, "trace": state["trace"] + [read]}
+        return {"context": result.kept, "no_context": not result.kept, "trace": state["trace"] + [read]}
 
     @traced
     def orders_lookup(self, state):

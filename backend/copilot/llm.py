@@ -14,6 +14,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
 
 from copilot.config import Settings
+from copilot.memory.policy import ALLOWED
 from copilot.routes import Route
 
 ANSWER_RULES = """You are the Retail Operations Copilot of MyOnlineRetail, helping support agents.
@@ -36,7 +37,7 @@ QUESTION: {question}"""
 
 
 class FactCandidate(BaseModel):
-    type: str = Field(description="One of: contact_channel, preferred_language, clothing_size, shoe_size, delivery_preference")
+    type: str = Field(description="One of: " + ", ".join(ALLOWED))
     value: str = Field(description="The value exactly as the user stated it, lower case")
     confidence: float = Field(ge=0, le=1)
 
