@@ -1,0 +1,178 @@
+"""Pre-flight check for rehearsals and demo day. Read-only: it writes nothing.
+
+Checks .env, the three Atlas users and their rights, seeded data, indexes,
+one vector query, $rankFusion/$scoreFusion support and the LLM provider.
+Never prints secrets. Exit code 1 if any check FAILs.
+Run: python -m scripts.check_env
+"""
+
+import re
+import sys
+
+from bson import json_util
+from openai import OpenAI
+
+from copilot import db
+from copilot.config import DATA_DIR, get_settings
+from copilot.indexes import KNOWLEDGE_TEXT_INDEX, KNOWLEDGE_VECTOR_INDEX, REGULAR_INDEXES, search_indexes
+
+WRITE_ACTIONS = {"insert", "update", "remove", "dropCollection", "createIndex", "dropIndex"}
+RETAIL_COLLECTIONS = [db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS, db.SHIPMENTS]
+results: list[tuple[str, str, str]] = []
+
+
+def report(status: str, check: str, detail: str = "") -> None:
+    results.append((status, check, detail))
+    print(f"[{status:<4}] {check:<38} {detail}")
+
+
+def redact(text: str) -> str:
+    """Hide credentials if a driver error ever echoes a connection string."""
+    return re.sub(r"(mongodb(\+srv)?://)[^@\s]+@", r"\1***@", str(text))[:160]
+
+
+def run(check: str, fn) -> None:
+    try:
+        fn()
+    except Exception as exc:  # each check is isolated: one failure does not hide the others
+        report("FAIL", check, redact(f"{type(exc).__name__}: {exc}"))
+
+
+def check_env_vars(settings) -> None:
+    names = {"MONGODB_URI": settings.mongodb_uri, "MONGODB_URI_ORDERS_RO": settings.mongodb_uri_orders_ro,
+             "MONGODB_URI_ADMIN": settings.mongodb_uri_admin, "OPENAI_API_KEY": settings.openai_api_key}
+    missing = [name for name, value in names.items() if value is None]
+    report("FAIL" if missing else "PASS", ".env variables", "missing: " + ", ".join(missing) if missing else "all set")
+
+
+def write_rights(client, database: str, collections: list[str]) -> dict[str, set[str]]:
+    """Write actions the authenticated user holds on each collection."""
+    status = client.admin.command("connectionStatus", showPrivileges=True)
+    privileges = status["authInfo"].get("authenticatedUserPrivileges", [])
+    found: dict[str, set[str]] = {}
+    for priv in privileges:
+        res = priv.get("resource", {})
+        if res.get("anyResource") or res.get("db") in ("", database):
+            targets = collections if res.get("anyResource") or res.get("collection", "") == "" else [res.get("collection")]
+            for coll in targets:
+                if coll in collections:
+                    found.setdefault(coll, set()).update(WRITE_ACTIONS & set(priv.get("actions", [])))
+    return {coll: acts for coll, acts in found.items() if acts}
+
+
+def check_user(settings, uri, role: str, must_not_write: list[str]) -> None:
+    client = db.connect(uri, role)
+    version = client.admin.command("buildInfo")["version"]
+    report("PASS", f"Atlas connection ({role})", f"MongoDB {version}")
+    if not must_not_write:
+        return
+    status = client.admin.command("connectionStatus")
+    if not status["authInfo"]["authenticatedUsers"]:
+        report("WARN", f"least privilege ({role})", "no authentication (local server?); rights not checked")
+        return
+    extra = write_rights(client, settings.mongodb_db, must_not_write)
+    if extra:
+        report("FAIL", f"least privilege ({role})", "can write: " + ", ".join(f"{c} {sorted(a)}" for c, a in extra.items()))
+    else:
+        report("PASS", f"least privilege ({role})", "no write on " + ", ".join(must_not_write))
+
+
+def check_data(database) -> None:
+    for name in RETAIL_COLLECTIONS:
+        expected = len(json_util.loads((DATA_DIR / "seed" / f"{name}.json").read_text()))
+        actual = database[name].count_documents({})
+        report("PASS" if actual == expected else "FAIL", f"data {name}", f"{actual} of {expected} documents")
+    with_vectors = database[db.KNOWLEDGE].count_documents({"embedding": {"$exists": True}})
+    report("PASS" if with_vectors else "FAIL", f"data {db.KNOWLEDGE}", f"{with_vectors} chunks with embedding")
+
+
+def check_indexes(database, settings) -> None:
+    missing = []
+    for collection, keys, _, _ in REGULAR_INDEXES:
+        existing = [list(ix["key"].items()) for ix in database[collection].list_indexes()]
+        if [(k, v) for k, v in keys] not in existing:
+            missing.append(f"{collection}{keys}")
+    report("FAIL" if missing else "PASS", "regular indexes", "missing: " + "; ".join(missing) if missing else f"{len(REGULAR_INDEXES)} present")
+    wanted = [spec["name"] for spec in search_indexes(settings.embedding_dimensions)]
+    status = {ix["name"]: ix for ix in database[db.KNOWLEDGE].list_search_indexes()}
+    for name in wanted:
+        ix = status.get(name)
+        ok = bool(ix and ix.get("queryable"))
+        report("PASS" if ok else "FAIL", f"search index {name}", ix.get("status", "?") if ix else "not created")
+
+
+def check_vector_query(settings) -> None:
+    """Query with a stored vector: the same chunk must come back first (no provider call)."""
+    knowledge = db.connect(settings.mongodb_uri, "app")[settings.mongodb_db][db.KNOWLEDGE]
+    probe = knowledge.find_one({"embedding": {"$exists": True}}, {"embedding": 1, "region": 1})
+    if probe is None:
+        report("FAIL", "$vectorSearch query", "no chunk to probe; run make seed")
+        return
+    hits = list(knowledge.aggregate([
+        {"$vectorSearch": {"index": KNOWLEDGE_VECTOR_INDEX, "path": "embedding", "queryVector": probe["embedding"],
+                           "numCandidates": 50, "limit": 3, "filter": {"tenantId": settings.tenant_id}}},
+        {"$project": {"score": {"$meta": "vectorSearchScore"}}},
+    ]))
+    ok = bool(hits) and hits[0]["_id"] == probe["_id"]
+    report("PASS" if ok else "FAIL", "$vectorSearch query", f"top hit {hits[0]['_id']} score {hits[0]['score']:.3f}" if hits else "no hits")
+
+
+def check_fusion(database) -> None:
+    """Checklist item 11: does this cluster run $rankFusion and $scoreFusion?"""
+    text = {"$search": {"index": KNOWLEDGE_TEXT_INDEX, "text": {"query": "return window", "path": "text"}}}
+    probes = {
+        "$rankFusion": {"$rankFusion": {"input": {"pipelines": {
+            "byText": [text, {"$limit": 5}], "byId": [{"$match": {}}, {"$sort": {"_id": 1}}, {"$limit": 5}]}}}},
+        "$scoreFusion": {"$scoreFusion": {"input": {"pipelines": {"byText": [text, {"$limit": 5}]},
+                                                    "normalization": "sigmoid"}}},
+    }
+    for stage, pipeline_stage in probes.items():
+        try:
+            count = len(list(database[db.KNOWLEDGE].aggregate([pipeline_stage, {"$limit": 3}])))
+            report("PASS", f"{stage} supported", f"{count} results")
+        except Exception as exc:
+            report("WARN", f"{stage} supported", "no: " + redact(exc))
+
+
+def check_llm(settings) -> None:
+    if settings.openai_api_key is None:
+        report("SKIP", "LLM provider", "OPENAI_API_KEY missing")
+        return
+    client = OpenAI(api_key=settings.openai_api_key.get_secret_value())
+    for model in (settings.llm_model, settings.embedding_model):
+        run(f"model {model}", lambda m=model: (client.models.retrieve(m), report("PASS", f"model {m}", "available"))[1])
+    run("embedding dimensions", lambda: check_dimensions(settings, client))
+
+
+def check_dimensions(settings, client) -> None:
+    vector = client.embeddings.create(model=settings.embedding_model, input="ping",
+                                      dimensions=settings.embedding_dimensions).data[0].embedding
+    ok = len(vector) == settings.embedding_dimensions
+    report("PASS" if ok else "FAIL", "embedding dimensions", f"{len(vector)} (index expects {settings.embedding_dimensions})")
+
+
+def main() -> int:
+    settings = get_settings()
+    check_env_vars(settings)
+    run("Atlas connection (admin)", lambda: check_user(settings, settings.mongodb_uri_admin, "admin", []))
+    run("Atlas connection (app)", lambda: check_user(settings, settings.mongodb_uri, "app", RETAIL_COLLECTIONS))
+    run("Atlas connection (orders_ro)", lambda: check_user(
+        settings, settings.mongodb_uri_orders_ro, "orders_ro", RETAIL_COLLECTIONS + [db.KNOWLEDGE]))
+    admin_db = None
+    try:
+        admin_db = db.connect(settings.mongodb_uri_admin, "admin")[settings.mongodb_db]
+    except Exception as exc:
+        report("SKIP", "data and indexes", redact(exc))
+    if admin_db is not None:
+        run("data", lambda: check_data(admin_db))
+        run("indexes", lambda: check_indexes(admin_db, settings))
+        run("$vectorSearch query", lambda: check_vector_query(settings))
+        run("fusion stages", lambda: check_fusion(admin_db))
+    run("LLM provider", lambda: check_llm(settings))
+    failed = sum(1 for status, _, _ in results if status == "FAIL")
+    print(f"\n{len(results)} checks: {failed} FAIL, {sum(1 for s, _, _ in results if s == 'WARN')} WARN")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
