@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Publish the demo on the VPS. Runs on the Mac, from the repository folder; talks to the VPS over SSH.
+#   deploy/vps.sh check            read-only look at the server: user, containers, ports, networks, volumes
+#   deploy/vps.sh secrets          copy .env and the API secrets (owner uid 1000, mode 400); values never printed
+#   deploy/vps.sh release          ship the committed HEAD, build images tagged with its short commit, start
+#   deploy/vps.sh rollback <tag>   start an earlier tag again (images stay on the server), no build
+#   deploy/vps.sh status           containers of this project, certificate, /api/health
+# Conventions (names, tags, labels): docs/deploy-vps.md.
+set -euo pipefail
+
+VPS_SSH="${VPS_SSH:-deploy@189.11.188.159}"
+VPS_KEY="${VPS_KEY:-$HOME/.ssh/retail_demo_vps}"
+DOMAIN="${DOMAIN:-retail-demo.logusconsultoria.com.br}"
+REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compose project has the same name
+PROJECT_LABEL="com.myonlineretail.project=retail-copilot"
+API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password openai_api_key access_code_agent access_code_customer)
+APP_UID=1000                            # appuser inside the api image
+
+SSH=(ssh -i "$VPS_KEY" -o IdentitiesOnly=yes "$VPS_SSH")
+SCP=(scp -q -i "$VPS_KEY" -o IdentitiesOnly=yes)
+
+# Compose on the VPS, always with the tag in ~/retail-copilot/RELEASE, so a plain restart never picks another image.
+REMOTE_COMPOSE='cd ~/'"$REMOTE_DIR"' && APP_VERSION=$(cat RELEASE) APP_ENV=vps docker compose -f docker-compose.yml -f docker-compose.vps.yml'
+
+check() {
+  "${SSH[@]}" bash -s <<'EOF'
+echo "== user";       id
+echo "== containers"; docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+echo "== listening";  sudo ss -tlnp | awk 'NR==1 || /LISTEN/' | awk '{print $4, $6}'
+echo "== networks";   docker network ls --format '{{.Name}}'
+echo "== volumes";    docker volume ls --format '{{.Name}}'
+echo "== images";     docker images --format '{{.Repository}}:{{.Tag}}'
+echo "== folder";     ls -la ~ | awk 'NR>1 {print $1, $3, $NF}'
+EOF
+}
+
+secrets() {
+  local file
+  for file in "${API_SECRETS[@]}"; do
+    test -s "secrets/$file" || { echo "missing secrets/$file (make secret NAME=$file or make access-codes)"; exit 1; }
+  done
+  test -f .env || { echo "missing .env"; exit 1; }
+  local upload
+  upload=$("${SSH[@]}" "mkdir -p ~/$REMOTE_DIR && mktemp -d")
+  "${SCP[@]}" .env "${API_SECRETS[@]/#/secrets/}" "$VPS_SSH:$upload/"
+  "${SSH[@]}" bash -s -- "$upload" "$REMOTE_DIR" "$DOMAIN" "$APP_UID" "${API_SECRETS[@]}" <<'EOF'
+set -euo pipefail
+upload=$1 dir=$2 domain=$3 uid=$4; shift 4
+cd ~/"$dir"
+# .env: the Mac's settings, with the public address of the VPS.
+grep -v -E '^(PUBLIC_URL|PUBLIC_HOST)=' "$upload/.env" > .env
+printf 'PUBLIC_HOST=%s\nPUBLIC_URL=https://%s\n' "$domain" "$domain" >> .env
+chmod 600 .env
+sudo mkdir -p secrets
+for name in "$@"; do sudo install -o "$uid" -g "$uid" -m 400 "$upload/$name" "secrets/$name"; done
+sudo chown "$uid:$uid" secrets && sudo chmod 711 secrets   # names known to Compose; contents readable by uid 1000 only
+rm -rf "$upload"
+sudo ls -l secrets | awk 'NR>1 {print $1, $3, $NF}'
+EOF
+}
+
+release() {
+  test -z "$(git status --porcelain)" || { echo "uncommitted changes: commit or stash first"; exit 1; }
+  local version
+  version=$(git rev-parse --short=7 HEAD)
+  git archive --format=tar HEAD -- . ':(exclude)secrets' | "${SSH[@]}" "mkdir -p ~/$REMOTE_DIR && tar -x -C ~/$REMOTE_DIR"
+  "${SSH[@]}" bash -s -- "$REMOTE_DIR" "$version" <<'EOF'
+set -euo pipefail
+dir=$1 version=$2
+cd ~/"$dir"
+test -f RELEASE && cp RELEASE RELEASE.previous
+echo "$version" > RELEASE
+compose() { APP_VERSION="$version" APP_ENV=vps docker compose -f docker-compose.yml -f docker-compose.vps.yml "$@"; }
+compose build
+for service in api web; do docker tag "retail-copilot/$service:$version" "retail-copilot/$service:latest"; done
+compose up -d
+echo "$(date -u +%FT%TZ) $version" >> RELEASES.log
+EOF
+  echo "released $version"
+}
+
+rollback() {
+  local version=${1:?usage: deploy/vps.sh rollback <tag> (tags: docker images retail-copilot/api on the VPS)}
+  "${SSH[@]}" "cd ~/$REMOTE_DIR && docker image inspect retail-copilot/api:$version retail-copilot/web:$version >/dev/null \
+    && cp RELEASE RELEASE.previous && echo $version > RELEASE && $REMOTE_COMPOSE up -d --no-build \
+    && echo \"\$(date -u +%FT%TZ) $version rollback\" >> RELEASES.log"
+  echo "running $version"
+}
+
+status() {
+  "${SSH[@]}" "docker ps --filter label=$PROJECT_LABEL --format '{{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'"
+  echo "== https://$DOMAIN"
+  curl -sS -o /dev/null -w 'HTTP %{http_code}, certificate verified: %{ssl_verify_result} (0 = ok)\n' "https://$DOMAIN/"
+  curl -sS "https://$DOMAIN/api/health"; echo
+}
+
+case "${1:-}" in
+  check | secrets | release | status) "$1" ;;
+  rollback) rollback "${2:-}" ;;
+  *) sed -n '2,7p' "$0"; exit 1 ;;
+esac

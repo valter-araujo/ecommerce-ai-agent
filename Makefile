@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test data seed indexes check test api smoke
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status data seed indexes check test api smoke
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -54,3 +54,18 @@ web:                ## the React screen on http://localhost:5173 (needs make api
 
 web-test:           ## type check and unit tests of the screen
 	cd frontend && npm install --no-audit --no-fund && npx tsc --noEmit && npx vitest run
+
+vps-check:          ## read-only look at the VPS (containers, ports, networks) before publishing
+	deploy/vps.sh check
+
+vps-secrets:        ## copy .env and the API secrets to the VPS (uid 1000, mode 400); values never printed
+	deploy/vps.sh secrets
+
+vps-deploy:         ## publish the committed HEAD on the VPS, images tagged with its short commit
+	deploy/vps.sh release
+
+vps-rollback:       ## start an earlier tag again on the VPS: make vps-rollback TAG=<short commit>
+	deploy/vps.sh rollback $(TAG)
+
+vps-status:         ## containers of the demo on the VPS, HTTPS certificate and /api/health
+	deploy/vps.sh status

@@ -1,17 +1,41 @@
 # Same file on the VPS and on the notebook (fallback).
-# web = the React screen (nginx) and the /api forward; the HTTPS proxy comes with the VPS step.
+# web = the React screen (nginx) and the /api forward; the HTTPS proxy is in docker-compose.vps.yml.
+# Naming (docs/deploy-vps.md): everything starts with retail-copilot, so nothing mixes with other
+# projects on the same server; images are tagged with the short commit (APP_VERSION).
+name: retail-copilot
+
+x-labels: &labels
+  com.myonlineretail.project: retail-copilot
+  com.myonlineretail.commit: ${APP_VERSION:-dev}
+  com.myonlineretail.environment: ${APP_ENV:-local}
+
 services:
   web:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      labels:
+        org.opencontainers.image.revision: ${APP_VERSION:-dev}
+    image: retail-copilot/web:${APP_VERSION:-dev}
+    container_name: retail-copilot-web
+    labels:
+      <<: *labels
+      com.myonlineretail.service: web
     depends_on: [api]
     ports:
       - "127.0.0.1:8080:80"     # only local; the HTTPS proxy will be the public entry
     restart: unless-stopped
 
   api:
-    build: ./backend
+    build:
+      context: ./backend
+      labels:
+        org.opencontainers.image.revision: ${APP_VERSION:-dev}
+    image: retail-copilot/api:${APP_VERSION:-dev}
+    container_name: retail-copilot-api
+    labels:
+      <<: *labels
+      com.myonlineretail.service: api
     env_file: .env          # plain settings only (MONGODB_HOST, models...); no secrets
     environment:            # the code receives only the path of each secret
       MONGODB_COPILOT_APP_PASSWORD_FILE: /run/secrets/mongodb_copilot_app_password
@@ -33,6 +57,10 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+
+networks:
+  default:
+    name: retail-copilot-net
 
 # One value per file in ./secrets (outside Git), mode 400, owned by uid 1000
 # (the container's appuser), so the process can read them and no one else can.

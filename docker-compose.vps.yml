@@ -1,10 +1,16 @@
 # VPS only, on top of docker-compose.yml:
-#   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --build
+#   make vps-deploy (from the Mac; see docs/deploy-vps.md)
 # Only Caddy publishes ports (80, 443). api and web stay bound to 127.0.0.1, so Docker
 # does not open them past ufw.
 services:
   proxy:
-    image: caddy:2.10-alpine
+    image: caddy:2.10-alpine     # official image, pinned; not built here
+    container_name: retail-copilot-caddy
+    labels:                       # anchors do not cross files, so the labels are repeated
+      com.myonlineretail.project: retail-copilot
+      com.myonlineretail.service: proxy
+      com.myonlineretail.commit: ${APP_VERSION:-dev}
+      com.myonlineretail.environment: ${APP_ENV:-local}
     depends_on: [web]
     environment:
       PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env, e.g. retail-demo.logusconsultoria.com.br}
@@ -19,4 +25,6 @@ services:
 
 volumes:
   caddy_data:
+    name: retail-copilot-caddy-data
   caddy_config:
+    name: retail-copilot-caddy-config
