@@ -1,7 +1,15 @@
 # Same file on the VPS and on the notebook (fallback).
-# This step runs only the API. The React front-end and the HTTPS proxy are
-# added in the interface step, after the screen preview is approved.
+# web = the React screen (nginx) and the /api forward; the HTTPS proxy comes with the VPS step.
 services:
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:8080:80"     # only local; the HTTPS proxy will be the public entry
+    restart: unless-stopped
+
   api:
     build: ./backend
     env_file: .env          # plain settings only (MONGODB_HOST, models...); no secrets
