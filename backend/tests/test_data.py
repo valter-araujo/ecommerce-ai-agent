@@ -154,3 +154,16 @@ def test_one_exchange_rate_per_day_and_currency_of_the_orders():
     assert {rate["currency"] for rate in rates} == currencies
     assert len(rates) == len({rate["date"] for rate in rates}) * len(currencies)
     assert all(rate["usdPerUnit"] == 1.0 for rate in rates if rate["currency"] == "USD")
+
+
+def test_money_has_a_dollar_value_with_the_rate_of_its_day():
+    rate = {(r["date"].date(), r["currency"]): r["usdPerUnit"] for r in load("fx_rates")}
+    for order in load("orders"):
+        totals = order["totals"]
+        expected = round(totals["total"] * rate[(order["placedAt"].date(), totals["currency"])], 2)
+        assert totals["totalUsd"] == expected, order["_id"]
+        if "return" in order:
+            refund = order["return"]
+            day_rate = rate[(refund["at"].date(), refund["currency"])]
+            assert refund["refundAmountUsd"] == round(refund["refundAmount"] * day_rate, 2), order["_id"]
+    assert all(row["amountUsd"] > 0 for row in load("marketing_spend"))

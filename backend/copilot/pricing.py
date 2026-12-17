@@ -4,6 +4,13 @@ REGION_CURRENCY = {"US": "USD", "EU": "EUR", "LATAM": "BRL", "APAC": "SGD"}
 FREE_SHIPPING_FROM = 100  # subtotal, in the order's currency
 SHIPPING_FEE = 6.95
 TAX_RATE = 0.10
+# US dollars per unit of each currency (invented reference rates, not market data). The live purchase
+# converts with these; the synthetic daily rates in fx_rates start from them.
+REFERENCE_USD_PER_UNIT = {"USD": 1.0, "EUR": 1.08, "BRL": 0.185, "SGD": 0.75}
+
+
+def to_usd(amount: float, usd_per_unit: float) -> float:
+    return round(amount * usd_per_unit, 2)
 
 
 def order_totals(items: list[dict], currency: str, discount_rate: float = 0.0) -> dict:

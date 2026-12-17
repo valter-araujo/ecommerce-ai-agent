@@ -8,15 +8,15 @@ import random
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+from copilot.pricing import REFERENCE_USD_PER_UNIT, to_usd
+
 SYNTHETIC = "synthetic"
 SPEND_SHARE_OF_REVENUE = 0.15
 # Paid channels and their share of the budget; the same names as checkout_events.channel.
 CHANNEL_BUDGET = {"paid_search": 0.50, "paid_social": 0.30, "affiliate": 0.15, "email": 0.05}
 DAILY_NOISE = (0.8, 1.2)
 DECEMBER_PUSH = 1.3  # holiday campaigns
-# US dollars per unit of each currency on the first day, and the daily random walk (invented).
-USD_PER_UNIT = {"USD": 1.0, "EUR": 1.08, "BRL": 0.185, "SGD": 0.75}
-DAILY_FX_MOVE = 0.003
+DAILY_FX_MOVE = 0.003  # daily random walk of the synthetic rates, from REFERENCE_USD_PER_UNIT
 
 
 def days_between(first: datetime, last: datetime) -> list[datetime]:
@@ -54,8 +54,8 @@ def make_marketing_spend(rng: random.Random, orders: list[dict], tenant: str) ->
 
 
 def make_fx_rates(rng: random.Random, first: datetime, last: datetime) -> list[dict]:
-    """One document per day and currency: usdPerUnit, a small random walk from USD_PER_UNIT."""
-    rates = dict(USD_PER_UNIT)
+    """One document per day and currency: usdPerUnit, a small random walk from REFERENCE_USD_PER_UNIT."""
+    rates = dict(REFERENCE_USD_PER_UNIT)
     documents = []
     for day in days_between(first, last):
         for code in sorted(rates):
@@ -71,3 +71,31 @@ def make_fx_rates(rng: random.Random, first: datetime, last: datetime) -> list[d
                 }
             )
     return documents
+
+
+class FxTable:
+    """usdPerUnit of a currency on a day, from the fx_rates documents; outside their dates, the nearest day."""
+
+    def __init__(self, fx_rates: list[dict]):
+        self.rates = {(rate["date"].date(), rate["currency"]): rate["usdPerUnit"] for rate in fx_rates}
+        self.first = min(day for day, _ in self.rates)
+        self.last = max(day for day, _ in self.rates)
+
+    def usd(self, amount: float, currency: str, at: datetime) -> float:
+        day = min(max(at.date(), self.first), self.last)
+        return to_usd(amount, self.rates[(day, currency)])
+
+
+def add_usd_values(fx: FxTable, orders: list[dict], marketing_spend: list[dict]) -> None:
+    """totals.totalUsd, return.refundAmountUsd and amountUsd, each with the rate of its own day.
+
+    Atlas Charts cannot join fx_rates in a chart query, so the dollar value is stored next to the local one.
+    """
+    for order in orders:
+        totals = order["totals"]
+        totals["totalUsd"] = fx.usd(totals["total"], totals["currency"], order["placedAt"])
+        if "return" in order:
+            refund = order["return"]
+            refund["refundAmountUsd"] = fx.usd(refund["refundAmount"], refund["currency"], refund["at"])
+    for row in marketing_spend:
+        row["amountUsd"] = fx.usd(row["amount"], row["currency"], row["date"])
