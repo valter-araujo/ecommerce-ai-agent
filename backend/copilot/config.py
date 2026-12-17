@@ -78,6 +78,9 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:5173"
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
+    # Voice input (DIF-08). OpenAI's recommended model for recorded speech, USD 0.0045 per minute
+    # (developers.openai.com, read Dec 17, 2026); whisper-1 and gpt-4o-*-transcribe shut down Feb 26, 2027.
+    transcription_model: str = "gpt-transcribe"
     embedding_dimensions: int = 1536
 
     tenant_id: str = DEFAULT_TENANT_ID
