@@ -48,5 +48,5 @@ def test_a_variant_is_found_by_color_and_size():
 
 def test_an_order_id_is_only_there_when_something_was_written():
     assert CartPurchase(order=None, sold_out=[COAT_M]).order_id is None
-    coat = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 212.19, "BRL", "WH-LATAM-SAO", 1)
+    coat = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 1145.90, "BRL", "WH-LATAM-SAO", 1)
     assert CartPurchase(order={"_id": "ORD-500000"}, lines=[coat]).order_id == "ORD-500000"

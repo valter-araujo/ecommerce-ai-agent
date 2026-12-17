@@ -42,6 +42,9 @@ export function useConversation(session: Session, locale: Locale) {
     setLastTurn(null);
   }
 
-  return { messages, steps, lastTurn, messagesLeft, busy, error, send, reset };
+  // Voice input: only when the API can transcribe (see Session.voice).
+  const transcribe = session.voice ? (audio: Blob) => api.voice(session.session_id, locale, audio) : null;
+
+  return { messages, steps, lastTurn, messagesLeft, busy, error, send, reset, transcribe };
 }
 export type Conversation = ReturnType<typeof useConversation>;

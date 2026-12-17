@@ -9,8 +9,9 @@ from . import VERSION, config
 from .links import IN_PROGRESS, MERGED, WAITING
 from datetime import datetime, timedelta
 
-from . import history, machines
+from . import activity, ci_runner, history, machines
 from .notes import OK
+from .sources import Optional
 from .state import State
 from .view import DONE, FAIL, FLOW, NOW, OFF, WAIT, day_text, now_rows, ready_tasks, short_id, stamp_date, today_rows
 
@@ -283,7 +284,7 @@ STATE_CLASS = {MERGED: "ok", IN_PROGRESS: "warn", WAITING: "soft", "waits for yo
                "ready to merge": "warn", "waits for the Mac": "warn", "done so far": "ok", "on the Mac": "ok", "merged": "ok", "opened": "warn",
                "closed": "soft", "done": "ok", "decided": "soft",
                "stale": "warn", "contradicted": "bad", OK: "soft", "normal": "soft", "busy": "warn", "overloaded": "bad",
-               "not connected": "warn", "no answer": "bad"}
+               "not connected": "warn", "no answer": "bad", "working": "ok", "pushed in the last 2 h": "soft", "idle": "soft"}
 GIB = 1024 ** 3
 
 
@@ -398,14 +399,14 @@ def _slot(runner: str | None) -> tuple[str, str]:
     if runner == "none":
         return ('<span class="slotcol"><span class="sub small">no CI runner (by design)</span></span>',
                 '<p class="sub">This machine runs the demo only; CI never runs here.</p>')
-    if runner is None:
+    if runner in (None, "not read"):
         return '<span class="slotcol"><span class="sub small">slot not read</span></span>', ""
     busy = runner == "busy"
     pill = f'<span class="cells slots"><i class="{"done" if busy else "" if runner == "free" else "off"}"></i></span>'
     word = f'<span>{int(busy)}/1 slots</span>' if runner in ("free", "busy") else f'<span class="sub small">{h(RUNNER_WORD[runner])}</span>'
     detail = (f'<div class="band">Slots</div><p class="sub"><b>s1</b> · {h(RUNNER_WORD.get(runner, runner))}</p>'
-              '<p class="sub">Measured on this computer: the runner program installed and its processes (loop, job). '
-              'Pace (jobs per hour) is left out until the runner has run jobs.</p>')
+              '<p class="sub">Measured on this computer: the Lima VM retail-ci, the tmux session retail-ci and the CI_RUNNER '
+              'variable at GitHub; busy = a GitHub runner with the retail-ci label runs a job. See the CI runner line.</p>')
     return f'<span class="slotcol">{pill}{word}</span>', detail
 
 
@@ -503,6 +504,26 @@ def _github_line(g) -> str:
             f'{paid}<span class="read">read {_local(g.read_at)}</span></div>')
 
 
+def _ci_line(ci, now) -> str:
+    """The CI runner on the Mac, part by part, its last run, and while on, when and how to turn it off."""
+    word = activity.ci_word(ci)
+    mark = {"on": MERGED, "off": "off"}.get(word, IN_PROGRESS)
+    reminder = activity.ci_reminder(ci, now)
+    due = f'turn off by {ci_runner.OFF_BY:%b %d %H:%M} · {activity.countdown(now)}'
+    tag = f'<span class="tag warn" title="{h(reminder)}">{"LATE · " if reminder.startswith("LATE") else ""}{h(due)}</span>' if reminder else ""
+    warn = f'<span class="tag warn">{h(ci.error)}</span>' if ci.error else ""
+    run = ci.last_run
+    link = f' <a href="{h(run["url"])}">open</a>' if run and run.get("url") else ""
+    how = f'<p class="sub"><b>To turn it off</b> (on the Mac; stops a job that is running): <span class="mono">{h(ci_runner.TURN_OFF)}</span></p>' if reminder else ""
+    return (f'<div class="line"><strong>CI runner</strong>{_cells([mark])}<span>{h(word)}</span>'
+            f'<span class="sub small">· {h(" · ".join(activity.ci_parts(ci)))} · {h(activity.last_run(ci))}{link}</span>{tag}{warn}'
+            f'<details class="more" id="more-ci"><summary>Show details</summary>{how}'
+            f'<p class="sub">On needs all three: VM {h(ci_runner.VM_NAME)} Running, tmux session {h(ci_runner.TMUX_SESSION)} '
+            f'(the loop that hands one job at a time to the VM) and the repository variable {h(ci_runner.VARIABLE)}={h(ci_runner.VM_NAME)}. '
+            f'Read only: limactl list, tmux has-session, gh api.</p></details>'
+            f'<span class="read">read {_local(ci.read_at)}</span></div>')
+
+
 def _usage_line(u, now) -> str:
     if not u.connected:
         return f'<div class="line"><strong>Usage</strong>{_not_connected(u.why)}</div>'
@@ -538,29 +559,44 @@ def _ready_line(st, plan) -> str:
 AGENT_SLOTS = 10  # parallel agents, as in the reference panel (fixed cap, not a measured capacity)
 
 
-def _agents_line(a, you_count: int) -> str:
+def _agent_table(a, sessions, now) -> str:
+    rows = "".join(
+        f'<tr><td class="mono">{h(x["name"])}</td><td>{_state(activity.STATE_WORD.get(x["state"], x["state"]))}</td>'
+        f'<td class="wrap">{h(x.get("doing") or "")}</td><td>{_pr_link(x["pr"]) if x.get("pr") else ""}</td>'
+        f'<td>{h(x.get("ci") or "")}</td><td class="nowrap">{h(activity.age(x.get("last_push"), now))}</td></tr>'
+        for x in activity.agent_rows(a.items))
+    rows += "".join(f'<tr><td class="mono">Mac session</td><td>{_state(s["state"])}</td><td class="wrap">{h(s["name"])}</td>'
+                    f'<td></td><td></td><td></td></tr>' for s in sessions.items) if sessions.connected else ""
+    return ('<div class="scroll"><table><thead><tr><th>Thread (branch)</th><th>State</th><th>Doing now (PR title, else last commit)</th>'
+            f'<th>PR</th><th>CI</th><th>Last push</th></tr></thead><tbody>'
+            f'{rows or "<tr><td colspan=6 class=sub>nobody pushed in the last 2 h</td></tr>"}</tbody></table></div>')
+
+
+def _agents_line(a, you_count: int, sessions=None, now=None) -> str:
     """N/10 = agents working now (a push in the last 15 min on a claude/* or t/* branch). Waits are counts only.
-    Empty dots are free slots; no branch is listed as idle."""
+    The details say what each thread is doing: its PR title (else its last commit), the CI of its newest run and when it pushed."""
+    sessions = sessions or Optional(False, why="not read")
+    now = now or a.read_at
     if not a.connected:
         return f'<div class="line"><strong>Agents</strong>{_not_connected(a.why)}</div>'
     working = [x for x in a.items if x["state"] == "working"]
     open_pr = [x for x in a.items if x["state"] == "PR open"]
+    ci_running = [x for x in a.items if x.get("ci") in ("running", "queued")]
     n = len(working)
     marks = [MERGED] * min(AGENT_SLOTS, n) + [WAITING] * (AGENT_SLOTS - min(AGENT_SLOTS, n))
-
-    def names(xs):
-        return " · ".join(f'{x["name"]}, last push {_local(x["last_push"])}' + (f' #{x["pr"]}' if x.get("pr") else "") for x in xs)
     you = f'<b class="state you">{you_count}</b>' if you_count else "0"
     dots = _cells(marks, kind="dots").replace("<span ", '<span title="filled = working now (push in the last 15 min) · empty = free slot" ', 1)
-    return (f'<div class="line"><strong>Agents</strong>{dots}<span>{n}/{AGENT_SLOTS} working</span>'
+    local = (f"Mac sessions here {len(sessions.items)}" if sessions.connected else "Mac sessions not read")
+    doing = "".join(f'<p class="sub small"><b>{h(x["name"])}</b> · {h(activity.short(x.get("doing") or "?"))}</p>'
+                    for x in activity.agent_rows(working))
+    return (f'<div class="line"><strong>Agents</strong>{dots}<span title="working = a push in the last 15 min; a thread that thinks without pushing is not counted">{n}/{AGENT_SLOTS} working</span>'
             f'<span class="sub small">· {"nobody pushing now · " if n == 0 else ""}waiting on you {you} · open PRs {len(open_pr)}'
-            f' · sessions on this computer not counted</span>'
-            f'<details class="more" id="agents-details"><summary>Show details</summary>'
-            f'<p class="sub"><b>Working</b> (push in the last 15 min): {h(names(working)) or "none"}</p>'
-            f'<p class="sub"><b>Open PR</b> (no push in 15 min): {h(names(open_pr)) or "none"}</p>'
-            f'<p class="sub">Measured: GitHub branches claude/* and t/* and pull requests. Not read: this project\'s thread list and the '
-            f'Claude sessions on this computer, so a thread that thinks without pushing shows as a free slot.</p></details>'
-            f'<span class="read">read {_local(a.read_at)}</span></div>')
+            f' · CI running or queued {len(ci_running)} · {h(local)}</span>'
+            f'<details class="more" id="agents-details"><summary>Show details</summary>{_agent_table(a, sessions, now)}'
+            f'<p class="sub">working = a push in the last 15 min · waits for review = open PR · quiet = pushed in the last 2 h, nothing since. Measured: GitHub branches claude/* and t/*, open pull requests, the newest workflow run of each branch, '
+            f'and the Claude sessions on this computer working in this folder (claude agents --json). Not readable from the Mac: '
+            f'this project\'s cloud thread list, so a thread that thinks without pushing is not shown.</p></details>'
+            f'<span class="read">read {_local(a.read_at)}</span>{doing}</div>')
 
 
 def render(st: State, plan, prs, ext=None) -> str:
@@ -601,7 +637,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 <div class="line"><strong>Tasks extra</strong>{_cells([x.state for x in st.extras])}
 <span>{e[MERGED]}/{e['total']} merged <span class="sub small">· {e[IN_PROGRESS]} in progress{(' · no task id: ' + ' '.join(f'#{n}' for n in no_id[:6]) + (f' +{len(no_id) - 6}' if len(no_id) > 6 else '')) if no_id else ''}</span></span></div>
 {_ready_line(st, plan)}
-{_agents_line(ext.agents, len(you_items)) if ext else ''}
+{_agents_line(ext.agents, len(you_items), ext.sessions, now_utc) if ext else ''}
 <div class="line"><strong>Waits for you</strong><span class="state you">{len(you_items)}</span><span class="sub small">asks with where and what to say, in Needs attention</span></div>
 </div></div>"""]
 
@@ -609,6 +645,7 @@ def render(st: State, plan, prs, ext=None) -> str:
         parts.append(f"""<div class="block band-box" data-block="limits"><div class="band">Limits</div><div class="lines">{_usage_line(ext.usage, now_utc)}</div></div>
 <div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
 {_github_line(ext.machines.github)}
+{_ci_line(ext.ci, now_utc)}
 {_machine_line(ext.machines.mac, rows_h, since, "mac")}
 {_machine_line(ext.machines.vps, rows_h, since, "vps", runner="none")}
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects, ext.machines.fixed_names)}

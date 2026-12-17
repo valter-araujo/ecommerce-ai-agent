@@ -21,6 +21,8 @@ export interface Session {
   customer: CustomerCard;
   messages_left: number;
   purchases_left: number;
+  /** The API can transcribe voice (OpenAI key set, not in replay mode): show the microphone. */
+  voice?: boolean;
 }
 export interface TraceEvent {
   node: string;
@@ -193,6 +195,15 @@ export const api = {
     call<{ offer: Offer; purchases_left: number }>(
       `/api/offer?session_id=${encodeURIComponent(sessionId)}&locale=${encodeURIComponent(locale)}`,
     ),
+  /** The recording as the body, in the browser's own format; the text comes back, nothing is sent to the agent. */
+  voice: (sessionId: string, locale: Locale, audio: Blob) => {
+    const query = new URLSearchParams({ session_id: sessionId, locale });
+    return call<{ text: string }>(`/api/voice?${query}`, {
+      method: "POST",
+      headers: { "Content-Type": audio.type || "audio/webm" },
+      body: audio,
+    });
+  },
   purchase: (sessionId: string, locale: Locale) => post<PurchaseResult>("/api/purchase", { session_id: sessionId, locale }),
   liveUrl: (sessionId: string) => `/api/live?session_id=${encodeURIComponent(sessionId)}`,
   qrUrl: (sessionId: string) =>

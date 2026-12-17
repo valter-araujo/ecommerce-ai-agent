@@ -2,7 +2,7 @@
 PY := ../.venv/bin/python
 STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link store-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -34,6 +34,9 @@ customer-link:      ## copy the phone address (customer mode, same as the QR) to
 
 store-link:         ## copy the public store address (/loja, customer code) to the clipboard, without showing it
 	cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | pbcopy && echo "store address copied; paste it in the browser"
+
+store-qr:           ## QR Code of the store (customer code inside) for the pitch: pitch-assets/qr-loja.png + .svg, not committed
+	mkdir -p pitch-assets && cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | (cd ../frontend && node scripts/store-qr.mjs ../pitch-assets/qr-loja)
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data
@@ -83,8 +86,8 @@ replay-record:      ## run the smoke scenarios with OpenAI and save every LLM re
 replay-check:       ## run the smoke scenarios WITHOUT OpenAI, from the recording (fallback test)
 	cd backend && LLM_MODE=replay $(PY) -m scripts.smoke
 
-failover-watch:     ## live failover scene: one read + one write per second, shows the primary and the election (WATCH=180)
-	cd backend && $(PY) -m scripts.failover_watch --seconds $(or $(WATCH),180)
+failover-watch:     ## live failover scene: one read + one write per second, shows the primary and the election (WATCH=300)
+	cd backend && $(PY) -m scripts.failover_watch --seconds $(or $(WATCH),300)
 
 web:                ## the React screen on http://localhost:5173 (needs make api running in another terminal)
 	cd frontend && npm install --no-audit --no-fund && npx vite

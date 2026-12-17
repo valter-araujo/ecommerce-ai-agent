@@ -23,10 +23,27 @@ automaticamente) e o replica set de 3 nós do M10.
 | Queda brusca (`docker kill`), espera de 8 s | ~10 s | **1** | 0 | 944 ms |
 | Queda brusca (`docker kill`), espera de 15 s (valor atual) | ~10 s | 0 de 30 | 0 de 30 | 9.067 ms (a leitura esperou a eleição) |
 
-**Não verificado:** a mesma cena no M10 (sa-east-1, MongoDB 9.0.9) e um turno completo do agente
-(com LLM) durante a eleição. A documentação do Atlas diz que a eleição leva cerca de 5 s em média.
+## Medido no M10 (17/12, `retail-demo`, sa-east-1, MongoDB 9.0.9)
 
-## Roteiro no palco (cerca de 2 minutos)
+Clique em **Restart Primary** às 20:08:30 BRT (o Atlas recusou antes, durante um snapshot de backup).
+Eleição às 20:10:18-19 BRT, cerca de **1 min 50 s depois do clique**: primário saiu de `shard-00-01`
+para `shard-00-02`. Nenhum tick pegou o cluster sem primário.
+
+| Monitor | Ticks | Leituras perdidas | Escritas perdidas | Efeito visível |
+|---|---|---|---|---|
+| 1 (600 s) | 600 | 0 | 0 | leitura de 96 ms no segundo da troca (normal: 8 ms) |
+| 2 (paralelo) | 151 | 0 | 0 | leitura de 71 ms no segundo da troca |
+
+Depois da troca o cluster voltou sem faixa azul e com «Alert System Status: All Good».
+
+**Não verificado:** um turno completo do agente (com LLM) durante a eleição.
+
+## Roteiro no palco (cerca de 4 minutos)
+
+**10 minutos antes:** abrir Atlas → Clusters e conferir que NÃO há a faixa azul «We are deploying your
+changes». Com mudança ou snapshot de backup em andamento o Atlas recusa o teste com «The operation
+cannot begin while cluster is working or has activity pending» (visto no ensaio de 17/12, durante
+um snapshot). O snapshot diário (Backup → Backup Policy) deve ficar longe das 14h BRT do dia 23.
 
 Pré-requisitos do Atlas ([Test Primary Failover](https://www.mongodb.com/docs/atlas/tutorial/test-resilience/test-primary-failover/)):
 cluster M10 ou maior, sem mudança pendente, todos os nós saudáveis, atraso de replicação abaixo de 10 s.
@@ -34,8 +51,9 @@ Papel exigido: Project Owner ou Project Cluster Manager.
 
 | # | Quem | Onde | O quê | Fala |
 |---|---|---|---|---|
-| 1 | Valter | Terminal do notebook, ao lado da tela | `cd ~/Developer/ecommerce-ai-agent && make failover-watch` | «Isto é a API falando com o Atlas: uma leitura e uma escrita por segundo, e quem é o primário.» |
+| 1 | Valter | Terminal do notebook, ao lado da tela | `cd ~/Developer/ecommerce-ai-agent && make failover-watch` (5 min, cobre os ~2 min entre o clique e a eleição) | «Isto é a API falando com o Atlas: uma leitura e uma escrita por segundo, e quem é o primário.» |
 | 2 | Valter | Atlas → Database → Clusters → `retail-demo` → `...` → **Test Resilience** → aba **Primary Failover** → **Restart Primary** | Dispara a troca | «Agora eu derrubo o primário, de verdade, no cluster de produção da demo.» |
+| 2b | Valter | — | Enquanto o Atlas agenda a troca (~2 min) | «O Atlas não derruba na hora: ele confere a saúde do cluster e só então desliga o primário. Enquanto isso, o driver já sabe quem são os 3 nós pelo registro SRV.» |
 | 3 | Valter | Tela da demo (projetor) | Manda uma pergunta («Where is my order ORD-100001?») | «Enquanto o Atlas elege outro primário, o cliente continua conversando.» |
 | 4 | — | Terminal | Linha `primary change … -> None`, depois `None -> <novo nó>` e o resumo `0 writes lost` | «Eleição em poucos segundos, nenhuma escrita perdida, e o código da aplicação não tem nada especial: é o driver com retryable writes.» |
 | 5 | Valter | Terminal | `Ctrl-C` (ou espera os 180 s) | — |
@@ -46,5 +64,5 @@ ensaio e o resumo medido acima. Não repetir o teste duas vezes seguidas no palc
 ## Ensaio no M10 (precisa da palavra do Valter)
 
 O teste reinicia o primário do cluster `retail-demo` de verdade. Não roda sem a frase
-**«pode rodar o failover no M10»**. Passos do ensaio: os mesmos 1 a 5, sem plateia, e colar o
-resumo do `make failover-watch` no chat para esta página trocar «não verificado» por «medido».
+**«pode rodar o failover no M10»**. Primeiro ensaio feito em 17/12 (resultado acima).
+Um novo ensaio pede a mesma frase.
