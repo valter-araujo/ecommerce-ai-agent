@@ -4,10 +4,10 @@
   "tenantId": "myonlineretail",
   "name": "Alder Wool Coat",
   "category": "outerwear",
-  "description": "Alder Wool Coat from the MyOnlineRetail outerwear line.",
+  "description": "Alder Wool Coat: A tailored wool coat for cold, dry days at the office or out in the evening.",
   "attributes": {
-   "material": "cotton canvas",
-   "waterproof": true
+   "material": "wool blend",
+   "waterproof": false
   },
   "variants": [
    {
@@ -72,16 +72,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "wool-coat",
+  "locales": {
+   "pt": {
+    "name": "Casaco de L\u00e3 Alder",
+    "description": "Casaco de l\u00e3 de corte reto para dias frios e secos, no escrit\u00f3rio ou \u00e0 noite."
+   },
+   "es": {
+    "name": "Abrigo de Lana Alder",
+    "description": "Abrigo de lana de corte recto para d\u00edas fr\u00edos y secos, en la oficina o por la noche."
+   }
+  },
+  "rating": {
+   "average": 4.0,
+   "count": 7
+  }
  },
  {
   "_id": "PRD-0002",
   "tenantId": "myonlineretail",
   "name": "Ember Trail Runner",
   "category": "footwear",
-  "description": "Ember Trail Runner from the MyOnlineRetail footwear line.",
+  "description": "Ember Trail Runner: A light, breathable running shoe with grip for trails, parks and daily runs.",
   "attributes": {
-   "material": "leather",
+   "material": "mesh",
    "sole": "rubber"
   },
   "variants": [
@@ -145,14 +160,29 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "runner",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Trilha Ember",
+    "description": "T\u00eanis de corrida leve e respir\u00e1vel, com tra\u00e7\u00e3o para trilhas, parques e corridas di\u00e1rias."
+   },
+   "es": {
+    "name": "Zapatilla de Trail Ember",
+    "description": "Zapatilla de correr ligera y transpirable, con agarre para senderos, parques y carreras diarias."
+   }
+  },
+  "rating": {
+   "average": 3.0,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0003",
   "tenantId": "myonlineretail",
   "name": "Cedar Merino Sweater",
   "category": "tops",
-  "description": "Cedar Merino Sweater from the MyOnlineRetail tops line.",
+  "description": "Cedar Merino Sweater: A soft merino wool sweater, warm without bulk, for cool days and layering.",
   "attributes": {
    "material": "merino",
    "fit": "regular"
@@ -220,16 +250,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sweater",
+  "locales": {
+   "pt": {
+    "name": "Su\u00e9ter Merino Cedar",
+    "description": "Su\u00e9ter macio de l\u00e3 merino, quente sem volume, para dias frescos e sobreposi\u00e7\u00e3o."
+   },
+   "es": {
+    "name": "Su\u00e9ter Merino Cedar",
+    "description": "Su\u00e9ter suave de lana merino, abriga sin volumen, para d\u00edas frescos y capas."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0004",
   "tenantId": "myonlineretail",
   "name": "Juniper Denim Jeans",
   "category": "bottoms",
-  "description": "Juniper Denim Jeans from the MyOnlineRetail bottoms line.",
+  "description": "Juniper Denim Jeans: Classic straight denim jeans that go with everything, every day.",
   "attributes": {
-   "material": "ripstop",
+   "material": "denim",
    "fit": "straight"
   },
   "variants": [
@@ -294,16 +339,31 @@
    "APAC",
    "EU",
    "LATAM"
-  ]
+  ],
+  "image": "jeans",
+  "locales": {
+   "pt": {
+    "name": "Cal\u00e7a Jeans Juniper",
+    "description": "Cal\u00e7a jeans reta cl\u00e1ssica, que combina com tudo, todos os dias."
+   },
+   "es": {
+    "name": "Vaqueros Juniper",
+    "description": "Vaqueros rectos cl\u00e1sicos que combinan con todo, todos los d\u00edas."
+   }
+  },
+  "rating": {
+   "average": 1.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0005",
   "tenantId": "myonlineretail",
   "name": "Cedar Canvas Tote",
   "category": "accessories",
-  "description": "Cedar Canvas Tote from the MyOnlineRetail accessories line.",
+  "description": "Cedar Canvas Tote: A roomy canvas tote bag for the beach, the market or the laptop.",
   "attributes": {
-   "material": "wool"
+   "material": "canvas"
   },
   "variants": [
    {
@@ -324,14 +384,29 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "tote",
+  "locales": {
+   "pt": {
+    "name": "Bolsa de Lona Cedar",
+    "description": "Bolsa sacola de lona espa\u00e7osa para a praia, a feira ou o notebook."
+   },
+   "es": {
+    "name": "Bolso de Lona Cedar",
+    "description": "Bolso tote de lona amplio para la playa, el mercado o el port\u00e1til."
+   }
+  },
+  "rating": {
+   "average": 2.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0006",
   "tenantId": "myonlineretail",
   "name": "Cedar Puffer Jacket",
   "category": "outerwear",
-  "description": "Cedar Puffer Jacket from the MyOnlineRetail outerwear line.",
+  "description": "Cedar Puffer Jacket: A light quilted puffer jacket that packs small and keeps you warm when it gets cold.",
   "attributes": {
    "material": "recycled nylon",
    "waterproof": true
@@ -397,16 +472,31 @@
   "regionAvailability": [
    "EU",
    "LATAM"
-  ]
+  ],
+  "image": "puffer",
+  "locales": {
+   "pt": {
+    "name": "Jaqueta Puffer Cedar",
+    "description": "Jaqueta puffer leve e acolchoada, que dobra pequena e aquece quando esfria."
+   },
+   "es": {
+    "name": "Chaqueta Acolchada Cedar",
+    "description": "Chaqueta acolchada ligera, que se pliega peque\u00f1a y abriga cuando hace fr\u00edo."
+   }
+  },
+  "rating": {
+   "average": null,
+   "count": 0
+  }
  },
  {
   "_id": "PRD-0007",
   "tenantId": "myonlineretail",
   "name": "Fjord Leather Boot",
   "category": "footwear",
-  "description": "Fjord Leather Boot from the MyOnlineRetail footwear line.",
+  "description": "Fjord Leather Boot: A sturdy leather ankle boot for cold weather and long days on foot.",
   "attributes": {
-   "material": "canvas",
+   "material": "leather",
    "sole": "rubber"
   },
   "variants": [
@@ -471,16 +561,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "boot",
+  "locales": {
+   "pt": {
+    "name": "Bota de Couro Fjord",
+    "description": "Bota de couro resistente, de cano curto, para o frio e dias longos de caminhada."
+   },
+   "es": {
+    "name": "Bota de Cuero Fjord",
+    "description": "Bota de cuero resistente, de ca\u00f1a baja, para el fr\u00edo y d\u00edas largos a pie."
+   }
+  },
+  "rating": {
+   "average": 3.7,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0008",
   "tenantId": "myonlineretail",
   "name": "Juniper Merino Sweater",
   "category": "tops",
-  "description": "Juniper Merino Sweater from the MyOnlineRetail tops line.",
+  "description": "Juniper Merino Sweater: A soft merino wool sweater, warm without bulk, for cool days and layering.",
   "attributes": {
-   "material": "linen",
+   "material": "merino",
    "fit": "regular"
   },
   "variants": [
@@ -546,17 +651,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sweater",
+  "locales": {
+   "pt": {
+    "name": "Su\u00e9ter Merino Juniper",
+    "description": "Su\u00e9ter macio de l\u00e3 merino, quente sem volume, para dias frescos e sobreposi\u00e7\u00e3o."
+   },
+   "es": {
+    "name": "Su\u00e9ter Merino Juniper",
+    "description": "Su\u00e9ter suave de lana merino, abriga sin volumen, para d\u00edas frescos y capas."
+   }
+  },
+  "rating": {
+   "average": 3.0,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0009",
   "tenantId": "myonlineretail",
   "name": "Juniper Cargo Shorts",
   "category": "bottoms",
-  "description": "Juniper Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "description": "Juniper Cargo Shorts: Tough ripstop cargo shorts with pockets, for hiking and hot days outdoors.",
   "attributes": {
    "material": "ripstop",
-   "fit": "straight"
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -620,16 +740,31 @@
    "APAC",
    "EU",
    "LATAM"
-  ]
+  ],
+  "image": "shorts",
+  "locales": {
+   "pt": {
+    "name": "Bermuda Cargo Juniper",
+    "description": "Bermuda cargo de ripstop resistente, com bolsos, para trilhas e dias quentes ao ar livre."
+   },
+   "es": {
+    "name": "Bermuda Cargo Juniper",
+    "description": "Bermudas cargo de ripstop resistente, con bolsillos, para senderismo y d\u00edas de calor al aire libre."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0010",
   "tenantId": "myonlineretail",
   "name": "Fjord Wool Beanie",
   "category": "accessories",
-  "description": "Fjord Wool Beanie from the MyOnlineRetail accessories line.",
+  "description": "Fjord Wool Beanie: A warm knitted wool beanie for cold mornings and winter trips.",
   "attributes": {
-   "material": "leather"
+   "material": "wool"
   },
   "variants": [
    {
@@ -652,16 +787,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "beanie",
+  "locales": {
+   "pt": {
+    "name": "Gorro de L\u00e3 Fjord",
+    "description": "Gorro de l\u00e3 tricotado e quente para manh\u00e3s frias e viagens de inverno."
+   },
+   "es": {
+    "name": "Gorro de Lana Fjord",
+    "description": "Gorro de lana tejido y c\u00e1lido para ma\u00f1anas fr\u00edas y viajes de invierno."
+   }
+  },
+  "rating": {
+   "average": 4.0,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0011",
   "tenantId": "myonlineretail",
-  "name": "Cedar Puffer Jacket",
+  "name": "Drift Puffer Jacket",
   "category": "outerwear",
-  "description": "Cedar Puffer Jacket from the MyOnlineRetail outerwear line.",
+  "description": "Drift Puffer Jacket: A light quilted puffer jacket that packs small and keeps you warm when it gets cold.",
   "attributes": {
-   "material": "wool blend",
+   "material": "recycled nylon",
    "waterproof": true
   },
   "variants": [
@@ -727,14 +877,29 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "puffer",
+  "locales": {
+   "pt": {
+    "name": "Jaqueta Puffer Drift",
+    "description": "Jaqueta puffer leve e acolchoada, que dobra pequena e aquece quando esfria."
+   },
+   "es": {
+    "name": "Chaqueta Acolchada Drift",
+    "description": "Chaqueta acolchada ligera, que se pliega peque\u00f1a y abriga cuando hace fr\u00edo."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0012",
   "tenantId": "myonlineretail",
   "name": "Glen Trail Runner",
   "category": "footwear",
-  "description": "Glen Trail Runner from the MyOnlineRetail footwear line.",
+  "description": "Glen Trail Runner: A light, breathable running shoe with grip for trails, parks and daily runs.",
   "attributes": {
    "material": "mesh",
    "sole": "rubber"
@@ -800,16 +965,31 @@
   "regionAvailability": [
    "APAC",
    "LATAM"
-  ]
+  ],
+  "image": "runner",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Trilha Glen",
+    "description": "T\u00eanis de corrida leve e respir\u00e1vel, com tra\u00e7\u00e3o para trilhas, parques e corridas di\u00e1rias."
+   },
+   "es": {
+    "name": "Zapatilla de Trail Glen",
+    "description": "Zapatilla de correr ligera y transpirable, con agarre para senderos, parques y carreras diarias."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0013",
   "tenantId": "myonlineretail",
   "name": "Juniper Linen Shirt",
   "category": "tops",
-  "description": "Juniper Linen Shirt from the MyOnlineRetail tops line.",
+  "description": "Juniper Linen Shirt: A breathable linen shirt for hot summer days and beach evenings.",
   "attributes": {
-   "material": "merino",
+   "material": "linen",
    "fit": "relaxed"
   },
   "variants": [
@@ -874,17 +1054,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "shirt",
+  "locales": {
+   "pt": {
+    "name": "Camisa de Linho Juniper",
+    "description": "Camisa de linho respir\u00e1vel para dias quentes de ver\u00e3o e noites na praia."
+   },
+   "es": {
+    "name": "Camisa de Lino Juniper",
+    "description": "Camisa de lino transpirable para d\u00edas calurosos de verano y noches en la playa."
+   }
+  },
+  "rating": {
+   "average": 3.8,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0014",
   "tenantId": "myonlineretail",
   "name": "Harbor Chino Trousers",
   "category": "bottoms",
-  "description": "Harbor Chino Trousers from the MyOnlineRetail bottoms line.",
+  "description": "Harbor Chino Trousers: Smart chino trousers in cotton twill, for the office and the weekend.",
   "attributes": {
-   "material": "ripstop",
-   "fit": "straight"
+   "material": "twill",
+   "fit": "slim"
   },
   "variants": [
    {
@@ -948,14 +1143,29 @@
    "APAC",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "trousers",
+  "locales": {
+   "pt": {
+    "name": "Cal\u00e7a Chino Harbor",
+    "description": "Cal\u00e7a chino de sarja de algod\u00e3o, para o escrit\u00f3rio e o fim de semana."
+   },
+   "es": {
+    "name": "Pantal\u00f3n Chino Harbor",
+    "description": "Pantal\u00f3n chino de sarga de algod\u00f3n, para la oficina y el fin de semana."
+   }
+  },
+  "rating": {
+   "average": 2.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0015",
   "tenantId": "myonlineretail",
   "name": "Fjord Leather Belt",
   "category": "accessories",
-  "description": "Fjord Leather Belt from the MyOnlineRetail accessories line.",
+  "description": "Fjord Leather Belt: A full-grain leather belt with a metal buckle, for jeans and chinos.",
   "attributes": {
    "material": "leather"
   },
@@ -978,14 +1188,29 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "belt",
+  "locales": {
+   "pt": {
+    "name": "Cinto de Couro Fjord",
+    "description": "Cinto de couro leg\u00edtimo com fivela de metal, para jeans e cal\u00e7as chino."
+   },
+   "es": {
+    "name": "Cintur\u00f3n de Cuero Fjord",
+    "description": "Cintur\u00f3n de cuero genuino con hebilla de metal, para vaqueros y chinos."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0016",
   "tenantId": "myonlineretail",
   "name": "Glen Parka",
   "category": "outerwear",
-  "description": "Glen Parka from the MyOnlineRetail outerwear line.",
+  "description": "Glen Parka: A long waterproof parka with a warm lining, for cold and rainy winter days.",
   "attributes": {
    "material": "recycled nylon",
    "waterproof": true
@@ -1052,17 +1277,32 @@
    "APAC",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "parka",
+  "locales": {
+   "pt": {
+    "name": "Parka Glen",
+    "description": "Parka longa e imperme\u00e1vel com forro quente, para dias frios e chuvosos de inverno."
+   },
+   "es": {
+    "name": "Parka Glen",
+    "description": "Parka larga e impermeable con forro c\u00e1lido, para d\u00edas fr\u00edos y lluviosos de invierno."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0017",
   "tenantId": "myonlineretail",
   "name": "Drift Leather Boot",
   "category": "footwear",
-  "description": "Drift Leather Boot from the MyOnlineRetail footwear line.",
+  "description": "Drift Leather Boot: A sturdy leather ankle boot for cold weather and long days on foot.",
   "attributes": {
    "material": "leather",
-   "sole": "EVA foam"
+   "sole": "rubber"
   },
   "variants": [
    {
@@ -1125,16 +1365,31 @@
   "regionAvailability": [
    "APAC",
    "US"
-  ]
+  ],
+  "image": "boot",
+  "locales": {
+   "pt": {
+    "name": "Bota de Couro Drift",
+    "description": "Bota de couro resistente, de cano curto, para o frio e dias longos de caminhada."
+   },
+   "es": {
+    "name": "Bota de Cuero Drift",
+    "description": "Bota de cuero resistente, de ca\u00f1a baja, para el fr\u00edo y d\u00edas largos a pie."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0018",
   "tenantId": "myonlineretail",
   "name": "Isle Merino Sweater",
   "category": "tops",
-  "description": "Isle Merino Sweater from the MyOnlineRetail tops line.",
+  "description": "Isle Merino Sweater: A soft merino wool sweater, warm without bulk, for cool days and layering.",
   "attributes": {
-   "material": "linen",
+   "material": "merino",
    "fit": "regular"
   },
   "variants": [
@@ -1199,17 +1454,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sweater",
+  "locales": {
+   "pt": {
+    "name": "Su\u00e9ter Merino Isle",
+    "description": "Su\u00e9ter macio de l\u00e3 merino, quente sem volume, para dias frescos e sobreposi\u00e7\u00e3o."
+   },
+   "es": {
+    "name": "Su\u00e9ter Merino Isle",
+    "description": "Su\u00e9ter suave de lana merino, abriga sin volumen, para d\u00edas frescos y capas."
+   }
+  },
+  "rating": {
+   "average": null,
+   "count": 0
+  }
  },
  {
   "_id": "PRD-0019",
   "tenantId": "myonlineretail",
   "name": "Fjord Cargo Shorts",
   "category": "bottoms",
-  "description": "Fjord Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "description": "Fjord Cargo Shorts: Tough ripstop cargo shorts with pockets, for hiking and hot days outdoors.",
   "attributes": {
-   "material": "twill",
-   "fit": "straight"
+   "material": "ripstop",
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -1274,14 +1544,29 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "shorts",
+  "locales": {
+   "pt": {
+    "name": "Bermuda Cargo Fjord",
+    "description": "Bermuda cargo de ripstop resistente, com bolsos, para trilhas e dias quentes ao ar livre."
+   },
+   "es": {
+    "name": "Bermuda Cargo Fjord",
+    "description": "Bermudas cargo de ripstop resistente, con bolsillos, para senderismo y d\u00edas de calor al aire libre."
+   }
+  },
+  "rating": {
+   "average": 2.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0020",
   "tenantId": "myonlineretail",
   "name": "Ember Canvas Tote",
   "category": "accessories",
-  "description": "Ember Canvas Tote from the MyOnlineRetail accessories line.",
+  "description": "Ember Canvas Tote: A roomy canvas tote bag for the beach, the market or the laptop.",
   "attributes": {
    "material": "canvas"
   },
@@ -1306,16 +1591,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "tote",
+  "locales": {
+   "pt": {
+    "name": "Bolsa de Lona Ember",
+    "description": "Bolsa sacola de lona espa\u00e7osa para a praia, a feira ou o notebook."
+   },
+   "es": {
+    "name": "Bolso de Lona Ember",
+    "description": "Bolso tote de lona amplio para la playa, el mercado o el port\u00e1til."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0021",
   "tenantId": "myonlineretail",
   "name": "Isle Puffer Jacket",
   "category": "outerwear",
-  "description": "Isle Puffer Jacket from the MyOnlineRetail outerwear line.",
+  "description": "Isle Puffer Jacket: A light quilted puffer jacket that packs small and keeps you warm when it gets cold.",
   "attributes": {
-   "material": "wool blend",
+   "material": "recycled nylon",
    "waterproof": true
   },
   "variants": [
@@ -1380,17 +1680,32 @@
    "APAC",
    "EU",
    "US"
-  ]
+  ],
+  "image": "puffer",
+  "locales": {
+   "pt": {
+    "name": "Jaqueta Puffer Isle",
+    "description": "Jaqueta puffer leve e acolchoada, que dobra pequena e aquece quando esfria."
+   },
+   "es": {
+    "name": "Chaqueta Acolchada Isle",
+    "description": "Chaqueta acolchada ligera, que se pliega peque\u00f1a y abriga cuando hace fr\u00edo."
+   }
+  },
+  "rating": {
+   "average": 4.1,
+   "count": 7
+  }
  },
  {
   "_id": "PRD-0022",
   "tenantId": "myonlineretail",
   "name": "Juniper Trail Runner",
   "category": "footwear",
-  "description": "Juniper Trail Runner from the MyOnlineRetail footwear line.",
+  "description": "Juniper Trail Runner: A light, breathable running shoe with grip for trails, parks and daily runs.",
   "attributes": {
-   "material": "leather",
-   "sole": "EVA foam"
+   "material": "mesh",
+   "sole": "rubber"
   },
   "variants": [
    {
@@ -1455,17 +1770,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "runner",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Trilha Juniper",
+    "description": "T\u00eanis de corrida leve e respir\u00e1vel, com tra\u00e7\u00e3o para trilhas, parques e corridas di\u00e1rias."
+   },
+   "es": {
+    "name": "Zapatilla de Trail Juniper",
+    "description": "Zapatilla de correr ligera y transpirable, con agarre para senderos, parques y carreras diarias."
+   }
+  },
+  "rating": {
+   "average": null,
+   "count": 0
+  }
  },
  {
   "_id": "PRD-0023",
   "tenantId": "myonlineretail",
   "name": "Ember Cotton Tee",
   "category": "tops",
-  "description": "Ember Cotton Tee from the MyOnlineRetail tops line.",
+  "description": "Ember Cotton Tee: A basic organic cotton t-shirt for every day and for working out.",
   "attributes": {
-   "material": "linen",
-   "fit": "relaxed"
+   "material": "organic cotton",
+   "fit": "regular"
   },
   "variants": [
    {
@@ -1530,17 +1860,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "tee",
+  "locales": {
+   "pt": {
+    "name": "Camiseta de Algod\u00e3o Ember",
+    "description": "Camiseta b\u00e1sica de algod\u00e3o org\u00e2nico para o dia a dia e para treinar."
+   },
+   "es": {
+    "name": "Camiseta de Algod\u00f3n Ember",
+    "description": "Camiseta b\u00e1sica de algod\u00f3n org\u00e1nico para el d\u00eda a d\u00eda y para entrenar."
+   }
+  },
+  "rating": {
+   "average": 3.8,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0024",
   "tenantId": "myonlineretail",
-  "name": "Fjord Cargo Shorts",
+  "name": "Glen Cargo Shorts",
   "category": "bottoms",
-  "description": "Fjord Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "description": "Glen Cargo Shorts: Tough ripstop cargo shorts with pockets, for hiking and hot days outdoors.",
   "attributes": {
-   "material": "twill",
-   "fit": "slim"
+   "material": "ripstop",
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -1603,16 +1948,31 @@
   "regionAvailability": [
    "APAC",
    "LATAM"
-  ]
+  ],
+  "image": "shorts",
+  "locales": {
+   "pt": {
+    "name": "Bermuda Cargo Glen",
+    "description": "Bermuda cargo de ripstop resistente, com bolsos, para trilhas e dias quentes ao ar livre."
+   },
+   "es": {
+    "name": "Bermuda Cargo Glen",
+    "description": "Bermudas cargo de ripstop resistente, con bolsillos, para senderismo y d\u00edas de calor al aire libre."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0025",
   "tenantId": "myonlineretail",
   "name": "Isle Wool Beanie",
   "category": "accessories",
-  "description": "Isle Wool Beanie from the MyOnlineRetail accessories line.",
+  "description": "Isle Wool Beanie: A warm knitted wool beanie for cold mornings and winter trips.",
   "attributes": {
-   "material": "leather"
+   "material": "wool"
   },
   "variants": [
    {
@@ -1634,17 +1994,32 @@
    "APAC",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "beanie",
+  "locales": {
+   "pt": {
+    "name": "Gorro de L\u00e3 Isle",
+    "description": "Gorro de l\u00e3 tricotado e quente para manh\u00e3s frias e viagens de inverno."
+   },
+   "es": {
+    "name": "Gorro de Lana Isle",
+    "description": "Gorro de lana tejido y c\u00e1lido para ma\u00f1anas fr\u00edas y viajes de invierno."
+   }
+  },
+  "rating": {
+   "average": null,
+   "count": 0
+  }
  },
  {
   "_id": "PRD-0026",
   "tenantId": "myonlineretail",
   "name": "Birch Parka",
   "category": "outerwear",
-  "description": "Birch Parka from the MyOnlineRetail outerwear line.",
+  "description": "Birch Parka: A long waterproof parka with a warm lining, for cold and rainy winter days.",
   "attributes": {
    "material": "recycled nylon",
-   "waterproof": false
+   "waterproof": true
   },
   "variants": [
    {
@@ -1709,17 +2084,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "parka",
+  "locales": {
+   "pt": {
+    "name": "Parka Birch",
+    "description": "Parka longa e imperme\u00e1vel com forro quente, para dias frios e chuvosos de inverno."
+   },
+   "es": {
+    "name": "Parka Birch",
+    "description": "Parka larga e impermeable con forro c\u00e1lido, para d\u00edas fr\u00edos y lluviosos de invierno."
+   }
+  },
+  "rating": {
+   "average": 3.7,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0027",
   "tenantId": "myonlineretail",
   "name": "Ember Canvas Sneaker",
   "category": "footwear",
-  "description": "Ember Canvas Sneaker from the MyOnlineRetail footwear line.",
+  "description": "Ember Canvas Sneaker: An everyday canvas sneaker, light and easy to wear with jeans or shorts.",
   "attributes": {
    "material": "canvas",
-   "sole": "rubber"
+   "sole": "EVA foam"
   },
   "variants": [
    {
@@ -1784,17 +2174,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sneaker",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Lona Ember",
+    "description": "T\u00eanis de lona para o dia a dia, leve e f\u00e1cil de usar com jeans ou bermuda."
+   },
+   "es": {
+    "name": "Zapatilla de Lona Ember",
+    "description": "Zapatilla de lona para el d\u00eda a d\u00eda, ligera y f\u00e1cil de llevar con vaqueros o bermudas."
+   }
+  },
+  "rating": {
+   "average": 3.2,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0028",
   "tenantId": "myonlineretail",
   "name": "Glen Merino Sweater",
   "category": "tops",
-  "description": "Glen Merino Sweater from the MyOnlineRetail tops line.",
+  "description": "Glen Merino Sweater: A soft merino wool sweater, warm without bulk, for cool days and layering.",
   "attributes": {
-   "material": "organic cotton",
-   "fit": "relaxed"
+   "material": "merino",
+   "fit": "regular"
   },
   "variants": [
    {
@@ -1858,17 +2263,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sweater",
+  "locales": {
+   "pt": {
+    "name": "Su\u00e9ter Merino Glen",
+    "description": "Su\u00e9ter macio de l\u00e3 merino, quente sem volume, para dias frescos e sobreposi\u00e7\u00e3o."
+   },
+   "es": {
+    "name": "Su\u00e9ter Merino Glen",
+    "description": "Su\u00e9ter suave de lana merino, abriga sin volumen, para d\u00edas frescos y capas."
+   }
+  },
+  "rating": {
+   "average": 2.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0029",
   "tenantId": "myonlineretail",
   "name": "Isle Cargo Shorts",
   "category": "bottoms",
-  "description": "Isle Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "description": "Isle Cargo Shorts: Tough ripstop cargo shorts with pockets, for hiking and hot days outdoors.",
   "attributes": {
-   "material": "twill",
-   "fit": "straight"
+   "material": "ripstop",
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -1933,16 +2353,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "shorts",
+  "locales": {
+   "pt": {
+    "name": "Bermuda Cargo Isle",
+    "description": "Bermuda cargo de ripstop resistente, com bolsos, para trilhas e dias quentes ao ar livre."
+   },
+   "es": {
+    "name": "Bermuda Cargo Isle",
+    "description": "Bermudas cargo de ripstop resistente, con bolsillos, para senderismo y d\u00edas de calor al aire libre."
+   }
+  },
+  "rating": {
+   "average": 3.4,
+   "count": 5
+  }
  },
  {
   "_id": "PRD-0030",
   "tenantId": "myonlineretail",
   "name": "Drift Canvas Tote",
   "category": "accessories",
-  "description": "Drift Canvas Tote from the MyOnlineRetail accessories line.",
+  "description": "Drift Canvas Tote: A roomy canvas tote bag for the beach, the market or the laptop.",
   "attributes": {
-   "material": "leather"
+   "material": "canvas"
   },
   "variants": [
    {
@@ -1965,16 +2400,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "tote",
+  "locales": {
+   "pt": {
+    "name": "Bolsa de Lona Drift",
+    "description": "Bolsa sacola de lona espa\u00e7osa para a praia, a feira ou o notebook."
+   },
+   "es": {
+    "name": "Bolso de Lona Drift",
+    "description": "Bolso tote de lona amplio para la playa, el mercado o el port\u00e1til."
+   }
+  },
+  "rating": {
+   "average": 4.2,
+   "count": 6
+  }
  },
  {
   "_id": "PRD-0031",
   "tenantId": "myonlineretail",
   "name": "Drift Parka",
   "category": "outerwear",
-  "description": "Drift Parka from the MyOnlineRetail outerwear line.",
+  "description": "Drift Parka: A long waterproof parka with a warm lining, for cold and rainy winter days.",
   "attributes": {
-   "material": "wool blend",
+   "material": "recycled nylon",
    "waterproof": true
   },
   "variants": [
@@ -2039,17 +2489,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "parka",
+  "locales": {
+   "pt": {
+    "name": "Parka Drift",
+    "description": "Parka longa e imperme\u00e1vel com forro quente, para dias frios e chuvosos de inverno."
+   },
+   "es": {
+    "name": "Parka Drift",
+    "description": "Parka larga e impermeable con forro c\u00e1lido, para d\u00edas fr\u00edos y lluviosos de invierno."
+   }
+  },
+  "rating": {
+   "average": 4.0,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0032",
   "tenantId": "myonlineretail",
   "name": "Birch Canvas Sneaker",
   "category": "footwear",
-  "description": "Birch Canvas Sneaker from the MyOnlineRetail footwear line.",
+  "description": "Birch Canvas Sneaker: An everyday canvas sneaker, light and easy to wear with jeans or shorts.",
   "attributes": {
-   "material": "mesh",
-   "sole": "rubber"
+   "material": "canvas",
+   "sole": "EVA foam"
   },
   "variants": [
    {
@@ -2114,17 +2579,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sneaker",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Lona Birch",
+    "description": "T\u00eanis de lona para o dia a dia, leve e f\u00e1cil de usar com jeans ou bermuda."
+   },
+   "es": {
+    "name": "Zapatilla de Lona Birch",
+    "description": "Zapatilla de lona para el d\u00eda a d\u00eda, ligera y f\u00e1cil de llevar con vaqueros o bermudas."
+   }
+  },
+  "rating": {
+   "average": 4.8,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0033",
   "tenantId": "myonlineretail",
   "name": "Isle Linen Shirt",
   "category": "tops",
-  "description": "Isle Linen Shirt from the MyOnlineRetail tops line.",
+  "description": "Isle Linen Shirt: A breathable linen shirt for hot summer days and beach evenings.",
   "attributes": {
    "material": "linen",
-   "fit": "regular"
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -2187,17 +2667,32 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "shirt",
+  "locales": {
+   "pt": {
+    "name": "Camisa de Linho Isle",
+    "description": "Camisa de linho respir\u00e1vel para dias quentes de ver\u00e3o e noites na praia."
+   },
+   "es": {
+    "name": "Camisa de Lino Isle",
+    "description": "Camisa de lino transpirable para d\u00edas calurosos de verano y noches en la playa."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0034",
   "tenantId": "myonlineretail",
   "name": "Glen Chino Trousers",
   "category": "bottoms",
-  "description": "Glen Chino Trousers from the MyOnlineRetail bottoms line.",
+  "description": "Glen Chino Trousers: Smart chino trousers in cotton twill, for the office and the weekend.",
   "attributes": {
-   "material": "ripstop",
-   "fit": "straight"
+   "material": "twill",
+   "fit": "slim"
   },
   "variants": [
    {
@@ -2260,16 +2755,31 @@
   "regionAvailability": [
    "EU",
    "LATAM"
-  ]
+  ],
+  "image": "trousers",
+  "locales": {
+   "pt": {
+    "name": "Cal\u00e7a Chino Glen",
+    "description": "Cal\u00e7a chino de sarja de algod\u00e3o, para o escrit\u00f3rio e o fim de semana."
+   },
+   "es": {
+    "name": "Pantal\u00f3n Chino Glen",
+    "description": "Pantal\u00f3n chino de sarga de algod\u00f3n, para la oficina y el fin de semana."
+   }
+  },
+  "rating": {
+   "average": null,
+   "count": 0
+  }
  },
  {
   "_id": "PRD-0035",
   "tenantId": "myonlineretail",
   "name": "Cedar Leather Belt",
   "category": "accessories",
-  "description": "Cedar Leather Belt from the MyOnlineRetail accessories line.",
+  "description": "Cedar Leather Belt: A full-grain leather belt with a metal buckle, for jeans and chinos.",
   "attributes": {
-   "material": "canvas"
+   "material": "leather"
   },
   "variants": [
    {
@@ -2292,17 +2802,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "belt",
+  "locales": {
+   "pt": {
+    "name": "Cinto de Couro Cedar",
+    "description": "Cinto de couro leg\u00edtimo com fivela de metal, para jeans e cal\u00e7as chino."
+   },
+   "es": {
+    "name": "Cintur\u00f3n de Cuero Cedar",
+    "description": "Cintur\u00f3n de cuero genuino con hebilla de metal, para vaqueros y chinos."
+   }
+  },
+  "rating": {
+   "average": 4.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0036",
   "tenantId": "myonlineretail",
   "name": "Drift Wool Coat",
   "category": "outerwear",
-  "description": "Drift Wool Coat from the MyOnlineRetail outerwear line.",
+  "description": "Drift Wool Coat: A tailored wool coat for cold, dry days at the office or out in the evening.",
   "attributes": {
    "material": "wool blend",
-   "waterproof": true
+   "waterproof": false
   },
   "variants": [
    {
@@ -2367,14 +2892,29 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "wool-coat",
+  "locales": {
+   "pt": {
+    "name": "Casaco de L\u00e3 Drift",
+    "description": "Casaco de l\u00e3 de corte reto para dias frios e secos, no escrit\u00f3rio ou \u00e0 noite."
+   },
+   "es": {
+    "name": "Abrigo de Lana Drift",
+    "description": "Abrigo de lana de corte recto para d\u00edas fr\u00edos y secos, en la oficina o por la noche."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0037",
   "tenantId": "myonlineretail",
   "name": "Fjord Trail Runner",
   "category": "footwear",
-  "description": "Fjord Trail Runner from the MyOnlineRetail footwear line.",
+  "description": "Fjord Trail Runner: A light, breathable running shoe with grip for trails, parks and daily runs.",
   "attributes": {
    "material": "mesh",
    "sole": "rubber"
@@ -2440,16 +2980,31 @@
   "regionAvailability": [
    "EU",
    "US"
-  ]
+  ],
+  "image": "runner",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Trilha Fjord",
+    "description": "T\u00eanis de corrida leve e respir\u00e1vel, com tra\u00e7\u00e3o para trilhas, parques e corridas di\u00e1rias."
+   },
+   "es": {
+    "name": "Zapatilla de Trail Fjord",
+    "description": "Zapatilla de correr ligera y transpirable, con agarre para senderos, parques y carreras diarias."
+   }
+  },
+  "rating": {
+   "average": 4.5,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0038",
   "tenantId": "myonlineretail",
   "name": "Harbor Merino Sweater",
   "category": "tops",
-  "description": "Harbor Merino Sweater from the MyOnlineRetail tops line.",
+  "description": "Harbor Merino Sweater: A soft merino wool sweater, warm without bulk, for cool days and layering.",
   "attributes": {
-   "material": "linen",
+   "material": "merino",
    "fit": "regular"
   },
   "variants": [
@@ -2515,16 +3070,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "sweater",
+  "locales": {
+   "pt": {
+    "name": "Su\u00e9ter Merino Harbor",
+    "description": "Su\u00e9ter macio de l\u00e3 merino, quente sem volume, para dias frescos e sobreposi\u00e7\u00e3o."
+   },
+   "es": {
+    "name": "Su\u00e9ter Merino Harbor",
+    "description": "Su\u00e9ter suave de lana merino, abriga sin volumen, para d\u00edas frescos y capas."
+   }
+  },
+  "rating": {
+   "average": 4.3,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0039",
   "tenantId": "myonlineretail",
   "name": "Birch Chino Trousers",
   "category": "bottoms",
-  "description": "Birch Chino Trousers from the MyOnlineRetail bottoms line.",
+  "description": "Birch Chino Trousers: Smart chino trousers in cotton twill, for the office and the weekend.",
   "attributes": {
-   "material": "ripstop",
+   "material": "twill",
    "fit": "slim"
   },
   "variants": [
@@ -2588,14 +3158,29 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "trousers",
+  "locales": {
+   "pt": {
+    "name": "Cal\u00e7a Chino Birch",
+    "description": "Cal\u00e7a chino de sarja de algod\u00e3o, para o escrit\u00f3rio e o fim de semana."
+   },
+   "es": {
+    "name": "Pantal\u00f3n Chino Birch",
+    "description": "Pantal\u00f3n chino de sarga de algod\u00f3n, para la oficina y el fin de semana."
+   }
+  },
+  "rating": {
+   "average": 5.0,
+   "count": 1
+  }
  },
  {
   "_id": "PRD-0040",
   "tenantId": "myonlineretail",
-  "name": "Drift Canvas Tote",
+  "name": "Fjord Canvas Tote",
   "category": "accessories",
-  "description": "Drift Canvas Tote from the MyOnlineRetail accessories line.",
+  "description": "Fjord Canvas Tote: A roomy canvas tote bag for the beach, the market or the laptop.",
   "attributes": {
    "material": "canvas"
   },
@@ -2620,16 +3205,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "tote",
+  "locales": {
+   "pt": {
+    "name": "Bolsa de Lona Fjord",
+    "description": "Bolsa sacola de lona espa\u00e7osa para a praia, a feira ou o notebook."
+   },
+   "es": {
+    "name": "Bolso de Lona Fjord",
+    "description": "Bolso tote de lona amplio para la playa, el mercado o el port\u00e1til."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0041",
   "tenantId": "myonlineretail",
   "name": "Cedar Rain Jacket",
   "category": "outerwear",
-  "description": "Cedar Rain Jacket from the MyOnlineRetail outerwear line.",
+  "description": "Cedar Rain Jacket: A light rain jacket with sealed seams and a hood, for wet commutes and city rain.",
   "attributes": {
-   "material": "cotton canvas",
+   "material": "recycled nylon",
    "waterproof": true
   },
   "variants": [
@@ -2695,16 +3295,31 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "rain-jacket",
+  "locales": {
+   "pt": {
+    "name": "Jaqueta de Chuva Cedar",
+    "description": "Jaqueta leve para chuva, com costuras seladas e capuz, para dias de chuva na cidade."
+   },
+   "es": {
+    "name": "Chaqueta de Lluvia Cedar",
+    "description": "Chaqueta ligera para la lluvia, con costuras selladas y capucha, para d\u00edas de lluvia en la ciudad."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0042",
   "tenantId": "myonlineretail",
   "name": "Harbor Canvas Sneaker",
   "category": "footwear",
-  "description": "Harbor Canvas Sneaker from the MyOnlineRetail footwear line.",
+  "description": "Harbor Canvas Sneaker: An everyday canvas sneaker, light and easy to wear with jeans or shorts.",
   "attributes": {
-   "material": "mesh",
+   "material": "canvas",
    "sole": "EVA foam"
   },
   "variants": [
@@ -2769,16 +3384,31 @@
    "APAC",
    "EU",
    "US"
-  ]
+  ],
+  "image": "sneaker",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Lona Harbor",
+    "description": "T\u00eanis de lona para o dia a dia, leve e f\u00e1cil de usar com jeans ou bermuda."
+   },
+   "es": {
+    "name": "Zapatilla de Lona Harbor",
+    "description": "Zapatilla de lona para el d\u00eda a d\u00eda, ligera y f\u00e1cil de llevar con vaqueros o bermudas."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0043",
   "tenantId": "myonlineretail",
   "name": "Fjord Cotton Tee",
   "category": "tops",
-  "description": "Fjord Cotton Tee from the MyOnlineRetail tops line.",
+  "description": "Fjord Cotton Tee: A basic organic cotton t-shirt for every day and for working out.",
   "attributes": {
-   "material": "merino",
+   "material": "organic cotton",
    "fit": "regular"
   },
   "variants": [
@@ -2843,17 +3473,32 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "tee",
+  "locales": {
+   "pt": {
+    "name": "Camiseta de Algod\u00e3o Fjord",
+    "description": "Camiseta b\u00e1sica de algod\u00e3o org\u00e2nico para o dia a dia e para treinar."
+   },
+   "es": {
+    "name": "Camiseta de Algod\u00f3n Fjord",
+    "description": "Camiseta b\u00e1sica de algod\u00f3n org\u00e1nico para el d\u00eda a d\u00eda y para entrenar."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0044",
   "tenantId": "myonlineretail",
-  "name": "Juniper Denim Jeans",
+  "name": "Alder Denim Jeans",
   "category": "bottoms",
-  "description": "Juniper Denim Jeans from the MyOnlineRetail bottoms line.",
+  "description": "Alder Denim Jeans: Classic straight denim jeans that go with everything, every day.",
   "attributes": {
-   "material": "ripstop",
-   "fit": "slim"
+   "material": "denim",
+   "fit": "straight"
   },
   "variants": [
    {
@@ -2918,14 +3563,29 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "jeans",
+  "locales": {
+   "pt": {
+    "name": "Cal\u00e7a Jeans Alder",
+    "description": "Cal\u00e7a jeans reta cl\u00e1ssica, que combina com tudo, todos os dias."
+   },
+   "es": {
+    "name": "Vaqueros Alder",
+    "description": "Vaqueros rectos cl\u00e1sicos que combinan con todo, todos los d\u00edas."
+   }
+  },
+  "rating": {
+   "average": 4.3,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0045",
   "tenantId": "myonlineretail",
   "name": "Alder Wool Beanie",
   "category": "accessories",
-  "description": "Alder Wool Beanie from the MyOnlineRetail accessories line.",
+  "description": "Alder Wool Beanie: A warm knitted wool beanie for cold mornings and winter trips.",
   "attributes": {
    "material": "wool"
   },
@@ -2948,17 +3608,32 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "beanie",
+  "locales": {
+   "pt": {
+    "name": "Gorro de L\u00e3 Alder",
+    "description": "Gorro de l\u00e3 tricotado e quente para manh\u00e3s frias e viagens de inverno."
+   },
+   "es": {
+    "name": "Gorro de Lana Alder",
+    "description": "Gorro de lana tejido y c\u00e1lido para ma\u00f1anas fr\u00edas y viajes de invierno."
+   }
+  },
+  "rating": {
+   "average": 4.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0046",
   "tenantId": "myonlineretail",
   "name": "Juniper Parka",
   "category": "outerwear",
-  "description": "Juniper Parka from the MyOnlineRetail outerwear line.",
+  "description": "Juniper Parka: A long waterproof parka with a warm lining, for cold and rainy winter days.",
   "attributes": {
-   "material": "cotton canvas",
-   "waterproof": false
+   "material": "recycled nylon",
+   "waterproof": true
   },
   "variants": [
    {
@@ -3022,17 +3697,32 @@
    "APAC",
    "EU",
    "US"
-  ]
+  ],
+  "image": "parka",
+  "locales": {
+   "pt": {
+    "name": "Parka Juniper",
+    "description": "Parka longa e imperme\u00e1vel com forro quente, para dias frios e chuvosos de inverno."
+   },
+   "es": {
+    "name": "Parka Juniper",
+    "description": "Parka larga e impermeable con forro c\u00e1lido, para d\u00edas fr\u00edos y lluviosos de invierno."
+   }
+  },
+  "rating": {
+   "average": 4.3,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0047",
   "tenantId": "myonlineretail",
   "name": "Harbor Trail Runner",
   "category": "footwear",
-  "description": "Harbor Trail Runner from the MyOnlineRetail footwear line.",
+  "description": "Harbor Trail Runner: A light, breathable running shoe with grip for trails, parks and daily runs.",
   "attributes": {
    "material": "mesh",
-   "sole": "EVA foam"
+   "sole": "rubber"
   },
   "variants": [
    {
@@ -3095,17 +3785,32 @@
   "regionAvailability": [
    "APAC",
    "EU"
-  ]
+  ],
+  "image": "runner",
+  "locales": {
+   "pt": {
+    "name": "T\u00eanis de Trilha Harbor",
+    "description": "T\u00eanis de corrida leve e respir\u00e1vel, com tra\u00e7\u00e3o para trilhas, parques e corridas di\u00e1rias."
+   },
+   "es": {
+    "name": "Zapatilla de Trail Harbor",
+    "description": "Zapatilla de correr ligera y transpirable, con agarre para senderos, parques y carreras diarias."
+   }
+  },
+  "rating": {
+   "average": 3.0,
+   "count": 3
+  }
  },
  {
   "_id": "PRD-0048",
   "tenantId": "myonlineretail",
   "name": "Ember Linen Shirt",
   "category": "tops",
-  "description": "Ember Linen Shirt from the MyOnlineRetail tops line.",
+  "description": "Ember Linen Shirt: A breathable linen shirt for hot summer days and beach evenings.",
   "attributes": {
-   "material": "organic cotton",
-   "fit": "regular"
+   "material": "linen",
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -3168,17 +3873,32 @@
   "regionAvailability": [
    "EU",
    "US"
-  ]
+  ],
+  "image": "shirt",
+  "locales": {
+   "pt": {
+    "name": "Camisa de Linho Ember",
+    "description": "Camisa de linho respir\u00e1vel para dias quentes de ver\u00e3o e noites na praia."
+   },
+   "es": {
+    "name": "Camisa de Lino Ember",
+    "description": "Camisa de lino transpirable para d\u00edas calurosos de verano y noches en la playa."
+   }
+  },
+  "rating": {
+   "average": 3.5,
+   "count": 2
+  }
  },
  {
   "_id": "PRD-0049",
   "tenantId": "myonlineretail",
-  "name": "Juniper Cargo Shorts",
+  "name": "Alder Cargo Shorts",
   "category": "bottoms",
-  "description": "Juniper Cargo Shorts from the MyOnlineRetail bottoms line.",
+  "description": "Alder Cargo Shorts: Tough ripstop cargo shorts with pockets, for hiking and hot days outdoors.",
   "attributes": {
-   "material": "twill",
-   "fit": "slim"
+   "material": "ripstop",
+   "fit": "relaxed"
   },
   "variants": [
    {
@@ -3243,14 +3963,29 @@
    "EU",
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "shorts",
+  "locales": {
+   "pt": {
+    "name": "Bermuda Cargo Alder",
+    "description": "Bermuda cargo de ripstop resistente, com bolsos, para trilhas e dias quentes ao ar livre."
+   },
+   "es": {
+    "name": "Bermuda Cargo Alder",
+    "description": "Bermudas cargo de ripstop resistente, con bolsillos, para senderismo y d\u00edas de calor al aire libre."
+   }
+  },
+  "rating": {
+   "average": 4.0,
+   "count": 4
+  }
  },
  {
   "_id": "PRD-0050",
   "tenantId": "myonlineretail",
-  "name": "Alder Wool Beanie",
+  "name": "Birch Wool Beanie",
   "category": "accessories",
-  "description": "Alder Wool Beanie from the MyOnlineRetail accessories line.",
+  "description": "Birch Wool Beanie: A warm knitted wool beanie for cold mornings and winter trips.",
   "attributes": {
    "material": "wool"
   },
@@ -3273,6 +4008,21 @@
   "regionAvailability": [
    "LATAM",
    "US"
-  ]
+  ],
+  "image": "beanie",
+  "locales": {
+   "pt": {
+    "name": "Gorro de L\u00e3 Birch",
+    "description": "Gorro de l\u00e3 tricotado e quente para manh\u00e3s frias e viagens de inverno."
+   },
+   "es": {
+    "name": "Gorro de Lana Birch",
+    "description": "Gorro de lana tejido y c\u00e1lido para ma\u00f1anas fr\u00edas y viajes de invierno."
+   }
+  },
+  "rating": {
+   "average": 3.0,
+   "count": 2
+  }
  }
 ]
