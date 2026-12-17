@@ -37,10 +37,14 @@ cd ~/Developer/ecommerce-ai-agent && make indexes && make traces-synthetic
 
 ## Ligar o Charts à coleção
 
-1. ONDE: Atlas, projeto `ecommerce-ai-agent`, aba **Charts** no topo. Na primeira vez o Charts pede para ser ativado no projeto.
-2. ONDE: Charts → **Data Sources** → **Add Data Source**. ESCOLHA: cluster `retail-demo`, banco `retail_demo`, coleção `agent_traces`.
-3. ONDE: Charts → **Dashboards** → **Add Dashboard**. NOME: `Agent traces`.
-4. ONDE: no dashboard, **Add Dashboard Filter** → campo `source`. Assim um clique troca entre tráfego fabricado (`synthetic`) e real (`live`). Na banca, diga qual está ligado.
+Conferido na tela do Atlas em 17/12/2026: o Charts não fica mais numa aba no topo; ele se chama **Visualization** no menu lateral.
+
+1. ONDE: Atlas, projeto `ecommerce-ai-agent`, menu lateral → **SERVICES** → **Visualization**. Na primeira vez ele mostra «Where would you like to start?»: escolha **Chart builder**.
+2. ONDE: Visualization → **Project Dashboards** → **Add Dashboard**. NOME: `Agent traces`. (Um dashboard vazio «<nome>'s Dashboard» é criado sozinho na ativação e pode ser ignorado.)
+3. ONDE: no dashboard, **Add Chart** → **Select Data Source** → aba **Project** → `retail-demo (Cluster)` → `retail_demo` → `agent_traces` → **Select**. Nos gráficos seguintes a fonte aparece na aba **Suggested**.
+4. ONDE: no dashboard, ícone de funil → **Edit Filters** → arraste `source` para o painel e deixe marcado só `synthetic` → **Apply Filters**. Assim um clique troca entre tráfego fabricado (`synthetic`) e real (`live`). Na banca, diga qual está ligado.
+
+Modo **NATURAL LANGUAGE** do construtor: funciona, mas no teste de 17/12 errou o gráfico 1 (fez barras por idioma e ignorou a hora). Se usar, confira sempre na aba **CLASSIC**. Ele envia ao Azure OpenAI o texto pedido, os nomes e tipos dos campos e valores de exemplo ([AI and Data Usage](https://www.mongodb.com/docs/charts/ai-and-data-usage-information/)).
 
 Para cada gráfico abaixo: no dashboard, **Add Chart**, fonte `agent_traces`, escolha o tipo e arraste os campos para os canais indicados.
 
@@ -48,18 +52,18 @@ Para cada gráfico abaixo: no dashboard, **Add Chart**, fonte `agent_traces`, es
 
 | # | Gráfico | Tipo | Canais | Pergunta que responde |
 |---|---|---|---|---|
-| 1 | Perguntas por hora do dia | Line | X: `at`, Binning **Hour**, **Periodic** ligado · Y: `_id`, **count** · Series: `locale` | Quando a loja mais usa o agente |
-| 2 | Latência por nó | Bar (horizontal) | Y: `nodes.node` (em `nodes`, escolha **Unwind array**) · X: `nodes.ms`, **median**; segundo X: `nodes.ms`, **max** | Qual passo pesa no tempo de resposta |
+| 1 | Perguntas por hora do dia | Discrete Line | X: `at`, Binning **Hour**, **Periodic** ligado · Y: `_id`, **count** · Series: `locale` | Quando a loja mais usa o agente |
+| 2 | Latência por nó | Grouped Bar | Y: `nodes.node` (em `nodes`, escolha **Unwind array**) · X: `nodes.ms`, **median**; segundo X: `nodes.ms`, **max** | Qual passo pesa no tempo de resposta |
 | 3 | Rota por idioma | Stacked Column | X: `locale` · Y: `_id`, **count** · Series: `route` | O que cada idioma pergunta |
 | 4 | «Não encontrei» por idioma | 100% Stacked Column | X: `locale` · Y: `_id`, **count** · Series: `outcome` | Onde a base de conhecimento falha |
-| 5 | Custo por dia | Column | X: `at`, Binning **Date of the Month**, **Periodic** desligado · Y: `llm.costUsd`, **sum** | Quanto o LLM custa |
+| 5 | Custo por dia | Grouped Column | X: `at`, Binning **Date of the Month**, **Periodic** desligado · Y: `llm.costUsd`, **sum** | Quanto o LLM custa |
 | 6 | Tempo total | Number | Value: `totalMs`, **median** | O número de topo para a banca |
 
 Observações:
 
 - Percentil 95 não existe nas opções de agregação do Charts (documentação lida em 17/12). Por isso o gráfico 2 usa mediana e máximo. A mediana do Charts é aproximada e exige MongoDB 7.0 ou mais novo; o cluster é 9.0.
-- No gráfico 2, use `nodes`, não `steps`: em `steps`, um nó com duas leituras (`load_memory`, `forget`) aparece duas vezes com o mesmo tempo e seria contado em dobro. `Unwind array` transforma cada nó numa linha. Isso foi inferido da documentação, que não traz esse exemplo exato.
-- Fuso: `at` está em UTC. Não conferi se o Charts permite mostrar no horário de Brasília. Se não permitir, as horas do gráfico 1 ficam 3 horas à frente.
+- No gráfico 2, use `nodes`, não `steps`: em `steps`, um nó com duas leituras (`load_memory`, `forget`) aparece duas vezes com o mesmo tempo e seria contado em dobro. `Unwind array` transforma cada nó numa linha; escolha **Unwind array** nos três campos (`node`, `ms` mediana, `ms` máximo). Conferido na tela em 17/12: as medianas batem com a tabela abaixo.
+- Fuso: `at` está em UTC e a aba Customize do gráfico não tem opção de fuso (conferido em 17/12). Por isso o título do gráfico 1 diz «(UTC)»: para Brasília, subtraia 3 horas (pico 12-22 UTC = 9-19 BRT).
 
 ## Números esperados com os dados fabricados
 
