@@ -25,6 +25,7 @@ from copilot.memory.long_term import LongTermMemory
 from copilot.replay import Recording, RecordingLLM, ReplayLLM, recording_embedder, replay_embedder
 from copilot.routes import Route
 from scripts.create_indexes import create_regular, create_search, wait_queryable
+from scripts.scene import QUALITY_PREFIX, chunk_regions, run_scene
 from scripts.seed import load_seed_documents, upsert_all
 from scripts.smoke import run_scenarios
 from tests.fakes import FakeLLM, hashing_embed
@@ -169,3 +170,10 @@ def test_demo_customers_one_per_country(stack):
     cards = first_customer_per_country(database[db.CUSTOMERS], "myonlineretail")
     assert [card["country"] for card in cards.values()] == ["BR", "MX", "ES", "US", "SG"]
     assert cards["CUS-0020"]["name"] == "Ana Souza"
+
+
+def test_europe_latin_america_scene_offline(stack):
+    agent, _ = stack
+    results = run_scene(agent, chunk_regions("myonlineretail"))
+    failures = [(name, detail) for name, ok, detail in results if not ok and not name.startswith(QUALITY_PREFIX)]
+    assert failures == []
