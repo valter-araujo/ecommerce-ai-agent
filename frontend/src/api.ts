@@ -10,6 +10,10 @@ export interface CustomerCard {
   tier: string | null;
 }
 /** A store visitor who has not said who they are: browses as Brazil, signs in to buy or talk to Mira. */
+export interface AppVersion {
+  version: string;
+  started_at: string;
+}
 export const GUEST_ID = "GUEST";
 export interface Session {
   session_id: string;
@@ -165,6 +169,7 @@ export const api = {
   customers: () => call<{ customers: CustomerCard[] }>("/api/customers").then((r) => r.customers),
   startSession: (accessCode: string, customerId: string) =>
     post<Session>("/api/session", { access_code: accessCode, customer_id: customerId }),
+  version: () => call<AppVersion>("/api/version"),
   signIn: (sessionId: string, customerId: string) =>
     post<Session>("/api/session/sign-in", { session_id: sessionId, customer_id: customerId }),
   switchCustomer: (sessionId: string, customerId: string) =>
