@@ -1,7 +1,7 @@
 """Put the store back as the demo script expects, before a rehearsal or the demo (DIF-10).
 
 Removes only what the audience bought live (source="live-demo"): those orders, their
-shipments (the order-status Trigger creates them) and their checkout_events. Then the
+shipments (the order-status Trigger creates them, marked live-demo too) and their checkout_events. Then the
 stock rows go back to the seed. Synthetic history and every seeded order stay.
 Run: python -m scripts.stock_reset   (as seed_admin)
 """
@@ -17,7 +17,9 @@ LIVE = {"source": LIVE_DEMO}
 def reset(database) -> dict[str, int]:
     live_orders = [order["_id"] for order in database[db.ORDERS].find(LIVE, {"_id": 1})]
     removed = {
-        db.SHIPMENTS: database[db.SHIPMENTS].delete_many({"orderId": {"$in": live_orders}}).deleted_count,
+        db.SHIPMENTS: database[db.SHIPMENTS]
+        .delete_many({"$or": [{"orderId": {"$in": live_orders}}, LIVE]})
+        .deleted_count,
         db.ORDERS: database[db.ORDERS].delete_many(LIVE).deleted_count,
         db.CHECKOUT_EVENTS: database[db.CHECKOUT_EVENTS].delete_many(LIVE).deleted_count,
     }
