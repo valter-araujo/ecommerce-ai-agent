@@ -41,12 +41,14 @@ services:
       APP_VERSION: ${APP_VERSION:-dev}   # not a secret: the commit stamped on each agent trace
       MONGODB_COPILOT_APP_PASSWORD_FILE: /run/secrets/mongodb_copilot_app_password
       MONGODB_RETAIL_RO_PASSWORD_FILE: /run/secrets/mongodb_retail_ro_password
+      MONGODB_CHECKOUT_APP_PASSWORD_FILE: /run/secrets/mongodb_checkout_app_password
       OPENAI_API_KEY_FILE: /run/secrets/openai_api_key
       ACCESS_CODE_AGENT_FILE: /run/secrets/access_code_agent
       ACCESS_CODE_CUSTOMER_FILE: /run/secrets/access_code_customer
     secrets:                # seed_admin is not listed: the API never gets it
       - mongodb_copilot_app_password
       - mongodb_retail_ro_password
+      - mongodb_checkout_app_password
       - openai_api_key
       - access_code_agent
       - access_code_customer
@@ -70,6 +72,8 @@ secrets:
     file: ./secrets/mongodb_copilot_app_password
   mongodb_retail_ro_password:
     file: ./secrets/mongodb_retail_ro_password
+  mongodb_checkout_app_password:   # live purchase (DIF-10)
+    file: ./secrets/mongodb_checkout_app_password
   openai_api_key:
     file: ./secrets/openai_api_key
   access_code_agent:

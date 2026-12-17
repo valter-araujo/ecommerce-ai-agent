@@ -14,7 +14,7 @@ VPS_KEY="${VPS_KEY:-$HOME/.ssh/retail_demo_vps}"
 DOMAIN="${DOMAIN:-retail-demo.logusconsultoria.com.br}"
 REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compose project has the same name
 PROJECT_LABEL="com.myonlineretail.project=retail-copilot"
-API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password openai_api_key access_code_agent access_code_customer)
+API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password mongodb_checkout_app_password openai_api_key access_code_agent access_code_customer)
 APP_UID=1000                            # appuser inside the api image
 
 SSH=(ssh -i "$VPS_KEY" -o IdentitiesOnly=yes "$VPS_SSH")
