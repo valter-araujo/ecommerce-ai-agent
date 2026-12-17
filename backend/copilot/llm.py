@@ -7,7 +7,7 @@ never chooses the customer and never writes to the database.
 """
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Protocol
 
 from langchain_core.messages import AnyMessage, SystemMessage
 from langchain_openai import ChatOpenAI
@@ -75,6 +75,17 @@ class AnswerStyle:
 class LLMAnswer:
     text: str
     tokens: dict  # token usage reported by the provider, shown in the trace
+    replayed: bool = False  # True when it came from the replay recording, not from the provider
+
+
+class LanguageModel(Protocol):
+    """What the graph asks of a language model: the real one, the replay one (copilot.replay) or a test fake."""
+
+    def answer(self, context_block: str, history: list[AnyMessage], style: AnswerStyle) -> LLMAnswer: ...
+
+    def extract_facts(self, user_text: str) -> list["FactCandidate"]: ...
+
+    def classify_route(self, user_text: str) -> str: ...
 
 
 class CopilotLLM:

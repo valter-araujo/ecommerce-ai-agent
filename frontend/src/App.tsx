@@ -54,6 +54,10 @@ export function App() {
   if (agentMode) {
     return session ? <Projector t={t} prefs={prefs} session={session} /> : <p className="error-box">{error ? t[error] : t.thinking}</p>;
   }
-  if (!session) return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} error={error && t[error]} />;
+  if (!session) {
+    // A missing or wrong code is not a failure the visitor caused: Welcome shows a neutral hint instead.
+    const needsCode = error === "errorCode";
+    return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} needsCode={needsCode} error={error && !needsCode ? t[error] : null} />;
+  }
   return <PhoneChat t={t} prefs={prefs} session={session} onChangeCustomer={() => setSession(null)} />;
 }

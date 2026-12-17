@@ -22,8 +22,10 @@ from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
 from copilot.knowledge import embedding_input, load_chunks
 from copilot.memory.checkpointer import build_checkpointer
 from copilot.memory.long_term import LongTermMemory
+from copilot.replay import Recording, RecordingLLM, ReplayLLM, recording_embedder, replay_embedder
 from copilot.routes import Route
 from scripts.create_indexes import create_regular, create_search, wait_queryable
+from scripts.scene import QUALITY_PREFIX, chunk_regions, run_scene
 from scripts.seed import load_seed_documents, upsert_all
 from scripts.smoke import run_scenarios
 from tests.fakes import FakeLLM, hashing_embed
@@ -70,6 +72,36 @@ def test_demo_scenarios_offline(stack):
     results = run_scenarios(agent, lambda: database[db.ORDERS].count_documents({}))
     failures = [(name, detail) for name, ok, detail in results if not ok and not name.startswith("3")]
     assert failures == []
+
+
+def agent_with(stack, llm, embed_query) -> Agent:
+    """The stack's agent, with another LLM and question embedder."""
+    agent, database = stack
+    deps = Deps(
+        settings=Settings(mongodb_db=DB, retrieval_min_score=0.6, _env_file=None),
+        llm=llm,
+        embed_query=embed_query,
+        app_db=database,
+        retail_db=database,
+        memory=LongTermMemory(database),
+    )
+    return Agent(deps, agent.graph.checkpointer)
+
+
+def test_replay_plays_the_recorded_demo_without_the_provider(stack, tmp_path):
+    _, database = stack
+    orders_count = lambda: database[db.ORDERS].count_documents({})  # noqa: E731
+    recording = Recording(tmp_path / "replay.json")
+    recorder = agent_with(stack, RecordingLLM(FakeLLM(), recording), recording_embedder(hashing_embed, recording))
+    recorded = run_scenarios(recorder, orders_count)
+
+    played = Recording(tmp_path / "replay.json")
+    player = agent_with(stack, ReplayLLM(played), replay_embedder(played, 1536))
+    replayed = run_scenarios(player, orders_count)
+    assert [(name, ok) for name, ok, _ in replayed] == [(name, ok) for name, ok, _ in recorded]
+    turn = player.ask("CUS-0001", "it-replay", "Can I return a coat I bought 40 days ago in Madrid?")
+    answer = next(item for item in turn["trace"] if item["node"] == "answer")
+    assert answer["detail"]["model"].endswith("(replay)")
 
 
 def test_retrieval_filters_by_region_and_applies_floor(stack):
@@ -131,6 +163,17 @@ def test_checkpoints_and_audit_are_written(stack):
     assert all("example.com" not in str(a) for a in audit)  # PII never stored, not even in the audit
 
 
+def test_portuguese_preference_is_saved_and_read_in_a_new_session(stack):
+    """The projector example: tell the agent Ana's channel, then ask for it in another session."""
+    agent, database = stack
+    agent.ask("CUS-0020", "it-pt-save", "A Ana prefere ser contatada pelo WhatsApp", locale="pt-BR")
+    stored = database[db.MEMORIES].find_one({"namespace": ["myonlineretail", "CUS-0020", "facts"]})
+    assert stored and stored["key"] == "contact_channel" and stored["value"]["value"] == "whatsapp"
+    turn = agent.ask("CUS-0020", "it-pt-ask", "Qual o canal preferido da Ana?", locale="pt-BR")
+    loaded = next(item for item in turn["trace"] if item["node"] == "load_memory" and "facts" in item["detail"])
+    assert turn["route"] == Route.DIRECT and loaded["detail"]["facts"] == {"contact_channel": "whatsapp"}
+
+
 def test_demo_customers_one_per_country(stack):
     from copilot.api import first_customer_per_country
 
@@ -138,3 +181,10 @@ def test_demo_customers_one_per_country(stack):
     cards = first_customer_per_country(database[db.CUSTOMERS], "myonlineretail")
     assert [card["country"] for card in cards.values()] == ["BR", "MX", "ES", "US", "SG"]
     assert cards["CUS-0020"]["name"] == "Ana Souza"
+
+
+def test_europe_latin_america_scene_offline(stack):
+    agent, _ = stack
+    results = run_scene(agent, chunk_regions("myonlineretail"))
+    failures = [(name, detail) for name, ok, detail in results if not ok and not name.startswith(QUALITY_PREFIX)]
+    assert failures == []

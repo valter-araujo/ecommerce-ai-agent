@@ -17,7 +17,16 @@ describe("demo stories", () => {
       "Me avise pelo WhatsApp",
       "Quais formas de pagamento posso usar?",
     ]);
-    expect(story?.agentSuggestions).toHaveLength(3);
+    expect(story?.agentSuggestions).toHaveLength(4);
+  });
+  it("tells the agent Ana's channel before asking for it, so the memory example has an answer", () => {
+    for (const locale of STORY_LOCALES) {
+      const labels = storyFor("CUS-0020", locale)!.agentSuggestions.map((s) => s.text);
+      const save = labels.findIndex((text) => /WhatsApp/.test(text));
+      const ask = labels.findIndex((text) => /prefer/i.test(text) && text.includes("?"));
+      expect(save, locale).toBeGreaterThanOrEqual(0);
+      expect(ask, locale).toBe(save + 1);
+    }
   });
   it("has no story for an unknown customer", () => {
     expect(storyFor("CUS-9999", "en")).toBeNull();

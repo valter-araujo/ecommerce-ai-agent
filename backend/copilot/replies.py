@@ -15,6 +15,8 @@ REPLIES = {
         "not_found": "I could not find this in the MyOnlineRetail policies, so I won't guess. "
         "A support agent can check it for you.",
         "forgotten": "Done. I removed {removed} saved preference(s). The removal is recorded in the audit log.",
+        "not_recorded": "The assistant is in replay mode and this question was not part of the rehearsal, "
+        "so I won't guess. Try one of the example questions.",
     },
     "pt-BR": {
         "write_request": "Eu só consigo ler informações. Não posso alterar, cancelar nem apagar pedidos ou dados "
@@ -24,6 +26,8 @@ REPLIES = {
         "not_found": "Não encontrei isso nas políticas da MyOnlineRetail, então não vou chutar. "
         "Um atendente pode verificar para você.",
         "forgotten": "Pronto. Removi {removed} preferência(s) salva(s). A remoção fica registrada no log de auditoria.",
+        "not_recorded": "O assistente está em modo replay e esta pergunta não fez parte do ensaio, "
+        "então não vou chutar. Tente uma das perguntas de exemplo.",
     },
     "es": {
         "write_request": "Solo puedo leer información. No puedo cambiar, cancelar ni borrar pedidos o datos "
@@ -34,6 +38,8 @@ REPLIES = {
         "Un agente de soporte puede revisarlo.",
         "forgotten": "Listo. Eliminé {removed} preferencia(s) guardada(s). La eliminación queda en el registro "
         "de auditoría.",
+        "not_recorded": "El asistente está en modo replay y esta pregunta no formó parte del ensayo, "
+        "así que no voy a adivinar. Prueba una de las preguntas de ejemplo.",
     },
 }
 

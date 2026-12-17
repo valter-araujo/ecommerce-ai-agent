@@ -13,6 +13,8 @@ interface WelcomeProps {
   t: Messages;
   prefs: Preferences;
   onStart: (customerId: string) => void;
+  /** No valid access code: show how to get one instead of the start button. */
+  needsCode: boolean;
   error: string | null;
 }
 
@@ -25,7 +27,7 @@ export function countryName(code: string | null, locale: string): string | null 
   return SHORT_COUNTRY[code]?.[locale] ?? new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
 }
 
-export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
+export function Welcome({ t, prefs, onStart, needsCode, error }: WelcomeProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => {
@@ -81,9 +83,27 @@ export function Welcome({ t, prefs, onStart, error }: WelcomeProps) {
       </ul>
       <div className="spacer" />
       <p className="fine-print">{t.footer(CUSTOMER_LIMIT)}</p>
-      <button type="button" className="primary" disabled={!picked} onClick={() => picked && onStart(picked)}>
-        {t.startAs} {pickedName}
-      </button>
+      {needsCode ? (
+        <p role="status" className="code-hint">
+          <QrHintIcon />
+          <span>{t.errorCode}</span>
+        </p>
+      ) : (
+        <button type="button" className="primary" disabled={!picked} onClick={() => picked && onStart(picked)}>
+          {t.startAs} {pickedName}
+        </button>
+      )}
     </main>
+  );
+}
+
+function QrHintIcon() {
+  return (
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <path d="M14 14h3v3M21 14v7h-4M14 21h.01" />
+    </svg>
   );
 }

@@ -1,5 +1,12 @@
 // Screen text in the three languages. The agent answers in the same language (API locale).
 export type Locale = "en" | "pt-BR" | "es";
+
+// The graph's routes (backend/copilot/routes.py) as the audience reads them.
+const ROUTE_NAMES: Record<Locale, Record<string, string>> = {
+  en: { retrieve: "search", orders: "orders", direct: "direct", refuse: "refused", forget: "forget" },
+  "pt-BR": { retrieve: "busca", orders: "pedidos", direct: "direta", refuse: "recusa", forget: "esquecer" },
+  es: { retrieve: "búsqueda", orders: "pedidos", direct: "directa", refuse: "rechazo", forget: "olvidar" },
+};
 export const LOCALES: Locale[] = ["pt-BR", "en", "es"];
 export const LOCALE_LABEL: Record<Locale, string> = { "pt-BR": "PT-BR", en: "EN", es: "ES" };
 /** Each language in its own words, for screen readers. */
@@ -8,7 +15,7 @@ export const LOCALE_NAME: Record<Locale, string> = { "pt-BR": "Português (Brasi
 const en = {
   customerTagline: "Synthetic data",
   agentTagline: "Synthetic data",
-  emptyChat: "Pick a question below or write your own.",
+  emptyChat: "Pick an example below or write your message.",
   emptyIO: "Atlas calls show up here after the first question.",
   agentMode: "Support agent mode",
   servingCustomer: "Serving customer",
@@ -16,10 +23,10 @@ const en = {
   youAre: (name: string) => `You are ${name}. Change who you are`,
   welcomeTitle: "Try it as a customer",
   welcomeText:
-    "Pick who you are. Each visitor gets a private session: your chat and preferences are not shared with anyone.",
+    "Pick who you are.",
   customers: "Customer profiles",
   startAs: "Start as",
-  footer: (limit: number) => `All customers, orders and policies are synthetic. Limit: ${limit} messages per session.`,
+  footer: (limit: number) => `Synthetic data · up to ${limit} messages per session`,
   display: "Display",
   done: "Done",
   language: "Language",
@@ -41,12 +48,15 @@ const en = {
   fewerSteps: "Show fewer steps",
   ioFooter: "READ and WRITE are real Atlas calls. DECIDE is code. LLM is the only model call.",
   tryOnPhone: "Try it on your phone",
+  showQr: "Show the QR Code to try it on a phone",
+  close: "Close",
   qrHint: (limit: number) => `Point your camera · pick a customer · ${limit} messages`,
   thinking: "Reading Atlas…",
-  errorCode: "This link has no valid access code. Scan the QR Code on the projector again.",
+  errorCode: "To chat, point your phone camera at the QR Code on the projector.",
   errorLimit: "Message limit reached for this session.",
   errorGeneric: "Something went wrong. Try again.",
   sources: "Sources",
+  route: (route: string) => `route: ${ROUTE_NAMES.en[route] ?? route}`,
 };
 export type Messages = typeof en;
 
@@ -54,7 +64,7 @@ const ptBR: Messages = {
   ...en,
   customerTagline: "Dados sintéticos",
   agentTagline: "Dados sintéticos",
-  emptyChat: "Escolha uma pergunta abaixo ou escreva a sua.",
+  emptyChat: "Escolha um exemplo abaixo ou escreva sua mensagem.",
   emptyIO: "As chamadas ao Atlas aparecem aqui depois da primeira pergunta.",
   agentMode: "Modo atendente",
   servingCustomer: "Atendendo",
@@ -62,10 +72,10 @@ const ptBR: Messages = {
   youAre: (name) => `Você é ${name}. Trocar quem você é`,
   welcomeTitle: "Experimente como cliente",
   welcomeText:
-    "Escolha quem você é. Cada visitante tem uma sessão própria: sua conversa e suas preferências não são compartilhadas com ninguém.",
+    "Escolha quem você é.",
   customers: "Perfis de cliente",
   startAs: "Começar como",
-  footer: (limit) => `Clientes, pedidos e políticas são sintéticos. Limite: ${limit} mensagens por sessão.`,
+  footer: (limit) => `Dados sintéticos · até ${limit} mensagens por sessão`,
   display: "Exibição",
   done: "Pronto",
   language: "Idioma",
@@ -87,19 +97,22 @@ const ptBR: Messages = {
   fewerSteps: "Ver menos passos",
   ioFooter: "READ e WRITE são chamadas reais ao Atlas. DECIDE é código. LLM é a única chamada ao modelo.",
   tryOnPhone: "Teste no seu celular",
+  showQr: "Mostrar o QR Code para testar no celular",
+  close: "Fechar",
   qrHint: (limit) => `Aponte a câmera · escolha um cliente · ${limit} mensagens`,
   thinking: "Lendo o Atlas…",
-  errorCode: "Este link não tem um código de acesso válido. Leia de novo o QR Code do projetor.",
+  errorCode: "Para conversar, aponte a câmera do celular para o QR Code no projetor.",
   errorLimit: "Limite de mensagens desta sessão atingido.",
   errorGeneric: "Algo deu errado. Tente de novo.",
   sources: "Fontes",
+  route: (route) => `rota: ${ROUTE_NAMES["pt-BR"][route] ?? route}`,
 };
 
 const es: Messages = {
   ...en,
   customerTagline: "Datos sintéticos",
   agentTagline: "Datos sintéticos",
-  emptyChat: "Elige una pregunta abajo o escribe la tuya.",
+  emptyChat: "Elige un ejemplo abajo o escribe tu mensaje.",
   emptyIO: "Las llamadas a Atlas aparecen aquí después de la primera pregunta.",
   agentMode: "Modo agente de soporte",
   servingCustomer: "Atendiendo",
@@ -107,10 +120,10 @@ const es: Messages = {
   youAre: (name) => `Eres ${name}. Cambiar quién eres`,
   welcomeTitle: "Pruébalo como cliente",
   welcomeText:
-    "Elige quién eres. Cada visitante tiene su propia sesión: tu chat y tus preferencias no se comparten con nadie.",
+    "Elige quién eres.",
   customers: "Perfiles de cliente",
   startAs: "Empezar como",
-  footer: (limit) => `Clientes, pedidos y políticas son sintéticos. Límite: ${limit} mensajes por sesión.`,
+  footer: (limit) => `Datos sintéticos · hasta ${limit} mensajes por sesión`,
   display: "Pantalla",
   done: "Listo",
   language: "Idioma",
@@ -132,12 +145,15 @@ const es: Messages = {
   fewerSteps: "Ver menos pasos",
   ioFooter: "READ y WRITE son llamadas reales a Atlas. DECIDE es código. LLM es la única llamada al modelo.",
   tryOnPhone: "Pruébalo en tu móvil",
+  showQr: "Mostrar el código QR para probar en el móvil",
+  close: "Cerrar",
   qrHint: (limit) => `Apunta la cámara · elige un cliente · ${limit} mensajes`,
   thinking: "Leyendo Atlas…",
-  errorCode: "Este enlace no tiene un código de acceso válido. Escanea de nuevo el código QR del proyector.",
+  errorCode: "Para chatear, apunta la cámara del móvil al código QR del proyector.",
   errorLimit: "Se alcanzó el límite de mensajes de esta sesión.",
   errorGeneric: "Algo salió mal. Inténtalo de nuevo.",
   sources: "Fuentes",
+  route: (route) => `ruta: ${ROUTE_NAMES.es[route] ?? route}`,
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, "pt-BR": ptBR, es };

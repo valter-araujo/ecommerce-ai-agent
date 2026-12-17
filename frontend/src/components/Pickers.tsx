@@ -19,8 +19,10 @@ export function themeLabel(t: Messages, prefs: Preferences): string {
 interface ButtonProps {
   t: Messages;
   prefs: Preferences;
-  /** Shows the setting's name ("Theme") before its value, as on the projector. */
+  /** Shows the setting's name ("Theme") before its value, as in the display sheet. */
   named?: boolean;
+  /** Room for the long value: "System (dark)" instead of "System" (projector, sheet). */
+  wide?: boolean;
 }
 
 export function LanguageButton({ t, prefs, named = false }: ButtonProps) {
@@ -41,7 +43,7 @@ export function LanguageButton({ t, prefs, named = false }: ButtonProps) {
   );
 }
 
-export function ThemeButton({ t, prefs, named = false }: ButtonProps) {
+export function ThemeButton({ t, prefs, named = false, wide = named }: ButtonProps) {
   const upcoming = next(THEME_ORDER, prefs.themeChoice);
   return (
     <button
@@ -53,8 +55,8 @@ export function ThemeButton({ t, prefs, named = false }: ButtonProps) {
       <span className="setting-face">
         <ThemeIcon choice={prefs.themeChoice} />
         {named && <span className="setting-name">{t.theme}</span>}
-        {/* The phone header has no room for "System (dark)"; the label above still says it. */}
-        <span className="setting-value">{named ? themeLabel(t, prefs) : t[prefs.themeChoice]}</span>
+        {/* The phone header has no room for "System (dark)"; the aria-label still says it. */}
+        <span className="setting-value">{wide ? themeLabel(t, prefs) : t[prefs.themeChoice]}</span>
       </span>
     </button>
   );

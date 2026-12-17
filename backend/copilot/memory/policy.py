@@ -17,9 +17,21 @@ ALLOWED = {
     "delivery_preference": {"standard", "express", "drop-off point"},
 }
 MIN_CONFIDENCE = 0.7
-# Words that suggest a durable preference. Without one, the extractor is not called.
-PREFERENCE_CUES = re.compile(r"\b(prefer|preferred|always|usually|my size|i wear|contact me|reach me|language)\b", re.I)
-TEMPORARY_CUES = re.compile(r"\b(today|right now|this time|tonight|for now)\b", re.I)
+# Words that suggest a durable preference, in the three screen languages (en, pt-BR, es).
+# Without one, the extractor is not called.
+PREFERENCE_CUES = re.compile(
+    r"\b(prefers?|preferred|always|usually|my size|i wear|contact me|reach me|language"
+    r"|prefiro|prefere|preferid[oa]|preferências?|sempre|geralmente|meu tamanho|eu visto"
+    r"|me (avise|chame|contate)|contatad[oa]|idioma|língua"
+    r"|prefiero|prefiere|preferencias?|siempre|normalmente|mi talla|contáctame|avísame)\b",
+    re.I,
+)
+TEMPORARY_CUES = re.compile(
+    r"\b(today|right now|this time|tonight|for now"
+    r"|hoje|agora|desta vez|esta noite|por enquanto"
+    r"|hoy|ahora|esta vez|esta noche|por ahora)\b",
+    re.I,
+)
 # Personal data that must never be stored: e-mail addresses and phone numbers.
 PII = [
     ("email", re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")),

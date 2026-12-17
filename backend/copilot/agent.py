@@ -6,13 +6,12 @@ from pymongo import MongoClient
 
 from copilot import db
 from copilot.config import Settings
-from copilot.embeddings import embed_texts
 from copilot.graph.build import build_graph
 from copilot.graph.nodes import Deps
 from copilot.knowledge import DEFAULT_LOCALE
-from copilot.llm import CopilotLLM
 from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
+from copilot.replay import build_providers
 from copilot.roles import Role
 
 
@@ -22,17 +21,19 @@ class Agent:
 
     @classmethod
     def from_settings(cls, settings: Settings, app_client: MongoClient | None = None) -> "Agent":
-        """The real stack: one Atlas client per database user, the LLM and the embeddings provider.
+        """The real stack: one Atlas client per database user, the LLM and the embeddings provider
+        (or their replay recording, when LLM_MODE=replay).
 
         Pass the process's copilot_app client to share its connection pool instead of opening a second one.
         """
         app_client = app_client or db.connect(settings, settings.app_user)
         retail_client = db.connect(settings, settings.retail_user)
         app_db = app_client[settings.mongodb_db]
+        llm, embed_query = build_providers(settings)
         deps = Deps(
             settings=settings,
-            llm=CopilotLLM(settings),
-            embed_query=lambda text: embed_texts(settings, [text])[0],
+            llm=llm,
+            embed_query=embed_query,
             app_db=app_db,
             retail_db=retail_client[settings.mongodb_db],
             memory=LongTermMemory(app_db),
