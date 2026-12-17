@@ -9,6 +9,7 @@ REPO="${CI_REPO:-valter-araujo/ecommerce-ai-agent}"
 VM="${CI_VM:-retail-ci}"
 LABEL="${CI_RUNNER_LABEL:-retail-ci}"            # must match the repository variable CI_RUNNER
 RETRY_SECONDS=30
+POLL_SECONDS=10
 
 runner_id=""
 
@@ -37,6 +38,21 @@ new_jit_runner() {
     -f work_folder=_work
 }
 
+# Start the one-job unit and poll it with short calls. A single long `systemctl start --wait` over
+# `limactl shell` once stayed blocked 12 min after the job ended (17/12), and no new runner was created.
+run_job_in_vm() {
+  local state
+  vm sudo systemctl start retail-runner.service </dev/null || return 1
+  while true; do
+    state="$(vm systemctl is-active retail-runner.service </dev/null)" || true
+    case "$state" in
+      active | activating | deactivating | reloading | "") sleep "$POLL_SECONDS" ;;  # "": VM call failed, ask again
+      *) break ;;
+    esac
+  done
+  [[ "$(vm systemctl show --property=Result --value retail-runner.service </dev/null)" == success ]]
+}
+
 hand_to_vm() {
   jq -r '.encoded_jit_config' | vm sudo -u runner sh -c 'umask 077; cat > /run/retail-runner/jit'
 }
@@ -46,7 +62,7 @@ serve_one_job() {
   response="$(new_jit_runner)" || { echo "could not create a JIT runner; retry in ${RETRY_SECONDS}s"; return 1; }
   runner_id="$(jq -r '.runner.id' <<< "$response")"
   echo "$(date '+%H:%M:%S') runner $runner_id waiting for a job (label $LABEL)"
-  if hand_to_vm <<< "$response" && vm sudo systemctl start --wait retail-runner.service </dev/null; then
+  if hand_to_vm <<< "$response" && run_job_in_vm; then
     runner_id=""                                  # used: GitHub removes an ephemeral runner after its job
   else
     delete_unused_runner
@@ -54,7 +70,7 @@ serve_one_job() {
   fi
 }
 
-trap stop INT TERM
+trap stop INT TERM HUP                            # HUP: tmux kill-session
 
 limactl list --quiet | grep -qx "$VM" || { echo "VM $VM not found; create it: .github/scripts/runner-vm/create-vm.sh" >&2; exit 1; }
 limactl start --tty=false "$VM" >/dev/null 2>&1 || true
