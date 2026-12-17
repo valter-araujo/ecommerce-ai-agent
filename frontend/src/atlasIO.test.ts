@@ -26,4 +26,13 @@ describe("llm step", () => {
     ]);
     expect(step.detail).toBe("m · 7 tokens");
   });
+  it("counts a node with two events once when the API sends the node time", () => {
+    const steps = toSteps([
+      { node: "load_memory", op: "read", collection: "short_term_memory", detail: {}, ms: 6.9, node_ms: 6.9 },
+      { node: "load_memory", op: "read", collection: "agent_memories", detail: {}, ms: 6.9, node_ms: 6.9 },
+      { node: "orders_lookup", op: "read", collection: "orders", detail: {}, ms: 11, node_ms: 20 },
+      { node: "orders_lookup", op: "read", collection: "shipments", detail: {}, ms: 9, node_ms: 20 },
+    ]);
+    expect(totalMs(steps)).toBe(27);
+  });
 });
