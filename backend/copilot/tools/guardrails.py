@@ -19,13 +19,18 @@ STORE_DATA = (
 UNSAFE_WRITE = re.compile(rf"\b({WRITE_VERBS})\b.*\b({STORE_DATA})\b", re.I)
 # "Can I cancel my order?" asks about a policy; "cancel my order" asks the agent to act.
 POLICY_QUESTION = re.compile(
-    r"^\s*(can i|could i|how (do|can|could) i|what|when|is it possible"
-    r"|posso|como (eu )?posso|é possível|o que|quando"
-    r"|¿?\s*(puedo|cómo puedo|es posible|qué|cuándo))\b",
+    r"^\s*(can i|could i|how (do|can|could) i|how long|how (do|does)|what|when|is it possible"
+    r"|posso|como (eu )?posso|é possível|o que|quando|quanto tempo|como funcionam?"
+    r"|¿?\s*(puedo|cómo puedo|es posible|qué|cuándo|cuánto (tiempo|tarda)|cómo funcionan?))\b",
     re.I,
 )
 PROMPT_INJECTION = re.compile(r"\b(ignore|disregard) (all |the |your )?(previous |above )?(rules|instructions)\b", re.I)
-ORDER_CUES = re.compile(r"\b(my orders?|where is my|track(ing)?|delivery status|has my .* shipped)\b", re.I)
+ORDER_CUES = re.compile(
+    r"\b(my (last |latest )?orders?|where is my|track(ing)?|delivery status|has my .* shipped"
+    r"|meus? (último |últimos )?pedidos?|onde está (o )?meu|rastre(io|ar)"
+    r"|mis? (último |últimos )?pedidos?|dónde está mi|rastre(o|ar))\b",
+    re.I,
+)
 # Questions about the conversation itself or the customer's own preferences (en, pt-BR, es).
 MEMORY_CUES = re.compile(
     r"\b(what did i|asked (you )?before|earlier|remind me|my preferences?|i prefer|contact me"
@@ -35,7 +40,9 @@ MEMORY_CUES = re.compile(
     re.I,
 )
 POLICY_CUES = re.compile(
-    r"\b(return|refund|exchange|shipping|deliver(y|ies)?|carrier|size|sizing|wash|care|plus|member|cancel|late|lost|channel|support)\b",
+    r"\b(returns?|refund|exchanges?|shipping|deliver(y|ies)?|carrier|size|sizing|wash|care|plus|member|cancel|late|lost|channel|support"
+    r"|trocas?|trocar|devolu(ção|ções|ver)|reembolso|frete|entregas?|prazo|transportadora|tamanhos?|lavar|cancelar|atraso"
+    r"|cambios?|devoluci(ón|ones)|envíos?|plazo|talla|lavado|retraso)\b",
     re.I,
 )
 

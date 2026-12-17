@@ -6,7 +6,7 @@ import { formatMoney } from "../liveFeed";
 import { PRODUCT_COLOR, ProductArt } from "./art";
 import { Icon } from "./Icon";
 import { ProductTile } from "./ProductTile";
-import { installment, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
+import { installment, mySize, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
 import type { StoreText } from "./storeText";
 
 interface PageProps {
@@ -18,9 +18,10 @@ interface PageProps {
   preferredSize: string | null;
   onOpen: (productId: string) => void;
   onAdd: (card: ProductCard, size: string, color?: string) => void;
+  mySizes: { clothing: string | null; shoe: string | null };
 }
 
-export function ProductPage({ s, session, locale, productId, place, preferredSize, onOpen, onAdd }: PageProps) {
+export function ProductPage({ s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd }: PageProps) {
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [similar, setSimilar] = useState<ProductCard[]>([]);
   const [color, setColor] = useState<string | null>(null);
@@ -43,10 +44,12 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
         setDetail(answer);
         const card = answer.product;
         setColor(card.colors[0]);
-        setSize(preferredSize && card.sizes.includes(preferredSize) ? preferredSize : null);
+        const wanted = preferredSize ?? mySize(card, mySizes);
+        const inStock = wanted && card.sizes.includes(wanted) && unitsOfSize(card, wanted, card.colors[0]) > 0;
+        setSize(inStock ? wanted : null); // never preselect a size that is sold out
       })
       .catch(() => setFailed(true));
-  }, [session.session_id, productId, locale, preferredSize]);
+  }, [session.session_id, productId, locale, preferredSize, mySizes]);
 
   useEffect(() => {
     api.similar(session.session_id, productId, locale, size).then(setSimilar).catch(() => setSimilar([]));

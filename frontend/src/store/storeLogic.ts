@@ -46,11 +46,20 @@ export function clearedFilters(filters: StoreFilters): StoreFilters {
   return { ...EMPTY_FILTERS, in_stock: filters.in_stock };
 }
 
-/** The size the card's button adds: the one ticked in the filters, or the only one. Null: the shopper must choose. */
-export function sizeToAdd(card: ProductCard, filters: StoreFilters): string | null {
+/**
+ * The size the card's button adds: the one ticked in the filters, else the shopper's own (Mira's memory),
+ * else the only one. Null: the shopper must choose.
+ */
+export function sizeToAdd(card: ProductCard, filters: StoreFilters, mine: string | null = null): string | null {
   const ticked = card.sizes.find((size) => filters.size.includes(size));
   if (ticked) return ticked;
+  if (mine && card.sizes.includes(mine) && unitsOfSize(card, mine) > 0) return mine;
   return card.sizes.length === 1 ? card.sizes[0] : null;
+}
+
+/** The shopper's remembered size for this kind of product: shoe size for footwear, clothing size otherwise. */
+export function mySize(card: ProductCard, sizes: { clothing: string | null; shoe: string | null }): string | null {
+  return card.category === "footwear" ? sizes.shoe : sizes.clothing;
 }
 
 export function unitsOfSize(card: ProductCard, size: string, color?: string): number {

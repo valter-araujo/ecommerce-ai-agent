@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from prometheus_client import CollectorRegistry
 from pydantic import BaseModel, Field
 from pymongo.database import Database
-from pymongo.errors import ConnectionFailure
+from pymongo.errors import ConnectionFailure, PyMongoError
 
 from copilot import db
 from copilot.agent import Agent
@@ -36,7 +36,7 @@ from copilot.config import get_settings
 from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
-from copilot.memory.long_term import AuditEntry
+from copilot.memory.long_term import AuditEntry, LongTermMemory
 from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Role
@@ -59,6 +59,9 @@ RETRY_AFTER_SECONDS = 5
 LIVE_HEARTBEAT_SECONDS = 15
 # Reset demo: a double click or two projectors cannot run it twice in a row.
 RESET_COOLDOWN_SECONDS = 30
+
+
+MAX_PREFERRED = 5  # the five categories of the store
 
 
 class SessionRequest(BaseModel):
@@ -592,6 +595,7 @@ def store_search(
     waterproof: bool | None = None,
     max_price: float | None = None,
     in_stock: bool = False,
+    prefer: list[str] | None = Query(None),
 ) -> dict:
     """The store window: products of the shopper's region by words, meaning or both, with stock and facets."""
     filters = Filters(
@@ -603,7 +607,15 @@ def store_search(
         max_price=max_price,
         in_stock=in_stock,
     )
-    query = StoreQuery(app.state.settings.tenant_id, session_region(session_id), q.strip(), mode, locale, filters)
+    query = StoreQuery(
+        app.state.settings.tenant_id,
+        session_region(session_id),
+        q.strip(),
+        mode,
+        locale,
+        filters,
+        prefer=listed(prefer)[:MAX_PREFERRED],
+    )
     started = time.perf_counter()
     answer = store_or_503().search(query)
     return {
@@ -676,3 +688,30 @@ def cart_answer(result: CartPurchase, lines: list[CartLine], ms: int, purchases_
             else ["abortTransaction: nothing written"],
         },
     }
+
+
+@app.get("/api/store/profile")
+def store_profile(session_id: str) -> dict:
+    """What the store knows of the shopper: sizes from Mira's memory, categories from their orders."""
+    session = session_or_401(session_id)
+    tenant = app.state.settings.tenant_id
+    started = time.perf_counter()
+    facts = shopper_facts(tenant, session.customer_id)
+    categories = store_or_503().bought_categories(tenant, session.customer_id)
+    return {
+        "sizes": {"clothing": (facts.get("clothing_size") or "").upper() or None, "shoe": facts.get("shoe_size")},
+        "categories": categories,
+        "atlas": {"ms": round((time.perf_counter() - started) * 1000), "sources": ["agent_memories", "orders"]},
+    }
+
+
+def shopper_facts(tenant: str, customer_id: str) -> dict[str, str]:
+    """The customer's facts in long-term memory (copilot_app); none when the memory is unreachable."""
+    if app.state.mongo is None:
+        return {}
+    memory = LongTermMemory(app.state.mongo[app.state.settings.mongodb_db])
+    try:
+        return memory.load({"tenantId": tenant, "_id": customer_id})
+    except PyMongoError as error:
+        log.warning("store profile without memory: %s", type(error).__name__)
+        return {}

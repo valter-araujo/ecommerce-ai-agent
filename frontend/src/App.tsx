@@ -66,6 +66,6 @@ export function App() {
     const needsCode = error === "errorCode";
     return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} needsCode={needsCode} error={error && !needsCode ? t[error] : null} store={storePage} />;
   }
-  if (storePage) return <Store t={t} prefs={prefs} session={session} />;
+  if (storePage) return <Store key={session.session_id} t={t} prefs={prefs} session={session} onSwitch={(id) => void start(id)} />;
   return <PhoneChat t={t} prefs={prefs} session={session} onChangeCustomer={() => setSession(null)} />;
 }

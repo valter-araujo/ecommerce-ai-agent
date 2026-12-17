@@ -257,7 +257,7 @@ function Confirmation({ s, session, locale, place, result, items }: Confirmation
             </span>
             <span>
               {item.qty}× {item.name}
-              <span className="muted small">
+              <span className="muted small nowrap">
                 {" "}
                 · {s.colors[item.color] ?? item.color} · {sizeLabel(item.size, s)}
               </span>

@@ -9,6 +9,7 @@ Never prints a secret value, only names and lengths.
   python -m scripts.manage_secrets access-codes --rotate  # replace both codes (old links stop working)
   python -m scripts.manage_secrets agent-link           # projector address with the agent code (pipe it to pbcopy)
   python -m scripts.manage_secrets customer-link        # phone address with the customer code, same as the QR
+  python -m scripts.manage_secrets store-link           # the store (/loja) with the customer code
 """
 
 import getpass
@@ -70,11 +71,16 @@ def customer_link() -> str:
     return mode_link(Role.CUSTOMER)
 
 
-def mode_link(role: str) -> str:
+def store_link() -> str:
+    """The store window, entered as a customer (the persona picker comes first)."""
+    return mode_link(Role.CUSTOMER, page="/loja")
+
+
+def mode_link(role: str, page: str = "/") -> str:
     code = read_secret(ACCESS_CODE_SECRET[role])
     if code is None:
         raise ValueError(f"no {role} access code; run make access-codes")
-    return f"{get_settings().public_url}/?code={code.get_secret_value()}"
+    return f"{get_settings().public_url}{page}?code={code.get_secret_value()}"
 
 
 def write_private(path: Path, text: str, mode: int) -> None:
@@ -202,6 +208,8 @@ def main(argv: list[str]) -> int:
         sys.stdout.write(agent_link())
     elif command == "customer-link":
         sys.stdout.write(customer_link())
+    elif command == "store-link":
+        sys.stdout.write(store_link())
     elif command == "status":
         for name, state in secret_status().items():
             print(f"{name:<30} {state}")

@@ -136,7 +136,7 @@ def test_rotate_replaces_both_codes(tmp_path):
 
 
 def test_each_mode_link_carries_its_own_code(tmp_path, monkeypatch):
-    from scripts.manage_secrets import agent_link, create_access_codes, customer_link
+    from scripts.manage_secrets import agent_link, create_access_codes, customer_link, store_link
 
     create_access_codes(tmp_path)
     for name in ("access_code_agent", "access_code_customer"):
@@ -145,3 +145,4 @@ def test_each_mode_link_carries_its_own_code(tmp_path, monkeypatch):
     customer_code = (tmp_path / "access_code_customer").read_text().strip()
     assert agent_link().endswith(f"/?code={agent_code}&mode=agent")
     assert customer_link().endswith(f"/?code={customer_code}")
+    assert store_link().endswith(f"/loja?code={customer_code}")

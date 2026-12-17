@@ -1,7 +1,7 @@
 // The store window (/loja): search in three modes, filters, product page, similar products and Mira.
 // The cart drawer places the order in one Atlas transaction (CartDrawer).
 import { useEffect, useRef, useState } from "react";
-import { api, storeCart, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
+import { api, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
@@ -14,8 +14,9 @@ import { Mira } from "./Mira";
 import { MiraPanel } from "./MiraPanel";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
-import { activeChips, clearedFilters, EMPTY_FILTERS, sizeLabel, sizeToAdd, trustLines, withoutChip } from "./storeLogic";
-import { REGION_PLACE, STORE_TEXT } from "./storeText";
+import { ShopperSwitch } from "./ShopperSwitch";
+import { activeChips, clearedFilters, EMPTY_FILTERS, mySize, sizeLabel, sizeToAdd, trustLines, withoutChip } from "./storeLogic";
+import { REGION_PLACE, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
 
 const MODES: SearchMode[] = ["exact", "smart", "combined"];
@@ -23,9 +24,18 @@ const MODE_STAGE: Record<SearchMode, string> = { exact: "$search", smart: "$vect
 const CATEGORIES = ["outerwear", "footwear", "tops", "bottoms", "accessories"];
 const EMPTY_FACETS: Facets = { category: {}, color: {}, size: {}, material: {} };
 const TOAST_MS = 3500;
+const HINT_MS = 6000; // the Mira hint greets once, then gets out of the way
 const TYPE_PAUSE_MS = 350;
+const NO_PROFILE: ShopperProfile = { sizes: { clothing: null, shoe: null }, categories: [], atlas: { ms: 0, sources: [] } };
 
-export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; session: Session }) {
+interface StoreProps {
+  t: Messages;
+  prefs: Preferences;
+  session: Session;
+  onSwitch: (customerId: string) => void; // another demo customer: a new session in their region
+}
+
+export function Store({ t, prefs, session, onSwitch }: StoreProps) {
   const s = STORE_TEXT[prefs.locale];
   const place = REGION_PLACE[prefs.locale][session.customer.region] ?? session.customer.region;
   const [text, setText] = useState("");
@@ -40,6 +50,9 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
+  const [hintShown, setHintShown] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [profile, setProfile] = useState<ShopperProfile>(NO_PROFILE);
   const conversation = useConversation(session, prefs.locale);
   const toastTimer = useRef<number>(undefined);
 
@@ -49,18 +62,32 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
     return () => window.clearTimeout(timer);
   }, [text]);
 
+  // What Mira remembers and what the shopper bought; asked again after each answer, since she may have learned a size.
+  const answers = conversation.messages.length;
+  useEffect(() => {
+    api
+      .profile(session.session_id)
+      .then(setProfile)
+      .catch(() => setProfile(NO_PROFILE));
+  }, [session.session_id, answers]);
+  const preferKey = profile.categories.join(",");
+
   useEffect(() => {
     let current = true;
     setFailed(false);
     api
-      .search(session.session_id, typed, mode, prefs.locale, filters)
+      .search(session.session_id, typed, mode, prefs.locale, filters, typed ? [] : preferKey.split(",").filter(Boolean))
       .then((answer) => current && setResult(answer))
       .catch(() => current && setFailed(true));
     return () => {
       current = false;
     };
-  }, [session.session_id, typed, mode, prefs.locale, filters]);
+  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setHintShown(false), HINT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => saveCart(session.session_id, cart), [session.session_id, cart]);
 
   function add(card: ProductCard, size: string, color = colorToAdd(card, size)) {
@@ -129,16 +156,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
             ))}
           </span>
         </form>
-        <span className="shopper">
-          <span className="avatar">{initials(name)}</span>
-          <span className="shopper-text">
-            {name.split(" ")[0]}
-            <span className="where">
-              <Icon name="map-pin" size={14} />
-              <span className="region">{session.customer.region}</span>
-            </span>
-          </span>
-        </span>
+        <ShopperSwitch s={s} session={session} locale={prefs.locale} onSwitch={onSwitch} />
         <button type="button" className="cart-button" aria-label={s.cartCount(itemCount(cart))} onClick={() => {
             setToast(null);
             setCartOpen(true);
@@ -183,15 +201,28 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
           productId={open}
           place={place}
           preferredSize={filters.size[0] ?? null}
+          mySizes={profile.sizes}
           onOpen={openProduct}
           onAdd={add}
         />
       ) : (
         <div className="shop">
-          <FilterPanel s={s} facets={facets} filters={filters} place={place} onChange={setFilters} />
+          <FilterPanel
+            s={s}
+            facets={facets}
+            filters={filters}
+            place={place}
+            onChange={setFilters}
+            sheet={{ open: filtersOpen, results: result?.products.length ?? 0, onClose: () => setFiltersOpen(false) }}
+          />
           <main className="results">
             <div className="results-head">
               <h2>{result ? s.results(result.products.length) : s.loading}</h2>
+              <button type="button" className="filters-button" onClick={() => setFiltersOpen(true)}>
+                <Icon name="sliders-horizontal" size={16} />
+                {s.filters}
+                {chips.length > 0 && <span className="badge">{chips.length}</span>}
+              </button>
               {chips.map((chip) => {
                 const label = chipLabel(chip.key, chip.value, s);
                 return (
@@ -212,6 +243,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
                 {s.sortBy} <b>{s.relevance}</b>
               </span>
             </div>
+            {!typed && <ForYou s={s} profile={profile} />}
             {result && (
               <details className="atlas-strip">
                 <summary>
@@ -227,7 +259,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
             {result && result.products.length === 0 && <p className="store-note">{s.noResults}</p>}
             <div className="grid">
               {result?.products.map((card) => {
-                const size = sizeToAdd(card, filters);
+                const size = sizeToAdd(card, filters, mySize(card, profile.sizes));
                 return (
                   <ProductTile
                     key={card.id}
@@ -289,7 +321,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
         />
       ) : (
         <div className="mira-fab-wrap">
-          {conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
+          {hintShown && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
           <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => setMiraOpen(true)}>
             <Mira size={34} onAction />
             <span className="mira-fab-text">{s.askMira}</span>
@@ -300,14 +332,24 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
   );
 }
 
-function initials(name: string): string {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((part) => part[0] ?? "")
-    .join("")
-    .toUpperCase();
+/** "Mira remembers: wears M · shoe 38. Opening on Outerwear and Tops, from your orders." */
+function ForYou({ s, profile }: { s: StoreText; profile: ShopperProfile }) {
+  const { clothing, shoe } = profile.sizes;
+  const sizes = [clothing && s.wears(clothing), shoe && s.shoeSize(shoe)].filter(Boolean).join(" · ");
+  const categories = profile.categories.slice(0, 2).map((category) => s.categories[category] ?? category);
+  if (!sizes && categories.length === 0) return null;
+  return (
+    <p className="for-you">
+      <Mira size={22} />
+      <span>
+        {sizes && <>{s.miraRemembers(sizes)} </>}
+        {categories.length > 0 && s.openingOn(categories)}
+      </span>
+      <span className="for-you-source">{profile.atlas.sources.join(" + ")}</span>
+    </p>
+  );
 }
+
 
 function chipLabel(key: string, value: string, s: (typeof STORE_TEXT)["en"]): string {
   if (key === "category") return s.categories[value] ?? value;

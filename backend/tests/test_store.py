@@ -17,6 +17,7 @@ from copilot.store import (
     card_from,
     facet_counts,
     in_stock_for,
+    preference_stages,
     search_pipeline,
     short_pipeline,
     similar_pipeline,
@@ -158,6 +159,9 @@ class FakeStore:
         card = card_from(doc_with_stock({}), store_query.region, store_query.locale)
         return SearchAnswer([card], facet_counts([card]), [], store_query.mode)
 
+    def bought_categories(self, tenant_id, customer_id):
+        return ["footwear", "tops"]
+
     def close(self):
         pass
 
@@ -190,3 +194,23 @@ def test_store_is_503_without_the_retail_user(monkeypatch):
 def test_card_view_is_plain_json():
     card = card_from(doc_with_stock({}), "LATAM", "en")
     assert isinstance(card, Card) and json.dumps(card.view())
+
+
+def test_the_shoppers_categories_rank_first_and_the_rest_after():
+    assert preference_stages(()) == []
+    rank = preference_stages(("footwear", "tops"))[0]["$set"]["preferred"]["$cond"]
+    assert rank[1] == {"$indexOfArray": [["footwear", "tops"], "$category"]} and rank[2] == 2
+
+
+def test_store_profile_joins_memory_sizes_and_order_categories(monkeypatch):
+    monkeypatch.setattr(api.db, "connect", unreachable_atlas)
+    monkeypatch.setattr(api, "get_settings", settings_with_codes)
+    monkeypatch.setattr(api, "shopper_facts", lambda tenant, customer: {"clothing_size": "m", "shoe_size": "38"})
+    with TestClient(api.app) as client:
+        api.app.state.store = FakeStore()
+        session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+        profile = client.get("/api/store/profile", params={"session_id": session_id}).json()
+        prefer = {"session_id": session_id, "prefer": ["footwear", "tops"]}
+        client.get("/api/store/search", params=prefer)
+    assert profile["sizes"] == {"clothing": "M", "shoe": "38"} and profile["categories"] == ["footwear", "tops"]
+    assert api.app.state.store.queries[0].prefer == ("footwear", "tops")

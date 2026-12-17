@@ -11,12 +11,23 @@ interface PanelProps {
   filters: StoreFilters;
   place: string;
   onChange: (filters: StoreFilters) => void;
+  /** On the phone the panel is a sheet: open, its result count, and how to close it. */
+  sheet: { open: boolean; results: number; onClose: () => void };
 }
 
-function CheckRow({ label, count, checked, onClick }: { label: string; count?: number; checked: boolean; onClick: () => void }) {
+interface CheckRowProps {
+  label: string;
+  count?: number;
+  checked: boolean;
+  swatch?: string; // a color filter shows the color beside its name
+  onClick: () => void;
+}
+
+function CheckRow({ label, count, checked, swatch, onClick }: CheckRowProps) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} className="check-row" onClick={onClick}>
       <span className={checked ? "box on" : "box"}>{checked && <Icon name="check" size={14} />}</span>
+      {swatch && <span className="row-swatch" style={{ background: swatch }} aria-hidden="true" />}
       <span>{label}</span>
       {count !== undefined && <span className="count">{count}</span>}
     </button>
@@ -28,11 +39,17 @@ function values(facet: Record<string, number>, ticked: string[]): string[] {
   return [...new Set([...Object.keys(facet), ...ticked])];
 }
 
-export function FilterPanel({ s, facets, filters, place, onChange }: PanelProps) {
+export function FilterPanel({ s, facets, filters, place, onChange, sheet }: PanelProps) {
   const flip = (key: ListFilter, value: string) => onChange(toggled(filters, key, value));
   const sizes = values(facets.size, filters.size).sort((a, b) => sizeOrder(a) - sizeOrder(b));
   return (
-    <aside className="filters" aria-label="Filtros">
+    <aside className={sheet.open ? "filters open" : "filters"} aria-label={s.filters}>
+      <div className="filter-head">
+        <h2>{s.filters}</h2>
+        <button type="button" className="ghost-x" aria-label={s.close} onClick={sheet.onClose}>
+          <Icon name="x" size={20} />
+        </button>
+      </div>
       <button
         type="button"
         role="switch"
@@ -67,25 +84,16 @@ export function FilterPanel({ s, facets, filters, place, onChange }: PanelProps)
         />
       ))}
       <h3>{s.color}</h3>
-      <div className="color-dots">
-        {values(facets.color, filters.color).map((value) => {
-          const on = filters.color.includes(value);
-          return (
-            <button
-              key={value}
-              type="button"
-              className={on ? "color-dot on" : "color-dot"}
-              style={{ background: PRODUCT_COLOR[value] }}
-              aria-pressed={on}
-              aria-label={s.colors[value] ?? value}
-              title={s.colors[value] ?? value}
-              onClick={() => flip("color", value)}
-            >
-              {on && <Icon name="check" size={16} />}
-            </button>
-          );
-        })}
-      </div>
+      {values(facets.color, filters.color).map((value) => (
+        <CheckRow
+          key={value}
+          label={s.colors[value] ?? value}
+          count={facets.color[value]}
+          swatch={PRODUCT_COLOR[value]}
+          checked={filters.color.includes(value)}
+          onClick={() => flip("color", value)}
+        />
+      ))}
       <h3>
         <Icon name="ruler" size={15} />
         {s.size}
@@ -115,6 +123,11 @@ export function FilterPanel({ s, facets, filters, place, onChange }: PanelProps)
           onClick={() => flip("material", value)}
         />
       ))}
+      <div className="filter-foot">
+        <button type="button" className="primary" onClick={sheet.onClose}>
+          {s.showResults(sheet.results)}
+        </button>
+      </div>
     </aside>
   );
 }
