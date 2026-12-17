@@ -3,7 +3,8 @@
 Session flow: POST /api/session with an access code and a demo customer returns a
 session id. The code decides the role (support agent or customer); the server keeps
 role and customer, so neither the client nor the LLM can change them in a message.
-POST /api/chat sends a message within the role's limits. Only the agent role can
+POST /api/chat sends a message within the role's limits; POST /api/voice turns a short
+recording into text the person edits before sending it. Only the agent role can
 switch customer (audited) and read the QR Code address for the phones.
 """
 
@@ -16,7 +17,8 @@ import uuid
 from contextlib import asynccontextmanager
 from urllib.parse import parse_qsl
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from pymongo.errors import ConnectionFailure
@@ -31,6 +33,7 @@ from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
 from copilot.roles import ACCESS_CODE_SECRET, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
+from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
 from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -39,6 +42,7 @@ log = logging.getLogger("copilot.api")
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
+SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
 RETRY_AFTER_SECONDS = 5
@@ -58,13 +62,13 @@ class SwitchCustomerRequest(BaseModel):
 
 class PurchaseRequest(BaseModel):
     session_id: str
-    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")
+    locale: str = Field(default="en", pattern=SCREEN_LOCALES)
 
 
 class ChatRequest(BaseModel):
     session_id: str
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
-    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")  # language chosen on the screen
+    locale: str = Field(default="en", pattern=SCREEN_LOCALES)  # language chosen on the screen
 
 
 @asynccontextmanager
@@ -82,6 +86,7 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
+    app.state.transcriber = Transcriber.from_settings(settings)
     app.state.whatsapp = open_whatsapp(settings, app.state.agent, app.state.sessions, app.state.demo_customers)
     yield
     app.state.mongo.close()
@@ -209,6 +214,7 @@ def health() -> JSONResponse:
             "mongodb": "ok",
             "agent": app.state.agent is not None,
             "llm_mode": app.state.settings.llm_mode,
+            "voice": app.state.transcriber is not None,
         }
         return JSONResponse(status, status_code=200 if status["agent"] else 503)
     except Exception as exc:
@@ -300,6 +306,41 @@ async def whatsapp_webhook(request: Request, background: BackgroundTasks) -> Res
     if channel.first_time(message):
         background.add_task(channel.answer, message)
     return Response(EMPTY_TWIML, media_type="text/xml")
+
+
+@app.post("/api/voice")
+async def voice(request: Request, session_id: str, locale: str = Query(default="en", pattern=SCREEN_LOCALES)) -> dict:
+    """Body = the recorded audio (Content-Type audio/webm or audio/mp4). Returns the text, never sends it."""
+    session = session_or_401(session_id)
+    if app.state.transcriber is None:
+        raise HTTPException(503, "voice input is off (replay mode or no OpenAI key); type the question")
+    now = time.monotonic()
+    if session.transcriptions_left() <= 0:
+        raise HTTPException(429, "voice limit of this session reached; type the question")
+    if session.over_transcription_minute_limit(now):
+        raise HTTPException(429, "too many recordings per minute; wait a moment")
+    try:
+        recording = Recording(await audio_body(request), request.headers.get("content-type", ""), locale)
+    except UnsupportedAudio as error:
+        raise HTTPException(415, f"unsupported audio format: {error}") from error
+    session.transcribed.append(now)  # counted once sent: OpenAI charges for failed tries too
+    try:
+        text = await run_in_threadpool(app.state.transcriber.transcribe, recording)
+    except TranscriptionFailed as error:
+        raise HTTPException(502, "transcription failed; try again or type the question") from error
+    return {"text": text, "transcriptions_left": session.transcriptions_left()}
+
+
+async def audio_body(request: Request) -> bytes:
+    """The request body, refused as soon as it passes MAX_AUDIO_BYTES (never held whole in memory)."""
+    audio = bytearray()
+    async for chunk in request.stream():
+        audio.extend(chunk)
+        if len(audio) > MAX_AUDIO_BYTES:
+            raise HTTPException(413, "recording too long; the limit is 30 seconds")
+    if not audio:
+        raise HTTPException(422, "empty recording")
+    return bytes(audio)
 
 
 def checkout_or_503() -> Checkout:
