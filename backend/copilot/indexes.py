@@ -36,6 +36,8 @@ REGULAR_INDEXES = [
     ),
     (db.SHIPMENTS, [("orderId", ASCENDING)], {}, "shipment of an order"),
     (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
+    (db.CHECKOUT_EVENTS, [("type", ASCENDING), ("at", DESCENDING)], {}, "Atlas Charts: funnel steps per day"),
+    (db.CHECKOUT_EVENTS, [("sessionId", ASCENDING), ("at", ASCENDING)], {}, "one shopper's steps, in order"),
 ]
 
 SECONDS_PER_DAY = 24 * 3600

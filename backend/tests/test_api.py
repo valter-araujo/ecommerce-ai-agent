@@ -1,14 +1,17 @@
 """API contract: health, access codes and roles, limits, and the customer switch."""
 
+from dataclasses import replace
+
 import pytest
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 from pymongo.errors import AutoReconnect
 
 from copilot import api
+from copilot.checkout import Offer, Purchase
 from copilot.config import Settings
 from copilot.graph.nodes import UnknownCustomer
-from copilot.roles import MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, Role
+from copilot.roles import MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
 
 UNREACHABLE = "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200"
 AGENT_CODE, CUSTOMER_CODE = "agent-test-code", "customer-test-code"
@@ -180,3 +183,67 @@ def test_only_the_agent_sees_the_cluster(client):
     assert client.get("/api/cluster", params={"session_id": customer_session}).status_code == 403
     agent_session = start(client, AGENT_CODE).json()["session_id"]
     assert client.get("/api/cluster", params={"session_id": agent_session}).json() == {"primary": None, "changes": []}
+
+
+class FakeCheckout:
+    """Sells from a counter of units; records funnel steps in a list."""
+
+    def __init__(self, units: int):
+        self.units = units
+        self.steps = []
+        self.coat = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 212.19, "EUR", "WH-EU-MAD", 0)
+
+    def offer(self, region):
+        return replace(self.coat, available=self.units)
+
+    def record_view(self, shopper, offer):
+        self.steps.append("viewed")
+
+    def close(self):
+        pass
+
+    def buy(self, shopper, offer):
+        if self.units == 0:
+            return Purchase(order=None, offer=offer)
+        self.units -= 1
+        order = {"_id": f"ORD-20000{self.units}", "totals": {"total": 1.0, "currency": "EUR"}}
+        return Purchase(order=order, offer=replace(offer, available=self.units))
+
+
+def buy(client, session_id):
+    return client.post("/api/purchase", json={"session_id": session_id})
+
+
+def test_purchase_is_503_without_the_checkout_user(client):
+    api.app.state.checkout = None
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert buy(client, session_id).status_code == 503
+
+
+def test_customer_purchases_are_limited_per_session(client):
+    api.app.state.checkout = FakeCheckout(units=50)
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    codes = [buy(client, session_id).status_code for _ in range(PURCHASES_PER_SESSION[Role.CUSTOMER] + 1)]
+    assert codes[-1] == 429 and set(codes[:-1]) == {200}
+
+
+def test_sold_out_is_an_answer_and_does_not_use_a_purchase(client):
+    api.app.state.checkout = FakeCheckout(units=0)
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    answer = buy(client, session_id).json()
+    assert answer["status"] == "sold_out" and answer["order_id"] is None
+    assert answer["purchases_left"] == PURCHASES_PER_SESSION[Role.CUSTOMER]
+
+
+def test_the_offer_is_seen_once_per_session(client):
+    checkout = FakeCheckout(units=2)
+    api.app.state.checkout = checkout
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    first = client.get("/api/offer", params={"session_id": session_id}).json()
+    client.get("/api/offer", params={"session_id": session_id})
+    assert checkout.steps == ["viewed"] and first["offer"]["low_stock"] is True
+
+
+def test_only_the_agent_gets_the_live_feed(client):
+    customer_session = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert client.get("/api/live", params={"session_id": customer_session}).status_code == 403

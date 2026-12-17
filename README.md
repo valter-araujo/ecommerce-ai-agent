@@ -204,7 +204,8 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | User | Description | Senha (arquivo em `secrets/`) | Papel |
 |---|---|---|---|
 | `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_copilot_app_password` | custom `copilotAppRole` |
-| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `mongodb_retail_ro_password` | custom `retailReadRole` |
+| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments; follows orders and stock live (change streams) | `mongodb_retail_ro_password` | custom `retailReadRole` |
+| `checkout_app` | Live purchase only (DIF-10): takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
 | `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
 | Papel | Coleção | Ações |
@@ -216,8 +217,13 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | | `memory_audit` | insert (trilha de auditoria não pode ser editada) |
 | | `agent_traces` | insert, find (rastreio de cada pergunta; a API não edita nem apaga, o TTL de 30 dias apaga) |
 | `retailReadRole` | `customers` | find |
-| | `orders` | find |
+| | `orders` | find, changeStream (projetor ao vivo) |
 | | `shipments` | find |
+| | `inventory` | find, changeStream (projetor ao vivo) |
+| `checkoutAppRole` | `products` | find |
+| | `inventory` | find, update (só baixa 1 unidade quando há saldo) |
+| | `orders` | insert (não lê, não altera nem apaga pedidos) |
+| | `checkout_events` | insert (funil de compra; não lê nem apaga) |
 
 A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
@@ -231,6 +237,7 @@ make install                  # cria .venv com Python 3.12 e instala versões fi
 # transferência, grava secrets/<nome> (modo 400) e limpa a área de transferência.
 make secret NAME=mongodb_copilot_app_password
 make secret NAME=mongodb_retail_ro_password
+make secret NAME=mongodb_checkout_app_password   # compra ao vivo (DIF-10)
 make secret NAME=mongodb_seed_admin_password
 make secret NAME=openai_api_key
 make secrets-status           # cada um "ok"; nenhum valor aparece na tela
@@ -243,12 +250,12 @@ make scene                    # 11 checagens da cena Europa × América Latina
 make explain                  # plano de execução das leituras de pedidos: todas usam índice?
 ```
 
-**Cena Europa × América Latina (`make scene`).** Ari (Madri, EU) e Ana (São Paulo, LATAM)
+**Cena Europa × América Latina (`make scene`).** Javier (Madri, EU) e Ana (São Paulo, LATAM)
 fazem a mesma pergunta, no mesmo idioma: «Can I return an item 10 days after delivery?».
 Só muda a região que vem da sessão; o pré-filtro do `$vectorSearch` passa a ser
 `EU + GLOBAL` ou `LATAM + GLOBAL`, e cada um recebe a regra da sua região (UE: 14 dias de
 arrependimento por lei e 30 dias na loja; Brasil: 7 dias de arrependimento com frete grátis, depois a janela padrão de 30 dias).
-Depois cada um consulta o próprio pedido e a Ana tenta ler o pedido do Ari (não encontra).
+Depois cada um consulta o próprio pedido e a Ana tenta ler o pedido do Javier (não encontra).
 As checagens com «Q» no nome dependem do significado dos embeddings: só passam com o
 provedor real, por isso o teste local com a imagem `mongodb-atlas-local` não as cobra.
 

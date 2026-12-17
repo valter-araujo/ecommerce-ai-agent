@@ -12,7 +12,11 @@ PRODUCTS = "products"
 INVENTORY = "inventory"
 ORDERS = "orders"
 SHIPMENTS = "shipments"
-RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS]
+# Store analytics for Atlas Charts (synthetic): ratings, marketing spend, exchange rates.
+REVIEWS = "reviews"
+MARKETING_SPEND = "marketing_spend"
+FX_RATES = "fx_rates"
+RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS, REVIEWS, MARKETING_SPEND, FX_RATES]
 # Orders created during the demo carry this source; only they move on their own (TRG-01 Trigger).
 LIVE_DEMO = "live-demo"
 # Knowledge base for Atlas Vector Search.
@@ -24,6 +28,8 @@ MEMORIES = "agent_memories"  # LangGraph MongoDBStore: one document per fact
 MEMORY_AUDIT = "memory_audit"  # append-only log of every memory decision
 # Observability (DIF-09): one document per question, written by the API (insert only).
 AGENT_TRACES = "agent_traces"
+# Live purchase (DIF-10): one document per shopper step, written by checkout_app (insert only).
+CHECKOUT_EVENTS = "checkout_events"
 
 # How long an operation waits for a usable member. A planned failover (Atlas "Test Resilience")
 # elects in about 5 s; a crashed primary is noticed only after the 10 s election timeout of the

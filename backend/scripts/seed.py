@@ -1,7 +1,10 @@
 """Load the synthetic dataset and the knowledge base into Atlas. Idempotent.
 
 Every document has a deterministic _id and is written with replace+upsert, so
-running it twice leaves the same data. It never deletes anything.
+running it twice leaves the same data. After a change to the generator, a seeded
+document that the new data no longer has (an order that is not shipped yet any more,
+for instance) is removed, so make check counts match. What the audience bought live
+(source="live-demo") is never removed here; make stock-reset does that.
 Run: python -m scripts.seed   (as seed_admin)
 """
 
@@ -9,9 +12,11 @@ from bson import json_util
 from pymongo import ReplaceOne
 
 from copilot import db
+from copilot.checkout import LIVE_DEMO, SYNTHETIC
 from copilot.config import DATA_DIR, get_settings
 from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
 from copilot.knowledge import embedding_input, load_chunks
+from scripts.synthetic_checkout import synthetic_checkout_events
 
 SEED_DIR = DATA_DIR / "seed"
 
@@ -38,6 +43,17 @@ def upsert_all(collection, docs: list[dict]) -> tuple[int, int, int]:
     return inserted, result.modified_count, len(docs) - inserted - result.modified_count
 
 
+def remove_stale(collection, docs: list[dict], seeded_only: dict) -> int:
+    """Delete the documents matching seeded_only whose _id the seed no longer has; returns how many."""
+    kept = [doc["_id"] for doc in docs]
+    return collection.delete_many({**seeded_only, "_id": {"$nin": kept}}).deleted_count
+
+
+def load_collection(collection, docs: list[dict], seeded_only: dict) -> tuple[int, int, int, int]:
+    """Upsert the seed documents and remove the stale ones: (inserted, changed, unchanged, removed)."""
+    return *upsert_all(collection, docs), remove_stale(collection, docs, seeded_only)
+
+
 def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
     """Fill chunk['embedding'] from the cache; call the provider only for misses."""
     cache = EmbeddingCache(settings.embeddings_cache_path)
@@ -54,17 +70,26 @@ def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
     return len(chunks) - len(missing), len(missing)
 
 
-def report(name: str, counts: tuple[int, int, int]) -> None:
-    inserted, changed, same = counts
-    print(f"{name:<20} {inserted:>8} {changed:>8} {same:>6}")
+def seeded_checkout_events() -> list[dict]:
+    """The synthetic shopper funnel behind the seeded orders (source="synthetic")."""
+    return synthetic_checkout_events(
+        *(load_seed_documents(name) for name in (db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS))
+    )
+
+
+def report(name: str, counts: tuple[int, ...]) -> None:
+    inserted, changed, same, *removed = counts
+    print(f"{name:<20} {inserted:>8} {changed:>8} {same:>6} {removed[0] if removed else 0:>8}")
 
 
 def main() -> None:
     settings = get_settings()
     database = db.connect(settings, settings.admin_user)[settings.mongodb_db]
-    print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6}")
+    print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6} {'removed':>8}")
     for name in db.RETAIL_COLLECTIONS:
-        report(name, upsert_all(database[name], load_seed_documents(name)))
+        report(name, load_collection(database[name], load_seed_documents(name), {"source": {"$ne": LIVE_DEMO}}))
+    events = seeded_checkout_events()
+    report(db.CHECKOUT_EVENTS, load_collection(database[db.CHECKOUT_EVENTS], events, {"source": SYNTHETIC}))
     chunks = load_chunks(settings.tenant_id)
     from_cache, computed = attach_embeddings(settings, chunks)
     report(db.KNOWLEDGE, upsert_all(database[db.KNOWLEDGE], chunks))

@@ -187,12 +187,26 @@ def once(offline: bool) -> str:
     return render_text.render(st, plan, reading.prs, ext)
 
 
+PANEL_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def code_signature(folder: str = PANEL_DIR) -> tuple:
+    """Name, size and change time of the panel's own .py files. A `git pull` that changes the panel changes it."""
+    out = []
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".py"):
+            st = os.stat(os.path.join(folder, name))
+            out.append((name, st.st_size, st.st_mtime_ns))
+    return tuple(out)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Sprint panel: terminal board and tracking/panel.html")
     ap.add_argument("--watch", action="store_true", help="recompute every --every seconds; the page reloads itself")
     ap.add_argument("--every", type=int, default=60, help="seconds between builds with --watch (default 60, minimum 30)")
     ap.add_argument("--offline", action="store_true", help="do not call gh; use the last good answer")
     args = ap.parse_args()
+    started_code = code_signature()
     while True:
         board = once(args.offline)
         if args.watch:
@@ -202,6 +216,11 @@ def main() -> int:
         if not args.watch:
             return 0
         time.sleep(max(30, args.every))
+        if code_signature() != started_code:
+            # --watch keeps the modules it loaded at start; after a pull that changed the panel, start again with
+            # the new code, so the page never shows an old version's rules (Dec 16: Agents showed the pre-PR 48 count)
+            print("panel code changed: restarting with the new version", flush=True)
+            os.execv(sys.executable, [sys.executable, "-m", "tracking.panel", *sys.argv[1:]])
 
 
 if __name__ == "__main__":

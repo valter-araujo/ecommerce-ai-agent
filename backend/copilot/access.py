@@ -27,13 +27,37 @@ COPILOT_APP = {
         db.MEMORY_AUDIT: {"insert"},
         db.AGENT_TRACES: {"insert", "find"},
     },
-    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE],
+    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE, db.CHECKOUT_EVENTS],
 }
 
-# retail_ro: resolves the session's customer and looks up orders and shipments.
+# retail_ro: resolves the session's customer and looks up orders and shipments; follows
+# orders and inventory with change streams for the projector (DIF-10). Read-only.
 RETAIL_RO = {
-    "needs": {db.CUSTOMERS: {"find"}, db.ORDERS: {"find"}, db.SHIPMENTS: {"find"}},
-    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT, db.AGENT_TRACES],
+    "needs": {
+        db.CUSTOMERS: {"find"},
+        db.ORDERS: {"find", "changeStream"},
+        db.SHIPMENTS: {"find"},
+        db.INVENTORY: {"find", "changeStream"},
+    },
+    "must_not_write": db.RETAIL_COLLECTIONS
+    + [db.KNOWLEDGE, db.CHECKOUT_EVENTS]
+    + MEMORY
+    + [db.MEMORY_AUDIT, db.AGENT_TRACES],
+}
+
+# checkout_app: the live purchase only (DIF-10). One transaction takes one unit of stock and
+# writes the order; every shopper step is appended to checkout_events. It cannot change or
+# delete an order, nor read customers, memory or the agent's data.
+CHECKOUT_APP = {
+    "needs": {
+        db.PRODUCTS: {"find"},
+        db.INVENTORY: {"find", "update"},
+        db.ORDERS: {"insert"},
+        db.CHECKOUT_EVENTS: {"insert"},
+    },
+    "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.SHIPMENTS, db.KNOWLEDGE]
+    + MEMORY
+    + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }
 
 # seed_admin: scripts only (seed, create_indexes). Built-in roles readWrite and

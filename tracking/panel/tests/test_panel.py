@@ -313,8 +313,20 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual([(t.id, m) for t, m in blocked], [("T-03", ["T-02"])])
 
 
-if __name__ == "__main__":
-    unittest.main()
+class WatchTests(unittest.TestCase):
+    def test_code_signature_changes_when_a_panel_file_changes(self):
+        from tracking.panel.__main__ import code_signature
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "a.py")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("x = 1\n")
+            before = code_signature(d)
+            with open(os.path.join(d, "notes.txt"), "w", encoding="utf-8") as fh:
+                fh.write("not code")
+            self.assertEqual(code_signature(d), before)  # only .py files count
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("x = 22\n")
+            self.assertNotEqual(code_signature(d), before)
 
 
 class MachineTests(unittest.TestCase):
@@ -391,14 +403,21 @@ class UsageAndAgentsTests(unittest.TestCase):
             self.assertEqual([i["label"] for i in u.items], ["5 h", "Week", "Fable"])
             self.assertAlmostEqual(u.items[0]["passed"], 50.0)  # 2.5 h of 5 h left
 
-    def test_agents_from_branches(self):
+    def test_agents_count_only_who_works_now(self):
+        from tracking.panel import render_html
         from tracking.panel.sources import read_agents
         answers = {
-            "branches": [{"name": "claude/a", "commit": {"sha": "s1"}}, {"name": "claude/b", "commit": {"sha": "s2"}},
-                         {"name": "main", "commit": {"sha": "s3"}}],
-            "pulls?state=open": [{"number": 9, "head": {"ref": "claude/b"}}],
-            "commits/s1": {"commit": {"committer": {"date": "2026-12-16T16:25:00Z"}}},
-            "commits/s2": {"commit": {"committer": {"date": "2026-12-16T10:00:00Z"}}},
+            "branches": [{"name": "claude/a", "commit": {"sha": "w1"}}, {"name": "claude/b", "commit": {"sha": "w2"}},
+                         {"name": "claude/c", "commit": {"sha": "w3"}}, {"name": "claude/d", "commit": {"sha": "w4"}},
+                         {"name": "main", "commit": {"sha": "w5"}}, {"name": "t/e-01", "commit": {"sha": "w6"}}],
+            "pulls?state=open": [{"number": 9, "head": {"ref": "claude/b", "sha": "w2"}},
+                                 {"number": 10, "head": {"ref": "t/e-01", "sha": "w6"}}],  # a task branch counts too
+            "pulls?state=closed": [{"number": 8, "merged_at": "2026-12-16T16:20:00Z", "head": {"ref": "claude/c", "sha": "w3"}}],
+            "commits/w1": {"commit": {"committer": {"date": "2026-12-16T16:25:00Z"}}},  # 5 min ago: working
+            "commits/w2": {"commit": {"committer": {"date": "2026-12-16T10:00:00Z"}}},  # open PR: a wait
+            "commits/w3": {"commit": {"committer": {"date": "2026-12-16T16:20:00Z"}}},  # merged: out
+            "commits/w6": {"commit": {"committer": {"date": "2026-12-16T11:00:00Z"}}},
+            "commits/w4": {"commit": {"committer": {"date": "2026-12-16T12:00:00Z"}}},  # old: free slot, not listed
         }
 
         def run(cmd, **k):
@@ -406,21 +425,17 @@ class UsageAndAgentsTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
 
         a = read_agents(NOW, run=run)
-        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "PR open"})
+        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "PR open", "t/e-01": "PR open"})
+        line = render_html._agents_line(a, 1)
+        self.assertIn("1/10 working", line)
+        self.assertIn("open PRs 2", line)
+        self.assertIn("waiting on you", line)
+        self.assertEqual(line.count("<i "), 10)
+        self.assertNotIn("idle", line)
+        # starts shut, and its button tells what a click does (Show while shut, Hide while open)
+        self.assertIn('<details class="more" id="agents-details"><summary>Show details', line)
+        self.assertIn("'Hide ' : 'Show '", render_html.JS)
 
-    def test_old_branches_are_history_not_agents(self):
-        from tracking.panel.sources import read_agents
-        answers = {
-            "branches": [{"name": f"claude/t{i}", "commit": {"sha": f"old{i}"}} for i in range(3)],
-            "pulls?state=open": [],
-            "commits/old0": {"commit": {"committer": {"date": "2026-12-16T15:00:00Z"}}},   # 1.5 h ago
-            "commits/old1": {"commit": {"committer": {"date": "2026-12-16T12:00:00Z"}}},   # 4.5 h ago
-            "commits/old2": {"commit": {"committer": {"date": "2026-12-16T08:00:00Z"}}},
-        }
 
-        def run(cmd, **k):
-            key = next(k for k in answers if k in cmd[-1])
-            return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
-
-        a = read_agents(NOW, run=run)
-        self.assertEqual([x["state"] for x in a.items], ["active", "history", "history"])
+if __name__ == "__main__":
+    unittest.main()

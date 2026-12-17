@@ -98,11 +98,14 @@ class CopilotNodes:
     def load_memory(self, state):
         """Short-term memory arrives with the thread; long-term facts are read from the store."""
         customer = state["customer"]
+        started = time.perf_counter()
         facts = self.deps.memory.load(customer)
-        reads = [
-            event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])}),
-            event("load_memory", "read", db.MEMORIES, {"namespace": "/".join(namespace(customer)), "facts": facts}),
-        ]
+        # The checkpointer read the thread before the graph started: no time is spent on it here.
+        thread = event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])})
+        thread["ms"] = 0.0
+        store = event("load_memory", "read", db.MEMORIES, {"namespace": "/".join(namespace(customer)), "facts": facts})
+        store["ms"] = elapsed_ms(started)
+        reads = [thread, store]
         return {"facts": facts, "trace": state["trace"] + reads}
 
     @traced
@@ -196,12 +199,13 @@ class CopilotNodes:
     @traced
     def forget(self, state, config: RunnableConfig):
         """Deletes every long-term fact of the customer; each deletion is audited."""
-        removed = self.deps.memory.forget_all(state["customer"], thread_of(config))
+        forgotten = self.deps.memory.forget_all(state["customer"], thread_of(config))
+        deleted = event("forget", "write", db.MEMORIES, {"deleted": forgotten.count})
+        deleted["ms"] = forgotten.store_ms
+        audited = event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": forgotten.count})
+        audited["ms"] = forgotten.audit_ms
         update = reply_update(
-            state,
-            fixed_reply(state.get("locale"), "forgotten", removed=removed),
-            event("forget", "write", db.MEMORIES, {"deleted": removed}),
-            event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": removed}),
+            state, fixed_reply(state.get("locale"), "forgotten", removed=forgotten.count), deleted, audited
         )
         return {**update, "facts": {}}
 
@@ -215,10 +219,16 @@ class CopilotNodes:
             return {"saved_now": {}, "trace": state["trace"] + [skipped]}
         facts = dict(state.get("facts", {}))
         started = time.perf_counter()
-        candidates = self.deps.llm.extract_facts(text)
-        proposal = {"model": self.model_label(), "candidates": len(candidates)}
-        saved_now, events = {}, [{**event("memory_policy", "llm", None, proposal), "ms": elapsed_ms(started)}]
-        for candidate in candidates:
+        proposal = self.deps.llm.extract_facts(text)
+        llm_ms = elapsed_ms(started)
+        detail = {
+            "model": self.model_label(),
+            "candidates": len(proposal.facts),
+            "tokens": proposal.tokens,
+            "llm_ms": llm_ms,
+        }
+        saved_now, events = {}, [{**event("memory_policy", "llm", None, detail), "ms": llm_ms}]
+        for candidate in proposal.facts:
             started = time.perf_counter()
             decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
             operation = self.apply_decision(decision, state["customer"], thread_of(config))

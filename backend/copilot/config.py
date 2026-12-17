@@ -25,6 +25,7 @@ DEFAULT_TENANT_ID = "myonlineretail"  # the fictional retailer; also used by the
 SECRET_NAMES = (
     "mongodb_copilot_app_password",  # user copilot_app (API runtime)
     "mongodb_retail_ro_password",  # user retail_ro (read-only: customers, orders, shipments)
+    "mongodb_checkout_app_password",  # user checkout_app (live purchase: stock, orders, checkout_events)
     "mongodb_seed_admin_password",  # user seed_admin (scripts on the laptop only)
     "openai_api_key",  # LLM and embeddings
     "access_code_agent",  # opens the support-agent mode (projector)
@@ -64,9 +65,11 @@ class Settings(BaseSettings):
     mongodb_app_user: str = "copilot_app"
     mongodb_retail_user: str = "retail_ro"
     mongodb_admin_user: str = "seed_admin"
+    mongodb_checkout_user: str = "checkout_app"
 
     mongodb_copilot_app_password: SecretStr | None = None
     mongodb_retail_ro_password: SecretStr | None = None
+    mongodb_checkout_app_password: SecretStr | None = None
     mongodb_seed_admin_password: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     access_code_agent: SecretStr | None = None
@@ -107,6 +110,15 @@ class Settings(BaseSettings):
     def retail_user(self) -> "DbUser":
         return DbUser(
             "retail_ro", self.mongodb_retail_user, "mongodb_retail_ro_password", self.mongodb_retail_ro_password
+        )
+
+    @property
+    def checkout_user(self) -> "DbUser":
+        return DbUser(
+            "checkout",
+            self.mongodb_checkout_user,
+            "mongodb_checkout_app_password",
+            self.mongodb_checkout_app_password,
         )
 
     @property

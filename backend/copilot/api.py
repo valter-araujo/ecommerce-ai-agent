@@ -7,25 +7,29 @@ POST /api/chat sends a message within the role's limits. Only the agent role can
 switch customer (audited) and read the QR Code address for the phones.
 """
 
+import asyncio
 import hmac
+import json
 import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from pymongo.errors import ConnectionFailure
 
 from copilot import db
 from copilot.agent import Agent
+from copilot.checkout import Checkout, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
 from copilot.graph.nodes import UnknownCustomer
+from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
-from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, Role
+from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -38,6 +42,8 @@ CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "
 SECONDS_PER_MINUTE = 60
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
 RETRY_AFTER_SECONDS = 5
+# Server-Sent Events: a comment line this often keeps proxies from closing a quiet stream.
+LIVE_HEARTBEAT_SECONDS = 15
 
 
 class SessionRequest(BaseModel):
@@ -58,6 +64,11 @@ class Session:
     customer_id: str
     channel: str = "web"
     sent: list[float] = field(default_factory=list)  # monotonic time of each message
+    purchases: int = 0
+    viewed_offer: bool = False  # product_viewed is recorded once per session
+
+    def purchases_left(self) -> int:
+        return PURCHASES_PER_SESSION[self.role] - self.purchases
 
     def messages_left(self) -> int:
         return MESSAGES_PER_SESSION[self.role] - len(self.sent)
@@ -65,6 +76,11 @@ class Session:
     def over_minute_limit(self, now: float) -> bool:
         recent = [t for t in self.sent if now - t < SECONDS_PER_MINUTE]
         return len(recent) >= MESSAGES_PER_MINUTE[self.role]
+
+
+class PurchaseRequest(BaseModel):
+    session_id: str
+    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")
 
 
 class ChatRequest(BaseModel):
@@ -81,6 +97,8 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
+    app.state.checkout = open_checkout(settings)
+    app.state.live = open_live_feed(settings)
     try:
         app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
@@ -88,6 +106,33 @@ async def lifespan(app: FastAPI):
         app.state.agent = None
     yield
     app.state.mongo.close()
+    if app.state.checkout is not None:
+        app.state.checkout.close()
+    if app.state.live is not None:
+        app.state.live.stop()
+        app.state.live.database.client.close()
+
+
+def open_checkout(settings) -> Checkout | None:
+    """The live purchase runs as checkout_app; without its password the rest of the demo still works."""
+    try:
+        client = db.connect(settings, settings.checkout_user)
+    except RuntimeError as error:
+        log.warning("live purchase off: %s", error)
+        return None
+    return Checkout(client[settings.mongodb_db])
+
+
+def open_live_feed(settings) -> LiveFeed | None:
+    """Change streams on orders and inventory, read as retail_ro. Off without its password."""
+    try:
+        client = db.connect(settings, settings.retail_user)
+    except RuntimeError as error:
+        log.warning("live feed off: %s", error)
+        return None
+    feed = LiveFeed(client[settings.mongodb_db])
+    feed.start()
+    return feed
 
 
 def load_demo_customers(settings) -> dict[str, dict]:
@@ -215,6 +260,7 @@ def switch_customer(body: SwitchCustomerRequest) -> dict:
     )
     app.state.mongo[app.state.settings.mongodb_db][db.MEMORY_AUDIT].insert_one(entry.document())
     session.customer_id = body.customer_id
+    session.viewed_offer = False  # another customer, maybe another region: a new look at the offer
     return session_view(body.session_id, session)
 
 
@@ -246,6 +292,97 @@ def chat(body: ChatRequest) -> dict:
         session.sent.pop()  # not answered, so it does not count against the visitor's limit
         raise
     return {**turn, "messages_left": session.messages_left()}
+
+
+def checkout_or_503() -> Checkout:
+    if app.state.checkout is None:
+        raise HTTPException(503, "live purchase is off: create user checkout_app and run make secret")
+    return app.state.checkout
+
+
+def shopper_for(session_id: str, session: Session, locale: str) -> Shopper:
+    customer = app.state.demo_customers[session.customer_id]
+    return Shopper(app.state.settings.tenant_id, session_id, session.customer_id, customer["region"], locale)
+
+
+@app.get("/api/offer")
+def offer(session_id: str, locale: str = "en") -> dict:
+    """The product on offer for the session's customer, with its stock now. The first look is a funnel step."""
+    session = session_or_401(session_id)
+    checkout = checkout_or_503()
+    shopper = shopper_for(session_id, session, locale)
+    current = checkout.offer(shopper.region)
+    if current is None:
+        raise HTTPException(404, "no product on offer in this region; run make seed")
+    if not session.viewed_offer:
+        checkout.record_view(shopper, current)
+        session.viewed_offer = True
+    return {"offer": current.view(), "purchases_left": session.purchases_left()}
+
+
+@app.post("/api/purchase")
+def purchase(body: PurchaseRequest) -> dict:
+    """Buy one unit in one transaction. Sold out is an answer (200), not an error: nothing was written."""
+    session = session_or_401(body.session_id)
+    checkout = checkout_or_503()
+    if session.purchases_left() <= 0:
+        raise HTTPException(429, "purchase limit of this session reached")
+    shopper = shopper_for(body.session_id, session, body.locale)
+    current = checkout.offer(shopper.region)
+    if current is None:
+        raise HTTPException(404, "no product on offer in this region; run make seed")
+    result = checkout.buy(shopper, current)
+    if result.order is not None:
+        session.purchases += 1
+    return {
+        "status": "placed" if result.order else "sold_out",
+        "order_id": result.order_id,
+        "total": result.order["totals"] if result.order else None,
+        "offer": result.offer.view(),
+        "purchases_left": session.purchases_left(),
+    }
+
+
+def with_customer_name(event: dict) -> dict:
+    card = app.state.demo_customers.get(event.get("customer_id"), {})
+    return {**event, "customer_name": card.get("name"), "country": card.get("country")}
+
+
+def server_sent(name: str, data: dict) -> str:
+    return f"event: {name}\ndata: {json.dumps(data, default=str)}\n\n"
+
+
+@app.get("/api/live")
+async def live(session_id: str, request: Request) -> StreamingResponse:
+    """Support agent only: orders and stock as they change in Atlas (change streams), as Server-Sent Events."""
+    if session_or_401(session_id).role != Role.AGENT:
+        raise HTTPException(403, "only the support agent sees the live feed")
+    feed = app.state.live
+    if feed is None:
+        raise HTTPException(503, "live feed is off: retail_ro password missing")
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[dict] = asyncio.Queue()
+
+    def listener(event: dict) -> None:
+        loop.call_soon_threadsafe(queue.put_nowait, event)
+
+    recent = feed.subscribe(listener)
+
+    async def stream():
+        try:
+            yield server_sent("snapshot", {"status": feed.status(), "events": [with_customer_name(e) for e in recent]})
+            while not await request.is_disconnected():
+                try:
+                    event = await asyncio.wait_for(queue.get(), timeout=LIVE_HEARTBEAT_SECONDS)
+                except TimeoutError:
+                    yield ": heartbeat\n\n"
+                    continue
+                yield server_sent("change", with_customer_name(event))
+        finally:
+            feed.unsubscribe(listener)
+
+    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    return StreamingResponse(stream(), media_type="text/event-stream", headers=headers)
 
 
 def session_view(session_id: str, session: Session) -> dict:

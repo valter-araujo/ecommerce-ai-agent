@@ -157,17 +157,19 @@ def outcome_of(state: dict, error: str | None) -> str:
 
 
 def llm_summary(steps: list[dict], price: LlmPrice) -> dict:
-    """Model, tokens, time and estimated cost of the answer call. Zeros when the turn did not call the LLM."""
-    answer = next((step["detail"] for step in steps if step["node"] == "answer" and step["op"] == "llm"), {})
-    model = answer.get("model")
-    tokens = answer.get("tokens", {})
-    input_tokens, output_tokens = tokens.get("input_tokens", 0), tokens.get("output_tokens", 0)
+    """Every LLM call of the turn (answer, routing tie-break, fact extraction): tokens and time summed,
+    cost estimated from the tokens each call reports. Zeros when the turn did not call the LLM."""
+    calls = [step for step in steps if step["op"] == "llm"]
+    model = next((call["detail"]["model"] for call in calls if call["detail"].get("model")), None)
+    input_tokens = sum(call["detail"].get("tokens", {}).get("input_tokens", 0) for call in calls)
+    output_tokens = sum(call["detail"].get("tokens", {}).get("output_tokens", 0) for call in calls)
     return {
         "model": model.removesuffix(REPLAY_SUFFIX) if model else None,
         "mode": llm_mode(model),
+        "calls": len(calls),
         "inputTokens": input_tokens,
         "outputTokens": output_tokens,
-        "ms": answer.get("llm_ms", 0.0),
+        "ms": round(sum(call["detail"].get("llm_ms", call["ms"]) for call in calls), 1),
         "costUsd": price.cost_usd(input_tokens, output_tokens),
     }
 

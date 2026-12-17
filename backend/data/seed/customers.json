@@ -2,7 +2,7 @@
  {
   "_id": "CUS-0001",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Brightwater",
+  "displayName": "Javier Ortega",
   "region": "EU",
   "country": "ES",
   "tier": "standard",
@@ -14,7 +14,7 @@
  {
   "_id": "CUS-0002",
   "tenantId": "myonlineretail",
-  "displayName": "Kai Fairhollow",
+  "displayName": "Marcus Tan",
   "region": "APAC",
   "country": "SG",
   "tier": "standard",
@@ -26,7 +26,7 @@
  {
   "_id": "CUS-0003",
   "tenantId": "myonlineretail",
-  "displayName": "Eno Brightwater",
+  "displayName": "Ethan Carter",
   "region": "US",
   "country": "US",
   "tier": "plus",
@@ -38,7 +38,7 @@
  {
   "_id": "CUS-0004",
   "tenantId": "myonlineretail",
-  "displayName": "Ivo Brightwater",
+  "displayName": "Diego Ram\u00edrez",
   "region": "LATAM",
   "country": "MX",
   "tier": "standard",
@@ -50,7 +50,7 @@
  {
   "_id": "CUS-0005",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Fairhollow",
+  "displayName": "Lorenzo Ricci",
   "region": "EU",
   "country": "IT",
   "tier": "standard",
@@ -62,7 +62,7 @@
  {
   "_id": "CUS-0006",
   "tenantId": "myonlineretail",
-  "displayName": "Kai Ivybridge",
+  "displayName": "Tyler Miller",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -74,7 +74,7 @@
  {
   "_id": "CUS-0007",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Greystone",
+  "displayName": "Ethan Davis",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -86,7 +86,7 @@
  {
   "_id": "CUS-0008",
   "tenantId": "myonlineretail",
-  "displayName": "Bel Brightwater",
+  "displayName": "Carmen Gil",
   "region": "EU",
   "country": "ES",
   "tier": "plus",
@@ -98,7 +98,7 @@
  {
   "_id": "CUS-0009",
   "tenantId": "myonlineretail",
-  "displayName": "Ivo Copperfield",
+  "displayName": "Daniel Wilson",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -110,7 +110,7 @@
  {
   "_id": "CUS-0010",
   "tenantId": "myonlineretail",
-  "displayName": "Ivo Elmsworth",
+  "displayName": "Luca Esposito",
   "region": "EU",
   "country": "IT",
   "tier": "standard",
@@ -122,7 +122,7 @@
  {
   "_id": "CUS-0011",
   "tenantId": "myonlineretail",
-  "displayName": "Eno Ivybridge",
+  "displayName": "Tyler Anderson",
   "region": "US",
   "country": "US",
   "tier": "plus",
@@ -134,7 +134,7 @@
  {
   "_id": "CUS-0012",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Fairhollow",
+  "displayName": "Alessandro Russo",
   "region": "EU",
   "country": "IT",
   "tier": "plus",
@@ -146,7 +146,7 @@
  {
   "_id": "CUS-0013",
   "tenantId": "myonlineretail",
-  "displayName": "Lior Copperfield",
+  "displayName": "Carmen S\u00e1nchez",
   "region": "EU",
   "country": "ES",
   "tier": "standard",
@@ -158,7 +158,7 @@
  {
   "_id": "CUS-0014",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Dunmore",
+  "displayName": "Arthur Durand",
   "region": "EU",
   "country": "FR",
   "tier": "standard",
@@ -170,7 +170,7 @@
  {
   "_id": "CUS-0015",
   "tenantId": "myonlineretail",
-  "displayName": "Gil Ivybridge",
+  "displayName": "Paul Schmidt",
   "region": "EU",
   "country": "DE",
   "tier": "plus",
@@ -182,7 +182,7 @@
  {
   "_id": "CUS-0016",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Hartwell",
+  "displayName": "Sophie Schneider",
   "region": "EU",
   "country": "DE",
   "tier": "standard",
@@ -194,7 +194,7 @@
  {
   "_id": "CUS-0017",
   "tenantId": "myonlineretail",
-  "displayName": "Hana Copperfield",
+  "displayName": "Chlo\u00e9 Richard",
   "region": "EU",
   "country": "FR",
   "tier": "standard",
@@ -206,7 +206,7 @@
  {
   "_id": "CUS-0018",
   "tenantId": "myonlineretail",
-  "displayName": "Kai Brightwater",
+  "displayName": "Andr\u00e9s Mart\u00ednez",
   "region": "EU",
   "country": "ES",
   "tier": "plus",
@@ -218,7 +218,7 @@
  {
   "_id": "CUS-0019",
   "tenantId": "myonlineretail",
-  "displayName": "Hana Greystone",
+  "displayName": "Wei Ling Ng",
   "region": "APAC",
   "country": "SG",
   "tier": "standard",
@@ -242,7 +242,7 @@
  {
   "_id": "CUS-0021",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Brightwater",
+  "displayName": "Ryan Thomas",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -254,7 +254,7 @@
  {
   "_id": "CUS-0022",
   "tenantId": "myonlineretail",
-  "displayName": "Gil Brightwater",
+  "displayName": "Noah Williams",
   "region": "APAC",
   "country": "AU",
   "tier": "standard",
@@ -266,7 +266,7 @@
  {
   "_id": "CUS-0023",
   "tenantId": "myonlineretail",
-  "displayName": "Eno Dunmore",
+  "displayName": "Michael Brown",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -278,7 +278,7 @@
  {
   "_id": "CUS-0024",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Greystone",
+  "displayName": "Isla Wilson",
   "region": "APAC",
   "country": "AU",
   "tier": "standard",
@@ -290,7 +290,7 @@
  {
   "_id": "CUS-0025",
   "tenantId": "myonlineretail",
-  "displayName": "Kai Dunmore",
+  "displayName": "James Anderson",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -302,7 +302,7 @@
  {
   "_id": "CUS-0026",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Copperfield",
+  "displayName": "Thomas Thompson",
   "region": "APAC",
   "country": "AU",
   "tier": "plus",
@@ -314,7 +314,7 @@
  {
   "_id": "CUS-0027",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Copperfield",
+  "displayName": "Emily Johnson",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -326,7 +326,7 @@
  {
   "_id": "CUS-0028",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Elmsworth",
+  "displayName": "Lorenzo Rossi",
   "region": "EU",
   "country": "IT",
   "tier": "standard",
@@ -338,7 +338,7 @@
  {
   "_id": "CUS-0029",
   "tenantId": "myonlineretail",
-  "displayName": "Lior Copperfield",
+  "displayName": "Sophia Williams",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -350,7 +350,7 @@
  {
   "_id": "CUS-0030",
   "tenantId": "myonlineretail",
-  "displayName": "Eno Brightwater",
+  "displayName": "Hannah Moore",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -362,7 +362,7 @@
  {
   "_id": "CUS-0031",
   "tenantId": "myonlineretail",
-  "displayName": "Fia Fairhollow",
+  "displayName": "Ryan Miller",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -374,7 +374,7 @@
  {
   "_id": "CUS-0032",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Elmsworth",
+  "displayName": "Martina Rossi",
   "region": "EU",
   "country": "IT",
   "tier": "plus",
@@ -386,7 +386,7 @@
  {
   "_id": "CUS-0033",
   "tenantId": "myonlineretail",
-  "displayName": "Fia Copperfield",
+  "displayName": "Hui Min Ong",
   "region": "APAC",
   "country": "SG",
   "tier": "standard",
@@ -398,7 +398,7 @@
  {
   "_id": "CUS-0034",
   "tenantId": "myonlineretail",
-  "displayName": "Bel Fairhollow",
+  "displayName": "Hannah Wilson",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -410,7 +410,7 @@
  {
   "_id": "CUS-0035",
   "tenantId": "myonlineretail",
-  "displayName": "Eno Elmsworth",
+  "displayName": "Darren Tan",
   "region": "APAC",
   "country": "SG",
   "tier": "standard",
@@ -422,7 +422,7 @@
  {
   "_id": "CUS-0036",
   "tenantId": "myonlineretail",
-  "displayName": "Ivo Copperfield",
+  "displayName": "Sophia Moore",
   "region": "US",
   "country": "US",
   "tier": "plus",
@@ -434,7 +434,7 @@
  {
   "_id": "CUS-0037",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Ivybridge",
+  "displayName": "Lea Wagner",
   "region": "EU",
   "country": "DE",
   "tier": "standard",
@@ -446,7 +446,7 @@
  {
   "_id": "CUS-0038",
   "tenantId": "myonlineretail",
-  "displayName": "Fia Ivybridge",
+  "displayName": "Gabriel Almeida",
   "region": "LATAM",
   "country": "BR",
   "tier": "standard",
@@ -458,7 +458,7 @@
  {
   "_id": "CUS-0039",
   "tenantId": "myonlineretail",
-  "displayName": "Bel Dunmore",
+  "displayName": "Sophie Weber",
   "region": "EU",
   "country": "DE",
   "tier": "standard",
@@ -470,7 +470,7 @@
  {
   "_id": "CUS-0040",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Fairhollow",
+  "displayName": "Emily Davis",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -482,7 +482,7 @@
  {
   "_id": "CUS-0041",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Dunmore",
+  "displayName": "Hannah Davis",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -494,7 +494,7 @@
  {
   "_id": "CUS-0042",
   "tenantId": "myonlineretail",
-  "displayName": "Gil Greystone",
+  "displayName": "Jo\u00e3o Ribeiro",
   "region": "LATAM",
   "country": "BR",
   "tier": "standard",
@@ -506,7 +506,7 @@
  {
   "_id": "CUS-0043",
   "tenantId": "myonlineretail",
-  "displayName": "Kai Hartwell",
+  "displayName": "Daniel Moore",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -518,7 +518,7 @@
  {
   "_id": "CUS-0044",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Ivybridge",
+  "displayName": "Laura Garc\u00eda",
   "region": "EU",
   "country": "ES",
   "tier": "standard",
@@ -530,7 +530,7 @@
  {
   "_id": "CUS-0045",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Elmsworth",
+  "displayName": "Ryan Anderson",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -542,7 +542,7 @@
  {
   "_id": "CUS-0046",
   "tenantId": "myonlineretail",
-  "displayName": "Gil Elmsworth",
+  "displayName": "Sophia Taylor",
   "region": "US",
   "country": "US",
   "tier": "plus",
@@ -554,7 +554,7 @@
  {
   "_id": "CUS-0047",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Fairhollow",
+  "displayName": "Elena Ortega",
   "region": "EU",
   "country": "ES",
   "tier": "standard",
@@ -566,7 +566,7 @@
  {
   "_id": "CUS-0048",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Greystone",
+  "displayName": "Fernanda Rodr\u00edguez",
   "region": "LATAM",
   "country": "MX",
   "tier": "standard",
@@ -578,7 +578,7 @@
  {
   "_id": "CUS-0049",
   "tenantId": "myonlineretail",
-  "displayName": "Ivo Dunmore",
+  "displayName": "Luc\u00eda Gil",
   "region": "EU",
   "country": "ES",
   "tier": "standard",
@@ -590,7 +590,7 @@
  {
   "_id": "CUS-0050",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Elmsworth",
+  "displayName": "Isla Williams",
   "region": "APAC",
   "country": "AU",
   "tier": "standard",
@@ -602,7 +602,7 @@
  {
   "_id": "CUS-0051",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Greystone",
+  "displayName": "Laura Hoffmann",
   "region": "EU",
   "country": "DE",
   "tier": "plus",
@@ -614,7 +614,7 @@
  {
   "_id": "CUS-0052",
   "tenantId": "myonlineretail",
-  "displayName": "Eno Brightwater",
+  "displayName": "Emily Williams",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -626,7 +626,7 @@
  {
   "_id": "CUS-0053",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Fairhollow",
+  "displayName": "Olivia Johnson",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -638,7 +638,7 @@
  {
   "_id": "CUS-0054",
   "tenantId": "myonlineretail",
-  "displayName": "Dara Dunmore",
+  "displayName": "Larissa Almeida",
   "region": "LATAM",
   "country": "BR",
   "tier": "standard",
@@ -650,7 +650,7 @@
  {
   "_id": "CUS-0055",
   "tenantId": "myonlineretail",
-  "displayName": "Ari Brightwater",
+  "displayName": "Ethan Williams",
   "region": "US",
   "country": "US",
   "tier": "standard",
@@ -662,7 +662,7 @@
  {
   "_id": "CUS-0056",
   "tenantId": "myonlineretail",
-  "displayName": "Lior Copperfield",
+  "displayName": "Marcus Goh",
   "region": "APAC",
   "country": "SG",
   "tier": "standard",
@@ -674,7 +674,7 @@
  {
   "_id": "CUS-0057",
   "tenantId": "myonlineretail",
-  "displayName": "Fia Hartwell",
+  "displayName": "Zhi Wei Chua",
   "region": "APAC",
   "country": "SG",
   "tier": "standard",
@@ -686,7 +686,7 @@
  {
   "_id": "CUS-0058",
   "tenantId": "myonlineretail",
-  "displayName": "Cato Ivybridge",
+  "displayName": "Pablo Romero",
   "region": "EU",
   "country": "ES",
   "tier": "standard",
@@ -698,7 +698,7 @@
  {
   "_id": "CUS-0059",
   "tenantId": "myonlineretail",
-  "displayName": "Juno Ivybridge",
+  "displayName": "Rafael Ferreira",
   "region": "LATAM",
   "country": "BR",
   "tier": "standard",
@@ -710,13 +710,2413 @@
  {
   "_id": "CUS-0060",
   "tenantId": "myonlineretail",
-  "displayName": "Hana Dunmore",
+  "displayName": "Sophie M\u00fcller",
   "region": "EU",
   "country": "DE",
   "tier": "standard",
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-11T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0061",
+  "tenantId": "myonlineretail",
+  "displayName": "Miguel Gonz\u00e1lez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-11-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0062",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0063",
+  "tenantId": "myonlineretail",
+  "displayName": "Felix Meyer",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0064",
+  "tenantId": "myonlineretail",
+  "displayName": "Isla Anderson",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0065",
+  "tenantId": "myonlineretail",
+  "displayName": "Maximilian Wagner",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0066",
+  "tenantId": "myonlineretail",
+  "displayName": "Grace Smith",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0067",
+  "tenantId": "myonlineretail",
+  "displayName": "Camille Bernard",
+  "region": "EU",
+  "country": "FR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0068",
+  "tenantId": "myonlineretail",
+  "displayName": "Rafael Pereira",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0069",
+  "tenantId": "myonlineretail",
+  "displayName": "Hannah Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0070",
+  "tenantId": "myonlineretail",
+  "displayName": "L\u00e9a Moreau",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0071",
+  "tenantId": "myonlineretail",
+  "displayName": "Anna Hoffmann",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-04T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0072",
+  "tenantId": "myonlineretail",
+  "displayName": "Ryan Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-11T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0073",
+  "tenantId": "myonlineretail",
+  "displayName": "Mia Jones",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-11-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0074",
+  "tenantId": "myonlineretail",
+  "displayName": "Luca Marino",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0075",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0076",
+  "tenantId": "myonlineretail",
+  "displayName": "Pablo Mart\u00ednez",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0077",
+  "tenantId": "myonlineretail",
+  "displayName": "Arthur Richard",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0078",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0079",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-10-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0080",
+  "tenantId": "myonlineretail",
+  "displayName": "In\u00e8s Dubois",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0081",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-19T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0082",
+  "tenantId": "myonlineretail",
+  "displayName": "Camille Leroy",
+  "region": "EU",
+  "country": "FR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0083",
+  "tenantId": "myonlineretail",
+  "displayName": "Pablo Gil",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-02-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0084",
+  "tenantId": "myonlineretail",
+  "displayName": "Marco Rossi",
+  "region": "EU",
+  "country": "IT",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0085",
+  "tenantId": "myonlineretail",
+  "displayName": "Luis Garc\u00eda",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0086",
+  "tenantId": "myonlineretail",
+  "displayName": "Sergio L\u00f3pez",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0087",
+  "tenantId": "myonlineretail",
+  "displayName": "Marcus Lee",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0088",
+  "tenantId": "myonlineretail",
+  "displayName": "Gabriel Ribeiro",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-20T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0089",
+  "tenantId": "myonlineretail",
+  "displayName": "Camila Ribeiro",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0090",
+  "tenantId": "myonlineretail",
+  "displayName": "Sara Ferrari",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0091",
+  "tenantId": "myonlineretail",
+  "displayName": "Chlo\u00e9 Leroy",
+  "region": "EU",
+  "country": "FR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0092",
+  "tenantId": "myonlineretail",
+  "displayName": "Grace Jones",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0093",
+  "tenantId": "myonlineretail",
+  "displayName": "Mei Xin Goh",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-04T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0094",
+  "tenantId": "myonlineretail",
+  "displayName": "Ryan Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0095",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0096",
+  "tenantId": "myonlineretail",
+  "displayName": "Hannah Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0097",
+  "tenantId": "myonlineretail",
+  "displayName": "Jos\u00e9 S\u00e1nchez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0098",
+  "tenantId": "myonlineretail",
+  "displayName": "Matteo Russo",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0099",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0100",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0101",
+  "tenantId": "myonlineretail",
+  "displayName": "Tyler Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0102",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0103",
+  "tenantId": "myonlineretail",
+  "displayName": "Felix Becker",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-10-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0104",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0105",
+  "tenantId": "myonlineretail",
+  "displayName": "Emily Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0106",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Anderson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-11T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0107",
+  "tenantId": "myonlineretail",
+  "displayName": "Ethan Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0108",
+  "tenantId": "myonlineretail",
+  "displayName": "Jo\u00e3o Costa",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0109",
+  "tenantId": "myonlineretail",
+  "displayName": "Paul Koch",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-12-21T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0110",
+  "tenantId": "myonlineretail",
+  "displayName": "Luca Bianchi",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-31T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0111",
+  "tenantId": "myonlineretail",
+  "displayName": "Pablo Torres",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0112",
+  "tenantId": "myonlineretail",
+  "displayName": "Sergio Navarro",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-04T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0113",
+  "tenantId": "myonlineretail",
+  "displayName": "Anna Wagner",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-19T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0114",
+  "tenantId": "myonlineretail",
+  "displayName": "James Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0115",
+  "tenantId": "myonlineretail",
+  "displayName": "Hannah Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-05-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0116",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0117",
+  "tenantId": "myonlineretail",
+  "displayName": "Zhi Wei Tan",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0118",
+  "tenantId": "myonlineretail",
+  "displayName": "Marie Schneider",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-20T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0119",
+  "tenantId": "myonlineretail",
+  "displayName": "Ryan Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0120",
+  "tenantId": "myonlineretail",
+  "displayName": "Ana Ferreira",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0121",
+  "tenantId": "myonlineretail",
+  "displayName": "Luis S\u00e1nchez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0122",
+  "tenantId": "myonlineretail",
+  "displayName": "Jo\u00e3o Lima",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0123",
+  "tenantId": "myonlineretail",
+  "displayName": "Marie Becker",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-19T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0124",
+  "tenantId": "myonlineretail",
+  "displayName": "Giulia Ferrari",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0125",
+  "tenantId": "myonlineretail",
+  "displayName": "Mariana Costa",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0126",
+  "tenantId": "myonlineretail",
+  "displayName": "Martina Colombo",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0127",
+  "tenantId": "myonlineretail",
+  "displayName": "Alessandro Romano",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-02-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0128",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0129",
+  "tenantId": "myonlineretail",
+  "displayName": "Mar\u00eda Rodr\u00edguez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0130",
+  "tenantId": "myonlineretail",
+  "displayName": "Oliver Williams",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0131",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophie Fischer",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0132",
+  "tenantId": "myonlineretail",
+  "displayName": "Charlotte Wilson",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0133",
+  "tenantId": "myonlineretail",
+  "displayName": "Tyler Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0134",
+  "tenantId": "myonlineretail",
+  "displayName": "Manon Durand",
+  "region": "EU",
+  "country": "FR",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-04T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0135",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0136",
+  "tenantId": "myonlineretail",
+  "displayName": "Marta Gil",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0137",
+  "tenantId": "myonlineretail",
+  "displayName": "Thomas Williams",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0138",
+  "tenantId": "myonlineretail",
+  "displayName": "Tyler Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0139",
+  "tenantId": "myonlineretail",
+  "displayName": "Francesca Rossi",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0140",
+  "tenantId": "myonlineretail",
+  "displayName": "Amelia Williams",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0141",
+  "tenantId": "myonlineretail",
+  "displayName": "Carlos S\u00e1nchez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-05-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0142",
+  "tenantId": "myonlineretail",
+  "displayName": "Arthur Moreau",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0143",
+  "tenantId": "myonlineretail",
+  "displayName": "Maximilian Schneider",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0144",
+  "tenantId": "myonlineretail",
+  "displayName": "Tyler Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0145",
+  "tenantId": "myonlineretail",
+  "displayName": "Gabriel Thomas",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0146",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-19T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0147",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniela Garc\u00eda",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0148",
+  "tenantId": "myonlineretail",
+  "displayName": "Francesca Colombo",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0149",
+  "tenantId": "myonlineretail",
+  "displayName": "Francesca Bianchi",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-12-09T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0150",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophie Hoffmann",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0151",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniela Mart\u00ednez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0152",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0153",
+  "tenantId": "myonlineretail",
+  "displayName": "Camila Lima",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-15T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0154",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-15T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0155",
+  "tenantId": "myonlineretail",
+  "displayName": "Hannah Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0156",
+  "tenantId": "myonlineretail",
+  "displayName": "Luc\u00eda Romero",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0157",
+  "tenantId": "myonlineretail",
+  "displayName": "Martina Esposito",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0158",
+  "tenantId": "myonlineretail",
+  "displayName": "Jo\u00e3o Pereira",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0159",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0160",
+  "tenantId": "myonlineretail",
+  "displayName": "Emily Anderson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-31T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0161",
+  "tenantId": "myonlineretail",
+  "displayName": "James Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0162",
+  "tenantId": "myonlineretail",
+  "displayName": "Ethan Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0163",
+  "tenantId": "myonlineretail",
+  "displayName": "William Wilson",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0164",
+  "tenantId": "myonlineretail",
+  "displayName": "Hannah Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0165",
+  "tenantId": "myonlineretail",
+  "displayName": "Sergio Gil",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0166",
+  "tenantId": "myonlineretail",
+  "displayName": "Jos\u00e9 Ram\u00edrez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0167",
+  "tenantId": "myonlineretail",
+  "displayName": "Jonas M\u00fcller",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0168",
+  "tenantId": "myonlineretail",
+  "displayName": "Maximilian Becker",
+  "region": "EU",
+  "country": "DE",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0169",
+  "tenantId": "myonlineretail",
+  "displayName": "Carlos Ram\u00edrez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-11-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0170",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0171",
+  "tenantId": "myonlineretail",
+  "displayName": "Ryan Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0172",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Anderson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0173",
+  "tenantId": "myonlineretail",
+  "displayName": "James Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0174",
+  "tenantId": "myonlineretail",
+  "displayName": "Jonas Wagner",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0175",
+  "tenantId": "myonlineretail",
+  "displayName": "Anna Weber",
+  "region": "EU",
+  "country": "DE",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0176",
+  "tenantId": "myonlineretail",
+  "displayName": "Hugo Dubois",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-10T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0177",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Anderson",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-12-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0178",
+  "tenantId": "myonlineretail",
+  "displayName": "Elena Garc\u00eda",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0179",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-15T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0180",
+  "tenantId": "myonlineretail",
+  "displayName": "Carlos Mart\u00ednez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-12-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0181",
+  "tenantId": "myonlineretail",
+  "displayName": "Camila Costa",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0182",
+  "tenantId": "myonlineretail",
+  "displayName": "James Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0183",
+  "tenantId": "myonlineretail",
+  "displayName": "Ryan Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0184",
+  "tenantId": "myonlineretail",
+  "displayName": "Matteo Marino",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-01T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0185",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0186",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0187",
+  "tenantId": "myonlineretail",
+  "displayName": "Kelvin Goh",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-05-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0188",
+  "tenantId": "myonlineretail",
+  "displayName": "Carlos Garc\u00eda",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-31T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0189",
+  "tenantId": "myonlineretail",
+  "displayName": "James Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-11-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0190",
+  "tenantId": "myonlineretail",
+  "displayName": "Lorenzo Ferrari",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0191",
+  "tenantId": "myonlineretail",
+  "displayName": "Lukas Schmidt",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-02-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0192",
+  "tenantId": "myonlineretail",
+  "displayName": "Tyler Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0193",
+  "tenantId": "myonlineretail",
+  "displayName": "Lucas Almeida",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0194",
+  "tenantId": "myonlineretail",
+  "displayName": "Mei Xin Chua",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-15T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0195",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-08-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0196",
+  "tenantId": "myonlineretail",
+  "displayName": "Charlotte Smith",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-09-11T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0197",
+  "tenantId": "myonlineretail",
+  "displayName": "Miguel Ram\u00edrez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-05-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0198",
+  "tenantId": "myonlineretail",
+  "displayName": "James Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-03T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0199",
+  "tenantId": "myonlineretail",
+  "displayName": "Ethan Anderson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0200",
+  "tenantId": "myonlineretail",
+  "displayName": "Giulia Esposito",
+  "region": "EU",
+  "country": "IT",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0201",
+  "tenantId": "myonlineretail",
+  "displayName": "Emily Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-03-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0202",
+  "tenantId": "myonlineretail",
+  "displayName": "Emily Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0203",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-11-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0204",
+  "tenantId": "myonlineretail",
+  "displayName": "Hannah Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0205",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0206",
+  "tenantId": "myonlineretail",
+  "displayName": "Javier Torres",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0207",
+  "tenantId": "myonlineretail",
+  "displayName": "Luc\u00eda Fern\u00e1ndez",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0208",
+  "tenantId": "myonlineretail",
+  "displayName": "Andr\u00e9s Garc\u00eda",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0209",
+  "tenantId": "myonlineretail",
+  "displayName": "Marco Russo",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0210",
+  "tenantId": "myonlineretail",
+  "displayName": "Gabriel Bernard",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0211",
+  "tenantId": "myonlineretail",
+  "displayName": "James Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0212",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-15T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0213",
+  "tenantId": "myonlineretail",
+  "displayName": "Jorge Garc\u00eda",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-20T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0214",
+  "tenantId": "myonlineretail",
+  "displayName": "Arthur Robert",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0215",
+  "tenantId": "myonlineretail",
+  "displayName": "Emily Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0216",
+  "tenantId": "myonlineretail",
+  "displayName": "Ethan Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-16T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0217",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0218",
+  "tenantId": "myonlineretail",
+  "displayName": "Lorenzo Romano",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0219",
+  "tenantId": "myonlineretail",
+  "displayName": "Ethan Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0220",
+  "tenantId": "myonlineretail",
+  "displayName": "Marie Weber",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0221",
+  "tenantId": "myonlineretail",
+  "displayName": "Tyler Williams",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0222",
+  "tenantId": "myonlineretail",
+  "displayName": "Jack Taylor",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-08-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0223",
+  "tenantId": "myonlineretail",
+  "displayName": "Javier Fern\u00e1ndez",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0224",
+  "tenantId": "myonlineretail",
+  "displayName": "Alessandro Ricci",
+  "region": "EU",
+  "country": "IT",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-22T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0225",
+  "tenantId": "myonlineretail",
+  "displayName": "Oliver Brown",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0226",
+  "tenantId": "myonlineretail",
+  "displayName": "Fernanda L\u00f3pez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-02-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0227",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Wilson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0228",
+  "tenantId": "myonlineretail",
+  "displayName": "Hugo Richard",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-12-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0229",
+  "tenantId": "myonlineretail",
+  "displayName": "Emily Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-31T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0230",
+  "tenantId": "myonlineretail",
+  "displayName": "Ana Santos",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-02T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0231",
+  "tenantId": "myonlineretail",
+  "displayName": "Sara Ricci",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-07-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0232",
+  "tenantId": "myonlineretail",
+  "displayName": "Javier Garc\u00eda",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-04-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0233",
+  "tenantId": "myonlineretail",
+  "displayName": "Jorge Ram\u00edrez",
+  "region": "LATAM",
+  "country": "MX",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-24T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0234",
+  "tenantId": "myonlineretail",
+  "displayName": "Ryan Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-02-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0235",
+  "tenantId": "myonlineretail",
+  "displayName": "Jia Hui Tan",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-17T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0236",
+  "tenantId": "myonlineretail",
+  "displayName": "Francesca Marino",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-06-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0237",
+  "tenantId": "myonlineretail",
+  "displayName": "Anna Schneider",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0238",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Thomas",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-20T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0239",
+  "tenantId": "myonlineretail",
+  "displayName": "Marco Romano",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0240",
+  "tenantId": "myonlineretail",
+  "displayName": "Jun Hao Lee",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-26T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0241",
+  "tenantId": "myonlineretail",
+  "displayName": "Michael Moore",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0242",
+  "tenantId": "myonlineretail",
+  "displayName": "Ethan Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-11-05T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0243",
+  "tenantId": "myonlineretail",
+  "displayName": "Sophia Miller",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-09-06T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0244",
+  "tenantId": "myonlineretail",
+  "displayName": "Larissa Costa",
+  "region": "LATAM",
+  "country": "BR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-10-13T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0245",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Anderson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-27T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0246",
+  "tenantId": "myonlineretail",
+  "displayName": "Olivia Davis",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-09-12T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0247",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Brown",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-03-29T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0248",
+  "tenantId": "myonlineretail",
+  "displayName": "Rachel Tan",
+  "region": "APAC",
+  "country": "SG",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-05-20T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0249",
+  "tenantId": "myonlineretail",
+  "displayName": "Madison Taylor",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-04-14T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0250",
+  "tenantId": "myonlineretail",
+  "displayName": "William Brown",
+  "region": "APAC",
+  "country": "AU",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-05-30T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0251",
+  "tenantId": "myonlineretail",
+  "displayName": "Marta S\u00e1nchez",
+  "region": "EU",
+  "country": "ES",
+  "tier": "plus",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0252",
+  "tenantId": "myonlineretail",
+  "displayName": "Felix Weber",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-01T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0253",
+  "tenantId": "myonlineretail",
+  "displayName": "Lukas Wagner",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-01-18T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0254",
+  "tenantId": "myonlineretail",
+  "displayName": "Carmen Torres",
+  "region": "EU",
+  "country": "ES",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-25T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0255",
+  "tenantId": "myonlineretail",
+  "displayName": "Camille Moreau",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-07-01T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0256",
+  "tenantId": "myonlineretail",
+  "displayName": "Chiara Ferrari",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2025-02-07T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0257",
+  "tenantId": "myonlineretail",
+  "displayName": "Daniel Johnson",
+  "region": "US",
+  "country": "US",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-06-28T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0258",
+  "tenantId": "myonlineretail",
+  "displayName": "Maximilian M\u00fcller",
+  "region": "EU",
+  "country": "DE",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-07-08T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0259",
+  "tenantId": "myonlineretail",
+  "displayName": "Sara Marino",
+  "region": "EU",
+  "country": "IT",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2026-01-23T12:00:00Z"
+  }
+ },
+ {
+  "_id": "CUS-0260",
+  "tenantId": "myonlineretail",
+  "displayName": "Lucas Durand",
+  "region": "EU",
+  "country": "FR",
+  "tier": "standard",
+  "locale": "en",
+  "createdAt": {
+   "$date": "2024-08-21T12:00:00Z"
   }
  }
 ]

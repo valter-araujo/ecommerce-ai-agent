@@ -16,11 +16,12 @@ Os nomes dos menus vêm da documentação do Atlas Charts (lida em 17/12/2026), 
 | `outcome` | texto | `answered`, `not_found`, `refused`, `forgotten`, `error` (o Charts agrupa texto, não sim/não) |
 | `notFound` | sim/não | o mesmo que `outcome = not_found`, para filtros |
 | `totalMs` | número | tempo total da pergunta, em ms |
-| `steps` | vetor | uma linha por leitura ou gravação do agente (`node`, `op`, `collection`, `ms`); um nó com duas leituras aparece duas vezes |
+| `steps` | vetor | uma linha por leitura, gravação ou decisão do agente (`node`, `op`, `collection`, `ms`); cada linha tem o próprio tempo |
 | `nodes` | vetor | um item por nó executado: `node`, `ms` (tempo do nó inteiro). Use este para latência por nó |
-| `llm.inputTokens`, `llm.outputTokens` | número | tokens da resposta |
-| `llm.ms` | número | tempo só do LLM |
-| `llm.costUsd` | número | custo estimado da resposta (preço configurado × tokens) |
+| `llm.calls` | número | chamadas ao LLM na pergunta (resposta, desempate de rota, extração de fatos) |
+| `llm.inputTokens`, `llm.outputTokens` | número | tokens somados de todas as chamadas que informam tokens |
+| `llm.ms` | número | tempo somado das chamadas ao LLM |
+| `llm.costUsd` | número | custo estimado (preço configurado × tokens) |
 | `source` | texto | `live`, `replay` ou `synthetic` |
 
 Não há texto de pergunta nem de resposta no documento.
@@ -63,7 +64,7 @@ Observações:
 
 - Percentil 95 não existe nas opções de agregação do Charts (documentação lida em 17/12). Por isso o gráfico 2 usa mediana e máximo. A mediana do Charts é aproximada e exige MongoDB 7.0 ou mais novo; o cluster é 9.0.
 - No gráfico 2, use `nodes`, não `steps`: em `steps`, um nó com duas leituras (`load_memory`, `forget`) aparece duas vezes com o mesmo tempo e seria contado em dobro. `Unwind array` transforma cada nó numa linha; escolha **Unwind array** nos três campos (`node`, `ms` mediana, `ms` máximo). Conferido na tela em 17/12: as medianas batem com a tabela abaixo.
-- Fuso: `at` está em UTC e a aba Customize do gráfico não tem opção de fuso (conferido em 17/12). Por isso o título do gráfico 1 diz «(UTC)»: para Brasília, subtraia 3 horas (pico 12-22 UTC = 9-19 BRT).
+- Fuso: `at` é gravado em UTC. Nos gráficos 1 e 5, ligue o fuso de Brasília em Customize → Fields → `at` → **Convert Time Zone** → **(UTC-03:00) Brasilia**. O Charts reagrupa as horas e os dias no fuso escolhido; não é só o rótulo (conferido em 17/12: o pico das 13h UTC passou para as 10h). Ponha «(BRT)» no título e no eixo.
 
 ## Números esperados com os dados fabricados
 

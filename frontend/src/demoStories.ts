@@ -59,9 +59,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "entregue 12/11",
       customerSuggestions: [{ label: "Devolução", text: "Ainda posso devolver a calça jeans?" }],
       agentSuggestions: [
-        { label: "Devolver a calça", text: "O Ivo ainda pode devolver a calça jeans?" },
+        { label: "Devolver a calça", text: "O Diego ainda pode devolver a calça jeans?" },
         { label: "Pagamento", text: "Quais formas de pagamento no México?" },
-        { label: "Último pedido", text: "Resuma o último pedido do Ivo" },
+        { label: "Último pedido", text: "Resuma o último pedido do Diego" },
       ],
     },
     "CUS-0001": {
@@ -69,9 +69,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "há 40 dias",
       customerSuggestions: [{ label: "Devolução", text: "Posso devolver o casaco de lã?" }],
       agentSuggestions: [
-        { label: "Devolver o casaco", text: "O Ari pode devolver o casaco de lã?" },
+        { label: "Devolver o casaco", text: "O Javier pode devolver o casaco de lã?" },
         { label: "Prazo na UE", text: "Qual o prazo de devolução na UE?" },
-        { label: "Último pedido", text: "Resuma o último pedido do Ari" },
+        { label: "Último pedido", text: "Resuma o último pedido do Javier" },
       ],
     },
     "CUS-0003": {
@@ -81,7 +81,7 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       agentSuggestions: [
         { label: "Trocar tamanho", text: "Dá para trocar o tamanho do ORD-100023?" },
         { label: "Plano Plus", text: "O que o plano Plus inclui?" },
-        { label: "Último pedido", text: "Resuma o último pedido do Eno" },
+        { label: "Último pedido", text: "Resuma o último pedido do Ethan" },
       ],
     },
     "CUS-0002": {
@@ -89,9 +89,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "entregue 03/12",
       customerSuggestions: [{ label: "Defeito", text: "O zíper da jaqueta veio quebrado. O que eu faço?" }],
       agentSuggestions: [
-        { label: "Zíper quebrado", text: "O zíper da jaqueta do Kai quebrou: o que fazer?" },
+        { label: "Zíper quebrado", text: "O zíper da jaqueta do Marcus quebrou: o que fazer?" },
         { label: "Coleta em Singapura", text: "Como é a coleta de devolução em Singapura?" },
-        { label: "Último pedido", text: "Resuma o último pedido do Kai" },
+        { label: "Último pedido", text: "Resuma o último pedido do Marcus" },
       ],
     },
   },
@@ -112,9 +112,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "delivered 12/11",
       customerSuggestions: [{ label: "Return", text: "Can I still return the jeans?" }],
       agentSuggestions: [
-        { label: "Return the jeans", text: "Can Ivo still return the jeans?" },
+        { label: "Return the jeans", text: "Can Diego still return the jeans?" },
         { label: "Payment", text: "Which payment methods work in Mexico?" },
-        { label: "Last order", text: "Summarize Ivo's last order" },
+        { label: "Last order", text: "Summarize Diego's last order" },
       ],
     },
     "CUS-0001": {
@@ -122,9 +122,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "40 days ago",
       customerSuggestions: [{ label: "Return", text: "Can I return the wool coat?" }],
       agentSuggestions: [
-        { label: "Return the coat", text: "Can Ari return the wool coat?" },
+        { label: "Return the coat", text: "Can Javier return the wool coat?" },
         { label: "EU window", text: "What is the return window in the EU?" },
-        { label: "Last order", text: "Summarize Ari's last order" },
+        { label: "Last order", text: "Summarize Javier's last order" },
       ],
     },
     "CUS-0003": {
@@ -134,7 +134,7 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       agentSuggestions: [
         { label: "Change size", text: "Can we change the size on ORD-100023?" },
         { label: "Plus plan", text: "What does the Plus plan include?" },
-        { label: "Last order", text: "Summarize Eno's last order" },
+        { label: "Last order", text: "Summarize Ethan's last order" },
       ],
     },
     "CUS-0002": {
@@ -142,9 +142,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "delivered 03/12",
       customerSuggestions: [{ label: "Defect", text: "The jacket zip arrived broken. What do I do?" }],
       agentSuggestions: [
-        { label: "Broken zip", text: "Kai's jacket zip broke: what now?" },
+        { label: "Broken zip", text: "Marcus's jacket zip broke: what now?" },
         { label: "Pickup in Singapore", text: "How do return pickups work in Singapore?" },
-        { label: "Last order", text: "Summarize Kai's last order" },
+        { label: "Last order", text: "Summarize Marcus's last order" },
       ],
     },
   },
@@ -165,9 +165,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "entregado 12/11",
       customerSuggestions: [{ label: "Devolución", text: "¿Todavía puedo devolver los jeans?" }],
       agentSuggestions: [
-        { label: "Devolver los jeans", text: "¿Ivo todavía puede devolver los jeans?" },
+        { label: "Devolver los jeans", text: "¿Diego todavía puede devolver los jeans?" },
         { label: "Pago", text: "¿Qué formas de pago hay en México?" },
-        { label: "Último pedido", text: "Resume el último pedido de Ivo" },
+        { label: "Último pedido", text: "Resume el último pedido de Diego" },
       ],
     },
     "CUS-0001": {
@@ -175,9 +175,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "hace 40 días",
       customerSuggestions: [{ label: "Devolución", text: "¿Puedo devolver el abrigo de lana?" }],
       agentSuggestions: [
-        { label: "Devolver el abrigo", text: "¿Ari puede devolver el abrigo de lana?" },
+        { label: "Devolver el abrigo", text: "¿Javier puede devolver el abrigo de lana?" },
         { label: "Plazo en la UE", text: "¿Cuál es el plazo de devolución en la UE?" },
-        { label: "Último pedido", text: "Resume el último pedido de Ari" },
+        { label: "Último pedido", text: "Resume el último pedido de Javier" },
       ],
     },
     "CUS-0003": {
@@ -187,7 +187,7 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       agentSuggestions: [
         { label: "Cambiar talla", text: "¿Se puede cambiar la talla del ORD-100023?" },
         { label: "Plan Plus", text: "¿Qué incluye el plan Plus?" },
-        { label: "Último pedido", text: "Resume el último pedido de Eno" },
+        { label: "Último pedido", text: "Resume el último pedido de Ethan" },
       ],
     },
     "CUS-0002": {
@@ -195,9 +195,9 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       status: "entregado 03/12",
       customerSuggestions: [{ label: "Defecto", text: "La cremallera de la chaqueta llegó rota. ¿Qué hago?" }],
       agentSuggestions: [
-        { label: "Cremallera rota", text: "La cremallera de la chaqueta de Kai se rompió: ¿qué hacer?" },
+        { label: "Cremallera rota", text: "La cremallera de la chaqueta de Marcus se rompió: ¿qué hacer?" },
         { label: "Recogida en Singapur", text: "¿Cómo funciona la recogida de devoluciones en Singapur?" },
-        { label: "Último pedido", text: "Resume el último pedido de Kai" },
+        { label: "Último pedido", text: "Resume el último pedido de Marcus" },
       ],
     },
   },

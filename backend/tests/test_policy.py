@@ -79,7 +79,7 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("What is Ana's preferred channel?", Route.DIRECT),
         ("Ana prefers to be contacted on WhatsApp", Route.DIRECT),
         ("A Ana prefere ser contatada pelo WhatsApp", Route.DIRECT),
-        ("¿Cuál es el canal preferido de Ari?", Route.DIRECT),
+        ("¿Cuál es el canal preferido de Javier?", Route.DIRECT),
     ],
 )
 def test_rules_choose_the_route(text, route):
