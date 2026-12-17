@@ -313,6 +313,22 @@ class ReadyTests(unittest.TestCase):
         self.assertEqual([(t.id, m) for t, m in blocked], [("T-03", ["T-02"])])
 
 
+class WatchTests(unittest.TestCase):
+    def test_code_signature_changes_when_a_panel_file_changes(self):
+        from tracking.panel.__main__ import code_signature
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "a.py")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("x = 1\n")
+            before = code_signature(d)
+            with open(os.path.join(d, "notes.txt"), "w", encoding="utf-8") as fh:
+                fh.write("not code")
+            self.assertEqual(code_signature(d), before)  # only .py files count
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("x = 22\n")
+            self.assertNotEqual(code_signature(d), before)
+
+
 if __name__ == "__main__":
     unittest.main()
 
