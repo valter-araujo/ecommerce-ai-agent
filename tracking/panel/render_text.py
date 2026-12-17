@@ -4,7 +4,7 @@ import textwrap
 from . import config
 from .links import IN_PROGRESS, MERGED, WAITING
 from .state import State
-from .view import FLOW, day_text, now_rows, short_id, today_rows
+from .view import FLOW, day_text, now_rows, ready_tasks, short_id, today_rows
 
 WIDTH = 100
 RULE = "─" * WIDTH
@@ -34,6 +34,10 @@ def render(st: State, plan, prs, ext=None) -> str:
         out += [RULE, f"NEEDS ATTENTION ({len(other)})"]
         for a in other:
             out += _fit(f" {short_id('A', a.what + a.why):8} {a.status} · {a.what} · {a.why}")
+    ready, blocked = ready_tasks(st, plan)
+    out += [RULE, f"READY TO START ({len(ready)} in parallel · {len(blocked)} blocked)"]
+    for t, _ in ready:
+        out += _fit(f" {t.id:8} {t.text} · {t.owner}")
     out += [RULE, "NOW"]
     rows = now_rows(st, plan, prs, ext.mac_flow if ext else None)
     mark = {"done": "█", "now": "▒", "wait": "░", "fail": "✗", "off": "·"}
@@ -72,7 +76,8 @@ def render(st: State, plan, prs, ext=None) -> str:
             return f"{x.name}: CPU {x.cpu_pct}% · load {x.load}{mem}" + (f" · OLD ({x.error})" if x.error else "")
         gha = "GitHub: no answer" if m.github.error else f"GitHub: {m.github.running} running · {m.github.queued} queued"
         out += [RULE, "MACHINES", " " + gha, " " + mline(m.mac), " " + mline(m.vps),
-                " Agents: " + ("not connected" if not ext.agents.connected else f"{len(ext.agents.items)}")
+                " Agents: " + ("not connected" if not ext.agents.connected else
+                                f"{sum(1 for x in ext.agents.items if x['state'] != 'history')} active")
                 + " · Usage: " + ("not connected" if not ext.usage.connected else "read")]
     gh = "never read" if st.github_read_at is None else \
         f"{st.github_read_at.astimezone(config.TIMEZONE):%H:%M:%S}" + (" STALE" if st.github_stale else "")
