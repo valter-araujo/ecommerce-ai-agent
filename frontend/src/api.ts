@@ -115,8 +115,16 @@ export interface ProductDetail {
 }
 
 /** The query string of a store search: lists repeat the key (?color=navy&color=red), as FastAPI reads them. */
-export function searchQuery(sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters): string {
+export function searchQuery(
+  sessionId: string,
+  text: string,
+  mode: SearchMode,
+  locale: Locale,
+  filters: StoreFilters,
+  prefer: string[] = [],
+): string {
   const params = new URLSearchParams({ session_id: sessionId, q: text, mode, locale });
+  for (const category of prefer) params.append("prefer", category);
   for (const key of ["category", "color", "size", "material"] as const) {
     for (const value of filters[key]) params.append(key, value);
   }
@@ -170,8 +178,9 @@ export const api = {
   resetPreview: (sessionId: string) =>
     call<{ live_purchases: number }>(`/api/reset?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.live_purchases),
   resetDemo: (sessionId: string) => post<ResetResult>("/api/reset", { session_id: sessionId }),
-  search: (sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters) =>
-    call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters)}`),
+  search: (sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters, prefer: string[] = []) =>
+    call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters, prefer)}`),
+  profile: (sessionId: string) => call<ShopperProfile>(`/api/store/profile?session_id=${encodeURIComponent(sessionId)}`),
   product: (sessionId: string, productId: string, locale: Locale) =>
     call<ProductDetail>(
       `/api/store/products/${encodeURIComponent(productId)}?session_id=${encodeURIComponent(sessionId)}&locale=${locale}`,
@@ -212,3 +221,10 @@ export const storeCart = {
   step: (sessionId: string, locale: Locale, step: CartStep, line: CheckoutLine) =>
     post<{ recorded: string }>("/api/store/cart/step", { session_id: sessionId, locale, step, line }).catch(() => null),
 };
+
+// What the store knows of the shopper (GET /api/store/profile): sizes from Mira's memory, categories from orders.
+export interface ShopperProfile {
+  sizes: { clothing: string | null; shoe: string | null };
+  categories: string[];
+  atlas: { ms: number; sources: string[] };
+}

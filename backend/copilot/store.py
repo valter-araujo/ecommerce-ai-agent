@@ -65,6 +65,8 @@ class StoreQuery:
     locale: str = "en"
     filters: Filters = field(default_factory=Filters)
     limit: int = DEFAULT_LIMIT
+    # The shopper's categories, most bought first (their orders): the window without words opens on them.
+    prefer: tuple[str, ...] = ()
 
     @property
     def text_locale(self) -> str:
@@ -292,6 +294,25 @@ class SearchAnswer:
     mode: Mode | None = None  # the mode that answered (exact when the meaning search was unavailable)
 
 
+def preference_stages(prefer: tuple[str, ...]) -> list[dict]:
+    """Ranks the shopper's categories first (0, 1, ...) and the rest after them."""
+    if not prefer:
+        return []
+    order = list(prefer)
+    rank = {"$cond": [{"$in": ["$category", order]}, {"$indexOfArray": [order, "$category"]}, len(order)]}
+    return [{"$set": {"preferred": rank}}]
+
+
+def categories_pipeline(tenant_id: str, customer_id: str) -> list[dict]:
+    return [
+        {"$match": {"tenantId": tenant_id, "customerId": customer_id, "status": {"$ne": "cancelled"}}},
+        {"$unwind": "$items"},
+        {"$group": {"_id": "$items.category", "units": {"$sum": "$items.qty"}}},
+        {"$match": {"_id": {"$nin": [None, ""]}}},
+        {"$sort": {"units": -1, "_id": 1}},
+    ]
+
+
 def short_pipeline(pipeline: list[dict]) -> list[dict]:
     """The pipeline as the screen shows it: the 1536 numbers of a vector become «[1536 floats]»."""
 
@@ -411,7 +432,8 @@ class StoreWindow:
         match = {**vector_filter(query)}
         pipeline = [
             {"$match": match},
-            {"$sort": {"rating.count": -1, "_id": 1}},
+            *preference_stages(query.prefer),
+            {"$sort": {**({"preferred": 1} if query.prefer else {}), "rating.count": -1, "_id": 1}},
             {"$limit": query.limit},
             *stock_stages(query.region),
             {"$project": CARD_FIELDS},
@@ -420,6 +442,11 @@ class StoreWindow:
         if query.filters.in_stock:
             cards = [card for card in cards if in_stock_for(card, query.filters)]
         return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=pipeline, mode=None)
+
+    def bought_categories(self, tenant_id: str, customer_id: str) -> list[str]:
+        """The categories of the shopper's orders, most units first: what the window opens on."""
+        pipeline = categories_pipeline(tenant_id, customer_id)
+        return [row["_id"] for row in self.products.database[db.ORDERS].aggregate(pipeline)]
 
     def page(self, product_id: str, region: str, locale: str) -> ProductPage | None:
         return product_page(self.products, self.inventory, product_id, region, locale)

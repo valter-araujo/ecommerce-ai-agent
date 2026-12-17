@@ -17,6 +17,17 @@
 .modes button { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 14px; border: 0; border-radius: 22px; background: none; color: var(--muted); font-size: var(--size-sm); }
 .modes button.on { background: var(--action); color: var(--onAction); font-weight: 700; }
 .shopper { display: flex; align-items: center; gap: 10px; font-size: var(--size-sm); }
+.shopper-switch { position: relative; }
+button.shopper { min-height: var(--touch); padding: 4px 10px 4px 4px; background: none; border: 1px solid transparent; border-radius: 28px; text-align: left; }
+button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(--inputLine); }
+.shopper-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; width: 320px; padding: 10px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
+.shopper-menu p { margin: 2px 6px 8px; }
+.shopper-menu ul { margin: 0; padding: 0; list-style: none; }
+.shopper-menu li button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; background: none; border: 0; border-radius: 10px; text-align: left; }
+.shopper-menu li button:hover, .shopper-menu li button:focus-visible { background: var(--chip); }
+.shopper-menu li button.on { background: var(--userBubble); }
+.shopper-menu .region-chip { margin-left: auto; padding: 2px 6px; border-radius: 6px; background: var(--write); color: var(--bg); font: 700 11px var(--font-mono); }
+.shopper-menu .check { color: var(--action); }
 .avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--userBubble); color: var(--userText); font-weight: 700; font-size: 13px; }
 .shopper-text { display: flex; flex-direction: column; line-height: 1.3; }
 .where { display: inline-flex; align-items: center; gap: 4px; color: var(--write); }
@@ -44,6 +55,7 @@
 .box.on { background: var(--action); border-color: var(--action); color: var(--onAction); }
 .count { margin-left: auto; color: var(--muted); font: 12px var(--font-mono); }
 .color-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.row-swatch { width: 14px; height: 14px; flex: none; border: 1px solid rgb(255 255 255 / .3); border-radius: 50%; }
 .color-dot { width: var(--touch); height: var(--touch); display: grid; place-items: center; border: 2px solid rgb(255 255 255 / .25); border-radius: 50%; color: var(--text); }
 .color-dot.on { outline: 2px solid var(--action); outline-offset: 2px; }
 .size-row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -71,18 +83,19 @@
 .art svg { width: 72%; height: 72%; }
 .tile-fav { position: absolute; top: 8px; right: 8px; width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--bg) 75%, transparent); }
 .tile-info { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 14px; }
-.tile-name { padding: 0; background: none; border: 0; text-align: left; font-weight: 600; font-size: 15px; }
+.tile-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.5em; line-height: 1.25; padding: 0; background: none; border: 0; text-align: left; font-weight: 600; font-size: 15px; }
 .rating { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
 .rating.big { font-size: var(--size-sm); gap: 3px; }
 .tile-price-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
 .price { font: 700 17px var(--font-heading); }
 .price.big { font-size: 28px; }
 .swatches { display: flex; gap: 4px; margin-left: auto; }
-.swatch { width: 12px; height: 12px; border: 1px solid rgb(255 255 255 / .25); border-radius: 50%; }
+.swatch { width: 12px; height: 12px; border: 1px solid rgb(255 255 255 / .45); border-radius: 50%; }
 .stock { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
 .stock.low { color: var(--text); font-weight: 600; }
 .stock.low .icon { color: var(--danger); }
 .stock.out { color: var(--danger); font-weight: 600; }
+.filters-button, .filter-head, .filter-foot { display: none; }
 .tile-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); margin-top: auto; background: none; border: 1px solid var(--inputLine); border-radius: 10px; font-weight: 600; font-size: var(--size-sm); }
 .tile-info > :nth-last-child(2) { margin-bottom: 8px; }
 .tile-add:hover:not(:disabled), .tile-add:focus-visible { border-color: var(--action); color: var(--action); }
@@ -139,6 +152,7 @@
 @keyframes mira-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
 @keyframes mira-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mira-eye, .mira-dot { animation: none; } }
+.results { padding-bottom: 96px; }
 .mira-fab-wrap { position: fixed; right: 28px; bottom: 28px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .mira-hint { padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 4px 14px; font-size: var(--size-sm); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .mira-fab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px 0 11px; background: var(--action); color: var(--onAction); border: 0; border-radius: 28px; font-weight: 700; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
@@ -158,6 +172,20 @@
   .trust { justify-content: flex-start; gap: 6px 16px; font-size: 12px; }
   .shop { grid-template-columns: 1fr; padding: 14px 16px; }
   .filters { display: none; }
+  .filters.open { position: fixed; inset: 0; z-index: 9; display: flex; overflow-y: auto; padding: 0 16px; background: var(--bg); }
+  .filters.open .filter-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -16px 12px; padding: 8px 8px 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .filter-head h2 { margin: 0; font-size: 18px; }
+  .filter-head .ghost-x { width: var(--touch); min-height: var(--touch); background: none; border: 0; color: var(--muted); }
+  .shopper-menu { position: fixed; top: 64px; left: 16px; right: 16px; width: auto; }
+  .modes button { min-height: 36px; }
+  .conversation .suggestions, .mira-panel .suggestions { flex-wrap: wrap; overflow-x: visible; }
+  .filters.open .filter-foot { position: sticky; bottom: 0; display: flex; margin: 16px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+  .filter-foot .primary { flex: 1; min-height: 48px; }
+  .filters-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-left: auto; padding: 0 12px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 10px; font-weight: 600; font-size: var(--size-sm); }
+  .filters-button .badge { min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 5px; border-radius: 10px; background: var(--action); color: var(--onAction); font-size: 12px; }
+  .tile .stock { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tile .stock .icon { display: none; }
+  .tile-add { min-height: 40px; padding: 0 6px; font-size: 13px; white-space: nowrap; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .tile-info { padding: 8px 10px 10px; }
   .tile-info .installments, .tile-info > .muted.small:first-of-type { display: none; }
@@ -170,7 +198,7 @@
   .buy-row { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 92px calc(10px + env(safe-area-inset-bottom)) 16px; background: var(--bg); border-top: 1px solid var(--line); }
   .buy-row .square { display: none; }
   .mira-fab-text, .mira-hint { display: none; }
-  .mira-fab { width: 60px; min-height: 60px; padding: 0; justify-content: center; border-radius: 50%; }
+  .mira-fab { width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
   .sort { display: none; }
 }
 
@@ -230,3 +258,22 @@
 .confirm-pic { width: 40px; overflow: hidden; border-radius: 8px; }
 @media (max-width: 480px) { .tx-row { flex-direction: column; } .tx-row code:last-child { margin-left: 12px; } }
 .toast .link-button { min-height: 32px; margin-left: 4px; }
+
+/* "For you": what Mira's memory and the shopper's orders change in the window (F2). */
+.for-you { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: var(--size-sm); }
+.for-you .mira { color: var(--action); }
+.for-you-source { margin-left: auto; color: var(--muted); font: 12px var(--font-mono); white-space: nowrap; }
+@media (max-width: 860px) { .for-you-source { display: none; } }
+
+/* With a mouse the controls can be smaller than the 44px touch targets the phone needs. */
+@media (pointer: fine) {
+  .check-row { min-height: 32px; }
+  .size { min-width: 38px; min-height: 34px; padding: 0 8px; border-radius: 8px; }
+  .filters .size-row { gap: 6px; }
+  .color-dot { width: 32px; height: 32px; }
+  .tile-add { min-height: 40px; }
+  .qty button { width: 36px; height: 34px; }
+  .stock-switch { min-height: 44px; }
+}
+
+.nowrap { white-space: nowrap; }
