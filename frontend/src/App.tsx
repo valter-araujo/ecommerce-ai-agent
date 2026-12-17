@@ -17,6 +17,10 @@ const insightsPage = location.pathname.replace(/\/$/, "") === "/insights";
 const storePage = location.pathname.replace(/\/$/, "") === "/loja";
 const agentMode = params.get("mode") === "agent" || insightsPage;
 const accessCode = takeAccessCode(params);
+// The store opens straight away as the last shopper picked here (Ana Souza the first time);
+// the visitor changes who they are in the header (ShopperSwitch), not on a welcome screen.
+const SHOPPER_KEY = "copilot.store.shopper";
+const storeShopper = () => localStorage.getItem(SHOPPER_KEY) ?? STAGE_CUSTOMER;
 
 /**
  * Read the access code once and take it out of the address bar, so it does not show on the
@@ -47,13 +51,19 @@ export function App() {
     try {
       setSession(await api.startSession(accessCode, customerId));
       setError(null);
+      if (storePage) localStorage.setItem(SHOPPER_KEY, customerId);
     } catch (failure) {
+      if (storePage && customerId !== STAGE_CUSTOMER && failure instanceof ApiError && failure.status === 404) {
+        localStorage.removeItem(SHOPPER_KEY); // a shopper no longer in the demo: back to Ana
+        return start(STAGE_CUSTOMER);
+      }
       setError(failure instanceof ApiError && failure.status === 403 ? "errorCode" : "errorGeneric");
     }
   }
 
   useEffect(() => {
     if (agentMode && accessCode) void start(STAGE_CUSTOMER);
+    else if (storePage && accessCode) void start(storeShopper());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -61,6 +71,7 @@ export function App() {
     if (session && insightsPage) return <Insights t={t} prefs={prefs} />;
     return session ? <Projector t={t} prefs={prefs} session={session} /> : <p className="error-box">{error ? t[error] : t.thinking}</p>;
   }
+  if (!session && storePage && accessCode && !error) return <p className="error-box">{t.thinking}</p>;
   if (!session) {
     // A missing or wrong code is not a failure the visitor caused: Welcome shows a neutral hint instead.
     const needsCode = error === "errorCode";
