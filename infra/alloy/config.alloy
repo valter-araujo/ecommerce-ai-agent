@@ -1,0 +1,125 @@
+// Grafana Alloy: the metrics collector of the demo (DIF-02). Same pattern as the Ravis collector (ADR 0063 there):
+// read every 60 s, keep only the catalogued names and labels (docs/metrics.md), send to Grafana Cloud. Anything outside
+// the lists below is dropped here, before it leaves the VPS. Started by docker-compose.vps.yml, profile `metrics`.
+//
+// Band 2 · agent: the internal /metrics of the api (copilot/metrics.py).
+// Band 3 · Atlas: the MongoDB exporter embedded in Alloy (Percona mongodb_exporter), as user metrics_ro
+//   (clusterMonitor on admin + read on local, Percona README «Permissions»). It reads serverStatus and
+//   replSetGetStatus of the M10: replication lag, oplog head and tail, member state, elections, ops, latency.
+// Band 1 · business: the synthetic traffic generator (next PR) is added here as its own scrape.
+
+logging {
+	level  = "warn"
+	format = "logfmt"
+}
+
+// ---- Band 2 · agent ----------------------------------------------------------------------------------------------
+prometheus.scrape "agent" {
+	targets = [{
+		"__address__" = coalesce(sys.env("AGENT_METRICS_TARGET"), "api:9464"),
+		"job"         = "retail-agent",
+	}]
+	scrape_interval = "60s"
+	scrape_timeout  = "10s"
+	// docs/metrics.md: at most 618 series for the agent; a scrape above the limit fails whole instead of sending an
+	// explosion.
+	sample_limit             = 800
+	label_limit              = 10
+	label_value_length_limit = 64
+	forward_to               = [prometheus.relabel.agent.receiver]
+}
+
+prometheus.relabel "agent" {
+	rule {
+		source_labels = ["__name__"]
+		regex         = "retail_agent_(turns_total|turn_duration_seconds|node_duration_seconds|llm_tokens_total|llm_cost_usd_total|memory_ops_total|build_info)(_bucket|_sum|_count)?"
+		action        = "keep"
+	}
+
+	rule {
+		regex  = "__name__|job|le|route|outcome|mode|locale|source|node|direction|op|version"
+		action = "labelkeep"
+	}
+	forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+// ---- Band 3 · Atlas ----------------------------------------------------------------------------------------------
+local.file "atlas_metrics_password" {
+	filename  = "/run/secrets/mongodb_metrics_ro_password"
+	is_secret = true
+}
+
+// MONGODB_HOST is the .env value, mongodb+srv://<cluster>/?<options>, without user or password. The credentials go in
+// after the scheme here and are never written anywhere; the password must be URL-safe (Atlas «Autogenerate Secure
+// Password» is). mongodb:// (no SRV) works too, for the local test.
+prometheus.exporter.mongodb "atlas" {
+	mongodb_uri = string.replace(
+		string.replace(sys.env("MONGODB_HOST"), "mongodb+srv://", string.format("mongodb+srv://%s", string.format("%s:%s@", sys.env("MONGODB_METRICS_USER"), string.trim_space(convert.nonsensitive(local.file.atlas_metrics_password.content))))),
+		"mongodb://",
+		string.format("mongodb://%s", string.format("%s:%s@", sys.env("MONGODB_METRICS_USER"), string.trim_space(convert.nonsensitive(local.file.atlas_metrics_password.content)))),
+	)
+
+	// Only the collectors the dashboard needs: no per-collection or per-index stats (high cardinality, and they would
+	// name collections). serverStatus is always read.
+	collect_all              = false
+	enable_replicaset_status = true
+	enable_diagnostic_data   = true
+	compatible_mode          = true
+}
+
+prometheus.scrape "atlas" {
+	targets         = prometheus.exporter.mongodb.atlas.targets
+	job_name        = "retail-atlas"
+	scrape_interval = "60s"
+	scrape_timeout  = "20s"
+	sample_limit    = 25000 // raw output, before the keep list below: about 16,600 lines measured on 17/12
+	// No label limits here: the raw names are long (up to 151 characters measured); the keep list below cuts them.
+	forward_to = [prometheus.relabel.atlas.receiver]
+}
+
+prometheus.relabel "atlas" {
+	// Names measured on 17/12 against mongod 8.0 (replica set) through this exporter; the raw output has about 16,600
+	// lines, so this list is what keeps the free plan safe. Replication lag = optimeDate of the primary minus each
+	// secondary's; oplog window = latest minus earliest optime.
+	rule {
+		source_labels = ["__name__"]
+		regex         = "mongodb_(up|ss_uptime|ss_opcounters|ss_opcountersRepl|ss_opLatencies_(latency|ops)|ss_connections|ss_network_(bytesIn|bytesOut)|ss_mem_resident|ss_repl_(isWritablePrimary|secondary)|ss_oplog_(earliestOptime|latestOptime)|ss_electionMetrics_(electionTimeout|stepUpCmd|priorityTakeover|catchUpTakeover|freezeTimeout)_(called|successful)|rs_members_(state|health|optimeDate|electionDate|uptime)|rs_myState|rs_term|mongod_replset_(number_of_members|member_replication_lag|oplog_head_timestamp|oplog_tail_timestamp))"
+		action        = "keep"
+	}
+	// Labels of those series. member_idx is the Atlas host name of each node (no person). cl_id is dropped.
+	rule {
+		regex  = "__name__|job|instance|rs_nm|rs_state|member_idx|member_state|legacy_op_type|op_type|conn_type"
+		action = "labelkeep"
+	}
+	forward_to = [prometheus.remote_write.grafana_cloud.receiver]
+}
+
+// ---- Out: Grafana Cloud, free plan ---------------------------------------------------------------------------------
+prometheus.remote_write "grafana_cloud" {
+	external_labels = {
+		project = "retail-copilot", // the stack is shared with Ravis: every series of the demo carries this label
+	}
+
+	endpoint {
+		url = sys.env("GRAFANA_CLOUD_METRICS_URL")
+
+		basic_auth {
+			username      = sys.env("GRAFANA_CLOUD_METRICS_USER")
+			password_file = "/run/secrets/grafana_cloud_metrics_token"
+		}
+		// Bounded queue: when Grafana Cloud is down the oldest samples are dropped; the demo never waits on it.
+		queue_config {
+			capacity             = 2500
+			max_shards           = 1
+			min_shards           = 1
+			max_samples_per_send = 500
+			batch_send_deadline  = "30s"
+			min_backoff          = "1s"
+			max_backoff          = "1m"
+		}
+
+		metadata_config {
+			send = false
+		}
+	}
+}

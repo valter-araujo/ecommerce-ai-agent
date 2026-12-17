@@ -23,8 +23,51 @@ services:
       - caddy_config:/config
     restart: unless-stopped
 
+  # Metrics collector (DIF-02, infra/alloy/config.alloy): reads the api's internal /metrics and the Atlas M10 (MongoDB
+  # exporter as metrics_ro) every 60 s and sends only the catalogued series (docs/metrics.md) to Grafana Cloud.
+  # Profile `metrics`: it starts only when COMPOSE_PROFILES=metrics is in .env, which deploy/vps.sh writes once both
+  # secrets below exist. No port is published; if Grafana Cloud is down the queue drops, the demo never waits.
+  collector:
+    image: grafana/alloy:v1.22.0@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189  # same pin as Ravis
+    container_name: retail-copilot-collector
+    profiles: [metrics]
+    user: "1000:1000"            # reads the secret files (uid 1000, mode 400) like the api
+    labels:
+      com.myonlineretail.project: retail-copilot
+      com.myonlineretail.service: collector
+      com.myonlineretail.commit: ${APP_VERSION:-dev}
+      com.myonlineretail.environment: ${APP_ENV:-local}
+    depends_on: [api]
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/tmp/alloy   # write-ahead log in the container only; a restart loses at most one minute
+      - --disable-reporting
+      - --stability.level=generally-available
+      - /etc/alloy/config.alloy
+    environment:
+      MONGODB_HOST: ${MONGODB_HOST:?set MONGODB_HOST in .env}
+      MONGODB_METRICS_USER: ${MONGODB_METRICS_USER:-metrics_ro}
+      GRAFANA_CLOUD_METRICS_URL: ${GRAFANA_CLOUD_METRICS_URL:-}
+      GRAFANA_CLOUD_METRICS_USER: ${GRAFANA_CLOUD_METRICS_USER:-}
+      GOMEMLIMIT: 230MiB
+    volumes:
+      - ./infra/alloy/config.alloy:/etc/alloy/config.alloy:ro
+    secrets:
+      - mongodb_metrics_ro_password
+      - grafana_cloud_metrics_token
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
 volumes:
   caddy_data:
     name: retail-copilot-caddy-data
   caddy_config:
     name: retail-copilot-caddy-config
+
+secrets:
+  mongodb_metrics_ro_password:     # user metrics_ro (clusterMonitor + read on local), collector only
+    file: ./secrets/mongodb_metrics_ro_password
+  grafana_cloud_metrics_token:     # Grafana Cloud token with metrics:write only, collector only
+    file: ./secrets/grafana_cloud_metrics_token

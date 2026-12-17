@@ -22,3 +22,33 @@ right before it is written, so Grafana and Atlas Charts show the same numbers. T
 
 Any other label value is counted as `unknown`, so a new route or a bug never opens new series by itself.
 «Não encontrei» = `outcome="not_found"`. Cost is an estimate from the configured price per million tokens.
+
+## Band 3 · Atlas platform (measured on a local replica set, not yet on the M10)
+
+Source: the MongoDB exporter embedded in Grafana Alloy (`prometheus.exporter.mongodb`, Percona mongodb_exporter),
+connected to the cluster as `metrics_ro` (roles `clusterMonitor` on admin and `read` on local, from the Percona
+README). With `mongodb+srv` it follows the primary, also during a failover. Only `serverStatus`
+(`enable_diagnostic_data`) and `replSetGetStatus` (`enable_replicaset_status`) are read: no per-collection or
+per-index stats.
+
+The raw output has about 16,600 lines (measured on mongod 8.0, 17/12); the collector keeps 34 names, 60 series on a
+one-node replica set. On the M10 (3 nodes) the per-member series triple: about 70 (inferred).
+
+| Panel | Series (PromQL idea) |
+|---|---|
+| Primary and member state | `mongodb_rs_members_state{member_state}`, `mongodb_rs_members_health`, `mongodb_ss_repl_isWritablePrimary` |
+| Elections | `mongodb_rs_term`, `mongodb_rs_members_electionDate`, `mongodb_ss_electionMetrics_*_called/_successful` |
+| Replication lag | `max(mongodb_rs_members_optimeDate{member_state="PRIMARY"}) - on() group_right mongodb_rs_members_optimeDate{member_state="SECONDARY"}` (ms) |
+| Oplog window | `mongodb_ss_oplog_latestOptime - mongodb_ss_oplog_earliestOptime` |
+| Operations | `rate(mongodb_ss_opcounters[5m])` by `legacy_op_type` |
+| Latency | `rate(mongodb_ss_opLatencies_latency[5m]) / rate(mongodb_ss_opLatencies_ops[5m])` by `op_type` (µs per op) |
+| Connections, network, memory | `mongodb_ss_connections{conn_type}`, `mongodb_ss_network_bytes*`, `mongodb_ss_mem_resident` |
+
+Labels kept: `job instance rs_nm rs_state member_idx member_state legacy_op_type op_type conn_type`. `member_idx` is the
+host name of each Atlas node; no person.
+
+## Every series
+
+The collector adds `project="retail-copilot"`: the Grafana Cloud stack is shared with Ravis, so every panel filters on
+it. Measured end to end on 17/12 (agent with 4 turns + local replica set, through Alloy v1.22.0 to a remote-write
+receiver): 107 series. Free plan: 10,000 active series, 14 days.

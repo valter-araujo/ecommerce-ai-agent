@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit, urlunsplit
 
-from copilot.config import REPO_ROOT, SECRET_NAMES, SECRETS_DIR, get_settings, read_secret, secret_path
+from copilot.config import ALL_SECRET_NAMES, REPO_ROOT, SECRETS_DIR, get_settings, read_secret, secret_path
 from copilot.roles import ACCESS_CODE_SECRET, Role
 
 DIR_MODE = 0o700
@@ -38,8 +38,8 @@ ACCESS_CODE_BYTES = 12  # 16 URL-safe characters: short enough for a QR Code, to
 
 
 def save_secret(folder: Path, name: str, value: str) -> None:
-    if name not in SECRET_NAMES:
-        raise ValueError(f"unknown secret '{name}'; expected one of: {', '.join(SECRET_NAMES)}")
+    if name not in ALL_SECRET_NAMES:
+        raise ValueError(f"unknown secret '{name}'; expected one of: {', '.join(ALL_SECRET_NAMES)}")
     value = value.strip()
     if not value or any(character.isspace() for character in value):
         raise ValueError(f"'{name}' is empty or contains spaces; nothing saved")
@@ -89,7 +89,7 @@ def write_private(path: Path, text: str, mode: int) -> None:
 
 def secret_status() -> dict[str, str]:
     """For each secret: 'ok', 'missing' or 'too open (mode 644)'."""
-    return {name: file_status(secret_path(name)) for name in SECRET_NAMES}
+    return {name: file_status(secret_path(name)) for name in ALL_SECRET_NAMES}
 
 
 def file_status(path: Path) -> str:

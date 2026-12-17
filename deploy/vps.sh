@@ -15,6 +15,7 @@ DOMAIN="${DOMAIN:-retail-demo.logusconsultoria.com.br}"
 REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compose project has the same name
 PROJECT_LABEL="com.myonlineretail.project=retail-copilot"
 API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password mongodb_checkout_app_password openai_api_key access_code_agent access_code_customer)
+METRICS_SECRETS=(mongodb_metrics_ro_password grafana_cloud_metrics_token)   # collector only (DIF-02); optional
 APP_UID=1000                            # appuser inside the api image
 
 SSH=(ssh -i "$VPS_KEY" -o IdentitiesOnly=yes "$VPS_SSH")
@@ -41,16 +42,22 @@ secrets() {
     test -s "secrets/$file" || { echo "missing secrets/$file (make secret NAME=$file or make access-codes)"; exit 1; }
   done
   test -f .env || { echo "missing .env"; exit 1; }
+  local to_copy=("${API_SECRETS[@]}") profiles=""
+  if metrics_ready; then
+    to_copy+=("${METRICS_SECRETS[@]}") profiles="metrics"
+  else
+    echo "metrics collector off: needs secrets/${METRICS_SECRETS[*]} and GRAFANA_CLOUD_METRICS_URL/USER in .env"
+  fi
   local upload
   upload=$("${SSH[@]}" "mkdir -p ~/$REMOTE_DIR && mktemp -d")
-  "${SCP[@]}" .env "${API_SECRETS[@]/#/secrets/}" "$VPS_SSH:$upload/"
-  "${SSH[@]}" bash -s -- "$upload" "$REMOTE_DIR" "$DOMAIN" "$APP_UID" "${API_SECRETS[@]}" <<'EOF'
+  "${SCP[@]}" .env "${to_copy[@]/#/secrets/}" "$VPS_SSH:$upload/"
+  "${SSH[@]}" bash -s -- "$upload" "$REMOTE_DIR" "$DOMAIN" "$APP_UID" "$profiles" "${to_copy[@]}" <<'EOF'
 set -euo pipefail
-upload=$1 dir=$2 domain=$3 uid=$4; shift 4
+upload=$1 dir=$2 domain=$3 uid=$4 profiles=$5; shift 5
 cd ~/"$dir"
-# .env: the Mac's settings, with the public address of the VPS.
-grep -v -E '^(PUBLIC_URL|PUBLIC_HOST)=' "$upload/.env" > .env
-printf 'PUBLIC_HOST=%s\nPUBLIC_URL=https://%s\n' "$domain" "$domain" >> .env
+# .env: the Mac's settings, with the public address of the VPS and the Compose profiles (metrics or none).
+grep -v -E '^(PUBLIC_URL|PUBLIC_HOST|COMPOSE_PROFILES)=' "$upload/.env" > .env
+printf 'PUBLIC_HOST=%s\nPUBLIC_URL=https://%s\nCOMPOSE_PROFILES=%s\n' "$domain" "$domain" "$profiles" >> .env
 chmod 600 .env
 sudo mkdir -p secrets
 for name in "$@"; do sudo install -o "$uid" -g "$uid" -m 400 "$upload/$name" "secrets/$name"; done
@@ -58,6 +65,13 @@ sudo chown "$uid:$uid" secrets && sudo chmod 711 secrets   # names known to Comp
 rm -rf "$upload"
 sudo ls -l secrets | awk 'NR>1 {print $1, $3, $NF}'
 EOF
+}
+
+# The collector starts only when its two secrets and the Grafana Cloud address are on the Mac.
+metrics_ready() {
+  local file
+  for file in "${METRICS_SECRETS[@]}"; do test -s "secrets/$file" || return 1; done
+  grep -q -E '^GRAFANA_CLOUD_METRICS_URL=https://' .env && grep -q -E '^GRAFANA_CLOUD_METRICS_USER=[0-9]+$' .env
 }
 
 release() {

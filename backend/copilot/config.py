@@ -31,6 +31,13 @@ SECRET_NAMES = (
     "access_code_agent",  # opens the support-agent mode (projector)
     "access_code_customer",  # opens the customer mode (phone, inside the QR Code)
 )
+# Read by the metrics collector on the VPS only (DIF-02), never by the API. Optional: without them the demo runs,
+# only Grafana Cloud stays empty.
+METRICS_SECRET_NAMES = (
+    "mongodb_metrics_ro_password",  # user metrics_ro (clusterMonitor + read on local)
+    "grafana_cloud_metrics_token",  # Grafana Cloud token, metrics:write only
+)
+ALL_SECRET_NAMES = SECRET_NAMES + METRICS_SECRET_NAMES
 
 
 class SecretFileError(ValueError):
