@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import history, machines
 from .notes import OK
 from .state import State
-from .view import DONE, FAIL, FLOW, NOW, OFF, WAIT, day_text, now_rows, short_id, stamp_date, today_rows
+from .view import DONE, FAIL, FLOW, NOW, OFF, WAIT, day_text, now_rows, ready_tasks, short_id, stamp_date, today_rows
 
 BRAND = Path(__file__).resolve().parents[2] / "brand"
 
@@ -444,6 +444,22 @@ def _usage_line(u, now) -> str:
             f'<span class="read" title="{h(u.source)}">read {_local(u.read_at)}</span></div>')
 
 
+def _ready_line(st, plan) -> str:
+    """Waiting tasks whose dependencies are all merged: they can start now, in parallel."""
+    ready, blocked = ready_tasks(st, plan)
+    agent = [t for t, _ in ready if "agent" in t.owner.lower()]
+    valter = [t for t, _ in ready if "agent" not in t.owner.lower()]
+    ids = lambda ts: ", ".join(t.id for t in ts)
+    sub = " · ".join(x for x in (f"agent: {ids(agent)}" if agent else "", f"Valter: {ids(valter)}" if valter else "") if x)
+    detail = "".join(f'<p class="sub"><b>{h(t.id)}</b> {h(t.text)} · {h(t.owner)} · due {t.due:%b %d}</p>' if t.due else
+                     f'<p class="sub"><b>{h(t.id)}</b> {h(t.text)} · {h(t.owner)}</p>' for t, _ in ready)
+    waits = " · ".join(f"{t.id} waits for {', '.join(m)}" for t, m in blocked)
+    return (f'<div class="line"><strong>Ready to start</strong>{_cells([WAITING] * len(ready))}'
+            f'<span>{len(ready)} can start now, in parallel</span><span class="sub small">· {h(sub) or "none"} · {len(blocked)} blocked by a dependency</span>'
+            f'<details class="more" id="more-ready"><summary>Show details</summary>{detail or "<p class=sub>none</p>"}'
+            f'<p class="sub"><b>Blocked:</b> {h(waits) or "none"}</p></details></div>')
+
+
 def _agents_line(a, you_count: int) -> str:
     """Agents now = thread branches with a push in the last 2 h or an open PR. Older branches are history."""
     if not a.connected:
@@ -502,6 +518,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 <p class="sub">{_spark(history.series(rows_h, "planned_merged", since))}</p></details><span class="read">plan read {st.now_local:%H:%M:%S}</span></div>
 <div class="line"><strong>Tasks extra</strong>{_cells([x.state for x in st.extras])}
 <span>{e[MERGED]}/{e['total']} merged <span class="sub small">· {e[IN_PROGRESS]} in progress{(' · no task id: ' + ' '.join(f'#{n}' for n in no_id[:6]) + (f' +{len(no_id) - 6}' if len(no_id) > 6 else '')) if no_id else ''}</span></span></div>
+{_ready_line(st, plan)}
 {_agents_line(ext.agents, len(you_items)) if ext else ''}
 <div class="line"><strong>Waits for you</strong><span class="state you">{len(you_items)}</span><span class="sub small">asks with where and what to say, in Needs attention</span></div>
 </div></div>"""]

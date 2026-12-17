@@ -3,7 +3,7 @@ import hashlib
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from .links import IN_PROGRESS, PullRequest, named_ids
+from .links import IN_PROGRESS, MERGED, WAITING, PullRequest, named_ids
 from .state import State
 
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
@@ -158,6 +158,18 @@ def today_rows(st: State, plan, prs: list[PullRequest]) -> list[TodayRow]:
             rows.append(TodayRow(at, n.tag.lower(), None, n.what or n.text, n.subject or "outside the plan"))
     rows.sort(key=lambda r: r.at, reverse=True)
     return rows
+
+
+def ready_tasks(st: State, plan) -> tuple[list, list]:
+    """Waiting plan tasks split in (ready, blocked): ready when every task it depends on is merged.
+    Ready tasks can run in parallel now; blocked ones come with what they wait for."""
+    ready, blocked = [], []
+    for t in plan.tasks:
+        if st.tasks[t.id].state != WAITING:
+            continue
+        missing = [d for d in t.depends_on if d in st.tasks and st.tasks[d].state != MERGED]
+        (blocked if missing else ready).append((t, missing))
+    return ready, blocked
 
 
 def day_text(st: State) -> str:

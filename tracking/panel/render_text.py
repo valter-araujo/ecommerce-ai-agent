@@ -4,7 +4,7 @@ import textwrap
 from . import config
 from .links import IN_PROGRESS, MERGED, WAITING
 from .state import State
-from .view import FLOW, day_text, now_rows, short_id, today_rows
+from .view import FLOW, day_text, now_rows, ready_tasks, short_id, today_rows
 
 WIDTH = 100
 RULE = "─" * WIDTH
@@ -34,6 +34,10 @@ def render(st: State, plan, prs, ext=None) -> str:
         out += [RULE, f"NEEDS ATTENTION ({len(other)})"]
         for a in other:
             out += _fit(f" {short_id('A', a.what + a.why):8} {a.status} · {a.what} · {a.why}")
+    ready, blocked = ready_tasks(st, plan)
+    out += [RULE, f"READY TO START ({len(ready)} in parallel · {len(blocked)} blocked)"]
+    for t, _ in ready:
+        out += _fit(f" {t.id:8} {t.text} · {t.owner}")
     out += [RULE, "NOW"]
     rows = now_rows(st, plan, prs, ext.mac_flow if ext else None)
     mark = {"done": "█", "now": "▒", "wait": "░", "fail": "✗", "off": "·"}

@@ -301,6 +301,18 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(flow(pr(6, "open"), None, None, None, "411fdb5")[5].state, "wait")
 
 
+class ReadyTests(unittest.TestCase):
+    def test_ready_when_every_dependency_is_merged(self):
+        from tracking.panel.view import ready_tasks
+        text = plan_text().replace("| 1 | **T-03** task 3 | ok | — |", "| 1 | **T-03** task 3 | ok | T-01, T-02 |")
+        plan = parse_plan(text)
+        prs = [pr(1, "T-01: done", state="MERGED", merged_at=NOW)]
+        st = build(plan, Reading(prs, NOW), [], [], [], NOW)
+        ready, blocked = ready_tasks(st, plan)
+        self.assertEqual([t.id for t, _ in ready], ["T-02"] + [f"T-{i:02d}" for i in range(4, 11)])
+        self.assertEqual([(t.id, m) for t, m in blocked], [("T-03", ["T-02"])])
+
+
 if __name__ == "__main__":
     unittest.main()
 
