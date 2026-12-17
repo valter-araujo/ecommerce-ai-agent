@@ -16,11 +16,12 @@ Os nomes dos menus vêm da documentação do Atlas Charts (lida em 17/12/2026), 
 | `outcome` | texto | `answered`, `not_found`, `refused`, `forgotten`, `error` (o Charts agrupa texto, não sim/não) |
 | `notFound` | sim/não | o mesmo que `outcome = not_found`, para filtros |
 | `totalMs` | número | tempo total da pergunta, em ms |
-| `steps` | vetor | uma linha por leitura ou gravação do agente (`node`, `op`, `collection`, `ms`); um nó com duas leituras aparece duas vezes |
+| `steps` | vetor | uma linha por leitura, gravação ou decisão do agente (`node`, `op`, `collection`, `ms`); cada linha tem o próprio tempo |
 | `nodes` | vetor | um item por nó executado: `node`, `ms` (tempo do nó inteiro). Use este para latência por nó |
-| `llm.inputTokens`, `llm.outputTokens` | número | tokens da resposta |
-| `llm.ms` | número | tempo só do LLM |
-| `llm.costUsd` | número | custo estimado da resposta (preço configurado × tokens) |
+| `llm.calls` | número | chamadas ao LLM na pergunta (resposta, desempate de rota, extração de fatos) |
+| `llm.inputTokens`, `llm.outputTokens` | número | tokens somados de todas as chamadas que informam tokens |
+| `llm.ms` | número | tempo somado das chamadas ao LLM |
+| `llm.costUsd` | número | custo estimado (preço configurado × tokens) |
 | `source` | texto | `live`, `replay` ou `synthetic` |
 
 Não há texto de pergunta nem de resposta no documento.

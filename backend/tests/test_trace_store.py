@@ -92,7 +92,15 @@ def test_not_found_when_no_source_or_no_order():
 
 def test_turn_without_llm_has_zero_tokens():
     llm = document(answered_state(trace=[]))["llm"]
-    assert llm == {"model": None, "mode": None, "inputTokens": 0, "outputTokens": 0, "ms": 0.0, "costUsd": 0.0}
+    assert llm == {
+        "model": None,
+        "mode": None,
+        "calls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "ms": 0.0,
+        "costUsd": 0.0,
+    }
 
 
 def test_failed_turn_keeps_who_when_and_the_error():
@@ -151,3 +159,19 @@ def test_a_node_with_two_rows_is_timed_once():
     nodes = document(state)["nodes"]
     assert nodes == [{"node": "load_memory", "ms": 6.9}, {"node": "forget", "ms": 75.1}]
     assert sum(node["ms"] for node in nodes) <= document(state)["totalMs"]
+
+
+def test_every_llm_call_counts_in_tokens_time_and_cost():
+    state = answered_state()
+    extraction = {
+        "node": "memory_policy",
+        "op": "llm",
+        "collection": None,
+        "ms": 410.0,
+        "detail": {"model": "gpt-4o-mini", "tokens": {"input_tokens": 200, "output_tokens": 20}},
+    }
+    state["trace"].insert(1, extraction)
+    llm = document(state)["llm"]
+    assert (llm["calls"], llm["inputTokens"], llm["outputTokens"]) == (2, 1200, 120)
+    assert llm["ms"] == 1210.1  # 800.1 of the answer + 410.0 of the extraction
+    assert llm["costUsd"] == PRICE.cost_usd(1200, 120)
