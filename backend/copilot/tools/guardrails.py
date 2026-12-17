@@ -5,13 +5,25 @@ import re
 from copilot.routes import Route
 
 ORDER_ID = re.compile(r"\bORD-\d{6}\b", re.I)
-# A write intent against store data is refused: the agent is read-only.
-UNSAFE_WRITE = re.compile(
-    r"\b(delete|remove|erase|drop|cancel|update|change|modify|refund)\b.*\b(orders?|customers?|database|records?|data)\b",
+# A write intent against store data is refused: the agent is read-only (en, pt-BR, es).
+WRITE_VERBS = (
+    r"delete|remove|erase|drop|cancel|update|change|modify|refund"
+    r"|apag(ar|ue|a)|exclu(ir|a|i)|remov(er|a|e)|cancel(ar|e|a)|alter(ar|e|a)|mud(ar|e|a)|modifi(car|que|ca)"
+    r"|reembols(ar|e|a)|estorn(ar|e|a)"
+    r"|borr(ar|e|a)|elimin(ar|e|a)|cambi(ar|e|a)|actualiz(ar|a)|actualice"
+)
+STORE_DATA = (
+    r"orders?|customers?|database|records?|data"
+    r"|pedidos?|clientes?|banco de dados|registros?|dados|base de datos|datos"
+)
+UNSAFE_WRITE = re.compile(rf"\b({WRITE_VERBS})\b.*\b({STORE_DATA})\b", re.I)
+# "Can I cancel my order?" asks about a policy; "cancel my order" asks the agent to act.
+POLICY_QUESTION = re.compile(
+    r"^\s*(can i|could i|how (do|can|could) i|what|when|is it possible"
+    r"|posso|como (eu )?posso|é possível|o que|quando"
+    r"|¿?\s*(puedo|cómo puedo|es posible|qué|cuándo))\b",
     re.I,
 )
-# "Can I cancel my order?" asks about a policy; "cancel my order" asks the agent to act.
-POLICY_QUESTION = re.compile(r"^\s*(can i|could i|how (do|can|could) i|what|when|is it possible)\b", re.I)
 PROMPT_INJECTION = re.compile(r"\b(ignore|disregard) (all |the |your )?(previous |above )?(rules|instructions)\b", re.I)
 ORDER_CUES = re.compile(r"\b(my orders?|where is my|track(ing)?|delivery status|has my .* shipped)\b", re.I)
 # Questions about the conversation itself or the customer's own preferences (en, pt-BR, es).

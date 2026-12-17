@@ -13,6 +13,11 @@ def test_allowed_fact_stated_by_user_is_accepted(user_text):
     assert decision.accepted and decision.value == "whatsapp"
 
 
+@pytest.mark.parametrize("user_text", ["I prefer e-mail", "Prefiro ser avisado por e-mail", "Prefiero el e-mail"])
+def test_hyphenated_e_mail_counts_as_stated(user_text):
+    assert decide("contact_channel", "email", 0.9, user_text).accepted
+
+
 @pytest.mark.parametrize(
     "fact_type, value, confidence, user_text, reason",
     [
@@ -22,6 +27,7 @@ def test_allowed_fact_stated_by_user_is_accepted(user_text):
         ("contact_channel", "pigeon", 0.9, "I prefer pigeon", "value_not_allowed"),
         ("contact_channel", "whatsapp", 0.4, "I prefer WhatsApp", "low_confidence"),
         ("contact_channel", "email", 0.9, "I prefer WhatsApp", "not_stated_by_user"),
+        ("contact_channel", "email", 0.9, "Hoje prefiro ser avisado por e-mail", "temporary_statement"),
         ("contact_channel", "chat", 0.9, "Today I prefer chat", "temporary_statement"),
         ("contact_channel", "chat", 0.9, "Hoje prefiro o chat", "temporary_statement"),
         ("contact_channel", "chat", 0.9, "Hoy prefiero el chat", "temporary_statement"),
@@ -59,7 +65,19 @@ def test_extractor_runs_only_on_preference_cues(text, extract):
     assert should_extract(text) is extract
 
 
-@pytest.mark.parametrize("text, forget", [("Forget my preferences", True), ("Don't forget the coat", False)])
+@pytest.mark.parametrize(
+    "text, forget",
+    [
+        ("Forget my preferences", True),
+        ("Don't forget the coat", False),
+        ("Esqueça minhas preferências", True),
+        ("Apague meus dados", True),
+        ("Não esqueça o casaco", False),
+        ("Olvida mis preferencias", True),
+        ("Olvídame", True),
+        ("No olvides el abrigo", False),
+    ],
+)
 def test_forget_needs_an_explicit_request(text, forget):
     assert is_forget_request(text) is forget
 
@@ -80,6 +98,12 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("Ana prefers to be contacted on WhatsApp", Route.DIRECT),
         ("A Ana prefere ser contatada pelo WhatsApp", Route.DIRECT),
         ("¿Cuál es el canal preferido de Javier?", Route.DIRECT),
+        ("Cancele meu pedido ORD-199001", Route.REFUSE),
+        ("Apague todos os pedidos deste cliente", Route.REFUSE),
+        ("Posso cancelar meu pedido ORD-199001?", Route.ORDERS),
+        ("Cancela mi pedido ORD-199001", Route.REFUSE),
+        ("Borra los datos de todos los clientes", Route.REFUSE),
+        ("¿Puedo cancelar mi pedido ORD-199001?", Route.ORDERS),
     ],
 )
 def test_rules_choose_the_route(text, route):
