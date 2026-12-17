@@ -1,251 +1,320 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1290" width="100%" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1490" width="100%" role="img" aria-labelledby="title desc">
 <title id="title">Retail Operations Copilot: architecture</title>
-<desc id="desc">Architecture of the Retail Operations Copilot on December 16, 2026. Solid = in the code on main; dashed = planned. Top band, outside the server: Grafana Cloud (planned), the visitor's phone or the projector browser (planned React screen, opened by a QR code with an access code), the OpenAI API (gpt-4o-mini and text-embedding-3-small; the LLM never calls tools and never touches the database) and Valter's laptop, which runs the seed and index scripts with the seed_admin user. Left: the Hostinger VPS running Docker Compose: an HTTPS proxy, the React container and the Grafana Alloy collector are planned; the api container (FastAPI + LangGraph) exists. Inside the api, the LangGraph graph: START, resolve_scope (customer from the server session), load_memory, route (rules first, the LLM only breaks ties), then a conditional edge to retrieve, orders_lookup, refuse, forget or straight to answer; retrieve and orders_lookup go to answer; answer goes to memory_policy (the LLM proposes facts, code decides); refuse, forget and memory_policy end the turn. Right: MongoDB Atlas M10 in sa-east-1, database retail_demo, with collections by capability: knowledge_documents with the vector index (read by retrieve with $vectorSearch, filter on tenantId and region, score floor 0.72), the retail collections (read only by the retail_ro user), short-term memory (short_term_memory and checkpoint_writes, TTL 7 days, written by the checkpointer after every node) and long-term memory (agent_memories, TTL 180 days, and the append-only memory_audit). A second M30 cluster with 2 shards exists only on December 22 and 23 for the Atlas tour. Bottom: the security, observability and failure-handling boundaries, each item marked as in code or planned.</desc>
-<defs><marker id="a2dd4bf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/></marker><marker id="b2dd4bf" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/></marker><marker id="a3fb950" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="b3fb950" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="a58a6ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="b58a6ff" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="a6e7781" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker><marker id="b6e7781" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker><marker id="a9aa4b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa4b2"/></marker><marker id="b9aa4b2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa4b2"/></marker><marker id="ac297ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c297ff"/></marker><marker id="bc297ff" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c297ff"/></marker><marker id="ae3b341" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker><marker id="be3b341" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e3b341"/></marker><marker id="af5b544" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5b544"/></marker><marker id="bf5b544" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#f5b544"/></marker><marker id="aff7b72" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7b72"/></marker><marker id="bff7b72" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff7b72"/></marker><style>.ct{font-size:15px;font-weight:700}.nt{font-size:14px;font-weight:600}.ns{font-size:11.5px}.lg{font-size:12px}.el{font-size:11px;font-weight:600}.bd{font-size:10px;font-weight:700}.zt{font-size:12.5px;font-weight:700}</style></defs>
-<rect width="1600" height="1290" fill="#0e1116"/>
-<rect x="10" y="10" width="1580" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="24" y="32" class="ct" fill="#e6eaf0" text-anchor="start">Internet</text>
-<rect x="40" y="46" width="210" height="66" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="145.0" y="66" class="nt" fill="#e6eaf0" text-anchor="middle">Grafana Cloud</text>
-<text x="145.0" y="83" class="ns" fill="#9aa4b2" text-anchor="middle">3 bands: business (synthetic),</text>
-<text x="145.0" y="98" class="ns" fill="#9aa4b2" text-anchor="middle">agent, Atlas platform</text>
-<rect x="280" y="46" width="230" height="66" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="395.0" y="66" class="nt" fill="#e6eaf0" text-anchor="middle">Phone or projector</text>
-<text x="395.0" y="83" class="ns" fill="#9aa4b2" text-anchor="middle">React screen · PT-BR / EN / ES</text>
-<text x="395.0" y="98" class="ns" fill="#9aa4b2" text-anchor="middle">QR code with access code</text>
-<rect x="560" y="40" width="400" height="78" rx="8" fill="#0e1116" stroke="#c297ff" stroke-width="1.2"/>
-<text x="760.0" y="60" class="nt" fill="#e6eaf0" text-anchor="middle">OpenAI API  ·  LLM boundary</text>
-<text x="760.0" y="77" class="ns" fill="#9aa4b2" text-anchor="middle">gpt-4o-mini: write answer · propose facts · break route ties</text>
-<text x="760.0" y="92" class="ns" fill="#9aa4b2" text-anchor="middle">text-embedding-3-small: 1536 dims, cosine</text>
-<text x="760.0" y="107" class="ns" fill="#9aa4b2" text-anchor="middle">no tool-calling: the graph calls the tools, not the LLM</text>
-<rect x="1180" y="46" width="390" height="66" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="1375.0" y="66" class="nt" fill="#e6eaf0" text-anchor="middle">Valter's laptop</text>
-<text x="1375.0" y="83" class="ns" fill="#9aa4b2" text-anchor="middle">make seed · indexes · check · smoke (user seed_admin)</text>
-<text x="1375.0" y="98" class="ns" fill="#9aa4b2" text-anchor="middle">same docker compose = fallback if the VPS fails</text>
-<rect x="20" y="180" width="930" height="820" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
-<text x="34" y="202" class="ct" fill="#e6eaf0" text-anchor="start">Hostinger VPS · Docker Compose</text>
-<text x="290" y="202" class="lg" fill="#9aa4b2" text-anchor="start">today only the api container runs, on 127.0.0.1:8000</text>
-<rect x="36" y="246" width="210" height="66" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="141.0" y="266" class="nt" fill="#e6eaf0" text-anchor="middle">proxy · HTTPS 443</text>
-<text x="141.0" y="283" class="ns" fill="#9aa4b2" text-anchor="middle">only public entry</text>
-<text x="141.0" y="298" class="ns" fill="#9aa4b2" text-anchor="middle">/ → web   ·   /api → api</text>
-<rect x="36" y="352" width="210" height="96" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="141.0" y="372" class="nt" fill="#e6eaf0" text-anchor="middle">web · React</text>
-<text x="141.0" y="389" class="ns" fill="#9aa4b2" text-anchor="middle">chat + «Atlas I/O» panel</text>
-<text x="141.0" y="404" class="ns" fill="#9aa4b2" text-anchor="middle">dark / light / system</text>
-<text x="141.0" y="419" class="ns" fill="#9aa4b2" text-anchor="middle">never talks to Atlas</text>
-<text x="141.0" y="434" class="ns" fill="#9aa4b2" text-anchor="middle">mobile first, projector 1440</text>
-<rect x="36" y="880" width="210" height="80" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="141.0" y="900" class="nt" fill="#e6eaf0" text-anchor="middle">Grafana Alloy</text>
-<text x="141.0" y="917" class="ns" fill="#9aa4b2" text-anchor="middle">scrapes api /metrics</text>
-<text x="141.0" y="932" class="ns" fill="#9aa4b2" text-anchor="middle">and Atlas Prometheus (M10)</text>
-<text x="141.0" y="947" class="ns" fill="#9aa4b2" text-anchor="middle">remote write to Grafana</text>
-<path d="M395,112 L395,132 L141,132 L141,246" fill="none" stroke="#6e7781" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a6e7781)"/>
-<text x="300" y="146" class="el" fill="#9aa4b2" text-anchor="middle">HTTPS 443</text>
-<path d="M141,312 L141,352" fill="none" stroke="#6e7781" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a6e7781)"/>
-<text x="150" y="336" class="el" fill="#9aa4b2" text-anchor="start">/</text>
-<path d="M246,300 L270,300" fill="none" stroke="#6e7781" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a6e7781)"/>
-<path d="M36,920 L28,920 L28,128 L90,128 L90,112" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a58a6ff)"/>
-<path d="M270,945 L246,945" fill="none" stroke="#58a6ff" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a58a6ff)"/>
-<rect x="270" y="236" width="664" height="750" rx="10" fill="#0f1f1d" stroke="#2dd4bf" stroke-width="1.5"/>
-<text x="286" y="258" class="zt" fill="#2dd4bf" text-anchor="start">api · FastAPI + LangGraph</text>
-<text x="286" y="275" class="lg" fill="#9aa4b2" text-anchor="start">POST /api/session · POST /api/chat · GET /api/graph · GET /api/health</text>
-<path d="M760,236 L760,118" fill="none" stroke="#c297ff" stroke-width="1.6" marker-end="url(#ac297ff)" marker-start="url(#bc297ff)"/>
-<text x="768" y="170" class="el" fill="#c297ff" text-anchor="start">text in, text / JSON out</text>
-<text x="768" y="184" class="el" fill="#c297ff" text-anchor="start">timeout 30 s · 1 retry</text>
-<rect x="352" y="290" width="80" height="24" rx="12" fill="#161b22" stroke="#6e7781" stroke-width="1.2"/>
-<text x="392.0" y="306" class="nt" fill="#e6eaf0" text-anchor="middle">START</text>
-<path d="M392,314 L392,326" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<rect x="292" y="326" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="392.0" y="346" class="nt" fill="#e6eaf0" text-anchor="middle">resolve_scope</text>
-<text x="392.0" y="363" class="ns" fill="#9aa4b2" text-anchor="middle">customer from server session</text>
-<text x="392.0" y="378" class="ns" fill="#9aa4b2" text-anchor="middle">R customers (retail_ro)</text>
-<path d="M392,384 L392,404" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<rect x="292" y="404" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="392.0" y="424" class="nt" fill="#e6eaf0" text-anchor="middle">load_memory</text>
-<text x="392.0" y="441" class="ns" fill="#9aa4b2" text-anchor="middle">R checkpoints of this thread</text>
-<text x="392.0" y="456" class="ns" fill="#9aa4b2" text-anchor="middle">R facts of this customer</text>
-<path d="M392,462 L392,482" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<rect x="292" y="482" width="200" height="76" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="392.0" y="502" class="nt" fill="#e6eaf0" text-anchor="middle">route</text>
-<text x="392.0" y="519" class="ns" fill="#9aa4b2" text-anchor="middle">rules first (regex)</text>
-<text x="392.0" y="534" class="ns" fill="#9aa4b2" text-anchor="middle">LLM only breaks a tie</text>
-<text x="392.0" y="549" class="ns" fill="#9aa4b2" text-anchor="middle">conditional edge →</text>
-<rect x="457" y="488" width="29" height="16" rx="8" fill="#c297ff"/>
-<text x="471.5" y="500" class="bd" fill="#0e1116" text-anchor="middle">LLM</text>
-<rect x="612" y="300" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="712.0" y="320" class="nt" fill="#e6eaf0" text-anchor="middle">retrieve</text>
-<text x="712.0" y="337" class="ns" fill="#9aa4b2" text-anchor="middle">embed question → $vectorSearch</text>
-<text x="712.0" y="352" class="ns" fill="#9aa4b2" text-anchor="middle">keep hits with score ≥ 0.72</text>
-<rect x="777" y="306" width="29" height="16" rx="8" fill="#c297ff"/>
-<text x="791.5" y="318" class="bd" fill="#0e1116" text-anchor="middle">EMB</text>
-<rect x="612" y="380" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="712.0" y="400" class="nt" fill="#e6eaf0" text-anchor="middle">orders_lookup</text>
-<text x="712.0" y="417" class="ns" fill="#9aa4b2" text-anchor="middle">filter built in code</text>
-<text x="712.0" y="432" class="ns" fill="#9aa4b2" text-anchor="middle">retail_ro · at most 5</text>
-<rect x="612" y="460" width="200" height="58" rx="8" fill="#0e1116" stroke="#ff7b72" stroke-width="1.2"/>
-<text x="712.0" y="480" class="nt" fill="#e6eaf0" text-anchor="middle">refuse</text>
-<text x="712.0" y="497" class="ns" fill="#9aa4b2" text-anchor="middle">write request or injection</text>
-<text x="712.0" y="512" class="ns" fill="#9aa4b2" text-anchor="middle">fixed reply, no LLM</text>
-<rect x="612" y="540" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="712.0" y="560" class="nt" fill="#e6eaf0" text-anchor="middle">forget</text>
-<text x="712.0" y="577" class="ns" fill="#9aa4b2" text-anchor="middle">«forget my preferences»</text>
-<text x="712.0" y="592" class="ns" fill="#9aa4b2" text-anchor="middle">delete facts + audit</text>
-<rect x="612" y="650" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="712.0" y="670" class="nt" fill="#e6eaf0" text-anchor="middle">answer</text>
-<text x="712.0" y="687" class="ns" fill="#9aa4b2" text-anchor="middle">LLM writes from context only</text>
-<text x="712.0" y="702" class="ns" fill="#9aa4b2" text-anchor="middle">below floor: «not found»</text>
-<rect x="777" y="656" width="29" height="16" rx="8" fill="#c297ff"/>
-<text x="791.5" y="668" class="bd" fill="#0e1116" text-anchor="middle">LLM</text>
-<rect x="612" y="760" width="200" height="58" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="712.0" y="780" class="nt" fill="#e6eaf0" text-anchor="middle">memory_policy</text>
-<text x="712.0" y="797" class="ns" fill="#9aa4b2" text-anchor="middle">LLM proposes facts</text>
-<text x="712.0" y="812" class="ns" fill="#9aa4b2" text-anchor="middle">code decides: allow-list, no PII</text>
-<rect x="777" y="766" width="29" height="16" rx="8" fill="#c297ff"/>
-<text x="791.5" y="778" class="bd" fill="#0e1116" text-anchor="middle">LLM</text>
-<path d="M492,520 L545,520" fill="none" stroke="#6e7781" stroke-width="1.6"/>
-<path d="M545,520 L545,329 L612,329" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<text x="551" y="325" class="el" fill="#9aa4b2" text-anchor="start">retrieve</text>
-<path d="M545,520 L545,409 L612,409" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<text x="551" y="405" class="el" fill="#9aa4b2" text-anchor="start">orders</text>
-<path d="M545,520 L545,489 L612,489" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<text x="551" y="485" class="el" fill="#9aa4b2" text-anchor="start">refuse</text>
-<path d="M545,520 L545,569 L612,569" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<text x="551" y="565" class="el" fill="#9aa4b2" text-anchor="start">forget</text>
-<path d="M392,558 L392,679 L612,679" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<text x="400" y="640" class="el" fill="#9aa4b2" text-anchor="start">direct</text>
-<path d="M812,336 L852,336 L852,670 L812,670" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<path d="M812,409 L852,409" fill="none" stroke="#6e7781" stroke-width="1.6"/>
-<rect x="856" y="862" width="60" height="24" rx="12" fill="#161b22" stroke="#6e7781" stroke-width="1.2"/>
-<text x="886.0" y="878" class="nt" fill="#e6eaf0" text-anchor="middle">END</text>
-<path d="M812,489 L886,489 L886,862" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<path d="M812,569 L886,569" fill="none" stroke="#6e7781" stroke-width="1.6"/>
-<path d="M712,708 L712,760" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<path d="M712,818 L712,874 L856,874" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<rect x="286" y="906" width="632" height="66" rx="6" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="300" y="926" class="lg" fill="#e6eaf0" text-anchor="start">Checkpointer (MongoDBSaver) saves the state after every node: thread_id = customer:session</text>
-<text x="300" y="944" class="lg" fill="#9aa4b2" text-anchor="start">Each node logs one JSON line (ms) and adds {node, op, collection, detail} to the «Atlas I/O»</text>
-<text x="300" y="960" class="lg" fill="#9aa4b2" text-anchor="start">trace returned with every answer · message ≤ 500 chars · session map in memory (1 process)</text>
-<rect x="1050" y="180" width="540" height="820" rx="10" fill="#10201a" stroke="#3fb950" stroke-width="1.5"/>
-<text x="1064" y="202" class="ct" fill="#e6eaf0" text-anchor="start">MongoDB Atlas M10 · sa-east-1 · db retail_demo</text>
-<text x="1064" y="220" class="lg" fill="#9aa4b2" text-anchor="start">TLS · access list: VPS fixed IP + laptop · no 0.0.0.0/0</text>
-<path d="M1375,112 L1375,180" fill="none" stroke="#6e7781" stroke-width="1.6" marker-end="url(#a6e7781)"/>
-<text x="1383" y="150" class="el" fill="#9aa4b2" text-anchor="start">seed_admin: seed + create_indexes</text>
-<rect x="1060" y="244" width="520" height="128" rx="8" fill="#0e1116" stroke="#2dd4bf" stroke-width="1.2"/>
-<text x="1072" y="264" class="zt" fill="#2dd4bf" text-anchor="start">Knowledge · Atlas Vector Search</text>
-<text x="1568" y="264" class="el" fill="#9aa4b2" text-anchor="end">copilot_app · read</text>
-<text x="1072" y="284" class="lg" fill="#e6eaf0" text-anchor="start">knowledge_documents: 140 chunks (70 en + 70 pt-BR) + embedding</text>
-<text x="1072" y="300" class="lg" fill="#9aa4b2" text-anchor="start">index knowledge_vector: 1536 dims, cosine</text>
-<text x="1072" y="316" class="lg" fill="#9aa4b2" text-anchor="start">pre-filter: tenantId + region ∈ [customer region, GLOBAL] + locale</text>
-<text x="1072" y="332" class="lg" fill="#9aa4b2" text-anchor="start">numCandidates 40 · limit 4 · floor 0.72 (not calibrated yet)</text>
-<text x="1072" y="348" class="lg" fill="#9aa4b2" text-anchor="start">index knowledge_text ($search): only the $rankFusion scene</text>
-<rect x="1060" y="384" width="520" height="112" rx="8" fill="#0e1116" stroke="#2dd4bf" stroke-width="1.2"/>
-<text x="1072" y="404" class="zt" fill="#2dd4bf" text-anchor="start">Retail domain · synthetic</text>
-<text x="1568" y="404" class="el" fill="#9aa4b2" text-anchor="end">retail_ro · find only</text>
-<text x="1072" y="424" class="lg" fill="#e6eaf0" text-anchor="start">customers · orders · shipments · products · inventory</text>
-<text x="1072" y="440" class="lg" fill="#9aa4b2" text-anchor="start">orders filter: tenantId + customerId from the session</text>
-<text x="1072" y="456" class="lg" fill="#9aa4b2" text-anchor="start">index {customerId, placedAt}; another customer's order = none</text>
-<text x="1072" y="472" class="lg" fill="#9aa4b2" text-anchor="start">60 customers · 300 orders · 50 products</text>
-<rect x="1060" y="508" width="520" height="112" rx="8" fill="#0e1116" stroke="#f5b544" stroke-width="1.2"/>
-<text x="1072" y="528" class="zt" fill="#f5b544" text-anchor="start">Short-term memory · MongoDBSaver</text>
-<text x="1568" y="528" class="el" fill="#9aa4b2" text-anchor="end">copilot_app · read/write</text>
-<text x="1072" y="548" class="lg" fill="#e6eaf0" text-anchor="start">short_term_memory (checkpoints) · checkpoint_writes</text>
-<text x="1072" y="564" class="lg" fill="#9aa4b2" text-anchor="start">one thread per customer:session</text>
-<text x="1072" y="580" class="lg" fill="#9aa4b2" text-anchor="start">TTL 7 days on created_at</text>
-<text x="1072" y="596" class="lg" fill="#9aa4b2" text-anchor="start">read by load_memory · written after every node</text>
-<rect x="1060" y="632" width="520" height="160" rx="8" fill="#0e1116" stroke="#f5b544" stroke-width="1.2"/>
-<text x="1072" y="652" class="zt" fill="#f5b544" text-anchor="start">Long-term memory · MongoDBStore</text>
-<text x="1568" y="652" class="el" fill="#9aa4b2" text-anchor="end">copilot_app · read/write</text>
-<text x="1072" y="672" class="lg" fill="#e6eaf0" text-anchor="start">agent_memories: namespace tenant/customer/facts</text>
-<text x="1072" y="688" class="lg" fill="#9aa4b2" text-anchor="start">key = fact type → a new value supersedes the old one</text>
-<text x="1072" y="704" class="lg" fill="#9aa4b2" text-anchor="start">TTL 180 days on updated_at (not confirmed = expires)</text>
-<text x="1072" y="720" class="lg" fill="#9aa4b2" text-anchor="start">memory_audit: append-only, every create / supersede /</text>
-<text x="1072" y="736" class="lg" fill="#9aa4b2" text-anchor="start">reject / delete with reason and thread · no TTL</text>
-<text x="1072" y="752" class="lg" fill="#9aa4b2" text-anchor="start">read by load_memory · written by memory_policy, forget</text>
-<rect x="1060" y="806" width="520" height="82" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2"/>
-<text x="1072" y="826" class="zt" fill="#e6eaf0" text-anchor="start">Least-privilege users (Atlas custom roles)</text>
-<text x="1072" y="845" class="lg" fill="#9aa4b2" text-anchor="start">copilot_app: api; memory read/write, knowledge read</text>
-<text x="1072" y="861" class="lg" fill="#9aa4b2" text-anchor="start">retail_ro: order tool; find on the 5 retail collections</text>
-<text x="1072" y="877" class="lg" fill="#9aa4b2" text-anchor="start">seed_admin: laptop scripts only; never in the api container</text>
-<rect x="1060" y="900" width="520" height="86" rx="8" fill="#0e1116" stroke="#30363d" stroke-width="1.2" stroke-dasharray="6 4"/>
-<text x="1072" y="920" class="zt" fill="#e6eaf0" text-anchor="start">Second cluster: M30 · 2 shards · Dec 22–23 only</text>
-<text x="1072" y="939" class="lg" fill="#9aa4b2" text-anchor="start">Atlas tour (shards, metrics, explain); the agent does not use it</text>
-<text x="1072" y="955" class="lg" fill="#9aa4b2" text-anchor="start">seed writes with _id + region: region = shard key prefix candidate</text>
-<text x="1072" y="971" class="lg" fill="#9aa4b2" text-anchor="start">deleted after the demo</text>
-<path d="M812,316 L1060,316" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#a2dd4bf)"/>
-<text x="1000" y="310" class="el" fill="#2dd4bf" text-anchor="middle">$vectorSearch</text>
-<path d="M1060,346 L812,346" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#a2dd4bf)"/>
-<text x="1000" y="360" class="el" fill="#2dd4bf" text-anchor="middle">top 4 + score</text>
-<path d="M812,396 L1060,396" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#a2dd4bf)"/>
-<text x="1000" y="390" class="el" fill="#2dd4bf" text-anchor="middle">find (retail_ro)</text>
-<path d="M1060,426 L812,426" fill="none" stroke="#2dd4bf" stroke-width="1.6" marker-end="url(#a2dd4bf)"/>
-<text x="1000" y="440" class="el" fill="#2dd4bf" text-anchor="middle">≤ 5 orders</text>
-<path d="M934,556 L1060,556" fill="none" stroke="#f5b544" stroke-width="1.6" marker-end="url(#af5b544)" marker-start="url(#bf5b544)"/>
-<text x="997" y="550" class="el" fill="#f5b544" text-anchor="middle">checkpoints</text>
-<text x="997" y="572" class="el" fill="#f5b544" text-anchor="middle">read + write</text>
-<path d="M812,790 L968,790 L968,712 L1060,712" fill="none" stroke="#f5b544" stroke-width="1.6" marker-end="url(#af5b544)" marker-start="url(#bf5b544)"/>
-<text x="997" y="706" class="el" fill="#f5b544" text-anchor="middle">facts</text>
-<text x="997" y="728" class="el" fill="#f5b544" text-anchor="middle">+ audit</text>
-<rect x="10" y="1016" width="1580" height="264" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
-<rect x="24" y="1028" width="480" height="202" rx="8" fill="#0e1116" stroke="#ff7b72" stroke-width="1.2"/>
-<text x="36" y="1048" class="zt" fill="#ff7b72" text-anchor="start">Security boundary</text>
-<text x="38" y="1070" class="lg" fill="#ff7b72" text-anchor="start" font-weight="700">✓</text>
-<text x="54" y="1070" class="lg" fill="#e6eaf0" text-anchor="start">customer comes from the server session, never from the text or the LLM</text>
-<text x="38" y="1092" class="lg" fill="#ff7b72" text-anchor="start" font-weight="700">✓</text>
-<text x="54" y="1092" class="lg" fill="#e6eaf0" text-anchor="start">write requests and prompt injection refused by rules, before any LLM call</text>
-<text x="38" y="1114" class="lg" fill="#ff7b72" text-anchor="start" font-weight="700">✓</text>
-<text x="54" y="1114" class="lg" fill="#e6eaf0" text-anchor="start">three Atlas users with least privilege; the api never gets seed_admin</text>
-<text x="38" y="1136" class="lg" fill="#ff7b72" text-anchor="start" font-weight="700">✓</text>
-<text x="54" y="1136" class="lg" fill="#e6eaf0" text-anchor="start">no PII and no fact outside the allow-list goes to long-term memory</text>
-<text x="38" y="1158" class="lg" fill="#ff7b72" text-anchor="start" font-weight="700">✓</text>
-<text x="54" y="1158" class="lg" fill="#e6eaf0" text-anchor="start">secrets only in .env (SecretStr); nothing in Git or in logs</text>
-<text x="38" y="1180" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700">○</text>
-<text x="54" y="1180" class="lg" fill="#9aa4b2" text-anchor="start">HTTPS proxy, QR access code, message and LLM spend limits</text>
-<text x="38" y="1202" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700">○</text>
-<text x="54" y="1202" class="lg" fill="#9aa4b2" text-anchor="start">access list with the VPS IP, no 0.0.0.0/0 (Atlas setting, not verified)</text>
-<rect x="518" y="1028" width="480" height="202" rx="8" fill="#0e1116" stroke="#58a6ff" stroke-width="1.2"/>
-<text x="530" y="1048" class="zt" fill="#58a6ff" text-anchor="start">Observability</text>
-<text x="532" y="1070" class="lg" fill="#58a6ff" text-anchor="start" font-weight="700">✓</text>
-<text x="548" y="1070" class="lg" fill="#e6eaf0" text-anchor="start">one JSON log line per graph node, with its duration</text>
-<text x="532" y="1092" class="lg" fill="#58a6ff" text-anchor="start" font-weight="700">✓</text>
-<text x="548" y="1092" class="lg" fill="#e6eaf0" text-anchor="start">«Atlas I/O» trace: what each node read, wrote or decided</text>
-<text x="532" y="1114" class="lg" fill="#58a6ff" text-anchor="start" font-weight="700">✓</text>
-<text x="548" y="1114" class="lg" fill="#e6eaf0" text-anchor="start">GET /api/health pings Atlas and reports the agent</text>
-<text x="532" y="1136" class="lg" fill="#58a6ff" text-anchor="start" font-weight="700">✓</text>
-<text x="548" y="1136" class="lg" fill="#e6eaf0" text-anchor="start">GET /api/graph returns the compiled graph (Mermaid)</text>
-<text x="532" y="1158" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700">○</text>
-<text x="548" y="1158" class="lg" fill="#9aa4b2" text-anchor="start">Alloy → Grafana Cloud: business (synthetic traffic),</text>
-<text x="532" y="1180" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700"></text>
-<text x="548" y="1180" class="lg" fill="#9aa4b2" text-anchor="start">agent (latency per node, «not found», route, tokens, memory),</text>
-<text x="532" y="1202" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700"></text>
-<text x="548" y="1202" class="lg" fill="#9aa4b2" text-anchor="start">Atlas platform (replication lag, oplog, elections, ops)</text>
-<rect x="1012" y="1028" width="480" height="202" rx="8" fill="#0e1116" stroke="#e3b341" stroke-width="1.2"/>
-<text x="1024" y="1048" class="zt" fill="#e3b341" text-anchor="start">Failure handling</text>
-<text x="1026" y="1070" class="lg" fill="#e3b341" text-anchor="start" font-weight="700">✓</text>
-<text x="1042" y="1070" class="lg" fill="#e6eaf0" text-anchor="start">score below the floor → «not found», never a guess</text>
-<text x="1026" y="1092" class="lg" fill="#e3b341" text-anchor="start" font-weight="700">✓</text>
-<text x="1042" y="1092" class="lg" fill="#e6eaf0" text-anchor="start">LLM call: 30 s timeout, 1 retry</text>
-<text x="1026" y="1114" class="lg" fill="#e3b341" text-anchor="start" font-weight="700">✓</text>
-<text x="1042" y="1114" class="lg" fill="#e6eaf0" text-anchor="start">health 503 and chat 503 when Atlas or the agent is down</text>
-<text x="1026" y="1136" class="lg" fill="#e3b341" text-anchor="start" font-weight="700">✓</text>
-<text x="1042" y="1136" class="lg" fill="#e6eaf0" text-anchor="start">TTL indexes expire memory, no cleanup job</text>
-<text x="1026" y="1158" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700">○</text>
-<text x="1042" y="1158" class="lg" fill="#9aa4b2" text-anchor="start">LLM replay mode: demo runs without calling OpenAI</text>
-<text x="1026" y="1180" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700">○</text>
-<text x="1042" y="1180" class="lg" fill="#9aa4b2" text-anchor="start">live primary election: the app keeps answering</text>
-<text x="1026" y="1202" class="lg" fill="#9aa4b2" text-anchor="start" font-weight="700">○</text>
-<text x="1042" y="1202" class="lg" fill="#9aa4b2" text-anchor="start">same compose on the laptop · plan B video and screenshots</text>
-<path d="M30,1254 L64,1254" fill="none" stroke="#6e7781" stroke-width="1.8"/>
-<text x="72" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">in the code on main (Dec 16)</text>
-<path d="M260,1254 L294,1254" fill="none" stroke="#6e7781" stroke-width="1.8" stroke-dasharray="6 4"/>
-<text x="302" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">planned</text>
-<path d="M380,1254 L414,1254" fill="none" stroke="#2dd4bf" stroke-width="2.2" marker-end="url(#a2dd4bf)"/>
-<text x="422" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">read</text>
-<path d="M472,1254 L506,1254" fill="none" stroke="#f5b544" stroke-width="2.2" marker-end="url(#af5b544)"/>
-<text x="514" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">write</text>
-<path d="M571,1254 L605,1254" fill="none" stroke="#c297ff" stroke-width="2.2" marker-end="url(#ac297ff)"/>
-<text x="613" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">LLM / embeddings call</text>
-<path d="M782,1254 L816,1254" fill="none" stroke="#58a6ff" stroke-width="2.2" marker-end="url(#a58a6ff)"/>
-<text x="824" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">metrics</text>
-<text x="905" y="1258" class="lg" fill="#9aa4b2" text-anchor="start">✓ in code   ○ planned   ·   LLM / EMB badge = node that calls OpenAI</text>
+<desc id="desc">Architecture of the Retail Operations Copilot for MyOnlineRetail.com on Dec 17, 2026. Solid = running; dashed = planned, with its task id. Top band, outside the server: the visitor's phone (customer mode, opened by the QR code), the projector (support-agent mode), WhatsApp through the Twilio Sandbox (planned), Grafana Cloud (planned), the OpenAI API (gpt-4o-mini, text-embedding-3-small and, planned, Whisper for voice input; the LLM never calls tools and never touches the database) and Valter's laptop, which runs the seed and index scripts with the seed_admin user and the same Compose file as a fallback. Left: the Hostinger VPS running Docker Compose: Caddy is the only public entry (HTTPS 443), the web container serves the React screen and forwards /api to the api container (FastAPI + LangGraph); Grafana Alloy is planned. Inside the api, the LangGraph graph: START, resolve_scope (customer from the server session), load_memory, route (rules first, the LLM only breaks ties), then a conditional edge to retrieve, orders_lookup, refuse, forget or straight to answer; retrieve and orders_lookup go to answer; answer goes to memory_policy (the LLM proposes facts, code decides); refuse, forget and memory_policy end the turn. One agent, two modes: the access code sets the role. Right: MongoDB Atlas M10, a three-node replica set, database retail_demo, with collections by capability: knowledge_documents with the vector index, the retail collections (read only by retail_ro), short-term memory (checkpoints, TTL 7 days) and long-term memory (agent_memories, TTL 180 days, and the append-only memory_audit). Planned Atlas features: change streams, Atlas Triggers, Atlas Charts and Online Archive. A second M30 cluster with 2 shards exists only on December 22 and 23 for the Atlas tour. Bottom: the security, observability and failure-handling boundaries, each item marked as done or planned.</desc>
+<defs><marker id="a2DD4BF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2DD4BF"/></marker><marker id="b2DD4BF" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2DD4BF"/></marker><marker id="a667085" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#667085"/></marker><marker id="b667085" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#667085"/></marker><marker id="a9AA4B2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9AA4B2"/></marker><marker id="b9AA4B2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9AA4B2"/></marker><marker id="aE6EAF0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E6EAF0"/></marker><marker id="bE6EAF0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E6EAF0"/></marker><marker id="aF5B544" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F5B544"/></marker><marker id="bF5B544" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F5B544"/></marker><style>text{font-family:Inter, system-ui, sans-serif}.hd{font-family:'Space Grotesk', sans-serif;font-size:24px;font-weight:700}.ct{font-family:'Space Grotesk', sans-serif;font-size:15px;font-weight:700}.zt{font-family:'Space Grotesk', sans-serif;font-size:13px;font-weight:700}.nt{font-size:14px;font-weight:600}.ns{font-size:11.5px}.lg{font-size:12px}.el{font-size:11px;font-weight:600}.bd{font-size:9.5px;font-weight:700}.mo{font-family:'JetBrains Mono', monospace;font-size:11.5px}</style></defs>
+<rect width="1600" height="1490" fill="#0E1116"/>
+<svg x="24" y="18" width="202.1" height="30" viewBox="-4.0 -144.0 1293.71 192.0" aria-hidden="true">
+  
+  <path fill="#2DD4BF" d="M186.00 0.00 L186.00 -140.00 L161.21 -140.00 L151.39 -140.00 L93.00 -83.15 L34.61 -140.00 L24.79 -140.00 L0.00 -140.00 L0.00 0.00 L34.00 0.00 L34.00 -90.30 L64.05 -61.04 L64.34 -61.41 L64.45 -61.54 L64.93 -62.10 L65.04 -62.23 L65.53 -62.78 L65.64 -62.91 L66.14 -63.45 L66.26 -63.57 L66.78 -64.10 L66.90 -64.22 L67.43 -64.74 L67.55 -64.86 L68.09 -65.36 L68.22 -65.47 L68.77 -65.96 L68.90 -66.07 L69.46 -66.55 L69.59 -66.66 L70.17 -67.12 L70.30 -67.22 L70.89 -67.67 L71.03 -67.77 L71.63 -68.20 L71.77 -68.30 L72.37 -68.72 L72.52 -68.81 L73.13 -69.21 L73.28 -69.31 L73.90 -69.69 L74.05 -69.78 L74.69 -70.15 L74.84 -70.24 L75.48 -70.59 L75.63 -70.67 L76.29 -71.01 L76.44 -71.09 L77.10 -71.41 L77.26 -71.48 L77.93 -71.79 L78.08 -71.86 L78.76 -72.15 L78.92 -72.22 L79.60 -72.49 L79.76 -72.55 L80.45 -72.81 L80.62 -72.87 L81.31 -73.11 L81.48 -73.16 L82.18 -73.38 L82.34 -73.43 L83.05 -73.64 L83.21 -73.68 L83.93 -73.87 L84.09 -73.91 L84.81 -74.08 L84.98 -74.12 L85.70 -74.27 L85.87 -74.31 L86.59 -74.44 L86.76 -74.47 L87.49 -74.59 L87.66 -74.61 L88.39 -74.71 L88.56 -74.73 L89.29 -74.81 L89.46 -74.83 L90.19 -74.89 L90.36 -74.91 L91.10 -74.95 L91.27 -74.96 L92.01 -74.99 L92.18 -74.99 L92.91 -75.00 L93.09 -75.00 L93.82 -74.99 L93.99 -74.99 L94.73 -74.96 L94.90 -74.95 L95.64 -74.91 L95.81 -74.89 L96.54 -74.83 L96.71 -74.81 L97.44 -74.73 L97.61 -74.71 L98.34 -74.61 L98.51 -74.59 L99.24 -74.47 L99.41 -74.44 L100.13 -74.31 L100.30 -74.27 L101.02 -74.12 L101.19 -74.08 L101.91 -73.91 L102.07 -73.87 L102.79 -73.68 L102.95 -73.64 L103.66 -73.43 L103.82 -73.38 L104.52 -73.16 L104.69 -73.11 L105.38 -72.87 L105.55 -72.81 L106.24 -72.55 L106.40 -72.49 L107.08 -72.22 L107.24 -72.15 L107.92 -71.86 L108.07 -71.79 L108.74 -71.48 L108.90 -71.41 L109.56 -71.09 L109.71 -71.01 L110.37 -70.67 L110.52 -70.59 L111.16 -70.24 L111.31 -70.15 L111.95 -69.78 L112.10 -69.69 L112.72 -69.31 L112.87 -69.21 L113.48 -68.81 L113.63 -68.72 L114.23 -68.30 L114.37 -68.20 L114.97 -67.77 L115.11 -67.67 L115.70 -67.22 L115.83 -67.12 L116.41 -66.66 L116.54 -66.55 L117.10 -66.07 L117.23 -65.96 L117.78 -65.47 L117.91 -65.36 L118.45 -64.86 L118.57 -64.74 L119.10 -64.22 L119.22 -64.10 L119.74 -63.57 L119.86 -63.45 L120.36 -62.91 L120.47 -62.78 L120.96 -62.23 L121.07 -62.10 L121.55 -61.54 L121.66 -61.41 L121.95 -61.04 L152.00 -90.30 L152.00 0.00Z"/>
+  <path fill="#2DD4BF" d="M122.99 -38.74 L122.96 -39.47 L122.92 -40.21 L122.86 -40.94 L122.77 -41.67 L122.68 -42.40 L122.56 -43.13 L122.42 -43.85 L122.27 -44.57 L122.10 -45.29 L121.91 -46.00 L121.71 -46.71 L121.49 -47.41 L121.25 -48.11 L120.99 -48.80 L120.72 -49.48 L120.43 -50.16 L120.12 -50.83 L119.80 -51.49 L119.46 -52.14 L119.10 -52.79 L118.73 -53.42 L118.35 -54.05 L117.94 -54.67 L117.53 -55.27 L117.10 -55.87 L116.65 -56.46 L116.19 -57.03 L115.72 -57.60 L115.23 -58.15 L114.73 -58.69 L114.21 -59.21 L113.69 -59.73 L113.15 -60.23 L112.60 -60.72 L112.03 -61.19 L111.46 -61.65 L110.87 -62.10 L110.27 -62.53 L109.67 -62.94 L109.05 -63.35 L108.42 -63.73 L107.79 -64.10 L107.14 -64.46 L106.49 -64.80 L105.83 -65.12 L105.16 -65.43 L104.48 -65.72 L103.80 -65.99 L103.11 -66.25 L102.41 -66.49 L101.71 -66.71 L101.00 -66.91 L100.29 -67.10 L99.57 -67.27 L98.85 -67.42 L98.13 -67.56 L97.40 -67.68 L96.67 -67.77 L95.94 -67.86 L95.21 -67.92 L94.47 -67.96 L93.74 -67.99 L93.00 -68.00 L92.26 -67.99 L91.53 -67.96 L90.79 -67.92 L90.06 -67.86 L89.33 -67.77 L88.60 -67.68 L87.87 -67.56 L87.15 -67.42 L86.43 -67.27 L85.71 -67.10 L85.00 -66.91 L84.29 -66.71 L83.59 -66.49 L82.89 -66.25 L82.20 -65.99 L81.52 -65.72 L80.84 -65.43 L80.17 -65.12 L79.51 -64.80 L78.86 -64.46 L78.21 -64.10 L77.58 -63.73 L76.95 -63.35 L76.33 -62.94 L75.73 -62.53 L75.13 -62.10 L74.54 -61.65 L73.97 -61.19 L73.40 -60.72 L72.85 -60.23 L72.31 -59.73 L71.79 -59.21 L71.27 -58.69 L70.77 -58.15 L70.28 -57.60 L69.81 -57.03 L69.35 -56.46 L68.90 -55.87 L68.47 -55.27 L68.06 -54.67 L67.65 -54.05 L67.27 -53.42 L66.90 -52.79 L66.54 -52.14 L66.20 -51.49 L65.88 -50.83 L65.57 -50.16 L65.28 -49.48 L65.01 -48.80 L64.75 -48.11 L64.51 -47.41 L64.29 -46.71 L64.09 -46.00 L63.90 -45.29 L63.73 -44.57 L63.58 -43.85 L63.44 -43.13 L63.32 -42.40 L63.23 -41.67 L63.14 -40.94 L63.08 -40.21 L63.04 -39.47 L63.01 -38.74 L63.00 -38.00 L63.01 -37.26 L63.04 -36.53 L63.08 -35.79 L63.14 -35.06 L63.23 -34.33 L63.32 -33.60 L63.44 -32.87 L63.58 -32.15 L63.73 -31.43 L63.90 -30.71 L64.09 -30.00 L64.29 -29.29 L64.51 -28.59 L64.75 -27.89 L65.01 -27.20 L65.08 -27.03 L65.08 -27.02 L93.00 44.00 L120.92 -27.02 L120.92 -27.03 L120.99 -27.20 L121.25 -27.89 L121.49 -28.59 L121.71 -29.29 L121.91 -30.00 L122.10 -30.71 L122.27 -31.43 L122.42 -32.15 L122.56 -32.87 L122.68 -33.60 L122.77 -34.33 L122.86 -35.06 L122.92 -35.79 L122.96 -36.53 L122.99 -37.26 L123.00 -38.00Z"/>
+  <path fill="#F5B544" d="M111.00 -122.00 L110.99 -122.44 L110.98 -122.88 L110.95 -123.32 L110.91 -123.76 L110.86 -124.20 L110.81 -124.64 L110.73 -125.08 L110.65 -125.51 L110.56 -125.94 L110.46 -126.37 L110.35 -126.80 L110.22 -127.23 L110.09 -127.65 L109.95 -128.06 L109.79 -128.48 L109.63 -128.89 L109.46 -129.29 L109.27 -129.70 L109.08 -130.09 L108.87 -130.49 L108.66 -130.87 L108.44 -131.25 L108.21 -131.63 L107.97 -132.00 L107.72 -132.36 L107.46 -132.72 L107.19 -133.07 L106.91 -133.42 L106.63 -133.76 L106.34 -134.09 L106.04 -134.41 L105.73 -134.73 L105.41 -135.04 L105.09 -135.34 L104.76 -135.63 L104.42 -135.91 L104.07 -136.19 L103.72 -136.46 L103.36 -136.72 L103.00 -136.97 L102.63 -137.21 L102.25 -137.44 L101.87 -137.66 L101.49 -137.87 L101.09 -138.08 L100.70 -138.27 L100.29 -138.46 L99.89 -138.63 L99.48 -138.79 L99.06 -138.95 L98.65 -139.09 L98.23 -139.22 L97.80 -139.35 L97.37 -139.46 L96.94 -139.56 L96.51 -139.65 L96.08 -139.73 L95.64 -139.81 L95.20 -139.86 L94.76 -139.91 L94.32 -139.95 L93.88 -139.98 L93.44 -139.99 L93.00 -140.00 L92.56 -139.99 L92.12 -139.98 L91.68 -139.95 L91.24 -139.91 L90.80 -139.86 L90.36 -139.81 L89.92 -139.73 L89.49 -139.65 L89.06 -139.56 L88.63 -139.46 L88.20 -139.35 L87.77 -139.22 L87.35 -139.09 L86.94 -138.95 L86.52 -138.79 L86.11 -138.63 L85.71 -138.46 L85.30 -138.27 L84.91 -138.08 L84.51 -137.87 L84.13 -137.66 L83.75 -137.44 L83.37 -137.21 L83.00 -136.97 L82.64 -136.72 L82.28 -136.46 L81.93 -136.19 L81.58 -135.91 L81.24 -135.63 L80.91 -135.34 L80.59 -135.04 L80.27 -134.73 L79.96 -134.41 L79.66 -134.09 L79.37 -133.76 L79.09 -133.42 L78.81 -133.07 L78.54 -132.72 L78.28 -132.36 L78.03 -132.00 L77.79 -131.63 L77.56 -131.25 L77.34 -130.87 L77.13 -130.49 L76.92 -130.09 L76.73 -129.70 L76.54 -129.29 L76.37 -128.89 L76.21 -128.48 L76.05 -128.06 L75.91 -127.65 L75.78 -127.23 L75.65 -126.80 L75.54 -126.37 L75.44 -125.94 L75.35 -125.51 L75.27 -125.08 L75.19 -124.64 L75.14 -124.20 L75.09 -123.76 L75.05 -123.32 L75.02 -122.88 L75.01 -122.44 L75.00 -122.00 L75.01 -121.56 L75.02 -121.12 L75.05 -120.68 L75.09 -120.24 L75.14 -119.80 L75.19 -119.36 L75.27 -118.92 L75.35 -118.49 L75.44 -118.06 L75.54 -117.63 L75.65 -117.20 L75.78 -116.77 L75.91 -116.35 L76.05 -115.94 L76.21 -115.52 L76.37 -115.11 L76.54 -114.71 L76.73 -114.30 L76.92 -113.91 L77.13 -113.51 L77.34 -113.13 L77.56 -112.75 L77.79 -112.37 L78.03 -112.00 L78.28 -111.64 L78.54 -111.28 L78.81 -110.93 L79.09 -110.58 L79.37 -110.24 L79.66 -109.91 L79.96 -109.59 L80.27 -109.27 L80.59 -108.96 L80.91 -108.66 L81.24 -108.37 L81.58 -108.09 L81.93 -107.81 L82.28 -107.54 L82.64 -107.28 L83.00 -107.03 L83.37 -106.79 L83.75 -106.56 L84.13 -106.34 L84.51 -106.13 L84.91 -105.92 L85.30 -105.73 L85.71 -105.54 L86.11 -105.37 L86.52 -105.21 L86.94 -105.05 L87.35 -104.91 L87.77 -104.78 L88.20 -104.65 L88.63 -104.54 L89.06 -104.44 L89.49 -104.35 L89.92 -104.27 L90.36 -104.19 L90.80 -104.14 L91.24 -104.09 L91.68 -104.05 L92.12 -104.02 L92.56 -104.01 L93.00 -104.00 L93.44 -104.01 L93.88 -104.02 L94.32 -104.05 L94.76 -104.09 L95.20 -104.14 L95.64 -104.19 L96.08 -104.27 L96.51 -104.35 L96.94 -104.44 L97.37 -104.54 L97.80 -104.65 L98.23 -104.78 L98.65 -104.91 L99.06 -105.05 L99.48 -105.21 L99.89 -105.37 L100.29 -105.54 L100.70 -105.73 L101.09 -105.92 L101.49 -106.13 L101.87 -106.34 L102.25 -106.56 L102.63 -106.79 L103.00 -107.03 L103.36 -107.28 L103.72 -107.54 L104.07 -107.81 L104.42 -108.09 L104.76 -108.37 L105.09 -108.66 L105.41 -108.96 L105.73 -109.27 L106.04 -109.59 L106.34 -109.91 L106.63 -110.24 L106.91 -110.58 L107.19 -110.93 L107.46 -111.28 L107.72 -111.64 L107.97 -112.00 L108.21 -112.37 L108.44 -112.75 L108.66 -113.13 L108.87 -113.51 L109.08 -113.91 L109.27 -114.30 L109.46 -114.71 L109.63 -115.11 L109.79 -115.52 L109.95 -115.94 L110.09 -116.35 L110.22 -116.77 L110.35 -117.20 L110.46 -117.63 L110.56 -118.06 L110.65 -118.49 L110.73 -118.92 L110.81 -119.36 L110.86 -119.80 L110.91 -120.24 L110.95 -120.68 L110.98 -121.12 L110.99 -121.56Z"/>
+  <path fill="#9AA4B2" d="M258.43 0V-100H287.43L309.29 -10.29H311.57L333.43 -100H362.43V0H347.43V-89.14H345.14L323.43 0H297.43L275.71 -89.14H273.43V0ZM391.86 28.57V15.71H431.14Q435.14 15.71 435.14 11.43V-10.29H432.86Q431.57 -7.43 428.93 -4.79Q426.29 -2.14 421.86 -0.43Q417.43 1.29 410.71 1.29Q402.71 1.29 396.43 -2.29Q390.14 -5.86 386.57 -12.43Q383 -19 383 -28V-70.43H397.71V-29.14Q397.71 -20 402.29 -15.64Q406.86 -11.29 415 -11.29Q424 -11.29 429.5 -17.29Q435 -23.29 435 -34.71V-70.43H449.71V14.43Q449.71 20.86 445.93 24.71Q442.14 28.57 435.57 28.57Z"/>
+  <path fill="#E6EAF0" d="M508.86 2Q490 2 478.86 -8.36Q467.71 -18.71 467.71 -38V-62Q467.71 -81.29 478.86 -91.64Q490 -102 508.86 -102Q527.71 -102 538.86 -91.64Q550 -81.29 550 -62V-38Q550 -18.71 538.86 -8.36Q527.71 2 508.86 2ZM508.86 -14.86Q519.43 -14.86 525.29 -21Q531.14 -27.14 531.14 -37.43V-62.57Q531.14 -72.86 525.29 -79Q519.43 -85.14 508.86 -85.14Q498.43 -85.14 492.5 -79Q486.57 -72.86 486.57 -62.57V-37.43Q486.57 -27.14 492.5 -21Q498.43 -14.86 508.86 -14.86ZM567.14 0V-70.86H584.86V-61.57H587.43Q589.14 -65.29 593.86 -68.64Q598.57 -72 608.14 -72Q616.43 -72 622.64 -68.21Q628.86 -64.43 632.29 -57.79Q635.71 -51.14 635.71 -42.29V0H617.71V-40.86Q617.71 -48.86 613.79 -52.86Q609.86 -56.86 602.57 -56.86Q594.29 -56.86 589.71 -51.36Q585.14 -45.86 585.14 -36V0ZM655.14 0V-100H673.14V0ZM693.14 0V-70.86H711.14V0ZM702.14 -79.14Q697.29 -79.14 693.93 -82.29Q690.57 -85.43 690.57 -90.57Q690.57 -95.71 693.93 -98.86Q697.29 -102 702.14 -102Q707.14 -102 710.43 -98.86Q713.71 -95.71 713.71 -90.57Q713.71 -85.43 710.43 -82.29Q707.14 -79.14 702.14 -79.14ZM731.14 0V-70.86H748.86V-61.57H751.43Q753.14 -65.29 757.86 -68.64Q762.57 -72 772.14 -72Q780.43 -72 786.64 -68.21Q792.86 -64.43 796.29 -57.79Q799.71 -51.14 799.71 -42.29V0H781.71V-40.86Q781.71 -48.86 777.79 -52.86Q773.86 -56.86 766.57 -56.86Q758.29 -56.86 753.71 -51.36Q749.14 -45.86 749.14 -36V0ZM851.43 2Q840.86 2 832.79 -2.5Q824.71 -7 820.21 -15.21Q815.71 -23.43 815.71 -34.57V-36.29Q815.71 -47.43 820.14 -55.64Q824.57 -63.86 832.57 -68.36Q840.57 -72.86 851.14 -72.86Q861.57 -72.86 869.29 -68.21Q877 -63.57 881.29 -55.36Q885.57 -47.14 885.57 -36.29V-30.14H834Q834.29 -22.86 839.43 -18.29Q844.57 -13.71 852 -13.71Q859.57 -13.71 863.14 -17Q866.71 -20.29 868.57 -24.29L883.29 -16.57Q881.29 -12.86 877.5 -8.5Q873.71 -4.14 867.43 -1.07Q861.14 2 851.43 2ZM834.14 -43.57H867.29Q866.71 -49.71 862.36 -53.43Q858 -57.14 851 -57.14Q843.71 -57.14 839.43 -53.43Q835.14 -49.71 834.14 -43.57ZM901 0V-100H944.43Q953.86 -100 960.86 -96.71Q967.86 -93.43 971.71 -87.43Q975.57 -81.43 975.57 -73.29V-71.57Q975.57 -62.57 971.29 -57Q967 -51.43 960.71 -48.86V-46.29Q966.43 -46 969.57 -42.36Q972.71 -38.71 972.71 -32.71V0H953.86V-30Q953.86 -33.43 952.07 -35.57Q950.29 -37.71 946.14 -37.71H919.86V0ZM919.86 -54.86H942.43Q949.14 -54.86 952.93 -58.5Q956.71 -62.14 956.71 -68.14V-69.57Q956.71 -75.57 953 -79.21Q949.29 -82.86 942.43 -82.86H919.86ZM1024.14 2Q1013.57 2 1005.5 -2.5Q997.43 -7 992.93 -15.21Q988.43 -23.43 988.43 -34.57V-36.29Q988.43 -47.43 992.86 -55.64Q997.29 -63.86 1005.29 -68.36Q1013.29 -72.86 1023.86 -72.86Q1034.29 -72.86 1042 -68.21Q1049.71 -63.57 1054 -55.36Q1058.29 -47.14 1058.29 -36.29V-30.14H1006.71Q1007 -22.86 1012.14 -18.29Q1017.29 -13.71 1024.71 -13.71Q1032.29 -13.71 1035.86 -17Q1039.43 -20.29 1041.29 -24.29L1056 -16.57Q1054 -12.86 1050.21 -8.5Q1046.43 -4.14 1040.14 -1.07Q1033.86 2 1024.14 2ZM1006.86 -43.57H1040Q1039.43 -49.71 1035.07 -53.43Q1030.71 -57.14 1023.71 -57.14Q1016.43 -57.14 1012.14 -53.43Q1007.86 -49.71 1006.86 -43.57ZM1099.14 0Q1092.14 0 1087.79 -4.36Q1083.43 -8.71 1083.43 -16V-56H1065.71V-70.86H1083.43V-92.86H1101.43V-70.86H1120.86V-56H1101.43V-19.14Q1101.43 -14.86 1105.43 -14.86H1119.14V0ZM1159.14 2Q1151.57 2 1145.57 -0.64Q1139.57 -3.29 1136.07 -8.36Q1132.57 -13.43 1132.57 -20.71Q1132.57 -28 1136.07 -32.93Q1139.57 -37.86 1145.79 -40.36Q1152 -42.86 1160 -42.86H1179.43V-46.86Q1179.43 -51.86 1176.29 -55.07Q1173.14 -58.29 1166.29 -58.29Q1159.57 -58.29 1156.29 -55.21Q1153 -52.14 1152 -47.29L1135.43 -52.86Q1137.14 -58.29 1140.93 -62.79Q1144.71 -67.29 1151.07 -70.07Q1157.43 -72.86 1166.57 -72.86Q1180.57 -72.86 1188.71 -65.86Q1196.86 -58.86 1196.86 -45.57V-19.14Q1196.86 -14.86 1200.86 -14.86H1206.57V0H1194.57Q1189.29 0 1185.86 -2.57Q1182.43 -5.14 1182.43 -9.43V-9.57H1179.71Q1179.14 -7.86 1177.14 -5.07Q1175.14 -2.29 1170.86 -0.14Q1166.57 2 1159.14 2ZM1162.29 -12.57Q1169.86 -12.57 1174.64 -16.79Q1179.43 -21 1179.43 -28V-29.43H1161.29Q1156.29 -29.43 1153.43 -27.29Q1150.57 -25.14 1150.57 -21.29Q1150.57 -17.43 1153.57 -15Q1156.57 -12.57 1162.29 -12.57ZM1219.71 0V-70.86H1237.71V0ZM1228.71 -79.14Q1223.86 -79.14 1220.5 -82.29Q1217.14 -85.43 1217.14 -90.57Q1217.14 -95.71 1220.5 -98.86Q1223.86 -102 1228.71 -102Q1233.71 -102 1237 -98.86Q1240.29 -95.71 1240.29 -90.57Q1240.29 -85.43 1237 -82.29Q1233.71 -79.14 1228.71 -79.14ZM1257.71 0V-100H1275.71V0Z"/>
+</svg>
+<text x="260" y="42" class="hd" fill="#E6EAF0" text-anchor="start">Retail Operations Copilot · architecture</text>
+<text x="1576" y="36" class="lg" fill="#9AA4B2" text-anchor="end">as of Dec 17, 2026 · main 041ca33</text>
+<text x="1576" y="54" class="lg" fill="#9AA4B2" text-anchor="end">solid = running · dashed = planned (task id)</text>
+<rect x="10" y="74" width="1580" height="150" rx="10" fill="#161B22" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="24" y="96" class="ct" fill="#E6EAF0" text-anchor="start">Internet</text>
+<rect x="24" y="108" width="190" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="119.0" y="128" class="nt" fill="#E6EAF0" text-anchor="middle">Phone · customer</text>
+<text x="119.0" y="145" class="ns" fill="#9AA4B2" text-anchor="middle">QR code with the customer code</text>
+<text x="119.0" y="160" class="ns" fill="#9AA4B2" text-anchor="middle">mobile first · PT-BR / EN / ES</text>
+<text x="119.0" y="175" class="ns" fill="#9AA4B2" text-anchor="middle">one demo customer per visitor</text>
+<rect x="226" y="108" width="190" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="321.0" y="128" class="nt" fill="#E6EAF0" text-anchor="middle">Projector · support agent</text>
+<text x="321.0" y="145" class="ns" fill="#9AA4B2" text-anchor="middle">agent access code</text>
+<text x="321.0" y="160" class="ns" fill="#9AA4B2" text-anchor="middle">chat + «Atlas I/O» panel</text>
+<text x="321.0" y="175" class="ns" fill="#9AA4B2" text-anchor="middle">dark / light / system</text>
+<rect x="428" y="108" width="170" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="513.0" y="128" class="nt" fill="#E6EAF0" text-anchor="middle">WhatsApp</text>
+<text x="513.0" y="145" class="ns" fill="#9AA4B2" text-anchor="middle">Twilio Sandbox webhook</text>
+<text x="513.0" y="160" class="ns" fill="#9AA4B2" text-anchor="middle">same agent, customer mode</text>
+<rect x="540" y="166" width="52" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="566.0" y="178" class="bd" fill="#E6EAF0" text-anchor="middle">DIF-07</text>
+<rect x="610" y="108" width="170" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="695.0" y="128" class="nt" fill="#E6EAF0" text-anchor="middle">Grafana Cloud</text>
+<text x="695.0" y="145" class="ns" fill="#9AA4B2" text-anchor="middle">business (synthetic)</text>
+<text x="695.0" y="160" class="ns" fill="#9AA4B2" text-anchor="middle">agent · Atlas platform</text>
+<rect x="722" y="166" width="52" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="748.0" y="178" class="bd" fill="#E6EAF0" text-anchor="middle">DIF-02</text>
+<rect x="800" y="104" width="400" height="88" rx="8" fill="#0E1116" stroke="#E6EAF0" stroke-width="1.6"/>
+<text x="1000.0" y="124" class="nt" fill="#E6EAF0" text-anchor="middle">OpenAI API  ·  LLM boundary</text>
+<text x="1000.0" y="141" class="ns" fill="#9AA4B2" text-anchor="middle">gpt-4o-mini: write answer · propose facts · break route ties</text>
+<text x="1000.0" y="156" class="ns" fill="#9AA4B2" text-anchor="middle">text-embedding-3-small: 1536 dims, cosine</text>
+<text x="1000.0" y="171" class="ns" fill="#9AA4B2" text-anchor="middle">no tool-calling: the graph calls the tools, not the LLM</text>
+<text x="1000.0" y="186" class="ns" fill="#9AA4B2" text-anchor="middle">whisper: voice input, text stays editable (DIF-08, planned)</text>
+<rect x="1220" y="108" width="356" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="1398.0" y="128" class="nt" fill="#E6EAF0" text-anchor="middle">Valter's laptop</text>
+<text x="1398.0" y="145" class="ns" fill="#9AA4B2" text-anchor="middle">make seed · indexes · check · smoke (user seed_admin)</text>
+<text x="1398.0" y="160" class="ns" fill="#9AA4B2" text-anchor="middle">make vps-deploy · images tagged with the commit</text>
+<text x="1398.0" y="175" class="ns" fill="#9AA4B2" text-anchor="middle">same Compose file = fallback if the VPS fails</text>
+<rect x="20" y="244" width="930" height="940" rx="10" fill="#161B22" stroke="#667085" stroke-width="1.2"/>
+<text x="34" y="266" class="ct" fill="#E6EAF0" text-anchor="start">Hostinger VPS · Docker Compose</text>
+<text x="296" y="266" class="lg" fill="#9AA4B2" text-anchor="start">retail-demo.logusconsultoria.com.br · ufw 22 / 80 / 443</text>
+<rect x="36" y="310" width="210" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="141.0" y="330" class="nt" fill="#E6EAF0" text-anchor="middle">proxy · Caddy</text>
+<text x="141.0" y="347" class="ns" fill="#9AA4B2" text-anchor="middle">only public entry: HTTPS 443</text>
+<text x="141.0" y="362" class="ns" fill="#9AA4B2" text-anchor="middle">Let's Encrypt certificate</text>
+<text x="141.0" y="377" class="ns" fill="#9AA4B2" text-anchor="middle">HSTS · nosniff · no-referrer</text>
+<rect x="36" y="430" width="210" height="96" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="141.0" y="450" class="nt" fill="#E6EAF0" text-anchor="middle">web · React + nginx</text>
+<text x="141.0" y="467" class="ns" fill="#9AA4B2" text-anchor="middle">serves the screen</text>
+<text x="141.0" y="482" class="ns" fill="#9AA4B2" text-anchor="middle">forwards /api → api</text>
+<text x="141.0" y="497" class="ns" fill="#9AA4B2" text-anchor="middle">never talks to Atlas</text>
+<text x="141.0" y="512" class="ns" fill="#9AA4B2" text-anchor="middle">127.0.0.1:8080 only</text>
+<rect x="36" y="580" width="210" height="96" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="141.0" y="600" class="nt" fill="#E6EAF0" text-anchor="middle">Secrets</text>
+<text x="141.0" y="617" class="ns" fill="#9AA4B2" text-anchor="middle">one file per secret, mode 400</text>
+<text x="141.0" y="632" class="ns" fill="#9AA4B2" text-anchor="middle">mounted at /run/secrets</text>
+<text x="141.0" y="647" class="ns" fill="#9AA4B2" text-anchor="middle">api gets *_FILE paths only</text>
+<text x="141.0" y="662" class="ns" fill="#9AA4B2" text-anchor="middle">seed_admin never mounted</text>
+<rect x="36" y="720" width="210" height="80" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="141.0" y="740" class="nt" fill="#E6EAF0" text-anchor="middle">Rollback</text>
+<text x="141.0" y="757" class="ns" fill="#9AA4B2" text-anchor="middle">containers retail-copilot-*</text>
+<text x="141.0" y="772" class="ns" fill="#9AA4B2" text-anchor="middle">label = deployed commit</text>
+<text x="141.0" y="787" class="ns" fill="#9AA4B2" text-anchor="middle">previous image kept</text>
+<rect x="36" y="1050" width="210" height="100" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="141.0" y="1070" class="nt" fill="#E6EAF0" text-anchor="middle">Grafana Alloy</text>
+<text x="141.0" y="1087" class="ns" fill="#9AA4B2" text-anchor="middle">scrapes api /metrics</text>
+<text x="141.0" y="1102" class="ns" fill="#9AA4B2" text-anchor="middle">and Atlas Prometheus (M10)</text>
+<text x="141.0" y="1117" class="ns" fill="#9AA4B2" text-anchor="middle">remote write to Grafana</text>
+<rect x="188" y="1128" width="52" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="214.0" y="1140" class="bd" fill="#E6EAF0" text-anchor="middle">DIF-02</text>
+<path d="M119,188 L119,236" fill="none" stroke="#667085" stroke-width="1.6"/>
+<path d="M321,188 L321,236 L119,236" fill="none" stroke="#667085" stroke-width="1.6"/>
+<path d="M513,188 L513,236 L321,236" fill="none" stroke="#667085" stroke-width="1.6" stroke-dasharray="6 4"/>
+<path d="M119,236 L119,310" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="128" y="292" class="el" fill="#9AA4B2" text-anchor="start">HTTPS 443</text>
+<path d="M141,390 L141,430" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="150" y="414" class="el" fill="#9AA4B2" text-anchor="start">/</text>
+<path d="M246,478 L270,478" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<path d="M36,1100 L16,1100 L16,66 L695,66 L695,108" fill="none" stroke="#9AA4B2" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a9AA4B2)"/>
+<path d="M270,1110 L246,1110" fill="none" stroke="#9AA4B2" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a9AA4B2)"/>
+<rect x="270" y="300" width="664" height="870" rx="10" fill="#0E1116" stroke="#667085" stroke-width="1.5"/>
+<text x="286" y="322" class="zt" fill="#E6EAF0" text-anchor="start">api · FastAPI + LangGraph</text>
+<text x="286" y="340" class="mo" fill="#9AA4B2" text-anchor="start">POST /api/session · POST /api/chat · GET /api/qr · /api/customers · /api/graph · /api/health</text>
+<path d="M900,300 L900,192" fill="none" stroke="#E6EAF0" stroke-width="1.6" stroke-dasharray="2 3" marker-end="url(#aE6EAF0)" marker-start="url(#bE6EAF0)"/>
+<text x="892" y="268" class="el" fill="#E6EAF0" text-anchor="end">text in, text / JSON out</text>
+<text x="892" y="282" class="el" fill="#E6EAF0" text-anchor="end">timeout 30 s · 1 retry</text>
+<rect x="352" y="354" width="80" height="24" rx="12" fill="#161B22" stroke="#667085" stroke-width="1.2"/>
+<text x="392.0" y="370" class="nt" fill="#E6EAF0" text-anchor="middle">START</text>
+<path d="M392,378 L392,390" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<rect x="292" y="390" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="392.0" y="410" class="nt" fill="#E6EAF0" text-anchor="middle">resolve_scope</text>
+<text x="392.0" y="427" class="ns" fill="#9AA4B2" text-anchor="middle">customer from server session</text>
+<text x="392.0" y="442" class="ns" fill="#9AA4B2" text-anchor="middle">R customers (retail_ro)</text>
+<path d="M392,448 L392,468" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<rect x="292" y="468" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="392.0" y="488" class="nt" fill="#E6EAF0" text-anchor="middle">load_memory</text>
+<text x="392.0" y="505" class="ns" fill="#9AA4B2" text-anchor="middle">R checkpoints of this thread</text>
+<text x="392.0" y="520" class="ns" fill="#9AA4B2" text-anchor="middle">R facts of this customer</text>
+<path d="M392,526 L392,546" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<rect x="292" y="546" width="200" height="76" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="392.0" y="566" class="nt" fill="#E6EAF0" text-anchor="middle">route</text>
+<text x="392.0" y="583" class="ns" fill="#9AA4B2" text-anchor="middle">rules first (regex)</text>
+<text x="392.0" y="598" class="ns" fill="#9AA4B2" text-anchor="middle">LLM only breaks a tie</text>
+<text x="392.0" y="613" class="ns" fill="#9AA4B2" text-anchor="middle">conditional edge →</text>
+<rect x="455" y="552" width="31" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="470.5" y="564" class="bd" fill="#E6EAF0" text-anchor="middle">LLM</text>
+<rect x="612" y="380" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="712.0" y="400" class="nt" fill="#E6EAF0" text-anchor="middle">retrieve</text>
+<text x="712.0" y="417" class="ns" fill="#9AA4B2" text-anchor="middle">embed question → $vectorSearch</text>
+<text x="712.0" y="432" class="ns" fill="#9AA4B2" text-anchor="middle">keep hits with score ≥ 0.72</text>
+<rect x="775" y="386" width="31" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="790.5" y="398" class="bd" fill="#E6EAF0" text-anchor="middle">EMB</text>
+<rect x="612" y="470" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="712.0" y="490" class="nt" fill="#E6EAF0" text-anchor="middle">orders_lookup</text>
+<text x="712.0" y="507" class="ns" fill="#9AA4B2" text-anchor="middle">filter built in code</text>
+<text x="712.0" y="522" class="ns" fill="#9AA4B2" text-anchor="middle">retail_ro · at most 5</text>
+<rect x="612" y="560" width="200" height="58" rx="8" fill="#0E1116" stroke="#E6EAF0" stroke-width="2"/>
+<text x="712.0" y="580" class="nt" fill="#E6EAF0" text-anchor="middle">refuse</text>
+<text x="712.0" y="597" class="ns" fill="#9AA4B2" text-anchor="middle">write request or injection</text>
+<text x="712.0" y="612" class="ns" fill="#9AA4B2" text-anchor="middle">fixed reply, no LLM</text>
+<rect x="612" y="640" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="712.0" y="660" class="nt" fill="#E6EAF0" text-anchor="middle">forget</text>
+<text x="712.0" y="677" class="ns" fill="#9AA4B2" text-anchor="middle">«forget my preferences»</text>
+<text x="712.0" y="692" class="ns" fill="#9AA4B2" text-anchor="middle">delete facts + audit</text>
+<rect x="612" y="760" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="712.0" y="780" class="nt" fill="#E6EAF0" text-anchor="middle">answer</text>
+<text x="712.0" y="797" class="ns" fill="#9AA4B2" text-anchor="middle">LLM writes from context only</text>
+<text x="712.0" y="812" class="ns" fill="#9AA4B2" text-anchor="middle">below floor: «not found»</text>
+<rect x="775" y="766" width="31" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="790.5" y="778" class="bd" fill="#E6EAF0" text-anchor="middle">LLM</text>
+<rect x="612" y="870" width="200" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="712.0" y="890" class="nt" fill="#E6EAF0" text-anchor="middle">memory_policy</text>
+<text x="712.0" y="907" class="ns" fill="#9AA4B2" text-anchor="middle">LLM proposes facts</text>
+<text x="712.0" y="922" class="ns" fill="#9AA4B2" text-anchor="middle">code decides: allow-list, no PII</text>
+<rect x="775" y="876" width="31" height="16" rx="8" fill="#1F2630" stroke="#E6EAF0" stroke-width="0.8"/>
+<text x="790.5" y="888" class="bd" fill="#E6EAF0" text-anchor="middle">LLM</text>
+<path d="M492,584 L545,584" fill="none" stroke="#667085" stroke-width="1.6"/>
+<path d="M545,584 L545,409 L612,409" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="551" y="405" class="el" fill="#9AA4B2" text-anchor="start">retrieve</text>
+<path d="M545,584 L545,499 L612,499" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="551" y="495" class="el" fill="#9AA4B2" text-anchor="start">orders</text>
+<path d="M545,584 L545,589 L612,589" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="551" y="585" class="el" fill="#9AA4B2" text-anchor="start">refuse</text>
+<path d="M545,584 L545,669 L612,669" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="551" y="665" class="el" fill="#9AA4B2" text-anchor="start">forget</text>
+<path d="M392,622 L392,789 L612,789" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="400" y="720" class="el" fill="#9AA4B2" text-anchor="start">direct</text>
+<path d="M812,416 L852,416 L852,780 L812,780" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<path d="M812,499 L852,499" fill="none" stroke="#667085" stroke-width="1.6"/>
+<rect x="856" y="980" width="60" height="24" rx="12" fill="#161B22" stroke="#667085" stroke-width="1.2"/>
+<text x="886.0" y="996" class="nt" fill="#E6EAF0" text-anchor="middle">END</text>
+<path d="M812,589 L886,589 L886,980" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<path d="M812,669 L886,669" fill="none" stroke="#667085" stroke-width="1.6"/>
+<path d="M712,818 L712,870" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<path d="M712,928 L712,992 L856,992" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<rect x="286" y="1026" width="632" height="66" rx="6" fill="#161B22" stroke="#667085" stroke-width="1.2"/>
+<text x="300" y="1046" class="lg" fill="#E6EAF0" text-anchor="start">Checkpointer (MongoDBSaver) saves the state after every node: thread_id = customer:session</text>
+<text x="300" y="1064" class="lg" fill="#9AA4B2" text-anchor="start">Each node logs one JSON line (ms) and adds {node, op, collection, detail} to the «Atlas I/O»</text>
+<text x="300" y="1080" class="lg" fill="#9AA4B2" text-anchor="start">trace returned with every answer · message ≤ 500 chars · session map in memory (1 process)</text>
+<rect x="286" y="1100" width="632" height="56" rx="6" fill="#161B22" stroke="#667085" stroke-width="1.2"/>
+<text x="300" y="1120" class="lg" fill="#E6EAF0" text-anchor="start">One agent, two modes: the access code sets the role (support agent or customer)</text>
+<text x="300" y="1138" class="lg" fill="#9AA4B2" text-anchor="start">limits per session and per minute · answers in the language picked on the screen</text>
+<rect x="1050" y="244" width="540" height="940" rx="10" fill="#161B22" stroke="#667085" stroke-width="1.5"/>
+<text x="1064" y="266" class="ct" fill="#E6EAF0" text-anchor="start">MongoDB Atlas M10 · sa-east-1 · db retail_demo</text>
+<text x="1064" y="284" class="lg" fill="#9AA4B2" text-anchor="start">TLS · access list: VPS IP + laptop IP · no 0.0.0.0/0 · auto-scaling off</text>
+<path d="M1398,188 L1398,244" fill="none" stroke="#667085" stroke-width="1.6" marker-end="url(#a667085)"/>
+<text x="1390" y="236" class="el" fill="#9AA4B2" text-anchor="end">seed_admin: seed + create_indexes</text>
+<rect x="1060" y="296" width="520" height="58" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="1072" y="316" class="zt" fill="#E6EAF0" text-anchor="start">Replica set · 3 members</text>
+<text x="1072" y="334" class="lg" fill="#9AA4B2" text-anchor="start">writes go to the primary; the driver follows an election</text>
+<text x="1072" y="348" class="lg" fill="#9AA4B2" text-anchor="start">live election on stage: DIF-04 (planned)</text>
+<circle cx="1460" cy="325" r="13" fill="#E6EAF0" stroke="#E6EAF0" stroke-width="1.2"/>
+<text x="1460" y="329" class="el" fill="#0E1116" text-anchor="middle">P</text>
+<circle cx="1500" cy="325" r="13" fill="#0E1116" stroke="#E6EAF0" stroke-width="1.2"/>
+<text x="1500" y="329" class="el" fill="#E6EAF0" text-anchor="middle">S</text>
+<circle cx="1540" cy="325" r="13" fill="#0E1116" stroke="#E6EAF0" stroke-width="1.2"/>
+<text x="1540" y="329" class="el" fill="#E6EAF0" text-anchor="middle">S</text>
+<rect x="1060" y="366" width="520" height="104" rx="8" fill="#0E1116" stroke="#2DD4BF" stroke-width="1.2"/>
+<text x="1072" y="386" class="zt" fill="#2DD4BF" text-anchor="start">Knowledge · Atlas Vector Search</text>
+<text x="1568" y="386" class="el" fill="#9AA4B2" text-anchor="end">copilot_app · read</text>
+<text x="1072" y="406" class="lg" fill="#E6EAF0" text-anchor="start">knowledge_documents: 140 chunks (70 en + 70 pt-BR) + embedding</text>
+<text x="1072" y="422" class="lg" fill="#9AA4B2" text-anchor="start">knowledge_vector: 1536 dims, cosine · numCandidates 40 · limit 4</text>
+<text x="1072" y="438" class="lg" fill="#9AA4B2" text-anchor="start">pre-filter: tenantId + region ∈ [customer region, GLOBAL] + locale</text>
+<text x="1072" y="454" class="lg" fill="#9AA4B2" text-anchor="start">knowledge_text ($search): only the $rankFusion scene</text>
+<rect x="1060" y="480" width="520" height="96" rx="8" fill="#0E1116" stroke="#2DD4BF" stroke-width="1.2"/>
+<text x="1072" y="500" class="zt" fill="#2DD4BF" text-anchor="start">Retail domain · synthetic</text>
+<text x="1568" y="500" class="el" fill="#9AA4B2" text-anchor="end">retail_ro · find only</text>
+<text x="1072" y="520" class="lg" fill="#E6EAF0" text-anchor="start">customers · orders · shipments · products · inventory</text>
+<text x="1072" y="536" class="lg" fill="#9AA4B2" text-anchor="start">orders filter: tenantId + customerId from the session</text>
+<text x="1072" y="552" class="lg" fill="#9AA4B2" text-anchor="start">index {customerId, placedAt}; another customer's order = none</text>
+<rect x="1060" y="588" width="520" height="96" rx="8" fill="#0E1116" stroke="#F5B544" stroke-width="1.2"/>
+<text x="1072" y="608" class="zt" fill="#F5B544" text-anchor="start">Short-term memory · MongoDBSaver</text>
+<text x="1568" y="608" class="el" fill="#9AA4B2" text-anchor="end">copilot_app · read/write</text>
+<text x="1072" y="628" class="lg" fill="#E6EAF0" text-anchor="start">short_term_memory (checkpoints) · checkpoint_writes</text>
+<text x="1072" y="644" class="lg" fill="#9AA4B2" text-anchor="start">one thread per customer:session · TTL 7 days</text>
+<text x="1072" y="660" class="lg" fill="#9AA4B2" text-anchor="start">read by load_memory · written after every node</text>
+<rect x="1060" y="696" width="520" height="128" rx="8" fill="#0E1116" stroke="#F5B544" stroke-width="1.2"/>
+<text x="1072" y="716" class="zt" fill="#F5B544" text-anchor="start">Long-term memory · MongoDBStore</text>
+<text x="1568" y="716" class="el" fill="#9AA4B2" text-anchor="end">copilot_app · read/write</text>
+<text x="1072" y="736" class="lg" fill="#E6EAF0" text-anchor="start">agent_memories: namespace tenant/customer/facts</text>
+<text x="1072" y="752" class="lg" fill="#9AA4B2" text-anchor="start">key = fact type → a new value supersedes the old one</text>
+<text x="1072" y="768" class="lg" fill="#9AA4B2" text-anchor="start">TTL 180 days on updated_at (not confirmed = expires)</text>
+<text x="1072" y="784" class="lg" fill="#9AA4B2" text-anchor="start">memory_audit: append-only, every create / supersede / delete</text>
+<text x="1072" y="800" class="lg" fill="#9AA4B2" text-anchor="start">read by load_memory · written by memory_policy, forget</text>
+<rect x="1060" y="836" width="520" height="82" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="1072" y="856" class="zt" fill="#E6EAF0" text-anchor="start">Least-privilege users (Atlas custom roles)</text>
+<text x="1568" y="856" class="el" fill="#9AA4B2" text-anchor="end"></text>
+<text x="1072" y="876" class="lg" fill="#E6EAF0" text-anchor="start">copilot_app: api; memory read/write, knowledge read</text>
+<text x="1072" y="892" class="lg" fill="#9AA4B2" text-anchor="start">retail_ro: order tool; find on customers, orders, shipments</text>
+<text x="1072" y="908" class="lg" fill="#9AA4B2" text-anchor="start">seed_admin: laptop scripts only; never in the api container</text>
+<rect x="1060" y="930" width="520" height="132" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1072" y="950" class="zt" fill="#E6EAF0" text-anchor="start">Atlas features on the live demo</text>
+<text x="1568" y="950" class="el" fill="#9AA4B2" text-anchor="end">planned · M10</text>
+<text x="1072" y="970" class="lg" fill="#E6EAF0" text-anchor="start">change streams: an order on a phone shows up on the projector</text>
+<text x="1072" y="986" class="lg" fill="#9AA4B2" text-anchor="start">Atlas Triggers: order status moves paid → packed → shipped</text>
+<text x="1072" y="1002" class="lg" fill="#9AA4B2" text-anchor="start">Atlas Charts: sales by region, stock, average ticket</text>
+<text x="1072" y="1018" class="lg" fill="#9AA4B2" text-anchor="start">Online Archive: orders older than 30 days to cheap storage</text>
+<text x="1072" y="1034" class="lg" fill="#9AA4B2" text-anchor="start">the agent's «where is my order» reads the real status</text>
+<rect x="1060" y="1074" width="520" height="98" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1072" y="1094" class="zt" fill="#E6EAF0" text-anchor="start">Second cluster: M30 · 2 shards · Dec 22–23 only</text>
+<text x="1568" y="1094" class="el" fill="#9AA4B2" text-anchor="end">FIM-05</text>
+<text x="1072" y="1114" class="lg" fill="#E6EAF0" text-anchor="start">Atlas tour: shards, metrics, explain (DIF-05)</text>
+<text x="1072" y="1130" class="lg" fill="#9AA4B2" text-anchor="start">seed writes with _id + region: region = shard key prefix</text>
+<text x="1072" y="1146" class="lg" fill="#9AA4B2" text-anchor="start">EU data stays in the EU zone · deleted after the demo</text>
+<path d="M812,400 L1060,400" fill="none" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#a2DD4BF)"/>
+<text x="1000" y="394" class="el" fill="#2DD4BF" text-anchor="middle">$vectorSearch</text>
+<path d="M1060,430 L812,430" fill="none" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#a2DD4BF)"/>
+<text x="1000" y="444" class="el" fill="#2DD4BF" text-anchor="middle">top 4 + score</text>
+<path d="M812,492 L1060,492" fill="none" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#a2DD4BF)"/>
+<text x="1000" y="486" class="el" fill="#2DD4BF" text-anchor="middle">find (retail_ro)</text>
+<path d="M1060,516 L812,516" fill="none" stroke="#2DD4BF" stroke-width="1.6" marker-end="url(#a2DD4BF)"/>
+<text x="1000" y="530" class="el" fill="#2DD4BF" text-anchor="middle">≤ 5 orders</text>
+<path d="M934,636 L1060,636" fill="none" stroke="#F5B544" stroke-width="1.6" marker-end="url(#aF5B544)" marker-start="url(#bF5B544)"/>
+<text x="997" y="630" class="el" fill="#F5B544" text-anchor="middle">checkpoints</text>
+<text x="997" y="652" class="el" fill="#F5B544" text-anchor="middle">read + write</text>
+<path d="M812,899 L968,899 L968,760 L1060,760" fill="none" stroke="#F5B544" stroke-width="1.6" marker-end="url(#aF5B544)" marker-start="url(#bF5B544)"/>
+<text x="997" y="754" class="el" fill="#F5B544" text-anchor="middle">facts</text>
+<text x="997" y="776" class="el" fill="#F5B544" text-anchor="middle">+ audit</text>
+<path d="M1060,990 L934,990" fill="none" stroke="#2DD4BF" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#a2DD4BF)"/>
+<text x="997" y="984" class="el" fill="#2DD4BF" text-anchor="middle">change stream</text>
+<rect x="10" y="1198" width="1580" height="280" rx="10" fill="#161B22" stroke="#667085" stroke-width="1.2"/>
+<rect x="24" y="1210" width="506" height="224" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="36" y="1230" class="zt" fill="#E6EAF0" text-anchor="start">Security boundary</text>
+<text x="38" y="1252" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1252" class="lg" fill="#E6EAF0" text-anchor="start">customer comes from the server session, never from the text or the LLM</text>
+<text x="38" y="1274" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1274" class="lg" fill="#E6EAF0" text-anchor="start">write requests and prompt injection refused by rules, before any LLM call</text>
+<text x="38" y="1296" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1296" class="lg" fill="#E6EAF0" text-anchor="start">three Atlas users with least privilege; the api never gets seed_admin</text>
+<text x="38" y="1318" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1318" class="lg" fill="#E6EAF0" text-anchor="start">no PII and no fact outside the allow-list goes to long-term memory</text>
+<text x="38" y="1340" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1340" class="lg" fill="#E6EAF0" text-anchor="start">HTTPS only through Caddy; api and web bound to 127.0.0.1</text>
+<text x="38" y="1362" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1362" class="lg" fill="#E6EAF0" text-anchor="start">access code per mode; limits per session and per minute</text>
+<text x="38" y="1384" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="54" y="1384" class="lg" fill="#E6EAF0" text-anchor="start">secrets in files (mode 400), nothing in Git, .env or logs</text>
+<text x="38" y="1406" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700">○</text>
+<text x="54" y="1406" class="lg" fill="#9AA4B2" text-anchor="start">OpenAI key spending limit (not verified)</text>
+<rect x="544" y="1210" width="506" height="224" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="556" y="1230" class="zt" fill="#E6EAF0" text-anchor="start">Observability</text>
+<text x="558" y="1252" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="574" y="1252" class="lg" fill="#E6EAF0" text-anchor="start">one JSON log line per graph node, with its duration</text>
+<text x="558" y="1274" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="574" y="1274" class="lg" fill="#E6EAF0" text-anchor="start">«Atlas I/O» trace: what each node read, wrote or decided</text>
+<text x="558" y="1296" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="574" y="1296" class="lg" fill="#E6EAF0" text-anchor="start">GET /api/health pings Atlas and reports the agent</text>
+<text x="558" y="1318" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="574" y="1318" class="lg" fill="#E6EAF0" text-anchor="start">GET /api/graph returns the compiled graph (Mermaid)</text>
+<text x="558" y="1340" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700">○</text>
+<text x="574" y="1340" class="lg" fill="#9AA4B2" text-anchor="start">Alloy → Grafana Cloud (DIF-02): business (synthetic traffic),</text>
+<text x="558" y="1362" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700"></text>
+<text x="574" y="1362" class="lg" fill="#9AA4B2" text-anchor="start">agent (latency per node, «not found», route, tokens, memory),</text>
+<text x="558" y="1384" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700"></text>
+<text x="574" y="1384" class="lg" fill="#9AA4B2" text-anchor="start">Atlas platform (replication lag, oplog, elections, ops)</text>
+<text x="558" y="1406" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700">○</text>
+<text x="574" y="1406" class="lg" fill="#9AA4B2" text-anchor="start">Atlas Charts for the business view (planned)</text>
+<rect x="1064" y="1210" width="506" height="224" rx="8" fill="#0E1116" stroke="#667085" stroke-width="1.2"/>
+<text x="1076" y="1230" class="zt" fill="#E6EAF0" text-anchor="start">Failure handling</text>
+<text x="1078" y="1252" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="1094" y="1252" class="lg" fill="#E6EAF0" text-anchor="start">score below the floor → «not found», never a guess</text>
+<text x="1078" y="1274" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="1094" y="1274" class="lg" fill="#E6EAF0" text-anchor="start">LLM call: 30 s timeout, 1 retry</text>
+<text x="1078" y="1296" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="1094" y="1296" class="lg" fill="#E6EAF0" text-anchor="start">health 503 and chat 503 when Atlas or the agent is down</text>
+<text x="1078" y="1318" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="1094" y="1318" class="lg" fill="#E6EAF0" text-anchor="start">TTL indexes expire memory, no cleanup job</text>
+<text x="1078" y="1340" class="lg" fill="#2DD4BF" text-anchor="start" font-weight="700">✓</text>
+<text x="1094" y="1340" class="lg" fill="#E6EAF0" text-anchor="start">same Compose file on the laptop; rollback to the previous image</text>
+<text x="1078" y="1362" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700">○</text>
+<text x="1094" y="1362" class="lg" fill="#9AA4B2" text-anchor="start">live primary election: the app keeps answering (DIF-04)</text>
+<text x="1078" y="1384" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700">○</text>
+<text x="1094" y="1384" class="lg" fill="#9AA4B2" text-anchor="start">LLM replay mode: demo runs without calling OpenAI (DIF-06)</text>
+<text x="1078" y="1406" class="lg" fill="#9AA4B2" text-anchor="start" font-weight="700">○</text>
+<text x="1094" y="1406" class="lg" fill="#9AA4B2" text-anchor="start">plan B video and screenshots (FIM-04)</text>
+<path d="M30,1456 L64,1456" fill="none" stroke="#667085" stroke-width="1.8"/>
+<text x="72" y="1460" class="lg" fill="#9AA4B2" text-anchor="start">running</text>
+<path d="M150,1456 L184,1456" fill="none" stroke="#667085" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="192" y="1460" class="lg" fill="#9AA4B2" text-anchor="start">planned (task id)</text>
+<path d="M320,1456 L354,1456" fill="none" stroke="#2DD4BF" stroke-width="2.2" marker-end="url(#a2DD4BF)"/>
+<text x="362" y="1460" class="lg" fill="#9AA4B2" text-anchor="start">read</text>
+<path d="M412,1456 L446,1456" fill="none" stroke="#F5B544" stroke-width="2.2" marker-end="url(#aF5B544)"/>
+<text x="454" y="1460" class="lg" fill="#9AA4B2" text-anchor="start">write</text>
+<path d="M511,1456 L545,1456" fill="none" stroke="#E6EAF0" stroke-width="2.2" stroke-dasharray="2 3" marker-end="url(#aE6EAF0)"/>
+<text x="553" y="1460" class="lg" fill="#9AA4B2" text-anchor="start">LLM / embeddings call</text>
+<text x="732" y="1460" class="lg" fill="#9AA4B2" text-anchor="start">✓ done   ○ planned   ·   LLM / EMB chip = node that calls OpenAI   ·   teal = read, amber = write (brand/tokens.json)</text>
 </svg>
