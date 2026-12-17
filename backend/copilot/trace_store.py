@@ -184,6 +184,7 @@ def llm_mode(model: str | None) -> str | None:
 class SavedTrace:
     trace_id: str | None  # None when the write failed
     step: dict  # the Atlas I/O row of the write itself
+    cost_usd: float = 0.0  # estimated LLM cost of the turn, as the trace records it
 
 
 class TraceStore:
@@ -192,9 +193,11 @@ class TraceStore:
 
     def save(self, document: dict) -> SavedTrace:
         """Insert only. A failure is logged and reported as a step, never raised."""
+        cost_usd = document["llm"]["costUsd"]
         try:
             trace_id = str(self.collection.insert_one(document).inserted_id)
         except PyMongoError as error:
             log.warning("trace not saved: %s", type(error).__name__)
-            return SavedTrace(None, event(SAVE_STEP, "write", db.AGENT_TRACES, {"saved": False}))
-        return SavedTrace(trace_id, event(SAVE_STEP, "write", db.AGENT_TRACES, {"saved": True, "traceId": trace_id}))
+            return SavedTrace(None, event(SAVE_STEP, "write", db.AGENT_TRACES, {"saved": False}), cost_usd)
+        step = event(SAVE_STEP, "write", db.AGENT_TRACES, {"saved": True, "traceId": trace_id})
+        return SavedTrace(trace_id, step, cost_usd)

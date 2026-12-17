@@ -19,7 +19,6 @@ export interface Session {
   session_id: string;
   role: Role;
   customer: CustomerCard;
-  messages_left: number;
   purchases_left: number;
 }
 export interface TraceEvent {
@@ -36,7 +35,6 @@ export interface Turn {
   role: Role;
   facts: Record<string, string>;
   trace: TraceEvent[];
-  messages_left: number;
 }
 
 export interface Offer {

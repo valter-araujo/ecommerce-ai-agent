@@ -306,7 +306,7 @@ Um agente só, com dois modos. O que muda é o papel guardado na sessão do serv
 | Quem é | Funcionário da MyOnlineRetail atendendo um cliente | O próprio cliente |
 | Cliente da conversa | Qualquer cliente da demo; a troca fica no `memory_audit` | Só o escolhido ao entrar |
 | Voz da resposta | Fala do cliente na 3ª pessoa e sugere o próximo passo | Fala com «você» |
-| Limite | 200 mensagens por sessão, 20 por minuto | 20 mensagens por sessão, 6 por minuto |
+| Limite | Nenhum: o telão nunca pausa | Sem limite de mensagens nem de celulares; só um teto diário de gasto estimado no LLM e na voz (`PUBLIC_DAILY_BUDGET_USD`, US$ 3,00, zera à meia-noite BRT). Passou do teto, a tela mostra «Atendimento pelo celular pausado por hoje» |
 | Igual nos dois | Grafo, ferramentas só de leitura, coleções e memória por cliente | idem |
 
 Códigos: `make access-codes` cria os dois em `secrets/` (aleatórios, modo 400). `make agent-link` copia o endereço do projetor para a área de transferência sem mostrar o código. O QR Code do celular vem de `GET /api/qr`, que só o atendente pode chamar.

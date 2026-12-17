@@ -42,6 +42,7 @@ from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
+from copilot.spend import PAUSED_DETAIL, DailySpend, recording_cost_usd
 from copilot.store import Filters, Mode, StoreQuery, StoreWindow
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
 from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
@@ -140,7 +141,9 @@ async def lifespan(app: FastAPI):
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
     app.state.transcriber = Transcriber.from_settings(settings)
-    app.state.whatsapp = open_whatsapp(settings, app.state.agent, app.state.sessions, app.state.demo_customers)
+    app.state.spend = open_daily_spend(settings, app.state.mongo)
+    state = app.state
+    state.whatsapp = open_whatsapp(settings, state.agent, state.spend, state.sessions, state.demo_customers)
     yield
     app.state.mongo.close()
     if app.state.checkout is not None:
@@ -212,7 +215,13 @@ def open_live_feed(settings) -> LiveFeed | None:
     return feed
 
 
-def open_whatsapp(settings, agent, sessions: dict, customers: dict) -> WhatsAppChannel | None:
+def open_daily_spend(settings, client) -> DailySpend:
+    spend = DailySpend(settings.public_daily_budget_usd)
+    spend.load_today(client[settings.mongodb_db][db.AGENT_TRACES])
+    return spend
+
+
+def open_whatsapp(settings, agent, spend: DailySpend, sessions: dict, customers: dict) -> WhatsAppChannel | None:
     """The WhatsApp channel (Twilio Sandbox). Off without the Account SID or the Auth Token."""
     if not (settings.twilio_account_sid and settings.twilio_auth_token):
         log.info("whatsapp off: set TWILIO_ACCOUNT_SID in .env and make secret NAME=twilio_auth_token")
@@ -222,7 +231,7 @@ def open_whatsapp(settings, agent, sessions: dict, customers: dict) -> WhatsAppC
     token = settings.twilio_auth_token.get_secret_value()
     messages = Client(settings.twilio_account_sid, token).messages
     sender = PacedSender(messages, settings.twilio_whatsapp_from, settings.whatsapp_reply_budget)
-    return WhatsAppChannel(agent, sender, token, sessions, customers, fallback=next(iter(STAGE_CUSTOMER)))
+    return WhatsAppChannel(agent, spend, sender, token, sessions, customers, fallback=next(iter(STAGE_CUSTOMER)))
 
 
 def load_demo_customers(settings) -> dict[str, dict]:
@@ -390,19 +399,17 @@ def chat(body: ChatRequest) -> dict:
     session = session_or_401(body.session_id)
     if app.state.agent is None:
         raise HTTPException(503, "agent not available; run make check")
-    now = time.monotonic()
-    if session.messages_left() <= 0:
-        raise HTTPException(429, "message limit of this session reached")
-    if session.over_minute_limit(now):
-        raise HTTPException(429, "too many messages per minute; wait a moment")
+    refuse_if_paused(session)
     require_signed_in(session)
-    session.sent.append(now)
-    try:
-        turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
-    except ConnectionFailure:
-        session.sent.pop()  # not answered, so it does not count against the visitor's limit
-        raise
-    return {**turn, "messages_left": session.messages_left()}
+    turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
+    app.state.spend.add(session.role, turn.pop("cost_usd"))
+    return turn
+
+
+def refuse_if_paused(session: Session) -> None:
+    """Visitors past today's spend cap wait for tomorrow; the support agent is never paused."""
+    if app.state.spend.paused(session.role):
+        raise HTTPException(429, PAUSED_DETAIL)
 
 
 @app.post(WEBHOOK_PATH)
@@ -427,21 +434,18 @@ async def voice(request: Request, session_id: str, locale: str = Query(default="
     session = session_or_401(session_id)
     if app.state.transcriber is None:
         raise HTTPException(503, "voice input is off (replay mode or no OpenAI key); type the question")
-    now = time.monotonic()
-    if session.transcriptions_left() <= 0:
-        raise HTTPException(429, "voice limit of this session reached; type the question")
-    if session.over_transcription_minute_limit(now):
-        raise HTTPException(429, "too many recordings per minute; wait a moment")
+    refuse_if_paused(session)
     try:
         recording = Recording(await audio_body(request), request.headers.get("content-type", ""), locale)
     except UnsupportedAudio as error:
         raise HTTPException(415, f"unsupported audio format: {error}") from error
-    session.transcribed.append(now)  # counted once sent: OpenAI charges for failed tries too
+    # Counted once sent: OpenAI charges for failed tries too.
+    app.state.spend.add(session.role, recording_cost_usd(app.state.settings.transcription_usd_per_minute))
     try:
         text = await run_in_threadpool(app.state.transcriber.transcribe, recording)
     except TranscriptionFailed as error:
         raise HTTPException(502, "transcription failed; try again or type the question") from error
-    return {"text": text, "transcriptions_left": session.transcriptions_left()}
+    return {"text": text}
 
 
 async def audio_body(request: Request) -> bytes:
@@ -591,7 +595,6 @@ def session_view(session_id: str, session: Session) -> dict:
         "session_id": session_id,
         "role": session.role,
         "customer": customer_of(session),
-        "messages_left": session.messages_left(),
         "purchases_left": session.purchases_left(),
     }
 

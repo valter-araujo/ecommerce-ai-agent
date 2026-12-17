@@ -25,6 +25,7 @@ from twilio.request_validator import RequestValidator
 from copilot.replies import fixed_reply
 from copilot.roles import Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
+from copilot.spend import DailySpend
 
 log = logging.getLogger("copilot.whatsapp")
 
@@ -149,10 +150,20 @@ class PacedSender:
 
 
 class WhatsAppChannel:
-    """One agent, one more channel: every sender is a customer-mode session with the web limits."""
+    """One agent, one more channel: every sender is a customer-mode session under the daily spend cap."""
 
-    def __init__(self, agent, sender: PacedSender, auth_token: str, sessions: dict, customers: dict, fallback: str):
+    def __init__(
+        self,
+        agent,
+        spend: DailySpend,
+        sender: PacedSender,
+        auth_token: str,
+        sessions: dict,
+        customers: dict,
+        fallback: str,
+    ):
         self.agent = agent  # None when the agent could not start: the sender gets a fixed reply
+        self.spend = spend
         self.sender = sender
         self.validator = RequestValidator(auth_token)
         self.key_secret = auth_token.encode()
@@ -180,18 +191,17 @@ class WhatsAppChannel:
             return fixed_reply(locale, "whatsapp_text_only")
         if len(message.text) > MAX_MESSAGE_CHARS:
             return fixed_reply(locale, "whatsapp_too_long", limit=MAX_MESSAGE_CHARS)
-        now = time.monotonic()
-        if not session.may_send(now):
+        if self.spend.paused(Role.CUSTOMER):
             return fixed_reply(locale, "whatsapp_limit")
         if self.agent is None:
             return fixed_reply(locale, "whatsapp_unavailable")
-        session.sent.append(now)
         try:
-            return self.agent.ask(session.customer_id, key, message.text, locale, Role.CUSTOMER)["reply"]
+            turn = self.agent.ask(session.customer_id, key, message.text, locale, Role.CUSTOMER)
         except Exception as error:  # the sender must not wait in silence; the trace keeps the failure
             log.error("whatsapp turn failed: %s", type(error).__name__)
-            session.sent.pop()
             return fixed_reply(locale, "whatsapp_unavailable")
+        self.spend.add(Role.CUSTOMER, turn["cost_usd"])
+        return turn["reply"]
 
     def session_key(self, wa_id: str) -> str:
         digest = hmac.new(self.key_secret, wa_id.encode(), hashlib.sha256).hexdigest()

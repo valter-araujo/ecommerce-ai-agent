@@ -12,7 +12,7 @@ Um agente, dois canais: a mensagem do WhatsApp passa pelo **mesmo grafo**, com o
 | 2 | Twilio → `POST /api/whatsapp/webhook` | Formulário assinado (`X-Twilio-Signature`), via HTTPS na VPS (Caddy → nginx → api) |
 | 3 | API | Confere a assinatura com a URL pública exata; sem assinatura válida = 403 e nada roda |
 | 4 | API | Ignora repetição do mesmo `MessageSid` (a Twilio pode reenviar) e responde na hora com TwiML vazio |
-| 5 | Segundo plano | Limites da tela (20 mensagens por sessão, 6 por minuto), pergunta até 500 caracteres, `Agent.ask(..., role=customer)` |
+| 5 | Segundo plano | Teto diário de gasto dos visitantes (o mesmo da tela, `copilot/spend.py`), pergunta até 500 caracteres, `Agent.ask(..., role=customer)` |
 | 6 | API → Twilio | Resposta em texto simples (até 1.500 caracteres), no máximo 1 envio a cada 3 s, até `WHATSAPP_REPLY_BUDGET` respostas por processo |
 
 ## Privacidade e escolhas

@@ -8,7 +8,8 @@ from twilio.request_validator import RequestValidator
 
 from copilot import api
 from copilot.config import Settings
-from copilot.roles import MESSAGES_PER_MINUTE, Role
+from copilot.roles import Role
+from copilot.spend import DailySpend
 from copilot.whatsapp import (
     MAX_REPLY_CHARS,
     WEBHOOK_PATH,
@@ -40,13 +41,16 @@ class FakeMessages:
         self.sent.append({"from": from_, "to": to, "body": body})
 
 
+COST_USD = 0.002
+
+
 class RecordingAgent:
     def __init__(self):
         self.calls = []
 
     def ask(self, customer_id, session_id, text, locale, role):
         self.calls.append({"customer_id": customer_id, "session_id": session_id, "locale": locale, "role": role})
-        return {"reply": f"**Answer** to: {text}"}
+        return {"reply": f"**Answer** to: {text}", "cost_usd": COST_USD}
 
 
 class BrokenAgent:
@@ -70,8 +74,9 @@ def client(monkeypatch, outbox, agent):
     monkeypatch.setattr(api, "get_settings", lambda: Settings(_env_file=None, public_url=PUBLIC_URL))
     with TestClient(api.app) as test_client:
         sender = PacedSender(outbox, "whatsapp:+14155238886", reply_budget=50, interval=0)
+        spend = DailySpend(cap_usd=2 * COST_USD)
         api.app.state.whatsapp = WhatsAppChannel(
-            agent, sender, TOKEN, api.app.state.sessions, CUSTOMERS, fallback="CUS-0001"
+            agent, spend, sender, TOKEN, api.app.state.sessions, CUSTOMERS, fallback="CUS-0001"
         )
         yield test_client
 
@@ -137,19 +142,18 @@ def test_media_without_text_gets_a_fixed_reply_without_the_llm(client, outbox, a
     assert "texto" in outbox.sent[0]["body"]
 
 
-def test_messages_per_minute_are_limited_like_on_the_screen(client, outbox, agent):
-    for index in range(MESSAGES_PER_MINUTE[Role.CUSTOMER] + 1):
+def test_senders_pause_once_the_daily_budget_is_spent(client, outbox, agent):
+    for index in range(3):
         post_signed(client, twilio_form(sid=f"SM{index}"))
-    assert len(agent.calls) == MESSAGES_PER_MINUTE[Role.CUSTOMER]
+    assert len(agent.calls) == 2
     assert "limite" in outbox.sent[-1]["body"]
 
 
-def test_a_failed_turn_tells_the_sender_and_does_not_spend_a_message(client, outbox):
+def test_a_failed_turn_tells_the_sender_and_spends_nothing(client, outbox):
     api.app.state.whatsapp.agent = BrokenAgent()
     post_signed(client, twilio_form())
     assert "indisponível" in outbox.sent[0]["body"]
-    session = next(iter(api.app.state.sessions.values()))
-    assert session.sent == []
+    assert api.app.state.whatsapp.spend.spent_usd == 0.0
 
 
 def test_a_long_question_is_not_sent_to_the_agent(client, outbox, agent):
