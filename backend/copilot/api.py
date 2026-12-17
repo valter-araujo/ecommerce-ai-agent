@@ -47,6 +47,8 @@ from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSen
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
+# The Twilio SDK logs every request (account id, headers) at INFO; keep only its warnings.
+logging.getLogger("twilio.http_client").setLevel(logging.WARNING)
 
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
