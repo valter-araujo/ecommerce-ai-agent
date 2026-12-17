@@ -2,9 +2,9 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: var(--size-md); line-height: 1.5; }
 h1, h2 { font-family: var(--font-heading); margin: 0; }
-button, input, select { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
 /* The text color keeps the focus ring visible on filled buttons too, in both themes. */
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .logo { display: block; width: auto; }
 .link-button { min-height: var(--touch); padding: 0; background: none; border: 0; color: var(--action); font-weight: 600; font-size: var(--size-sm); cursor: pointer; align-self: flex-start; }
@@ -74,10 +74,26 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .notice { margin: var(--space-sm) var(--space-lg) var(--space-xl); padding: 14px var(--space-lg); background: var(--surface); border: 1px solid var(--inputLine); border-radius: 14px; display: flex; flex-direction: column; gap: 6px; }
 .notice strong { font-family: var(--font-heading); font-size: 17px; }
 .notice p { margin: 0; color: var(--muted); font-size: var(--size-sm); }
-.composer { display: flex; gap: var(--space-sm); padding: 6px var(--space-md) var(--space-lg); }
-.composer input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-md); font-size: var(--size-md); }
+.composer { display: flex; align-items: flex-end; gap: var(--space-sm); padding: 6px var(--space-md) var(--space-lg); }
+.composer textarea { flex: 1; min-width: 0; min-height: 48px; padding: 12px 14px; resize: none; line-height: 1.35; overflow-y: auto; background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-md); font-size: var(--size-md); }
 .composer button { width: 48px; height: 48px; flex: none; background: var(--action); color: var(--onAction); border: 0; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .composer button:disabled { opacity: 0.5; cursor: default; }
+/* Voice input (DIF-08): microphone outlined (action color), Stop filled where the microphone was. */
+.composer .mic, .composer .ghost { background: var(--surface); border: 1px solid var(--inputLine); color: var(--action); }
+.composer .ghost { background: transparent; color: var(--text); }
+.composer textarea[readonly] { color: var(--muted); }
+.recording { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; overflow: hidden; background: var(--surface); border: 2px solid var(--action); border-radius: var(--radius-md); }
+.rec-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--danger); }
+.rec-time { flex: none; font-family: var(--font-mono); font-size: var(--size-sm); white-space: nowrap; }
+.rec-time span { color: var(--muted); }
+.rec-level { display: flex; align-items: center; gap: 3px; height: 24px; }
+.rec-level i { display: block; width: 4px; border-radius: 2px; background: var(--action); }
+.voice-notice { margin: 0; padding: 6px var(--space-lg) 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.voice-notice:empty { padding: 0; }
+.voice-notice b { color: var(--text); font-weight: 600; }
+.voice-notice .voice-warn { color: var(--write); }
+.voice-alert { margin: 6px var(--space-md) 0; padding: 10px 12px; border: 1px solid var(--danger); border-radius: var(--radius-md); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .rec-level { display: none; } }
 
 .atlas-io { display: flex; flex-direction: column; gap: var(--space-sm); }
 .atlas-io h2 { font-size: var(--size-md); }
@@ -121,7 +137,18 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .columns { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .conversation { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 .conversation .messages { flex: 1; padding: 28px var(--space-xxl); }
+<<<<<<< HEAD
 .conversation .notice, .conversation .composer { padding-left: var(--space-xxl); padding-right: var(--space-xxl); }
+=======
+.conversation .notice, .conversation .composer { padding-left: var(--space-xxl); padding-right: var(--space-xxl); }
+/* Projector: voice readable from the back of the room. */
+.conversation .voice-notice { padding-left: var(--space-xxl); padding-right: var(--space-xxl); font-size: var(--size-lg); color: var(--text); }
+.conversation .voice-alert { margin-left: var(--space-xxl); margin-right: var(--space-xxl); }
+.conversation .rec-time { font-size: var(--size-xxl); }
+.conversation .composer textarea { min-height: 56px; padding-top: 12px; padding-bottom: 12px; font-size: 24px; }
+.conversation .composer button, .conversation .recording { min-height: 56px; height: 56px; }
+.conversation .composer button { width: 56px; }
+>>>>>>> origin/main
 .projector aside { background: var(--surface); padding: var(--space-xl) 28px; overflow-y: auto; }
 .projector .atlas-io h2 { font-size: 22px; }
 .projector .atlas-io .meta { font-size: var(--size-sm); }

@@ -147,3 +147,10 @@ def test_transcriber_turns_openai_errors_into_transcription_failed():
     error = APIConnectionError(request=httpx.Request("POST", "https://api.openai.com/v1/audio/transcriptions"))
     with pytest.raises(TranscriptionFailed):
         Transcriber(openai_with(FakeTranscriptions(error)), "m").transcribe(Recording(b"a", "audio/mp4", "en"))
+
+
+def test_the_session_tells_the_screen_whether_to_show_the_microphone(client, transcriber):  # noqa: F811
+    session = start(client, CUSTOMER_CODE).json()
+    assert session["voice"] is True
+    api.app.state.transcriber = None
+    assert start(client, CUSTOMER_CODE).json()["voice"] is False

@@ -596,6 +596,7 @@ def session_view(session_id: str, session: Session) -> dict:
         "role": session.role,
         "customer": customer_of(session),
         "purchases_left": session.purchases_left(),
+        "voice": app.state.transcriber is not None,  # the screen shows the microphone only when true
     }
 
 

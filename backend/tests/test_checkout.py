@@ -22,7 +22,7 @@ from scripts.synthetic_checkout import CART_RATE, CHANNELS, CONVERSION, syntheti
 
 NOW = datetime(2026, 12, 23, 17, 0, tzinfo=timezone.utc)
 ANA = Shopper("myonlineretail", "s1", "CUS-0020", "LATAM", "pt-BR")
-COAT = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 212.19, "BRL", "WH-LATAM-SAO", 2)
+COAT = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 1145.90, "BRL", "WH-LATAM-SAO", 2)
 
 
 def test_a_live_order_has_the_seed_shape_and_what_the_status_trigger_needs():
@@ -32,7 +32,7 @@ def test_a_live_order_has_the_seed_shape_and_what_the_status_trigger_needs():
     assert order["source"] == LIVE_DEMO and order["status"] == "placed"
     assert order["updatedAt"] == order["placedAt"] == NOW
     assert order["statusHistory"] == [{"status": "placed", "at": NOW}]
-    assert order["totals"]["currency"] == "BRL" and order["totals"]["total"] == round(212.19 * 1.1, 2)
+    assert order["totals"]["currency"] == "BRL" and order["totals"]["total"] == round(1145.90 * 1.1, 2)
 
 
 def test_a_funnel_step_carries_no_personal_text():

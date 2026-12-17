@@ -49,11 +49,12 @@ describe("cart lines", () => {
 describe("cart totals", () => {
   it("charges shipping below the threshold and 10% tax, like the server", () => {
     const cart = [{ ...navyM, qty: 1 }];
-    expect(cartTotals(cart)).toEqual({ subtotal: 60, shipping: 6.95, tax: 6, total: 72.95 });
+    expect(cartTotals(cart)).toEqual({ subtotal: 60, shipping: 37.9, tax: 6, total: 103.9 });
   });
-  it("ships for free from the threshold", () => {
+  it("ships for free from the threshold of the cart's currency", () => {
     const cart = [{ ...navyM, qty: 2 }];
-    expect(cartTotals(cart)).toEqual({ subtotal: 120, shipping: 0, tax: 12, total: 132 });
+    expect(cartTotals(cart)).toEqual({ subtotal: 120, shipping: 37.9, tax: 12, total: 169.9 });
+    expect(cartTotals([{ ...navyM, currency: "USD", qty: 2 }])).toEqual({ subtotal: 120, shipping: 0, tax: 12, total: 132 });
     expect(itemCount(cart)).toBe(2);
   });
   it("sends product, color, size and quantity to the checkout", () => {

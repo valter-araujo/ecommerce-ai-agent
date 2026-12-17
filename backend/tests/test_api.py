@@ -212,7 +212,7 @@ class FakeCheckout:
     def __init__(self, units: int):
         self.units = units
         self.steps = []
-        self.coat = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 212.19, "EUR", "WH-EU-MAD", 0)
+        self.coat = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 195.99, "EUR", "WH-EU-MAD", 0)
 
     def offer(self, region):
         return replace(self.coat, available=self.units)

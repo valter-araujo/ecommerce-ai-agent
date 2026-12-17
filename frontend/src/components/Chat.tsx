@@ -1,11 +1,14 @@
-// The conversation and the message box. Same component on the phone and the projector.
-import { type FormEvent, type ReactNode, useRef, useState } from "react";
+// The conversation and the message box. Same component on the phone, the projector and Mira in the store.
+import { type FormEvent, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import type { Conversation } from "../conversation";
 import type { Suggestion } from "../demoStories";
 import type { Messages } from "../i18n";
 import { useStickToBottom } from "../stickToBottom";
+import { appendTranscript, useVoiceInput, voiceSupported } from "../voice";
+import { MicButton, RecordingBar, VoiceNotice } from "./Voice";
 
 const MESSAGE_MAX = 500; // same limit as the API
+const BOX_MAX_LINES = 3; // the box grows with a dictated question, then scrolls
 
 interface ChatProps {
   t: Messages;
@@ -20,28 +23,37 @@ interface ChatProps {
 
 export function Chat({ t, conversation, placeholder, suggestions = [], labelSuggestions = false, emptyState }: ChatProps) {
   const [draft, setDraft] = useState("");
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const { messages, busy, error, paused } = conversation;
   const list = useRef<HTMLDivElement>(null);
   const lastIsQuestion = messages.at(-1)?.from === "user";
   // Thinking and error bubbles count as items too, so the list follows them as well.
   useStickToBottom(list, messages.length + (busy ? 1 : 0) + (error ? 1 : 0), lastIsQuestion);
+  const voice = useVoiceInput(conversation.transcribe, (spoken) => {
+    setDraft((current) => appendTranscript(current, spoken).slice(0, MESSAGE_MAX));
+    if (!touchScreen()) requestAnimationFrame(() => focusEnd(input.current));
+  });
+  const showMic = conversation.transcribe !== null && voiceSupported();
+  useLayoutEffect(() => fitToText(input.current), [draft]);
+
+  /** Enter sends, Shift+Enter breaks the line (and an IME composing a word keeps its Enter). */
+  function sendOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || busy || paused) return;
+    if (!text || busy || paused || !voice.allowsSend()) return;
     setDraft("");
+    voice.clear();
     void conversation.send(text);
   }
 
   /** A suggestion fills the box, it never sends: the visitor reads or edits it first. */
   function fillWith(text: string) {
     setDraft(text);
-    requestAnimationFrame(() => {
-      input.current?.focus();
-      input.current?.setSelectionRange(text.length, text.length);
-    });
+    requestAnimationFrame(() => focusEnd(input.current));
   }
 
   return (
@@ -73,21 +85,32 @@ export function Chat({ t, conversation, placeholder, suggestions = [], labelSugg
           ))}
         </div>
       )}
+      {!paused && showMic && <VoiceNotice t={t} voice={voice} />}
       {!paused && (
         <form className="composer" onSubmit={submit}>
-          <label htmlFor="message" className="visually-hidden">
-            {placeholder}
-          </label>
-          <input
-            id="message"
-            ref={input}
-            value={draft}
-            maxLength={MESSAGE_MAX}
-            placeholder={placeholder}
-            autoComplete="off"
-            onChange={(event) => setDraft(event.target.value)}
-          />
-          <button type="submit" aria-label={t.send} disabled={busy}>
+          {voice.status === "recording" ? (
+            <RecordingBar t={t} voice={voice} />
+          ) : (
+            <>
+              <label htmlFor="message" className="visually-hidden">
+                {placeholder}
+              </label>
+              <textarea
+                id="message"
+                rows={1}
+                ref={input}
+                value={draft}
+                maxLength={MESSAGE_MAX}
+                placeholder={voice.status === "transcribing" ? t.voiceTranscribing : placeholder}
+                readOnly={voice.status === "transcribing"}
+                autoComplete="off"
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={sendOnEnter}
+              />
+              {showMic && <MicButton t={t} voice={voice} />}
+            </>
+          )}
+          <button type="submit" aria-label={t.send} disabled={busy || voice.busy}>
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14" />
               <path d="M13 6l6 6-6 6" />
@@ -97,6 +120,24 @@ export function Chat({ t, conversation, placeholder, suggestions = [], labelSugg
       )}
     </>
   );
+}
+
+/** Phones open the keyboard on focus, which would cover Send: there the text arrives without focus. */
+function touchScreen(): boolean {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+function focusEnd(field: HTMLTextAreaElement | null) {
+  field?.focus();
+  field?.setSelectionRange(field.value.length, field.value.length);
+}
+
+/** Height that fits the text, up to BOX_MAX_LINES lines. */
+function fitToText(box: HTMLTextAreaElement | null) {
+  if (!box) return;
+  const lineHeight = parseFloat(getComputedStyle(box).lineHeight) || 20;
+  box.style.height = "auto";
+  box.style.height = `${Math.min(box.scrollHeight, lineHeight * BOX_MAX_LINES + 24)}px`;
 }
 
 /** Daily spend cap reached (PUB-03): the box gives way to a neutral notice; the projector keeps going. */

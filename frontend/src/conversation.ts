@@ -45,6 +45,9 @@ export function useConversation(session: Session, locale: Locale) {
     setSteps([]);
   }
 
-  return { messages, steps, busy, error, paused: error === "paused", send, reset };
+  // Voice input: only when the API can transcribe (see Session.voice).
+  const transcribe = session.voice ? (audio: Blob) => api.voice(session.session_id, locale, audio) : null;
+
+  return { messages, steps, busy, error, paused: error === "paused", send, reset, transcribe };
 }
 export type Conversation = ReturnType<typeof useConversation>;
