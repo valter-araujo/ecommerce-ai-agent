@@ -11,6 +11,7 @@ import os
 import time
 
 import pytest
+from bson import ObjectId
 from langgraph.store.mongodb import MongoDBStore
 from pymongo import MongoClient
 
@@ -215,3 +216,16 @@ def test_ttl_index_expires_traces(stack):
     _, database = stack
     ttl = [index for index in database[db.AGENT_TRACES].list_indexes() if "expireAfterSeconds" in index]
     assert [index["key"] for index in ttl] == [{"at": 1}]
+
+
+def test_rows_add_up_to_no_more_than_their_node(stack):
+    agent, database = stack
+    agent.ask("CUS-0001", "rows-session", "Please contact me by whatsapp")
+    turn = agent.ask("CUS-0001", "rows-session", "Forget my preferences")
+    assert turn["route"] == Route.FORGET
+    trace = database[db.AGENT_TRACES].find_one({"_id": ObjectId(turn["trace_id"])})
+    node_ms = {node["node"]: node["ms"] for node in trace["nodes"]}
+    for name, limit in node_ms.items():
+        rows = sum(step["ms"] for step in trace["steps"] if step["node"] == name)
+        assert rows <= limit + 0.2, name  # each row is rounded to 0.1 ms
+    assert sum(step["ms"] for step in trace["steps"]) <= trace["totalMs"]
