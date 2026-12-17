@@ -36,7 +36,8 @@ function describe(event: TraceEvent): string {
     const hits = detail.hits as { kept: boolean }[];
     return `$vectorSearch · ${hits.filter((hit) => hit.kept).length} of ${hits.length} kept`;
   }
-  if (event.op === "llm") {
+  if (event.op === "llm" && "candidates" in detail) return `${detail.model} · candidates=${detail.candidates}`;
+  if (event.op === "llm" && "tokens" in detail) {
     const tokens = (detail.tokens ?? {}) as { total_tokens?: number; input_tokens?: number; output_tokens?: number };
     const total = tokens.total_tokens ?? (tokens.input_tokens ?? 0) + (tokens.output_tokens ?? 0);
     return `${detail.model} · ${total} tokens`;

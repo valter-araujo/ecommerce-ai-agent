@@ -214,15 +214,24 @@ class CopilotNodes:
             skipped = event("memory_policy", "decide", None, {"extract": False, "reason": reason})
             return {"saved_now": {}, "trace": state["trace"] + [skipped]}
         facts = dict(state.get("facts", {}))
-        saved_now, events = {}, []
-        for candidate in self.deps.llm.extract_facts(text):
+        started = time.perf_counter()
+        candidates = self.deps.llm.extract_facts(text)
+        proposal = {"model": self.model_label(), "candidates": len(candidates)}
+        saved_now, events = {}, [{**event("memory_policy", "llm", None, proposal), "ms": elapsed_ms(started)}]
+        for candidate in candidates:
+            started = time.perf_counter()
             decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
             operation = self.apply_decision(decision, state["customer"], thread_of(config))
             if decision.accepted:
                 facts[decision.type] = decision.value
                 saved_now[decision.type] = decision.value
-            events.append(memory_event(decision, operation))
+            events.append({**memory_event(decision, operation), "ms": elapsed_ms(started)})
         return {"facts": facts, "saved_now": saved_now, "trace": state["trace"] + events}
+
+    def model_label(self) -> str:
+        """The model as the trace shows it; replay mode never calls the provider."""
+        replayed = self.settings.llm_mode == "replay"
+        return f"{self.settings.llm_model} (replay)" if replayed else self.settings.llm_model
 
     def apply_decision(self, decision: policy.Decision, customer: dict, thread_id: str) -> str:
         """Returns the operation: create | supersede | unchanged | reject."""
