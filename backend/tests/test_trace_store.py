@@ -129,3 +129,11 @@ def test_save_reports_the_write_as_an_atlas_io_step():
 def test_failed_write_does_not_raise():
     saved = TraceStore(Collection(fail=True)).save(document(answered_state()))
     assert saved.trace_id is None and saved.step["detail"] == {"saved": False}
+
+
+def test_outcome_is_one_word_for_charts():
+    assert document(answered_state())["outcome"] == "answered"
+    assert document(answered_state(no_context=True))["outcome"] == "not_found"
+    assert document(answered_state(route=Route.REFUSE))["outcome"] == "refused"
+    assert document(answered_state(route=Route.FORGET))["outcome"] == "forgotten"
+    assert document(None, error="AutoReconnect")["outcome"] == "error"

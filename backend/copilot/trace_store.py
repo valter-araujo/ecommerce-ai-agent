@@ -90,6 +90,7 @@ def trace_document(turn: Turn, outcome: Outcome, build: Build) -> dict:
         "route": state.get("route"),
         "routeReason": state.get("route_reason"),
         "notFound": not_found(state),
+        "outcome": outcome_of(state, outcome.error),
         "totalMs": outcome.total_ms,
         "llm": llm_summary(steps, build.price),
         "steps": steps,
@@ -121,6 +122,26 @@ def not_found(state: dict) -> bool:
     if state.get("route") == Route.ORDERS:
         return not state.get("orders")
     return False
+
+
+class TurnOutcome:
+    """One word per turn, for charts: Atlas Charts bins strings but not booleans."""
+
+    ANSWERED = "answered"
+    NOT_FOUND = "not_found"
+    REFUSED = "refused"
+    FORGOTTEN = "forgotten"
+    ERROR = "error"
+
+
+def outcome_of(state: dict, error: str | None) -> str:
+    if error:
+        return TurnOutcome.ERROR
+    if state.get("route") == Route.REFUSE:
+        return TurnOutcome.REFUSED
+    if state.get("route") == Route.FORGET:
+        return TurnOutcome.FORGOTTEN
+    return TurnOutcome.NOT_FOUND if not_found(state) else TurnOutcome.ANSWERED
 
 
 def llm_summary(steps: list[dict], price: LlmPrice) -> dict:
