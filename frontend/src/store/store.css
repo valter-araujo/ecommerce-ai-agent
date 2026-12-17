@@ -29,6 +29,13 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .shopper-menu .region-chip { margin-left: auto; padding: 2px 6px; border-radius: 6px; background: var(--write); color: var(--bg); font: 700 11px var(--font-mono); }
 .shopper-menu .check { color: var(--action); }
 .avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--userBubble); color: var(--userText); font-weight: 700; font-size: 13px; }
+.header-two { display: flex; flex-direction: column; line-height: 1.25; text-align: left; white-space: nowrap; }
+.header-two b { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; }
+.header-two .small { font-size: 12px; }
+.deliver { display: flex; align-items: center; gap: 6px; color: var(--text); }
+.deliver .icon { color: var(--write); }
+.header-link { min-height: var(--touch); padding: 4px 8px; background: none; border: 1px solid transparent; border-radius: 10px; color: var(--text); }
+.header-link:hover, button.shopper:hover { border-color: var(--inputLine); }
 .shopper-text { display: flex; flex-direction: column; line-height: 1.3; }
 .where { display: inline-flex; align-items: center; gap: 4px; color: var(--write); }
 .cart-button { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--touch); padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: var(--size-sm); }
@@ -167,7 +174,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .store-search .modes { flex-basis: 100%; }
   .modes button { flex: 1; justify-content: center; padding: 0 8px; }
   .shopper { margin-left: auto; }
-  .shopper-text, .cart-word { display: none; }
+  .shopper .shopper-text, .cart-word, .deliver, .header-link, .shopper .header-two { display: none; }
   .catbar, .trust { padding-left: 16px; padding-right: 16px; }
   .trust { justify-content: flex-start; gap: 6px 16px; font-size: 12px; }
   .shop { grid-template-columns: 1fr; padding: 14px 16px; }

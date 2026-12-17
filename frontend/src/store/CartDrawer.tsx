@@ -28,11 +28,12 @@ interface DrawerProps {
   onCart: (cart: CartItem[]) => void;
   onPlaced: (purchasesLeft: number) => void;
   onClose: () => void;
+  onSignIn?: () => void; // set for a visitor: Finish asks who is buying first
 }
 
 type Stage = { kind: "cart" } | { kind: "placing" } | { kind: "placed"; result: CheckoutResult; items: CartItem[] };
 
-export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onCart, onPlaced, onClose }: DrawerProps) {
+export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onCart, onPlaced, onClose, onSignIn }: DrawerProps) {
   const [stage, setStage] = useState<Stage>({ kind: "cart" });
   const [problem, setProblem] = useState<string | null>(null);
   const [soldOut, setSoldOut] = useState<CartItem[]>([]);
@@ -122,12 +123,13 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
               aria-busy={stage.kind === "placing"}
               disabled={stage.kind === "placing" || purchasesLeft <= 0 || remaining.length === 0}
               onClick={() => {
+                if (onSignIn) return onSignIn();
                 if (soldOut.length > 0) changeCart(remaining);
                 finish(remaining);
               }}
             >
-              <Icon name="lock" />
-              {stage.kind === "placing" ? s.placing : soldOut.length > 0 ? s.removeSoldOutAndFinish : s.checkout}
+              <Icon name={onSignIn ? "user" : "lock"} />
+              {onSignIn ? s.signInToFinish : stage.kind === "placing" ? s.placing : soldOut.length > 0 ? s.removeSoldOutAndFinish : s.checkout}
             </button>
           )}
           <button type="button" className="link-button" onClick={onClose}>

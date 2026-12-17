@@ -52,6 +52,9 @@ logging.getLogger("twilio.http_client").setLevel(logging.WARNING)
 
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
+# A store visitor who has not said who they are yet: browses as Brazil, signs in to buy or talk to Mira.
+GUEST_ID = "GUEST"
+GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "name": None, "country": "BR", "tier": None}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
@@ -68,6 +71,11 @@ MAX_PREFERRED = 5  # the five categories of the store
 
 class SessionRequest(BaseModel):
     access_code: str = Field(min_length=1, max_length=100)
+    customer_id: str
+
+
+class SignInRequest(BaseModel):
+    session_id: str
     customer_id: str
 
 
@@ -314,12 +322,25 @@ def new_session(body: SessionRequest) -> dict:
     role = role_for(body.access_code, app.state.settings)
     if role is None:
         raise HTTPException(403, "invalid access code")
-    if body.customer_id not in app.state.demo_customers:
+    guest = body.customer_id == GUEST_ID and role == Role.CUSTOMER
+    if body.customer_id not in app.state.demo_customers and not guest:
         raise HTTPException(404, "unknown demo customer")
     session_id = uuid.uuid4().hex
     session = Session(role=role, customer_id=body.customer_id)
     app.state.sessions[session_id] = session
     return session_view(session_id, session)
+
+
+@app.post("/api/session/sign-in")
+def sign_in(body: SignInRequest) -> dict:
+    """A store visitor says who they are: the same session (and its cart) goes on as that customer."""
+    session = session_or_401(body.session_id)
+    if session.customer_id != GUEST_ID:
+        raise HTTPException(409, "already signed in; start a new session to change customer")
+    if body.customer_id not in app.state.demo_customers:
+        raise HTTPException(404, "unknown demo customer")
+    session.customer_id = body.customer_id
+    return session_view(body.session_id, session)
 
 
 @app.post("/api/session/customer")
@@ -366,6 +387,7 @@ def chat(body: ChatRequest) -> dict:
         raise HTTPException(429, "message limit of this session reached")
     if session.over_minute_limit(now):
         raise HTTPException(429, "too many messages per minute; wait a moment")
+    require_signed_in(session)
     session.sent.append(now)
     try:
         turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
@@ -459,8 +481,20 @@ def checkout_or_503() -> Checkout:
     return app.state.checkout
 
 
+def customer_of(session: Session) -> dict:
+    """The card of the session's customer; a store visitor who has not signed in is the guest."""
+    if session.customer_id == GUEST_ID:
+        return GUEST_CARD
+    return app.state.demo_customers[session.customer_id]
+
+
+def require_signed_in(session: Session) -> None:
+    if session.customer_id == GUEST_ID:
+        raise HTTPException(409, "sign in as a customer first")
+
+
 def shopper_for(session_id: str, session: Session, locale: str) -> Shopper:
-    customer = app.state.demo_customers[session.customer_id]
+    customer = customer_of(session)
     return Shopper(app.state.settings.tenant_id, session_id, session.customer_id, customer["region"], locale)
 
 
@@ -548,7 +582,7 @@ def session_view(session_id: str, session: Session) -> dict:
     return {
         "session_id": session_id,
         "role": session.role,
-        "customer": app.state.demo_customers[session.customer_id],
+        "customer": customer_of(session),
         "messages_left": session.messages_left(),
         "purchases_left": session.purchases_left(),
     }
@@ -577,7 +611,7 @@ def store_or_503() -> StoreWindow:
 
 def session_region(session_id: str) -> str:
     session = session_or_401(session_id)
-    return app.state.demo_customers[session.customer_id]["region"]
+    return customer_of(session)["region"]
 
 
 def listed(values: list[str] | None) -> tuple[str, ...]:
@@ -660,6 +694,7 @@ def store_cart_step(body: CartStepRequest) -> dict:
 def store_checkout(body: CartRequest) -> dict:
     """The whole cart in one transaction. Sold out is an answer (200) that names the lines; nothing was written."""
     session = session_or_401(body.session_id)
+    require_signed_in(session)
     if session.purchases_left() <= 0:
         raise HTTPException(429, "purchase limit of this session reached")
     try:
@@ -696,6 +731,8 @@ def cart_answer(result: CartPurchase, lines: list[CartLine], ms: int, purchases_
 def store_profile(session_id: str) -> dict:
     """What the store knows of the shopper: sizes from Mira's memory, categories from their orders."""
     session = session_or_401(session_id)
+    if session.customer_id == GUEST_ID:
+        return {"sizes": {"clothing": None, "shoe": None}, "categories": [], "atlas": {"ms": 0, "sources": []}}
     tenant = app.state.settings.tenant_id
     started = time.perf_counter()
     facts = shopper_facts(tenant, session.customer_id)

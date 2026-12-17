@@ -9,16 +9,18 @@ import type { StoreText } from "./storeText";
 
 interface SwitchProps {
   s: StoreText;
-  session: Session;
+  /** Null for a visitor who has not signed in: the list then signs in instead of switching. */
+  me: Session["customer"] | null;
   locale: Locale;
-  onSwitch: (customerId: string) => void;
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  onPick: (customerId: string) => void;
 }
 
-export function ShopperSwitch({ s, session, locale, onSwitch }: SwitchProps) {
-  const [open, setOpen] = useState(false);
+export function ShopperSwitch({ s, me, locale, open, onOpen, onPick }: SwitchProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
   const box = useRef<HTMLDivElement>(null);
-  const me = session.customer;
+  const name = me ? (me.name ?? me.id).split(" ")[0] : null;
 
   useEffect(() => {
     if (open && customers.length === 0) api.customers().then(setCustomers).catch(() => setCustomers([]));
@@ -27,15 +29,15 @@ export function ShopperSwitch({ s, session, locale, onSwitch }: SwitchProps) {
   // Close on a click outside or on Escape.
   useEffect(() => {
     if (!open) return;
-    const outside = (event: MouseEvent) => box.current?.contains(event.target as Node) || setOpen(false);
-    const escape = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const outside = (event: MouseEvent) => box.current?.contains(event.target as Node) || onOpen(false);
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && onOpen(false);
     document.addEventListener("mousedown", outside);
     document.addEventListener("keydown", escape);
     return () => {
       document.removeEventListener("mousedown", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [open, onOpen]);
 
   return (
     <div className="shopper-switch" ref={box}>
@@ -44,33 +46,32 @@ export function ShopperSwitch({ s, session, locale, onSwitch }: SwitchProps) {
         className="shopper"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={s.shoppingAs(me.name ?? me.id)}
-        onClick={() => setOpen(!open)}
+        aria-label={me ? s.shoppingAs(me.name ?? me.id) : s.whoIsShopping}
+        onClick={() => onOpen(!open)}
       >
-        <span className="avatar">{initials(me.name ?? me.id)}</span>
-        <span className="shopper-text">
-          {(me.name ?? me.id).split(" ")[0]}
-          <span className="where">
-            <Icon name="map-pin" size={14} />
-            <span className="region">{me.region}</span>
-          </span>
+        <span className="avatar">{me ? initials(me.name ?? me.id) : <Icon name="user" size={16} />}</span>
+        <span className="header-two">
+          <span className="small muted">{name ? s.hello(name) : s.helloGuest}</span>
+          <b>
+            {me ? s.changeCustomer : s.signIn}
+            <Icon name="chevron-down" size={14} />
+          </b>
         </span>
-        <Icon name="chevron-down" size={16} className="muted" />
       </button>
       {open && (
         <div className="shopper-menu">
-          <p className="muted small">{s.switchHint}</p>
+          <p className="muted small">{me ? s.switchHint : s.pickHint}</p>
           <ul role="listbox" aria-label={s.whoIsShopping}>
             {customers.map((customer) => {
-              const current = customer.id === me.id;
+              const current = customer.id === me?.id;
               return (
                 <li key={customer.id} role="option" aria-selected={current}>
                   <button
                     type="button"
                     className={current ? "on" : ""}
                     onClick={() => {
-                      setOpen(false);
-                      if (!current) onSwitch(customer.id);
+                      onOpen(false);
+                      if (!current) onPick(customer.id);
                     }}
                   >
                     <span className="avatar">{initials(customer.name ?? customer.id)}</span>

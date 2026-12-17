@@ -1,6 +1,6 @@
 // Entry: the address says the mode. ?code=...&mode=agent opens the projector; ?code=... the phone.
 import { useEffect, useState } from "react";
-import { api, ApiError, type Session } from "./api";
+import { api, ApiError, GUEST_ID, type Session } from "./api";
 import { MESSAGES, type Messages } from "./i18n";
 import { usePreferences } from "./preferences";
 import { PhoneChat } from "./screens/PhoneChat";
@@ -20,18 +20,23 @@ const accessCode = takeAccessCode(params);
 
 /**
  * Read the access code once and take it out of the address bar, so it does not show on the
- * projector or in screenshots. It stays in this tab (sessionStorage) for a reload.
+ * projector or in screenshots. This browser remembers it (localStorage): the store and the projector
+ * then open from a bookmark, with no link to paste, until the codes are rotated (a 403 forgets it).
  */
 function takeAccessCode(query: URLSearchParams): string {
   const key = agentMode ? "copilot.code.agent" : "copilot.code.customer";
   const fromAddress = query.get("code");
   if (fromAddress) {
-    sessionStorage.setItem(key, fromAddress);
+    localStorage.setItem(key, fromAddress);
     query.delete("code");
     const rest = query.toString();
     history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : ""));
   }
-  return fromAddress ?? sessionStorage.getItem(key) ?? "";
+  return fromAddress ?? localStorage.getItem(key) ?? "";
+}
+
+function forgetAccessCode() {
+  localStorage.removeItem(agentMode ? "copilot.code.agent" : "copilot.code.customer");
 }
 
 // Errors are kept as keys, so they follow the language when the visitor switches it.
@@ -48,12 +53,16 @@ export function App() {
       setSession(await api.startSession(accessCode, customerId));
       setError(null);
     } catch (failure) {
-      setError(failure instanceof ApiError && failure.status === 403 ? "errorCode" : "errorGeneric");
+      const wrongCode = failure instanceof ApiError && failure.status === 403;
+      if (wrongCode) forgetAccessCode(); // rotated codes: the old one must not stick in this browser
+      setError(wrongCode ? "errorCode" : "errorGeneric");
     }
   }
 
   useEffect(() => {
     if (agentMode && accessCode) void start(STAGE_CUSTOMER);
+    // The store opens straight on the window as a visitor; the shopper signs in from its header.
+    if (storePage && accessCode) void start(GUEST_ID);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -61,11 +70,23 @@ export function App() {
     if (session && insightsPage) return <Insights t={t} prefs={prefs} />;
     return session ? <Projector t={t} prefs={prefs} session={session} /> : <p className="error-box">{error ? t[error] : t.thinking}</p>;
   }
+  if (!session && storePage && !error) return <p className="store-note">{t.thinking}</p>;
   if (!session) {
     // A missing or wrong code is not a failure the visitor caused: Welcome shows a neutral hint instead.
     const needsCode = error === "errorCode";
     return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} needsCode={needsCode} error={error && !needsCode ? t[error] : null} store={storePage} />;
   }
-  if (storePage) return <Store key={session.session_id} t={t} prefs={prefs} session={session} onSwitch={(id) => void start(id)} />;
+  if (storePage) {
+    return (
+      <Store
+        key={`${session.session_id}-${session.customer.id}`}
+        t={t}
+        prefs={prefs}
+        session={session}
+        onSwitch={(id) => void start(id)}
+        onSignIn={(id) => void api.signIn(session.session_id, id).then(setSession)}
+      />
+    );
+  }
   return <PhoneChat t={t} prefs={prefs} session={session} onChangeCustomer={() => setSession(null)} />;
 }

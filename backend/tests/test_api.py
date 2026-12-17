@@ -345,3 +345,29 @@ def test_reset_runs_once_per_cooldown(client, fake_reset):
 def test_reset_is_503_without_the_demo_reset_user(client):
     api.app.state.demo_reset = None
     assert reset_demo_as(client, AGENT_CODE).status_code == 503
+
+
+def test_a_store_visitor_browses_as_guest_and_signs_in_to_buy(client, monkeypatch):
+    api.app.state.checkout = FakeCheckout(units=5)
+    monkeypatch.setattr(api, "CartCheckout", FakeCart)
+    guest = start(client, CUSTOMER_CODE, api.GUEST_ID).json()
+    assert guest["customer"]["id"] == api.GUEST_ID and guest["customer"]["region"] == "LATAM"
+    session_id = guest["session_id"]
+    assert checkout_cart(client, session_id, "PRD-0001").status_code == 409
+    assert client.post("/api/chat", json={"session_id": session_id, "message": "hi"}).status_code in (409, 503)
+    signed = client.post("/api/session/sign-in", json={"session_id": session_id, "customer_id": "CUS-0001"})
+    assert signed.json()["session_id"] == session_id and signed.json()["customer"]["id"] == "CUS-0001"
+    assert checkout_cart(client, session_id, "PRD-0001").json()["status"] == "placed"
+
+
+def test_only_a_guest_signs_in_and_only_as_a_demo_customer(client):
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    again = client.post("/api/session/sign-in", json={"session_id": session_id, "customer_id": "CUS-0001"})
+    assert again.status_code == 409
+    guest_id = start(client, CUSTOMER_CODE, api.GUEST_ID).json()["session_id"]
+    unknown = client.post("/api/session/sign-in", json={"session_id": guest_id, "customer_id": "CUS-9999"})
+    assert unknown.status_code == 404
+
+
+def test_the_agent_never_works_as_guest(client):
+    assert start(client, AGENT_CODE, api.GUEST_ID).status_code == 404
