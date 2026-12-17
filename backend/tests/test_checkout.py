@@ -107,3 +107,9 @@ def test_synthetic_funnel_abandons_two_in_three_carts_and_every_session_has_a_ch
     assert abs(len(carted) / len(viewed) - CART_RATE) < 0.01
     assert 0.6 <= 1 - len(bought) / len(carted) <= 0.72
     assert all(e["channel"] in CHANNELS and e["utmSource"] for e in events)
+
+
+def test_a_live_order_and_its_placed_step_carry_the_dollar_value():
+    order = order_document("ORD-512345", ANA, COAT, NOW)
+    assert order["totals"]["totalUsd"] == round(order["totals"]["total"] * 0.185, 2)
+    assert placed_event_document(ANA, COAT, order)["valueUsd"] == order["totals"]["totalUsd"]

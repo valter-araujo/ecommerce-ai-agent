@@ -27,7 +27,8 @@
    "shipping": 0.0,
    "tax": 21.22,
    "total": 233.41,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 252.4
   },
   "coupon": null,
   "statusHistory": [
@@ -85,7 +86,8 @@
    "shipping": 6.95,
    "tax": 7.1,
    "total": 85.04,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 92.07
   },
   "coupon": null,
   "statusHistory": [
@@ -159,7 +161,8 @@
    "shipping": 0.0,
    "tax": 31.26,
    "total": 343.9,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 343.9
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -228,7 +231,8 @@
    "shipping": 0.0,
    "tax": 24.24,
    "total": 266.64,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 49.78
   },
   "coupon": null,
   "statusHistory": [
@@ -297,7 +301,8 @@
    "shipping": 6.95,
    "tax": 8.73,
    "total": 103.01,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 111.11
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -338,7 +343,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-10-12T20:56:13.863Z"
-   }
+   },
+   "refundAmountUsd": 102.71
   }
  },
  {
@@ -369,7 +375,8 @@
    "shipping": 0.0,
    "tax": 28.31,
    "total": 311.45,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 60.43
   },
   "coupon": null,
   "statusHistory": [
@@ -432,7 +439,8 @@
    "shipping": 0.0,
    "tax": 55.22,
    "total": 607.38,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 655.36
   },
   "coupon": null,
   "statusHistory": [
@@ -501,7 +509,8 @@
    "shipping": 0.0,
    "tax": 16.3,
    "total": 179.34,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 191.92
   },
   "coupon": null,
   "statusHistory": [
@@ -559,7 +568,8 @@
    "shipping": 6.95,
    "tax": 3.1,
    "total": 41.07,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 44.18
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -639,7 +649,8 @@
    "shipping": 0.0,
    "tax": 44.82,
    "total": 493.05,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 533.87
   },
   "coupon": null,
   "statusHistory": [
@@ -719,7 +730,8 @@
    "shipping": 0.0,
    "tax": 31.06,
    "total": 341.67,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 370.3
   },
   "coupon": null,
   "statusHistory": [
@@ -788,7 +800,8 @@
    "shipping": 0.0,
    "tax": 35.92,
    "total": 395.13,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 421.82
   },
   "coupon": null,
   "statusHistory": [
@@ -846,7 +859,8 @@
    "shipping": 0.0,
    "tax": 44.33,
    "total": 487.59,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 487.59
   },
   "coupon": null,
   "statusHistory": [
@@ -915,7 +929,8 @@
    "shipping": 0.0,
    "tax": 21.8,
    "total": 239.81,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 258.02
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -984,7 +999,8 @@
    "shipping": 0.0,
    "tax": 21.87,
    "total": 240.56,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 183.32
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -1042,7 +1058,8 @@
    "shipping": 6.95,
    "tax": 3.74,
    "total": 48.08,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 51.33
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -1122,7 +1139,8 @@
    "shipping": 0.0,
    "tax": 55.27,
    "total": 608.0,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 608.0
   },
   "coupon": null,
   "statusHistory": [
@@ -1180,7 +1198,8 @@
    "shipping": 0.0,
    "tax": 39.89,
    "total": 438.82,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 340.73
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -1243,7 +1262,8 @@
    "shipping": 0.0,
    "tax": 11.89,
    "total": 130.81,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 140.45
   },
   "coupon": null,
   "statusHistory": [
@@ -1301,7 +1321,8 @@
    "shipping": 6.95,
    "tax": 7.55,
    "total": 89.99,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 96.82
   },
   "coupon": null,
   "statusHistory": [
@@ -1359,7 +1380,8 @@
    "shipping": 0.0,
    "tax": 23.16,
    "total": 254.75,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 275.03
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -1400,7 +1422,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-11-18T16:18:04.012Z"
-   }
+   },
+   "refundAmountUsd": 273.62
   }
  },
  {
@@ -1431,7 +1454,8 @@
    "shipping": 6.95,
    "tax": 5.75,
    "total": 70.22,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 75.28
   },
   "coupon": null,
   "statusHistory": [
@@ -1488,7 +1512,8 @@
    "shipping": 0.0,
    "tax": 35.02,
    "total": 385.23,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 385.23
   },
   "coupon": null,
   "statusHistory": [
@@ -1545,7 +1570,8 @@
    "shipping": 0.0,
    "tax": 28.72,
    "total": 315.94,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 339.52
   },
   "coupon": null,
   "statusHistory": [
@@ -1586,7 +1612,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-11-03T07:11:37.413Z"
-   }
+   },
+   "refundAmountUsd": 338.23
   }
  },
  {
@@ -1639,7 +1666,8 @@
    "shipping": 0.0,
    "tax": 43.46,
    "total": 478.08,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 478.08
   },
   "coupon": null,
   "statusHistory": [
@@ -1697,7 +1725,8 @@
    "shipping": 0.0,
    "tax": 20.07,
    "total": 220.75,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 220.75
   },
   "coupon": null,
   "statusHistory": [
@@ -1766,7 +1795,8 @@
    "shipping": 0.0,
    "tax": 52.81,
    "total": 580.91,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 625.41
   },
   "coupon": null,
   "statusHistory": [
@@ -1824,7 +1854,8 @@
    "shipping": 6.95,
    "tax": 7.55,
    "total": 89.99,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 89.99
   },
   "coupon": null,
   "statusHistory": [
@@ -1881,7 +1912,8 @@
    "shipping": 0.0,
    "tax": 30.4,
    "total": 334.4,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 334.4
   },
   "coupon": null,
   "statusHistory": [
@@ -1950,7 +1982,8 @@
    "shipping": 0.0,
    "tax": 24.33,
    "total": 267.61,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 288.5
   },
   "coupon": null,
   "statusHistory": [
@@ -2008,7 +2041,8 @@
    "shipping": 6.95,
    "tax": 9.21,
    "total": 108.22,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 116.76
   },
   "coupon": null,
   "statusHistory": [
@@ -2065,7 +2099,8 @@
    "shipping": 0.0,
    "tax": 53.6,
    "total": 589.62,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 589.62
   },
   "coupon": null,
   "statusHistory": [
@@ -2123,7 +2158,8 @@
    "shipping": 6.95,
    "tax": 4.16,
    "total": 52.66,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 56.65
   },
   "coupon": null,
   "statusHistory": [
@@ -2203,7 +2239,8 @@
    "shipping": 0.0,
    "tax": 49.43,
    "total": 543.72,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 581.9
   },
   "coupon": null,
   "statusHistory": [
@@ -2261,7 +2298,8 @@
    "shipping": 0.0,
    "tax": 26.24,
    "total": 288.6,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 288.6
   },
   "coupon": null,
   "statusHistory": [
@@ -2319,7 +2357,8 @@
    "shipping": 0.0,
    "tax": 14.6,
    "total": 160.56,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 160.56
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -2388,7 +2427,8 @@
    "shipping": 0.0,
    "tax": 17.18,
    "total": 188.93,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 143.92
   },
   "coupon": null,
   "statusHistory": [
@@ -2446,7 +2486,8 @@
    "shipping": 0.0,
    "tax": 32.11,
    "total": 353.23,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 381.52
   },
   "coupon": null,
   "statusHistory": [
@@ -2526,7 +2567,8 @@
    "shipping": 0.0,
    "tax": 30.16,
    "total": 331.79,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 356.09
   },
   "coupon": null,
   "statusHistory": [
@@ -2595,7 +2637,8 @@
    "shipping": 0.0,
    "tax": 19.13,
    "total": 210.43,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 227.59
   },
   "coupon": null,
   "statusHistory": [
@@ -2664,7 +2707,8 @@
    "shipping": 0.0,
    "tax": 13.28,
    "total": 146.11,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 113.0
   },
   "coupon": null,
   "statusHistory": [
@@ -2733,7 +2777,8 @@
    "shipping": 0.0,
    "tax": 32.22,
    "total": 354.38,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 267.39
   },
   "coupon": null,
   "statusHistory": [
@@ -2791,7 +2836,8 @@
    "shipping": 0.0,
    "tax": 11.94,
    "total": 131.38,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 24.53
   },
   "coupon": null,
   "statusHistory": [
@@ -2860,7 +2906,8 @@
    "shipping": 0.0,
    "tax": 26.83,
    "total": 295.14,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 319.37
   },
   "coupon": null,
   "statusHistory": [
@@ -2929,7 +2976,8 @@
    "shipping": 0.0,
    "tax": 39.06,
    "total": 429.65,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 462.57
   },
   "coupon": null,
   "statusHistory": [
@@ -2987,7 +3035,8 @@
    "shipping": 6.95,
    "tax": 7.05,
    "total": 84.53,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 91.21
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -3045,7 +3094,8 @@
    "shipping": 0.0,
    "tax": 18.0,
    "total": 198.03,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 198.03
   },
   "coupon": null,
   "statusHistory": [
@@ -3125,7 +3175,8 @@
    "shipping": 0.0,
    "tax": 20.3,
    "total": 223.32,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 41.49
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -3205,7 +3256,8 @@
    "shipping": 0.0,
    "tax": 26.39,
    "total": 290.24,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 314.05
   },
   "coupon": null,
   "statusHistory": [
@@ -3285,7 +3337,8 @@
    "shipping": 0.0,
    "tax": 22.03,
    "total": 242.3,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 242.3
   },
   "coupon": null,
   "statusHistory": [
@@ -3365,7 +3418,8 @@
    "shipping": 0.0,
    "tax": 44.54,
    "total": 489.92,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 526.31
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -3445,7 +3499,8 @@
    "shipping": 0.0,
    "tax": 56.3,
    "total": 619.26,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 472.17
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -3503,7 +3558,8 @@
    "shipping": 0.0,
    "tax": 14.18,
    "total": 155.93,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 167.02
   },
   "coupon": null,
   "statusHistory": [
@@ -3583,7 +3639,8 @@
    "shipping": 0.0,
    "tax": 47.79,
    "total": 525.66,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 560.19
   },
   "coupon": null,
   "statusHistory": [
@@ -3663,7 +3720,8 @@
    "shipping": 0.0,
    "tax": 28.18,
    "total": 309.99,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 57.63
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -3704,7 +3762,8 @@
    "currency": "BRL",
    "at": {
     "$date": "2026-10-20T14:08:55.284Z"
-   }
+   },
+   "refundAmountUsd": 57.59
   }
  },
  {
@@ -3746,7 +3805,8 @@
    "shipping": 0.0,
    "tax": 25.82,
    "total": 284.01,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 212.76
   },
   "coupon": null,
   "statusHistory": [
@@ -3826,7 +3886,8 @@
    "shipping": 0.0,
    "tax": 50.49,
    "total": 555.43,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 430.11
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -3884,7 +3945,8 @@
    "shipping": 6.95,
    "tax": 6.01,
    "total": 73.04,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 55.25
   },
   "coupon": null,
   "statusHistory": [
@@ -3953,7 +4015,8 @@
    "shipping": 0.0,
    "tax": 24.08,
    "total": 264.85,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 283.11
   },
   "coupon": null,
   "statusHistory": [
@@ -4033,7 +4096,8 @@
    "shipping": 0.0,
    "tax": 43.74,
    "total": 481.1,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 373.76
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -4085,7 +4149,8 @@
    "shipping": 6.95,
    "tax": 9.24,
    "total": 108.61,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 115.58
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -4165,7 +4230,8 @@
    "shipping": 0.0,
    "tax": 29.86,
    "total": 328.43,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 352.65
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -4245,7 +4311,8 @@
    "shipping": 0.0,
    "tax": 45.68,
    "total": 502.44,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 541.23
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -4303,7 +4370,8 @@
    "shipping": 0.0,
    "tax": 17.81,
    "total": 195.87,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 37.77
   },
   "coupon": null,
   "statusHistory": [
@@ -4383,7 +4451,8 @@
    "shipping": 0.0,
    "tax": 26.81,
    "total": 294.91,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 319.28
   },
   "coupon": null,
   "statusHistory": [
@@ -4435,7 +4504,8 @@
    "shipping": 0.0,
    "tax": 19.1,
    "total": 210.07,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 162.46
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -4504,7 +4574,8 @@
    "shipping": 0.0,
    "tax": 33.34,
    "total": 366.69,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 366.69
   },
   "coupon": null,
   "statusHistory": [
@@ -4573,7 +4644,8 @@
    "shipping": 0.0,
    "tax": 31.62,
    "total": 347.8,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 268.33
   },
   "coupon": null,
   "statusHistory": [
@@ -4642,7 +4714,8 @@
    "shipping": 0.0,
    "tax": 23.9,
    "total": 262.88,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 283.12
   },
   "coupon": null,
   "statusHistory": [
@@ -4683,7 +4756,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-11-27T08:43:33.306Z"
-   }
+   },
+   "refundAmountUsd": 284.14
   }
  },
  {
@@ -4725,7 +4799,8 @@
    "shipping": 0.0,
    "tax": 52.2,
    "total": 574.2,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 574.2
   },
   "coupon": null,
   "statusHistory": [
@@ -4805,7 +4880,8 @@
    "shipping": 0.0,
    "tax": 29.63,
    "total": 325.95,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 350.7
   },
   "coupon": null,
   "statusHistory": [
@@ -4874,7 +4950,8 @@
    "shipping": 0.0,
    "tax": 17.13,
    "total": 188.47,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 202.91
   },
   "coupon": null,
   "statusHistory": [
@@ -4954,7 +5031,8 @@
    "shipping": 0.0,
    "tax": 21.21,
    "total": 233.3,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 251.9
   },
   "coupon": null,
   "statusHistory": [
@@ -5034,7 +5112,8 @@
    "shipping": 0.0,
    "tax": 40.92,
    "total": 450.09,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 450.09
   },
   "coupon": null,
   "statusHistory": [
@@ -5103,7 +5182,8 @@
    "shipping": 0.0,
    "tax": 16.17,
    "total": 177.86,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 177.86
   },
   "coupon": null,
   "statusHistory": [
@@ -5161,7 +5241,8 @@
    "shipping": 0.0,
    "tax": 10.66,
    "total": 117.24,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 89.64
   },
   "coupon": null,
   "statusHistory": [
@@ -5219,7 +5300,8 @@
    "shipping": 6.95,
    "tax": 3.45,
    "total": 44.87,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 48.2
   },
   "coupon": null,
   "statusHistory": [
@@ -5299,7 +5381,8 @@
    "shipping": 0.0,
    "tax": 43.1,
    "total": 474.14,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 508.7
   },
   "coupon": null,
   "statusHistory": [
@@ -5379,7 +5462,8 @@
    "shipping": 0.0,
    "tax": 21.28,
    "total": 234.1,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 253.37
   },
   "coupon": null,
   "statusHistory": [
@@ -5436,7 +5520,8 @@
    "shipping": 0.0,
    "tax": 23.57,
    "total": 259.27,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 279.98
   },
   "coupon": null,
   "statusHistory": [
@@ -5494,7 +5579,8 @@
    "shipping": 6.95,
    "tax": 3.3,
    "total": 43.23,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 33.41
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -5574,7 +5660,8 @@
    "shipping": 0.0,
    "tax": 79.53,
    "total": 874.87,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 164.07
   },
   "coupon": null,
   "statusHistory": [
@@ -5654,7 +5741,8 @@
    "shipping": 0.0,
    "tax": 28.87,
    "total": 317.59,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 342.91
   },
   "coupon": null,
   "statusHistory": [
@@ -5734,7 +5822,8 @@
    "shipping": 0.0,
    "tax": 77.22,
    "total": 849.44,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 661.22
   },
   "coupon": null,
   "statusHistory": [
@@ -5803,7 +5892,8 @@
    "shipping": 0.0,
    "tax": 19.32,
    "total": 212.53,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 228.94
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -5883,7 +5973,8 @@
    "shipping": 0.0,
    "tax": 59.06,
    "total": 649.7,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 695.54
   },
   "coupon": null,
   "statusHistory": [
@@ -5963,7 +6054,8 @@
    "shipping": 0.0,
    "tax": 46.06,
    "total": 506.7,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 544.71
   },
   "coupon": null,
   "statusHistory": [
@@ -6043,7 +6135,8 @@
    "shipping": 0.0,
    "tax": 30.69,
    "total": 337.57,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 365.48
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -6100,7 +6193,8 @@
    "shipping": 0.0,
    "tax": 30.4,
    "total": 334.4,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 334.4
   },
   "coupon": null,
   "statusHistory": [
@@ -6157,7 +6251,8 @@
    "shipping": 0.0,
    "tax": 16.55,
    "total": 182.02,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 196.0
   },
   "coupon": null,
   "statusHistory": [
@@ -6198,7 +6293,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-11-04T17:49:15.134Z"
-   }
+   },
+   "refundAmountUsd": 195.44
   }
  },
  {
@@ -6240,7 +6336,8 @@
    "shipping": 0.0,
    "tax": 17.62,
    "total": 193.84,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 193.84
   },
   "coupon": null,
   "statusHistory": [
@@ -6298,7 +6395,8 @@
    "shipping": 0.0,
    "tax": 11.94,
    "total": 131.38,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 141.35
   },
   "coupon": null,
   "statusHistory": [
@@ -6378,7 +6476,8 @@
    "shipping": 0.0,
    "tax": 46.94,
    "total": 516.3,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 516.3
   },
   "coupon": null,
   "statusHistory": [
@@ -6447,7 +6546,8 @@
    "shipping": 0.0,
    "tax": 26.75,
    "total": 294.24,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 318.88
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -6516,7 +6616,8 @@
    "shipping": 0.0,
    "tax": 32.51,
    "total": 357.56,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 268.55
   },
   "coupon": null,
   "statusHistory": [
@@ -6596,7 +6697,8 @@
    "shipping": 0.0,
    "tax": 35.57,
    "total": 391.23,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 417.7
   },
   "coupon": null,
   "statusHistory": [
@@ -6676,7 +6778,8 @@
    "shipping": 0.0,
    "tax": 63.25,
    "total": 695.77,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 695.77
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -6756,7 +6859,8 @@
    "shipping": 0.0,
    "tax": 32.46,
    "total": 357.04,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 69.14
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -6825,7 +6929,8 @@
    "shipping": 6.95,
    "tax": 8.8,
    "total": 103.8,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 111.47
   },
   "coupon": null,
   "statusHistory": [
@@ -6883,7 +6988,8 @@
    "shipping": 6.95,
    "tax": 7.04,
    "total": 84.42,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 64.96
   },
   "coupon": null,
   "statusHistory": [
@@ -6952,7 +7058,8 @@
    "shipping": 0.0,
    "tax": 28.42,
    "total": 312.63,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 244.84
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -7032,7 +7139,8 @@
    "shipping": 0.0,
    "tax": 38.8,
    "total": 426.75,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 459.7
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -7112,7 +7220,8 @@
    "shipping": 0.0,
    "tax": 28.56,
    "total": 314.17,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 314.17
   },
   "coupon": null,
   "statusHistory": [
@@ -7181,7 +7290,8 @@
    "shipping": 0.0,
    "tax": 30.51,
    "total": 335.57,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 62.66
   },
   "coupon": null,
   "statusHistory": [
@@ -7261,7 +7371,8 @@
    "shipping": 0.0,
    "tax": 42.54,
    "total": 467.9,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 357.92
   },
   "coupon": null,
   "statusHistory": [
@@ -7341,7 +7452,8 @@
    "shipping": 0.0,
    "tax": 48.2,
    "total": 530.17,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 574.41
   },
   "coupon": null,
   "statusHistory": [
@@ -7399,7 +7511,8 @@
    "shipping": 0.0,
    "tax": 42.44,
    "total": 466.82,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 466.82
   },
   "coupon": null,
   "statusHistory": [
@@ -7468,7 +7581,8 @@
    "shipping": 0.0,
    "tax": 19.33,
    "total": 212.63,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 228.31
   },
   "coupon": null,
   "statusHistory": [
@@ -7526,7 +7640,8 @@
    "shipping": 0.0,
    "tax": 17.21,
    "total": 189.32,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 189.32
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -7606,7 +7721,8 @@
    "shipping": 0.0,
    "tax": 20.71,
    "total": 227.82,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 227.82
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -7675,7 +7791,8 @@
    "shipping": 0.0,
    "tax": 31.05,
    "total": 341.53,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 265.33
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -7738,7 +7855,8 @@
    "shipping": 0.0,
    "tax": 19.27,
    "total": 211.99,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 227.65
   },
   "coupon": null,
   "statusHistory": [
@@ -7807,7 +7925,8 @@
    "shipping": 0.0,
    "tax": 41.04,
    "total": 451.42,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 451.42
   },
   "coupon": null,
   "statusHistory": [
@@ -7876,7 +7995,8 @@
    "shipping": 0.0,
    "tax": 28.38,
    "total": 312.16,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 312.16
   },
   "coupon": null,
   "statusHistory": [
@@ -7945,7 +8065,8 @@
    "shipping": 0.0,
    "tax": 20.26,
    "total": 222.87,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 42.79
   },
   "coupon": null,
   "statusHistory": [
@@ -8014,7 +8135,8 @@
    "shipping": 0.0,
    "tax": 21.96,
    "total": 241.53,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 241.53
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -8094,7 +8216,8 @@
    "shipping": 0.0,
    "tax": 43.3,
    "total": 476.32,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 516.94
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -8162,7 +8285,8 @@
    "shipping": 0.0,
    "tax": 19.03,
    "total": 209.3,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 225.54
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -8231,7 +8355,8 @@
    "shipping": 0.0,
    "tax": 15.24,
    "total": 167.69,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 179.64
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -8311,7 +8436,8 @@
    "shipping": 0.0,
    "tax": 24.31,
    "total": 267.38,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 285.56
   },
   "coupon": null,
   "statusHistory": [
@@ -8391,7 +8517,8 @@
    "shipping": 0.0,
    "tax": 31.93,
    "total": 351.27,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 351.27
   },
   "coupon": null,
   "statusHistory": [
@@ -8449,7 +8576,8 @@
    "shipping": 6.95,
    "tax": 3.05,
    "total": 40.53,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 43.77
   },
   "coupon": null,
   "statusHistory": [
@@ -8529,7 +8657,8 @@
    "shipping": 0.0,
    "tax": 48.59,
    "total": 534.54,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 579.31
   },
   "coupon": null,
   "statusHistory": [
@@ -8598,7 +8727,8 @@
    "shipping": 0.0,
    "tax": 21.04,
    "total": 231.42,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 231.42
   },
   "coupon": null,
   "statusHistory": [
@@ -8678,7 +8808,8 @@
    "shipping": 0.0,
    "tax": 45.68,
    "total": 502.51,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 502.51
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -8758,7 +8889,8 @@
    "shipping": 0.0,
    "tax": 43.8,
    "total": 481.76,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 521.34
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -8827,7 +8959,8 @@
    "shipping": 0.0,
    "tax": 24.79,
    "total": 272.67,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 272.67
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -8907,7 +9040,8 @@
    "shipping": 0.0,
    "tax": 45.23,
    "total": 497.56,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 497.56
   },
   "coupon": null,
   "statusHistory": [
@@ -8965,7 +9099,8 @@
    "shipping": 0.0,
    "tax": 11.63,
    "total": 127.93,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 127.93
   },
   "coupon": null,
   "statusHistory": [
@@ -9034,7 +9169,8 @@
    "shipping": 0.0,
    "tax": 12.44,
    "total": 136.87,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 145.8
   },
   "coupon": null,
   "statusHistory": [
@@ -9092,7 +9228,8 @@
    "shipping": 0.0,
    "tax": 42.44,
    "total": 466.82,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 351.66
   },
   "coupon": null,
   "statusHistory": [
@@ -9161,7 +9298,8 @@
    "shipping": 0.0,
    "tax": 24.36,
    "total": 267.94,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 49.6
   },
   "coupon": null,
   "statusHistory": [
@@ -9230,7 +9368,8 @@
    "shipping": 0.0,
    "tax": 34.79,
    "total": 382.68,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 413.19
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -9299,7 +9438,8 @@
    "shipping": 0.0,
    "tax": 11.59,
    "total": 127.49,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 136.31
   },
   "coupon": null,
   "statusHistory": [
@@ -9379,7 +9519,8 @@
    "shipping": 0.0,
    "tax": 52.45,
    "total": 576.94,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 445.31
   },
   "coupon": null,
   "statusHistory": [
@@ -9448,7 +9589,8 @@
    "shipping": 0.0,
    "tax": 51.37,
    "total": 565.06,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 565.06
   },
   "coupon": null,
   "statusHistory": [
@@ -9517,7 +9659,8 @@
    "shipping": 0.0,
    "tax": 22.12,
    "total": 243.29,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 263.12
   },
   "coupon": null,
   "statusHistory": [
@@ -9586,7 +9729,8 @@
    "shipping": 0.0,
    "tax": 52.47,
    "total": 577.21,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 577.21
   },
   "coupon": null,
   "statusHistory": [
@@ -9655,7 +9799,8 @@
    "shipping": 0.0,
    "tax": 20.45,
    "total": 224.91,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 42.2
   },
   "coupon": null,
   "statusHistory": [
@@ -9735,7 +9880,8 @@
    "shipping": 0.0,
    "tax": 61.63,
    "total": 677.97,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 506.48
   },
   "coupon": null,
   "statusHistory": [
@@ -9793,7 +9939,8 @@
    "shipping": 0.0,
    "tax": 17.75,
    "total": 195.28,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 148.9
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -9851,7 +9998,8 @@
    "shipping": 6.95,
    "tax": 5.5,
    "total": 67.4,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 51.65
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -9920,7 +10068,8 @@
    "shipping": 0.0,
    "tax": 21.05,
    "total": 231.56,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 247.3
   },
   "coupon": null,
   "statusHistory": [
@@ -9978,7 +10127,8 @@
    "shipping": 6.95,
    "tax": 6.17,
    "total": 74.86,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 80.64
   },
   "coupon": null,
   "statusHistory": [
@@ -10058,7 +10208,8 @@
    "shipping": 0.0,
    "tax": 41.03,
    "total": 451.33,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 451.33
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -10138,7 +10289,8 @@
    "shipping": 0.0,
    "tax": 49.27,
    "total": 542.01,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 409.15
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -10196,7 +10348,8 @@
    "shipping": 6.95,
    "tax": 7.82,
    "total": 92.93,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 100.33
   },
   "coupon": null,
   "statusHistory": [
@@ -10276,7 +10429,8 @@
    "shipping": 0.0,
    "tax": 53.2,
    "total": 585.16,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 585.16
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -10333,7 +10487,8 @@
    "shipping": 0.0,
    "tax": 46.31,
    "total": 509.41,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 547.05
   },
   "coupon": null,
   "statusHistory": [
@@ -10413,7 +10568,8 @@
    "shipping": 0.0,
    "tax": 36.85,
    "total": 405.35,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 405.35
   },
   "coupon": null,
   "statusHistory": [
@@ -10482,7 +10638,8 @@
    "shipping": 0.0,
    "tax": 47.95,
    "total": 527.47,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 527.47
   },
   "coupon": null,
   "statusHistory": [
@@ -10551,7 +10708,8 @@
    "shipping": 0.0,
    "tax": 30.42,
    "total": 334.58,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 334.58
   },
   "coupon": null,
   "statusHistory": [
@@ -10609,7 +10767,8 @@
    "shipping": 6.95,
    "tax": 6.53,
    "total": 78.75,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 85.21
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -10689,7 +10848,8 @@
    "shipping": 0.0,
    "tax": 42.05,
    "total": 462.57,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 491.05
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -10758,7 +10918,8 @@
    "shipping": 0.0,
    "tax": 19.13,
    "total": 210.43,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 225.34
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -10799,7 +10960,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-10-19T06:14:00.499Z"
-   }
+   },
+   "refundAmountUsd": 224.25
   }
  },
  {
@@ -10830,7 +10992,8 @@
    "shipping": 0.0,
    "tax": 11.16,
    "total": 122.8,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 132.28
   },
   "coupon": null,
   "statusHistory": [
@@ -10888,7 +11051,8 @@
    "shipping": 0.0,
    "tax": 11.94,
    "total": 131.38,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 141.87
   },
   "coupon": null,
   "statusHistory": [
@@ -10957,7 +11121,8 @@
    "shipping": 0.0,
    "tax": 25.34,
    "total": 278.71,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 278.71
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -11037,7 +11202,8 @@
    "shipping": 0.0,
    "tax": 57.2,
    "total": 629.25,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 629.25
   },
   "coupon": null,
   "statusHistory": [
@@ -11100,7 +11266,8 @@
    "shipping": 0.0,
    "tax": 24.13,
    "total": 265.47,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 49.52
   },
   "coupon": null,
   "statusHistory": [
@@ -11169,7 +11336,8 @@
    "shipping": 0.0,
    "tax": 25.86,
    "total": 284.49,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 284.49
   },
   "coupon": null,
   "statusHistory": [
@@ -11215,7 +11383,8 @@
    "shipping": 0.0,
    "tax": 23.15,
    "total": 254.67,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 254.67
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -11295,7 +11464,8 @@
    "shipping": 0.0,
    "tax": 33.15,
    "total": 364.62,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 364.62
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -11353,7 +11523,8 @@
    "shipping": 6.95,
    "tax": 4.97,
    "total": 61.65,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 61.65
   },
   "coupon": null,
   "statusHistory": [
@@ -11433,7 +11604,8 @@
    "shipping": 0.0,
    "tax": 23.21,
    "total": 255.35,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 273.26
   },
   "coupon": null,
   "statusHistory": [
@@ -11513,7 +11685,8 @@
    "shipping": 0.0,
    "tax": 43.9,
    "total": 482.86,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 518.45
   },
   "coupon": null,
   "statusHistory": [
@@ -11593,7 +11766,8 @@
    "shipping": 0.0,
    "tax": 63.22,
    "total": 695.45,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 528.19
   },
   "coupon": null,
   "statusHistory": [
@@ -11662,7 +11836,8 @@
    "shipping": 0.0,
    "tax": 17.36,
    "total": 190.98,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 206.65
   },
   "coupon": null,
   "statusHistory": [
@@ -11731,7 +11906,8 @@
    "shipping": 6.95,
    "tax": 7.42,
    "total": 88.57,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 68.29
   },
   "coupon": null,
   "statusHistory": [
@@ -11800,7 +11976,8 @@
    "shipping": 0.0,
    "tax": 51.81,
    "total": 569.91,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 105.51
   },
   "coupon": null,
   "statusHistory": [
@@ -11858,7 +12035,8 @@
    "shipping": 6.95,
    "tax": 6.42,
    "total": 77.54,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 77.54
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -11938,7 +12116,8 @@
    "shipping": 0.0,
    "tax": 25.81,
    "total": 283.86,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 307.18
   },
   "coupon": null,
   "statusHistory": [
@@ -12007,7 +12186,8 @@
    "shipping": 0.0,
    "tax": 19.2,
    "total": 211.16,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 226.26
   },
   "coupon": null,
   "statusHistory": [
@@ -12087,7 +12267,8 @@
    "shipping": 0.0,
    "tax": 27.95,
    "total": 307.4,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 331.91
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -12156,7 +12337,8 @@
    "shipping": 0.0,
    "tax": 25.79,
    "total": 283.66,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 307.85
   },
   "coupon": null,
   "statusHistory": [
@@ -12218,7 +12400,8 @@
    "shipping": 0.0,
    "tax": 49.08,
    "total": 539.85,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 539.85
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -12287,7 +12470,8 @@
    "shipping": 0.0,
    "tax": 11.36,
    "total": 124.93,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 135.4
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -12345,7 +12529,8 @@
    "shipping": 6.95,
    "tax": 3.09,
    "total": 40.91,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 44.07
   },
   "coupon": null,
   "statusHistory": [
@@ -12403,7 +12588,8 @@
    "shipping": 6.95,
    "tax": 2.7,
    "total": 36.69,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 36.69
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -12483,7 +12669,8 @@
    "shipping": 0.0,
    "tax": 26.04,
    "total": 286.47,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 307.59
   },
   "coupon": null,
   "statusHistory": [
@@ -12563,7 +12750,8 @@
    "shipping": 0.0,
    "tax": 53.19,
    "total": 585.05,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 442.58
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -12632,7 +12820,8 @@
    "shipping": 0.0,
    "tax": 23.45,
    "total": 257.94,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 275.79
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -12701,7 +12890,8 @@
    "shipping": 0.0,
    "tax": 23.15,
    "total": 254.67,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 273.05
   },
   "coupon": null,
   "statusHistory": [
@@ -12770,7 +12960,8 @@
    "shipping": 0.0,
    "tax": 22.14,
    "total": 243.51,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 243.51
   },
   "coupon": null,
   "statusHistory": [
@@ -12850,7 +13041,8 @@
    "shipping": 0.0,
    "tax": 69.57,
    "total": 765.31,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 765.31
   },
   "coupon": null,
   "statusHistory": [
@@ -12908,7 +13100,8 @@
    "shipping": 6.95,
    "tax": 5.75,
    "total": 70.22,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 75.43
   },
   "coupon": null,
   "statusHistory": [
@@ -12977,7 +13170,8 @@
    "shipping": 0.0,
    "tax": 10.42,
    "total": 114.57,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 114.57
   },
   "coupon": null,
   "statusHistory": [
@@ -13035,7 +13229,8 @@
    "shipping": 6.95,
    "tax": 8.31,
    "total": 98.36,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 106.12
   },
   "coupon": null,
   "statusHistory": [
@@ -13115,7 +13310,8 @@
    "shipping": 0.0,
    "tax": 31.48,
    "total": 346.23,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 64.59
   },
   "coupon": null,
   "statusHistory": [
@@ -13173,7 +13369,8 @@
    "shipping": 6.95,
    "tax": 7.1,
    "total": 85.04,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 85.04
   },
   "coupon": null,
   "statusHistory": [
@@ -13231,7 +13428,8 @@
    "shipping": 6.95,
    "tax": 7.55,
    "total": 89.99,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 89.99
   },
   "coupon": null,
   "statusHistory": [
@@ -13311,7 +13509,8 @@
    "shipping": 0.0,
    "tax": 25.11,
    "total": 276.19,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 295.23
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -13391,7 +13590,8 @@
    "shipping": 0.0,
    "tax": 40.4,
    "total": 444.36,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 472.86
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -13449,7 +13649,8 @@
    "shipping": 6.95,
    "tax": 7.51,
    "total": 89.58,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 89.58
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -13529,7 +13730,8 @@
    "shipping": 0.0,
    "tax": 48.79,
    "total": 536.66,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 536.66
   },
   "coupon": null,
   "statusHistory": [
@@ -13598,7 +13800,8 @@
    "shipping": 0.0,
    "tax": 32.01,
    "total": 352.1,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 380.12
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -13667,7 +13870,8 @@
    "shipping": 0.0,
    "tax": 24.48,
    "total": 269.23,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 269.23
   },
   "coupon": null,
   "statusHistory": [
@@ -13736,7 +13940,8 @@
    "shipping": 0.0,
    "tax": 20.57,
    "total": 226.24,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 241.9
   },
   "coupon": null,
   "statusHistory": [
@@ -13816,7 +14021,8 @@
    "shipping": 0.0,
    "tax": 14.9,
    "total": 163.87,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 174.96
   },
   "coupon": null,
   "statusHistory": [
@@ -13874,7 +14080,8 @@
    "shipping": 6.95,
    "tax": 7.88,
    "total": 93.64,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 93.64
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -13943,7 +14150,8 @@
    "shipping": 0.0,
    "tax": 17.13,
    "total": 188.46,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 202.26
   },
   "coupon": null,
   "statusHistory": [
@@ -14012,7 +14220,8 @@
    "shipping": 0.0,
    "tax": 16.34,
    "total": 179.74,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 179.74
   },
   "coupon": null,
   "statusHistory": [
@@ -14069,7 +14278,8 @@
    "shipping": 0.0,
    "tax": 28.75,
    "total": 316.25,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 316.25
   },
   "coupon": null,
   "statusHistory": [
@@ -14127,7 +14337,8 @@
    "shipping": 0.0,
    "tax": 11.55,
    "total": 127.07,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 97.23
   },
   "coupon": null,
   "statusHistory": [
@@ -14168,7 +14379,8 @@
    "currency": "SGD",
    "at": {
     "$date": "2026-12-06T07:57:12.057Z"
-   }
+   },
+   "refundAmountUsd": 98.04
   }
  },
  {
@@ -14221,7 +14433,8 @@
    "shipping": 0.0,
    "tax": 28.55,
    "total": 314.01,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 58.96
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -14279,7 +14492,8 @@
    "shipping": 6.95,
    "tax": 8.78,
    "total": 103.55,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 103.55
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -14331,7 +14545,8 @@
    "shipping": 0.0,
    "tax": 18.0,
    "total": 198.03,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 198.03
   },
   "coupon": null,
   "statusHistory": [
@@ -14400,7 +14615,8 @@
    "shipping": 0.0,
    "tax": 22.31,
    "total": 245.45,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 245.45
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -14458,7 +14674,8 @@
    "shipping": 6.95,
    "tax": 8.31,
    "total": 98.36,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 18.41
   },
   "coupon": null,
   "statusHistory": [
@@ -14527,7 +14744,8 @@
    "shipping": 0.0,
    "tax": 17.85,
    "total": 196.39,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 212.84
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -14607,7 +14825,8 @@
    "shipping": 0.0,
    "tax": 29.54,
    "total": 324.92,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 245.8
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -14687,7 +14906,8 @@
    "shipping": 0.0,
    "tax": 40.2,
    "total": 442.19,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 478.17
   },
   "coupon": null,
   "statusHistory": [
@@ -14745,7 +14965,8 @@
    "shipping": 0.0,
    "tax": 14.07,
    "total": 154.76,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 154.76
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -14803,7 +15024,8 @@
    "shipping": 0.0,
    "tax": 18.0,
    "total": 198.03,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 149.32
   },
   "coupon": null,
   "statusHistory": [
@@ -14872,7 +15094,8 @@
    "shipping": 0.0,
    "tax": 37.88,
    "total": 416.68,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 445.91
   },
   "coupon": null,
   "statusHistory": [
@@ -14930,7 +15153,8 @@
    "shipping": 6.95,
    "tax": 9.39,
    "total": 110.24,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 118.85
   },
   "coupon": null,
   "statusHistory": [
@@ -15010,7 +15234,8 @@
    "shipping": 0.0,
    "tax": 64.57,
    "total": 710.23,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 710.23
   },
   "coupon": null,
   "statusHistory": [
@@ -15068,7 +15293,8 @@
    "shipping": 6.95,
    "tax": 6.11,
    "total": 74.12,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 79.42
   },
   "coupon": null,
   "statusHistory": [
@@ -15148,7 +15374,8 @@
    "shipping": 0.0,
    "tax": 20.34,
    "total": 223.71,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 223.71
   },
   "coupon": null,
   "statusHistory": [
@@ -15206,7 +15433,8 @@
    "shipping": 6.95,
    "tax": 4.16,
    "total": 52.66,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 9.95
   },
   "coupon": null,
   "statusHistory": [
@@ -15247,7 +15475,8 @@
    "currency": "BRL",
    "at": {
     "$date": "2026-12-02T18:32:42.186Z"
-   }
+   },
+   "refundAmountUsd": 8.76
   }
  },
  {
@@ -15278,7 +15507,8 @@
    "shipping": 0.0,
    "tax": 10.4,
    "total": 114.37,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 123.2
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -15319,7 +15549,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-12-17T23:48:06.271Z"
-   }
+   },
+   "refundAmountUsd": 123.51
   }
  },
  {
@@ -15361,7 +15592,8 @@
    "shipping": 0.0,
    "tax": 19.67,
    "total": 216.32,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 216.32
   },
   "coupon": null,
   "statusHistory": [
@@ -15430,7 +15662,8 @@
    "shipping": 0.0,
    "tax": 18.98,
    "total": 208.74,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 226.02
   },
   "coupon": null,
   "statusHistory": [
@@ -15499,7 +15732,8 @@
    "shipping": 0.0,
    "tax": 26.5,
    "total": 291.48,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 291.48
   },
   "coupon": null,
   "statusHistory": [
@@ -15557,7 +15791,8 @@
    "shipping": 0.0,
    "tax": 11.55,
    "total": 127.07,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 96.51
   },
   "coupon": null,
   "statusHistory": [
@@ -15615,7 +15850,8 @@
    "shipping": 6.95,
    "tax": 6.11,
    "total": 74.12,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 57.29
   },
   "coupon": null,
   "statusHistory": [
@@ -15689,7 +15925,8 @@
    "shipping": 0.0,
    "tax": 37.86,
    "total": 416.41,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 449.3
   },
   "coupon": null,
   "statusHistory": [
@@ -15758,7 +15995,8 @@
    "shipping": 0.0,
    "tax": 29.24,
    "total": 321.64,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 240.28
   },
   "coupon": null,
   "statusHistory": [
@@ -15815,7 +16053,8 @@
    "shipping": 0.0,
    "tax": 25.12,
    "total": 276.36,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 276.36
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -15884,7 +16123,8 @@
    "shipping": 0.0,
    "tax": 19.98,
    "total": 219.75,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 236.39
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -15942,7 +16182,8 @@
    "shipping": 6.95,
    "tax": 6.61,
    "total": 79.7,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 79.7
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -16000,7 +16241,8 @@
    "shipping": 6.95,
    "tax": 3.45,
    "total": 44.87,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 44.87
   },
   "coupon": null,
   "statusHistory": [
@@ -16069,7 +16311,8 @@
    "shipping": 0.0,
    "tax": 17.98,
    "total": 197.81,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 197.81
   },
   "coupon": null,
   "statusHistory": [
@@ -16121,7 +16364,8 @@
    "shipping": 0.0,
    "tax": 32.44,
    "total": 356.8,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 383.3
   },
   "coupon": null,
   "statusHistory": [
@@ -16190,7 +16434,8 @@
    "shipping": 0.0,
    "tax": 50.94,
    "total": 560.29,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 428.29
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -16270,7 +16515,8 @@
    "shipping": 0.0,
    "tax": 27.0,
    "total": 296.99,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 296.99
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -16350,7 +16596,8 @@
    "shipping": 0.0,
    "tax": 42.96,
    "total": 472.56,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 365.28
   },
   "coupon": null,
   "statusHistory": [
@@ -16430,7 +16677,8 @@
    "shipping": 0.0,
    "tax": 51.37,
    "total": 565.1,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 565.1
   },
   "coupon": null,
   "statusHistory": [
@@ -16510,7 +16758,8 @@
    "shipping": 0.0,
    "tax": 28.06,
    "total": 308.62,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 332.05
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -16590,7 +16839,8 @@
    "shipping": 0.0,
    "tax": 34.34,
    "total": 377.72,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 377.72
   },
   "coupon": null,
   "statusHistory": [
@@ -16648,7 +16898,8 @@
    "shipping": 6.95,
    "tax": 4.6,
    "total": 57.58,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 57.58
   },
   "coupon": null,
   "statusHistory": [
@@ -16717,7 +16968,8 @@
    "shipping": 0.0,
    "tax": 51.83,
    "total": 570.11,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 609.41
   },
   "coupon": null,
   "statusHistory": [
@@ -16797,7 +17049,8 @@
    "shipping": 0.0,
    "tax": 48.9,
    "total": 537.88,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 537.88
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -16838,7 +17091,8 @@
    "currency": "USD",
    "at": {
     "$date": "2026-10-30T11:22:00Z"
-   }
+   },
+   "refundAmountUsd": 537.88
   }
  },
  {
@@ -16891,7 +17145,8 @@
    "shipping": 0.0,
    "tax": 44.52,
    "total": 489.68,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 527.19
   },
   "coupon": null,
   "statusHistory": [
@@ -16971,7 +17226,8 @@
    "shipping": 0.0,
    "tax": 50.01,
    "total": 550.06,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 550.06
   },
   "coupon": null,
   "statusHistory": [
@@ -17040,7 +17296,8 @@
    "shipping": 0.0,
    "tax": 62.87,
    "total": 691.52,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 748.33
   },
   "coupon": null,
   "statusHistory": [
@@ -17120,7 +17377,8 @@
    "shipping": 0.0,
    "tax": 27.16,
    "total": 298.78,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 225.44
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -17178,7 +17436,8 @@
    "shipping": 6.95,
    "tax": 4.16,
    "total": 52.66,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 9.85
   },
   "coupon": null,
   "statusHistory": [
@@ -17247,7 +17506,8 @@
    "shipping": 0.0,
    "tax": 77.65,
    "total": 854.17,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 854.17
   },
   "coupon": null,
   "statusHistory": [
@@ -17327,7 +17587,8 @@
    "shipping": 0.0,
    "tax": 37.73,
    "total": 415.01,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 448.16
   },
   "coupon": null,
   "statusHistory": [
@@ -17407,7 +17668,8 @@
    "shipping": 0.0,
    "tax": 29.64,
    "total": 326.07,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 61.62
   },
   "coupon": "PLUS20",
   "statusHistory": [
@@ -17487,7 +17749,8 @@
    "shipping": 0.0,
    "tax": 66.34,
    "total": 729.69,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 787.77
   },
   "coupon": null,
   "statusHistory": [
@@ -17556,7 +17819,8 @@
    "shipping": 0.0,
    "tax": 42.86,
    "total": 471.42,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 471.42
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -17625,7 +17889,8 @@
    "shipping": 0.0,
    "tax": 12.52,
    "total": 137.7,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 137.7
   },
   "coupon": "XMAS15",
   "statusHistory": [
@@ -17705,7 +17970,8 @@
    "shipping": 0.0,
    "tax": 47.5,
    "total": 522.46,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 561.01
   },
   "coupon": null,
   "statusHistory": [
@@ -17762,7 +18028,8 @@
    "shipping": 0.0,
    "tax": 14.35,
    "total": 157.83,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 157.83
   },
   "coupon": null,
   "statusHistory": [
@@ -17831,7 +18098,8 @@
    "shipping": 0.0,
    "tax": 33.53,
    "total": 368.83,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 398.29
   },
   "coupon": null,
   "statusHistory": [
@@ -17911,7 +18179,8 @@
    "shipping": 0.0,
    "tax": 38.21,
    "total": 420.31,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 452.67
   },
   "coupon": null,
   "statusHistory": [
@@ -17980,7 +18249,8 @@
    "shipping": 0.0,
    "tax": 31.98,
    "total": 351.74,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 377.85
   },
   "coupon": null,
   "statusHistory": [
@@ -18060,7 +18330,8 @@
    "shipping": 0.0,
    "tax": 51.94,
    "total": 571.32,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 441.56
   },
   "coupon": null,
   "statusHistory": [
@@ -18118,7 +18389,8 @@
    "shipping": 0.0,
    "tax": 29.19,
    "total": 321.11,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 347.54
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -18187,7 +18459,8 @@
    "shipping": 0.0,
    "tax": 46.2,
    "total": 508.18,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 508.18
   },
   "coupon": null,
   "statusHistory": [
@@ -18245,7 +18518,8 @@
    "shipping": 6.95,
    "tax": 4.6,
    "total": 57.58,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 57.58
   },
   "coupon": null,
   "statusHistory": [
@@ -18314,7 +18588,8 @@
    "shipping": 0.0,
    "tax": 26.01,
    "total": 286.09,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 286.09
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -18383,7 +18658,8 @@
    "shipping": 0.0,
    "tax": 17.34,
    "total": 190.72,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 205.37
   },
   "coupon": null,
   "statusHistory": [
@@ -18452,7 +18728,8 @@
    "shipping": 0.0,
    "tax": 32.6,
    "total": 358.64,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 358.64
   },
   "coupon": null,
   "statusHistory": [
@@ -18504,7 +18781,8 @@
    "shipping": 0.0,
    "tax": 17.75,
    "total": 195.28,
-   "currency": "BRL"
+   "currency": "BRL",
+   "totalUsd": 37.51
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -18573,7 +18851,8 @@
    "shipping": 0.0,
    "tax": 10.26,
    "total": 112.82,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 120.86
   },
   "coupon": null,
   "statusHistory": [
@@ -18630,7 +18909,8 @@
    "shipping": 0.0,
    "tax": 18.17,
    "total": 199.82,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 152.46
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -18688,7 +18968,8 @@
    "shipping": 0.0,
    "tax": 17.63,
    "total": 193.95,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 210.49
   },
   "coupon": null,
   "statusHistory": [
@@ -18734,7 +19015,8 @@
    "shipping": 0.0,
    "tax": 18.22,
    "total": 200.45,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 155.0
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -18814,7 +19096,8 @@
    "shipping": 0.0,
    "tax": 54.04,
    "total": 594.48,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 453.68
   },
   "coupon": null,
   "statusHistory": [
@@ -18883,7 +19166,8 @@
    "shipping": 0.0,
    "tax": 23.88,
    "total": 262.69,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 283.07
   },
   "coupon": null,
   "statusHistory": [
@@ -18941,7 +19225,8 @@
    "shipping": 0.0,
    "tax": 37.48,
    "total": 412.29,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 444.72
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -18982,7 +19267,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-11-24T15:05:40.727Z"
-   }
+   },
+   "refundAmountUsd": 442.34
   }
  },
  {
@@ -19035,7 +19321,8 @@
    "shipping": 0.0,
    "tax": 12.53,
    "total": 137.81,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 137.81
   },
   "coupon": null,
   "statusHistory": [
@@ -19115,7 +19402,8 @@
    "shipping": 0.0,
    "tax": 45.22,
    "total": 497.43,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 497.43
   },
   "coupon": null,
   "statusHistory": [
@@ -19195,7 +19483,8 @@
    "shipping": 0.0,
    "tax": 55.73,
    "total": 613.01,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 466.49
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -19253,7 +19542,8 @@
    "shipping": 0.0,
    "tax": 16.06,
    "total": 176.62,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 176.62
   },
   "coupon": null,
   "statusHistory": [
@@ -19333,7 +19623,8 @@
    "shipping": 0.0,
    "tax": 50.37,
    "total": 554.07,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 599.23
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -19413,7 +19704,8 @@
    "shipping": 0.0,
    "tax": 59.44,
    "total": 653.82,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 653.82
   },
   "coupon": null,
   "statusHistory": [
@@ -19471,7 +19763,8 @@
    "shipping": 0.0,
    "tax": 14.2,
    "total": 156.18,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 166.36
   },
   "coupon": null,
   "statusHistory": [
@@ -19539,7 +19832,8 @@
    "shipping": 0.0,
    "tax": 46.01,
    "total": 506.11,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 542.64
   },
   "coupon": null,
   "statusHistory": [
@@ -19608,7 +19902,8 @@
    "shipping": 0.0,
    "tax": 39.33,
    "total": 432.63,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 432.63
   },
   "coupon": null,
   "statusHistory": [
@@ -19677,7 +19972,8 @@
    "shipping": 0.0,
    "tax": 27.95,
    "total": 307.44,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 331.72
   },
   "coupon": null,
   "statusHistory": [
@@ -19746,7 +20042,8 @@
    "shipping": 0.0,
    "tax": 21.81,
    "total": 239.89,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 256.92
   },
   "coupon": null,
   "statusHistory": [
@@ -19826,7 +20123,8 @@
    "shipping": 0.0,
    "tax": 38.28,
    "total": 421.1,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 456.2
   },
   "coupon": null,
   "statusHistory": [
@@ -19884,7 +20182,8 @@
    "shipping": 0.0,
    "tax": 20.07,
    "total": 220.75,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 236.32
   },
   "coupon": null,
   "statusHistory": [
@@ -19964,7 +20263,8 @@
    "shipping": 0.0,
    "tax": 44.84,
    "total": 493.22,
-   "currency": "SGD"
+   "currency": "SGD",
+   "totalUsd": 377.02
   },
   "coupon": null,
   "statusHistory": [
@@ -20044,7 +20344,8 @@
    "shipping": 0.0,
    "tax": 42.98,
    "total": 472.76,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 507.21
   },
   "coupon": null,
   "statusHistory": [
@@ -20124,7 +20425,8 @@
    "shipping": 0.0,
    "tax": 78.42,
    "total": 862.63,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 862.63
   },
   "coupon": null,
   "statusHistory": [
@@ -20193,7 +20495,8 @@
    "shipping": 0.0,
    "tax": 27.55,
    "total": 303.03,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 322.66
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -20234,7 +20537,8 @@
    "currency": "EUR",
    "at": {
     "$date": "2026-10-31T16:08:31.601Z"
-   }
+   },
+   "refundAmountUsd": 324.55
   }
  },
  {
@@ -20287,7 +20591,8 @@
    "shipping": 0.0,
    "tax": 49.98,
    "total": 549.79,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 592.12
   },
   "coupon": null,
   "statusHistory": [
@@ -20345,7 +20650,8 @@
    "shipping": 6.95,
    "tax": 6.01,
    "total": 73.04,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 73.04
   },
   "coupon": null,
   "statusHistory": [
@@ -20403,7 +20709,8 @@
    "shipping": 0.0,
    "tax": 44.33,
    "total": 487.59,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 487.59
   },
   "coupon": null,
   "statusHistory": [
@@ -20460,7 +20767,8 @@
    "shipping": 6.95,
    "tax": 7.63,
    "total": 90.87,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 97.45
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -20518,7 +20826,8 @@
    "shipping": 6.95,
    "tax": 3.09,
    "total": 40.91,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 43.53
   },
   "coupon": null,
   "statusHistory": [
@@ -20598,7 +20907,8 @@
    "shipping": 0.0,
    "tax": 66.91,
    "total": 736.0,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 736.0
   },
   "coupon": "WELCOME10",
   "statusHistory": [
@@ -20667,7 +20977,8 @@
    "shipping": 0.0,
    "tax": 25.92,
    "total": 285.11,
-   "currency": "EUR"
+   "currency": "EUR",
+   "totalUsd": 308.24
   },
   "coupon": null,
   "statusHistory": [
@@ -20725,7 +21036,8 @@
    "shipping": 6.95,
    "tax": 5.02,
    "total": 62.15,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 62.15
   },
   "coupon": null,
   "statusHistory": [
@@ -20794,7 +21106,8 @@
    "shipping": 0.0,
    "tax": 84.08,
    "total": 924.92,
-   "currency": "USD"
+   "currency": "USD",
+   "totalUsd": 924.92
   },
   "coupon": null,
   "statusHistory": [

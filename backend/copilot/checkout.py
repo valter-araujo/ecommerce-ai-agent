@@ -19,7 +19,7 @@ from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from copilot import db
-from copilot.pricing import REGION_CURRENCY, order_totals
+from copilot.pricing import REFERENCE_USD_PER_UNIT, REGION_CURRENCY, order_totals, to_usd
 
 log = logging.getLogger("copilot.checkout")
 
@@ -131,6 +131,8 @@ def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) 
             "qty": 1,
         }
     ]
+    totals = order_totals(items, offer.currency)
+    totals["totalUsd"] = to_usd(totals["total"], REFERENCE_USD_PER_UNIT[offer.currency])
     return {
         "_id": order_id,
         "tenantId": shopper.tenant,
@@ -140,7 +142,7 @@ def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) 
         "placedAt": at,
         "updatedAt": at,
         "items": items,
-        "totals": order_totals(items, offer.currency),
+        "totals": totals,
         "coupon": None,
         "statusHistory": [{"status": "placed", "at": at}],
         "source": LIVE_DEMO,
@@ -173,6 +175,7 @@ def placed_event_document(shopper: Shopper, offer: Offer, order: dict, source: s
         "orderId": order["_id"],
         "value": order["totals"]["total"],
         "currency": order["totals"]["currency"],
+        "valueUsd": order["totals"].get("totalUsd"),
     }
 
 

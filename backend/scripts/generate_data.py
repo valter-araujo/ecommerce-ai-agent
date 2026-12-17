@@ -22,7 +22,7 @@ from scripts.order_history import (
     is_stage_order,
     retime_orders,
 )
-from scripts.synthetic_marketing import make_fx_rates, make_marketing_spend
+from scripts.synthetic_marketing import FxTable, add_usd_values, make_fx_rates, make_marketing_spend
 from scripts.synthetic_reviews import make_reviews
 
 SEED = 20261223
@@ -400,6 +400,7 @@ def main() -> None:
     reviews = make_reviews(random.Random(REVIEWS_SEED), orders, now=ANCHOR)
     marketing_spend = make_marketing_spend(random.Random(MARKETING_SEED), orders, TENANT)
     fx_rates = make_fx_rates(random.Random(FX_SEED), min(o["placedAt"] for o in orders), ANCHOR)
+    add_usd_values(FxTable(fx_rates), orders, marketing_spend)
     for name, docs in [
         ("customers", customers),
         ("products", products),
