@@ -87,4 +87,4 @@ def test_build_info_names_the_commit():
 
 
 def test_port_zero_turns_the_endpoint_off():
-    assert serve(AgentMetrics(), 0) is False
+    assert serve(AgentMetrics().registry, 0) is False

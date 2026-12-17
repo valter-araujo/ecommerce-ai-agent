@@ -23,6 +23,23 @@ services:
       - caddy_config:/config
     restart: unless-stopped
 
+  # Synthetic shoppers for the business band (DIF-02, copilot/traffic.py): counts only, writes nothing to Atlas.
+  traffic:
+    image: retail-copilot/api:${APP_VERSION:-dev}   # same image as the api, another command; no secret mounted
+    container_name: retail-copilot-traffic
+    profiles: [metrics]
+    labels:
+      com.myonlineretail.project: retail-copilot
+      com.myonlineretail.service: traffic
+      com.myonlineretail.commit: ${APP_VERSION:-dev}
+      com.myonlineretail.environment: ${APP_ENV:-local}
+    command: ["python", "-m", "copilot.traffic"]
+    environment:
+      TRAFFIC_VISITORS_PER_MINUTE: ${TRAFFIC_VISITORS_PER_MINUTE:-30}
+    mem_limit: 128m
+    cpus: 0.25
+    restart: unless-stopped
+
   # Metrics collector (DIF-02, infra/alloy/config.alloy): reads the api's internal /metrics and the Atlas M10 (MongoDB
   # exporter as metrics_ro) every 60 s and sends only the catalogued series (docs/metrics.md) to Grafana Cloud.
   # Profile `metrics`: it starts only when COMPOSE_PROFILES=metrics is in .env, which deploy/vps.sh writes once both
@@ -37,7 +54,7 @@ services:
       com.myonlineretail.service: collector
       com.myonlineretail.commit: ${APP_VERSION:-dev}
       com.myonlineretail.environment: ${APP_ENV:-local}
-    depends_on: [api]
+    depends_on: [api, traffic]
     command:
       - run
       - --server.http.listen-addr=127.0.0.1:12345

@@ -139,12 +139,12 @@ def seconds(milliseconds: float) -> float:
     return milliseconds / MILLISECONDS_PER_SECOND
 
 
-def serve(metrics: AgentMetrics, port: int) -> bool:
-    """Expose /metrics on its own port. 0 turns it off. Returns whether it is listening."""
+def serve(registry: CollectorRegistry, port: int) -> bool:
+    """Expose /metrics of one registry on its own port. 0 turns it off. Returns whether it is listening."""
     if port == 0:
         return False
     try:
-        start_http_server(port, registry=metrics.registry)
+        start_http_server(port, registry=registry)
     except OSError as error:
         log.warning("metrics port %s not opened: %s", port, type(error).__name__)
         return False
