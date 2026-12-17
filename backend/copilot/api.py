@@ -31,6 +31,7 @@ from copilot.config import get_settings
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
+from copilot.metrics import AgentMetrics, serve
 from copilot.roles import (
     ACCESS_CODE_SECRET,
     MESSAGES_PER_MINUTE,
@@ -121,8 +122,9 @@ async def lifespan(app: FastAPI):
     app.state.demo_customers = load_demo_customers(settings)
     app.state.checkout = open_checkout(settings)
     app.state.live = open_live_feed(settings)
+    app.state.metrics = open_metrics(settings)
     try:
-        app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo)
+        app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo, metrics=app.state.metrics)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
@@ -134,6 +136,14 @@ async def lifespan(app: FastAPI):
     if app.state.live is not None:
         app.state.live.stop()
         app.state.live.database.client.close()
+
+
+def open_metrics(settings) -> AgentMetrics:
+    """The agent's Prometheus series (DIF-02). A port that cannot be opened is logged; the API goes on."""
+    metrics = AgentMetrics()
+    metrics.set_version(settings.app_version)
+    serve(metrics, settings.metrics_port)
+    return metrics
 
 
 def open_checkout(settings) -> Checkout | None:
