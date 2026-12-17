@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear check explain test api smoke scene replay-record replay-check failover-watch
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -13,7 +13,7 @@ lint:               ## check formatting and lint rules without changing files
 	cd backend && ../.venv/bin/ruff format --check . && ../.venv/bin/ruff check .
 
 secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
-	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_seed_admin_password|openai_api_key> (access codes: make access-codes)"; exit 1; }
+	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_seed_admin_password|openai_api_key> (access codes: make access-codes)"; exit 1; }
 	cd backend && pbpaste | $(PY) -m scripts.manage_secrets set $(NAME) && pbcopy < /dev/null
 
 secrets-migrate:    ## old format (connection strings in .env or secrets/) -> one password per file, host in .env
@@ -39,6 +39,9 @@ seed:               ## load synthetic data and the knowledge base into Atlas
 
 indexes:            ## create regular, vector and text indexes; wait until queryable
 	cd backend && $(PY) -m scripts.create_indexes
+
+stock-reset:        ## before a rehearsal: delete what the audience bought live and put the stock back as seeded
+	cd backend && $(PY) -m scripts.stock_reset
 
 traces-synthetic:   ## fabricated agent traces (source=synthetic, ~1,500 over 14 days) so Atlas Charts has volume
 	cd backend && $(PY) -m scripts.synthetic_traces

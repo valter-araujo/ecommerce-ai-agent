@@ -1,0 +1,80 @@
+"""Live purchase documents and the synthetic funnel (no Atlas)."""
+
+from collections import Counter
+from datetime import datetime, timezone
+
+from copilot.checkout import (
+    LIVE_DEMO,
+    LOW_STOCK_AT,
+    SYNTHETIC,
+    EventType,
+    Offer,
+    Shopper,
+    event_document,
+    order_document,
+    placed_event_document,
+)
+from scripts.seed import load_seed_documents
+from scripts.synthetic_checkout import CONVERSION, synthetic_checkout_events
+
+NOW = datetime(2026, 12, 23, 17, 0, tzinfo=timezone.utc)
+ANA = Shopper("myonlineretail", "s1", "CUS-0020", "LATAM", "pt-BR")
+COAT = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 212.19, "BRL", "WH-LATAM-SAO", 2)
+
+
+def test_a_live_order_has_the_seed_shape_and_what_the_status_trigger_needs():
+    order = order_document("ORD-512345", ANA, COAT, NOW)
+    seeded = load_seed_documents("orders")[0]
+    assert set(seeded) <= set(order)
+    assert order["source"] == LIVE_DEMO and order["status"] == "placed"
+    assert order["updatedAt"] == order["placedAt"] == NOW
+    assert order["statusHistory"] == [{"status": "placed", "at": NOW}]
+    assert order["totals"]["currency"] == "BRL" and order["totals"]["total"] == round(212.19 * 1.1, 2)
+
+
+def test_a_funnel_step_carries_no_personal_text():
+    event = event_document(EventType.VIEWED, ANA, COAT, NOW)
+    assert set(event) == {
+        "tenantId", "type", "sessionId", "customerId", "region", "locale", "productId", "sku", "warehouse", "at",
+        "source",
+    }  # fmt: skip
+
+
+def test_the_placed_step_carries_the_order_value():
+    order = order_document("ORD-512345", ANA, COAT, NOW)
+    event = placed_event_document(ANA, COAT, order)
+    assert (event["orderId"], event["value"], event["currency"]) == ("ORD-512345", order["totals"]["total"], "BRL")
+
+
+def test_low_stock_starts_at_the_threshold():
+    assert COAT.low_stock
+    assert not Offer(**{**COAT.__dict__, "available": LOW_STOCK_AT + 1}).low_stock
+
+
+def seeded_funnel() -> list[dict]:
+    return synthetic_checkout_events(
+        *(load_seed_documents(n) for n in ("customers", "products", "inventory", "orders"))
+    )
+
+
+def test_synthetic_funnel_converts_about_four_percent_and_matches_the_seeded_orders():
+    events = seeded_funnel()
+    orders = load_seed_documents("orders")
+    sessions = {e["sessionId"] for e in events if e["type"] == EventType.VIEWED}
+    bought = {e["sessionId"] for e in events if e["type"] == EventType.PLACED}
+    assert len(bought) == len(orders)
+    assert abs(len(bought) / len(sessions) - CONVERSION) < 0.002
+    assert {e["orderId"] for e in events if e["type"] == EventType.PLACED} == {o["_id"] for o in orders}
+
+
+def test_synthetic_funnel_is_marked_ordered_and_repeatable():
+    events = seeded_funnel()
+    assert {e["source"] for e in events} == {SYNTHETIC}
+    assert len({e["_id"] for e in events}) == len(events)
+    assert events == seeded_funnel()
+    types = Counter(e["type"] for e in events)
+    assert types[EventType.TAPPED] > types[EventType.PLACED] and types[EventType.SOLD_OUT] > 0
+    by_session = {}
+    for event in events:
+        by_session.setdefault(event["sessionId"], []).append(event["at"])
+    assert all(times == sorted(times) for times in by_session.values())

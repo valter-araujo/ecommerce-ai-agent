@@ -21,11 +21,12 @@ from pymongo.errors import ConnectionFailure
 
 from copilot import db
 from copilot.agent import Agent
+from copilot.checkout import Checkout, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
 from copilot.graph.nodes import UnknownCustomer
 from copilot.memory.long_term import AuditEntry
-from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, Role
+from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -58,6 +59,11 @@ class Session:
     customer_id: str
     channel: str = "web"
     sent: list[float] = field(default_factory=list)  # monotonic time of each message
+    purchases: int = 0
+    viewed_offer: bool = False  # product_viewed is recorded once per session
+
+    def purchases_left(self) -> int:
+        return PURCHASES_PER_SESSION[self.role] - self.purchases
 
     def messages_left(self) -> int:
         return MESSAGES_PER_SESSION[self.role] - len(self.sent)
@@ -65,6 +71,11 @@ class Session:
     def over_minute_limit(self, now: float) -> bool:
         recent = [t for t in self.sent if now - t < SECONDS_PER_MINUTE]
         return len(recent) >= MESSAGES_PER_MINUTE[self.role]
+
+
+class PurchaseRequest(BaseModel):
+    session_id: str
+    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")
 
 
 class ChatRequest(BaseModel):
@@ -81,6 +92,7 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
+    app.state.checkout = open_checkout(settings)
     try:
         app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
@@ -88,6 +100,18 @@ async def lifespan(app: FastAPI):
         app.state.agent = None
     yield
     app.state.mongo.close()
+    if app.state.checkout is not None:
+        app.state.checkout.close()
+
+
+def open_checkout(settings) -> Checkout | None:
+    """The live purchase runs as checkout_app; without its password the rest of the demo still works."""
+    try:
+        client = db.connect(settings, settings.checkout_user)
+    except RuntimeError as error:
+        log.warning("live purchase off: %s", error)
+        return None
+    return Checkout(client[settings.mongodb_db])
 
 
 def load_demo_customers(settings) -> dict[str, dict]:
@@ -215,6 +239,7 @@ def switch_customer(body: SwitchCustomerRequest) -> dict:
     )
     app.state.mongo[app.state.settings.mongodb_db][db.MEMORY_AUDIT].insert_one(entry.document())
     session.customer_id = body.customer_id
+    session.viewed_offer = False  # another customer, maybe another region: a new look at the offer
     return session_view(body.session_id, session)
 
 
@@ -246,6 +271,55 @@ def chat(body: ChatRequest) -> dict:
         session.sent.pop()  # not answered, so it does not count against the visitor's limit
         raise
     return {**turn, "messages_left": session.messages_left()}
+
+
+def checkout_or_503() -> Checkout:
+    if app.state.checkout is None:
+        raise HTTPException(503, "live purchase is off: create user checkout_app and run make secret")
+    return app.state.checkout
+
+
+def shopper_for(session_id: str, session: Session, locale: str) -> Shopper:
+    customer = app.state.demo_customers[session.customer_id]
+    return Shopper(app.state.settings.tenant_id, session_id, session.customer_id, customer["region"], locale)
+
+
+@app.get("/api/offer")
+def offer(session_id: str, locale: str = "en") -> dict:
+    """The product on offer for the session's customer, with its stock now. The first look is a funnel step."""
+    session = session_or_401(session_id)
+    checkout = checkout_or_503()
+    shopper = shopper_for(session_id, session, locale)
+    current = checkout.offer(shopper.region)
+    if current is None:
+        raise HTTPException(404, "no product on offer in this region; run make seed")
+    if not session.viewed_offer:
+        checkout.record_view(shopper, current)
+        session.viewed_offer = True
+    return {"offer": current.view(), "purchases_left": session.purchases_left()}
+
+
+@app.post("/api/purchase")
+def purchase(body: PurchaseRequest) -> dict:
+    """Buy one unit in one transaction. Sold out is an answer (200), not an error: nothing was written."""
+    session = session_or_401(body.session_id)
+    checkout = checkout_or_503()
+    if session.purchases_left() <= 0:
+        raise HTTPException(429, "purchase limit of this session reached")
+    shopper = shopper_for(body.session_id, session, body.locale)
+    current = checkout.offer(shopper.region)
+    if current is None:
+        raise HTTPException(404, "no product on offer in this region; run make seed")
+    result = checkout.buy(shopper, current)
+    if result.order is not None:
+        session.purchases += 1
+    return {
+        "status": "placed" if result.order else "sold_out",
+        "order_id": result.order_id,
+        "total": result.order["totals"] if result.order else None,
+        "offer": result.offer.view(),
+        "purchases_left": session.purchases_left(),
+    }
 
 
 def session_view(session_id: str, session: Session) -> dict:
