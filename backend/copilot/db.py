@@ -1,5 +1,7 @@
 """MongoDB connection helpers and the collection names used by the demo."""
 
+from collections.abc import Sequence
+
 from pymongo import MongoClient
 
 from copilot.config import DbUser, Settings
@@ -19,12 +21,21 @@ CHECKPOINT_WRITES = "checkpoint_writes"  # MongoDBSaver: pending writes of each 
 MEMORIES = "agent_memories"  # LangGraph MongoDBStore: one document per fact
 MEMORY_AUDIT = "memory_audit"  # append-only log of every memory decision
 
+# How long an operation waits for a usable member. A planned failover (Atlas "Test Resilience")
+# elects in about 5 s; a crashed primary is noticed only after the 10 s election timeout of the
+# replica set, so 15 s lets a read or write wait for the new primary instead of failing (measured
+# on a local 3-member replica set: with 8 s, one read was lost to a crash; see docs/falha-ao-vivo.md).
+SERVER_SELECTION_TIMEOUT_MS = 15000
 
-def connect(settings: Settings, user: DbUser) -> MongoClient:
+
+def connect(settings: Settings, user: DbUser, listeners: Sequence = ()) -> MongoClient:
     """Open a client for one database user.
 
     Host, user name and password go to the driver as separate arguments, so no
     connection string with the password inside is ever built, logged or encoded.
+    Retryable reads and writes are the driver's default; they are set here on purpose,
+    because they are what keeps the agent answering while Atlas elects a new primary.
+    listeners: pymongo event listeners, e.g. copilot.cluster.PrimaryWatch.
     """
     if not settings.mongodb_host:
         raise RuntimeError("MONGODB_HOST is not set in .env (cluster address, without user or password)")
@@ -36,6 +47,9 @@ def connect(settings: Settings, user: DbUser) -> MongoClient:
         password=user.password.get_secret_value(),
         authSource="admin",
         appname=f"retail-copilot-{user.label}",
-        serverSelectionTimeoutMS=8000,
+        serverSelectionTimeoutMS=SERVER_SELECTION_TIMEOUT_MS,
+        retryWrites=True,
+        retryReads=True,
+        event_listeners=list(listeners),
         tz_aware=True,
     )

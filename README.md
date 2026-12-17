@@ -40,7 +40,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Proxy HTTPS | Única entrada pública (443): `/` vai para a tela, `/api` para a API | planejado (Sprint 2, PUB-02) |
 | Tela React | Conversa + painel «Atlas I/O»; celular e projetor; PT-BR, EN e ES; tema escuro, claro e sistema; nunca fala com o banco | prévia em revisão (UI-01); código no UI-02 |
 | QR Code | A banca testa no celular: código de acesso, sessão por visitante, limite de mensagens e de gasto no LLM | planejado (PUB-03) |
-| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/graph`, `/api/health`; mapeia a sessão para o cliente no servidor | **no código** |
+| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **no código** |
 | Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **no código** |
 | Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **no código** |
 | Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **no código** |
@@ -50,6 +50,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Atlas M10 sa-east-1 | Três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | configuração do Valter, não verificada aqui |
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (Sprint 3, DIF-02) |
 | M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
+| Falha ao vivo (DIF-04) | Eleição de primário no Atlas durante a conversa; `make failover-watch` mostra leitura e escrita por segundo; `/api/cluster` dá o primário ao painel; roteiro em [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) | **no código**; medido em replica set local, ensaio no M10 pendente |
 | Modo replay do LLM | A demo roda sem chamar a OpenAI | planejado (DIF-06) |
 
 - **O LLM não decide o que acessar.** Ele recebe texto e devolve texto ou JSON validado (Pydantic). Quem chama a busca, os pedidos e a memória é o grafo, com filtros escritos em código ([`llm.py`](backend/copilot/llm.py)).
