@@ -37,7 +37,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(len(plan.tasks), rows)
         self.assertEqual(len({t.id for t in plan.tasks}), rows)
         self.assertTrue(plan.approved)
-        self.assertEqual(plan.sprints(), ["0", "1", "2", "D", "3", "4", "X"])
+        self.assertEqual(plan.sprints(), ["0", "1", "2", "L", "D", "3", "4", "X"])
         agt6 = next(t for t in plan.tasks if t.id == "AGT-06")
         self.assertIn("ATLAS-02", agt6.depends_on)
         self.assertEqual(agt6.due.isoformat(), "2026-12-17")
@@ -165,6 +165,25 @@ class GithubTests(unittest.TestCase):
             self.assertEqual(len(second.prs), 1)
             self.assertTrue(second.stale(later))
             self.assertFalse(first.stale(NOW + timedelta(minutes=9)))
+
+    def test_reads_every_page_so_old_prs_still_close_their_tasks(self):
+        def merged(number):
+            return {"number": number, "title": f"T-{number:02d}: x", "state": "closed", "merged_at": "2026-12-16T12:00:00Z",
+                    "head": {"ref": "b", "sha": "s"}, "draft": False, "body": ""}
+
+        pages = {1: [merged(n) for n in range(150, 50, -1)], 2: [merged(n) for n in range(50, 0, -1)]}
+        asked = []
+
+        def run(cmd, **k):
+            page = int(cmd[-1].rsplit("page=", 1)[1])
+            asked.append(page)
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(pages.get(page, [])), "")
+
+        with tempfile.TemporaryDirectory() as d:
+            reading = read_prs(os.path.join(d, "prs.json"), run=run, now=NOW)
+        self.assertEqual(asked, [1, 2])
+        self.assertEqual(len(reading.prs), 150)
+        self.assertIn(1, {p.number for p in reading.prs})
 
 
 class StateTests(unittest.TestCase):
