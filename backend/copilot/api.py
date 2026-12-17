@@ -151,7 +151,12 @@ def unknown_customer(request, error: UnknownCustomer) -> JSONResponse:
 def health() -> JSONResponse:
     try:
         app.state.mongo.admin.command("ping")
-        status = {"status": "ok", "mongodb": "ok", "agent": app.state.agent is not None}
+        status = {
+            "status": "ok",
+            "mongodb": "ok",
+            "agent": app.state.agent is not None,
+            "llm_mode": app.state.settings.llm_mode,
+        }
         return JSONResponse(status, status_code=200 if status["agent"] else 503)
     except Exception as exc:
         return JSONResponse({"status": "degraded", "mongodb": type(exc).__name__}, status_code=503)
