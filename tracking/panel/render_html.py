@@ -1,5 +1,6 @@
 """panel.html in the format of Valter's reference panel: boxed one-line bands, cells, tables,
 collapsible blocks. Every value is escaped. No network, no secrets."""
+import math
 from base64 import b64encode
 from html import escape as h
 from pathlib import Path
@@ -114,6 +115,12 @@ ul.ck li.head { font-weight:600; color:var(--soft); margin-top:6px }
 .num.warn { color:var(--warn) } .num.bad { color:var(--bad) }
 .cells.dots i, .lines .cells.dots i { width:10px; height:10px; flex:none; border-radius:50% } .cells.slots i { width:18px; height:9px; border-radius:5px }
 .cells i.bad { background:var(--bad); border-color:var(--bad) } .cells i.off { border-style:dashed }
+.slotcol { display:inline-flex; align-items:center; gap:6px; width:170px; flex:none; white-space:nowrap }
+.charts { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px; margin:6px 0 10px }
+figure.chart { margin:0 } figure.chart figcaption { font-size:var(--t-xs); color:var(--soft); margin-bottom:4px }
+figure.chart svg { width:100%; height:auto } figure.chart text { font:10px var(--data); fill:var(--soft) }
+figure.chart line { stroke:var(--line); stroke-width:1 } figure.chart polyline { fill:none; stroke:var(--accent); stroke-width:1.4 }
+figure.chart circle { fill:var(--accent) }
 .cells.flow i { width:14px; height:10px; border-radius:2px } .flow-key { margin:0 0 6px } td.nowrap { white-space:nowrap }
 .nc { color:var(--soft); font-size:var(--t-sm) } .nc b { color:var(--warn); font-weight:600 }
 .more { background:none; border:0; padding:0; margin:0 }
@@ -355,7 +362,54 @@ def _load_word(m) -> str:
     return "overloaded" if r > 2 else "busy" if r > 1 else "normal"
 
 
-def _machine_line(m, rows, since, key: str) -> str:
+def _chart(rows, key: str, since, title: str, unit: str, top: float, value=lambda v: v) -> str:
+    """A 24 h line chart of one history key, like the reference panel: 0, half and top on the left, every 6 h below."""
+    pts = [(datetime.fromisoformat(r["at"]).astimezone(config.TIMEZONE), value(r[key])) for r in rows
+           if r.get(key) is not None and datetime.fromisoformat(r["at"]) >= since]
+    if len(pts) < 2:
+        return f'<figure class="chart"><figcaption>{h(title)}, last 24 h</figcaption><p class="sub">no history yet</p></figure>'
+    start, end = since.astimezone(config.TIMEZONE), pts[-1][0]
+    W, H, L, B = 420, 170, 46, 24
+    x = lambda t: L + (t - start).total_seconds() / 86400 * (W - L - 10)
+    y = lambda v: 8 + (1 - max(0.0, min(v, top)) / top) * (H - B - 8)
+    fmt = (lambda v: f"{v:.0f}{unit}") if unit == "%" else (lambda v: f"{v:.1f}{unit}")
+    grid = "".join(f'<line x1="{L}" x2="{W - 10}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
+                   f'<text x="{L - 6}" y="{y(v) + 4:.1f}" text-anchor="end">{v:g}{unit}</text>' for v in (0, top / 2, top))
+    ticks, t = "", start.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+    while t <= end:
+        if t.hour % 6 == 0:
+            label = f"{t:%b %d}" if t.hour == 0 else f"{t:%H}:00"
+            anchor = "end" if x(t) > W - 40 else "middle"  # the last label stays inside the chart
+            ticks += f'<text x="{x(t):.1f}" y="{H - 6}" text-anchor="{anchor}">{label}</text>'
+        t += timedelta(hours=1)
+    line = " ".join(f"{x(a):.1f},{y(v):.1f}" for a, v in pts)
+    lo, hi = min(pts, key=lambda p: p[1]), max(pts, key=lambda p: p[1])
+    return (f'<figure class="chart"><figcaption>{h(title)}, last 24 h</figcaption>'
+            f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{h(title)}, last 24 h">{grid}{ticks}<polyline points="{line}"/>'
+            f'<circle cx="{x(end):.1f}" cy="{y(pts[-1][1]):.1f}" r="3"/></svg>'
+            f'<p class="sub">now {fmt(pts[-1][1])} · lowest {fmt(lo[1])} at {lo[0]:%H:%M} · highest {fmt(hi[1])} at {hi[0]:%H:%M}</p></figure>')
+
+
+RUNNER_WORD = {"not installed": "runner not installed", "stopped": "runner stopped"}
+
+
+def _slot(runner: str | None) -> tuple[str, str]:
+    """(the slot cell of the line, the Slots part of the details). "none" = a machine with no CI runner by design."""
+    if runner == "none":
+        return ('<span class="slotcol"><span class="sub small">no CI runner (by design)</span></span>',
+                '<p class="sub">This machine runs the demo only; CI never runs here.</p>')
+    if runner is None:
+        return '<span class="slotcol"><span class="sub small">slot not read</span></span>', ""
+    busy = runner == "busy"
+    pill = f'<span class="cells slots"><i class="{"done" if busy else "" if runner == "free" else "off"}"></i></span>'
+    word = f'<span>{int(busy)}/1 slots</span>' if runner in ("free", "busy") else f'<span class="sub small">{h(RUNNER_WORD[runner])}</span>'
+    detail = (f'<div class="band">Slots</div><p class="sub"><b>s1</b> · {h(RUNNER_WORD.get(runner, runner))}</p>'
+              '<p class="sub">Measured on this computer: the runner program installed and its processes (loop, job). '
+              'Pace (jobs per hour) is left out until the runner has run jobs.</p>')
+    return f'<span class="slotcol">{pill}{word}</span>', detail
+
+
+def _machine_line(m, rows, since, key: str, runner: str | None = None) -> str:
     if not m.connected:
         return f'<div class="line"><strong>{h(m.name)}</strong>{_not_connected(m.why)}</div>'
     if m.read_at is None:
@@ -368,10 +422,14 @@ def _machine_line(m, rows, since, key: str) -> str:
              f"{m.oom_1h} OOM/1h" if m.oom_1h is not None else ""]
     stale = f' <span class="tag warn">old · {h(m.error)}</span>' if m.error else ""
     cpu_series = history.series(rows, f"{key}_cpu", since)
+    slot_cell, slot_detail = _slot(runner if runner is not None else m.runner)
+    total = m.mem_total / GIB if m.mem_total else None
+    ram = (_chart(rows, key + "_mem", since, f"{m.name} free memory (RAM)", " GiB", float(math.ceil(total)),
+                  lambda v: total - v / GIB) if total else "")
     details = (f'<details class="more" id="more-{key}"><summary>Show details</summary><div class="band">CPU and memory</div>'
-               f'<p class="sub">CPU: {_range(rows, key + "_cpu", since, "%")}</p>'
-               f'<p class="sub">Memory used: {_range(rows, key + "_mem", since, " GiB", GIB, "{:.1f}")}</p></details>')
-    return (f'<div class="line"><strong>{h(m.name)}</strong>{_state(_load_word(m))}'
+               f'<div class="charts">{_chart(rows, key + "_cpu", since, f"{m.name} CPU", "%", 100.0)}{ram}</div>'
+               f'{slot_detail}</details>')
+    return (f'<div class="line"><strong>{h(m.name)}</strong>{_state(_load_word(m))}{slot_cell}'
             f'<span class="use">CPU {_spark(cpu_series)} {m.cpu_pct if m.cpu_pct is not None else "?"}%</span>'
             f'<span class="sub small">{h(" · ".join(x for x in facts if x))}</span>{stale}'
             f'{details}<span class="read">read {_local(m.read_at)}</span></div>')
@@ -415,19 +473,21 @@ def _docker_line(mac, vps, expected: list[str], projects: set[str], fixed: dict 
 
 
 def _github_line(g) -> str:
+    """One line like the reference panel: where jobs run, how many run now, and the paid amount when it is readable."""
     if g.error:
         return f'<div class="line"><strong>GitHub</strong>{_state("no answer")}<span class="nc">{h(g.error)}</span></div>'
-    wf = "" if g.workflows is None else \
-        f'<span class="use">workflows <strong>{g.workflows}</strong></span>'
+    where = '<span class="tag" title="every job asks for the runner on this Mac (runs-on: self-hosted), so no hosted minute is spent">self-hosted only</span>' \
+        if g.self_hosted_only else '<span class="tag">hosted</span>'
+    wf = "" if g.workflows is None else f'<span class="use">workflows <strong>{g.workflows}</strong></span>'
     if g.paid_used is not None:
-        cost = f" · US$ {g.paid_cost:.2f} paid" if g.paid_cost is not None else ""
-        paid = f'<span class="use">Actions this month <strong>{g.paid_used:g}</strong> min<span class="sub">{h(cost)}</span></span>'
+        cost = f" · US$ {g.paid_cost:.2f}" if g.paid_cost is not None else ""
+        paid = f'<span class="use">Paid <strong>{g.paid_used:g}</strong> min this month<span class="sub">{h(cost)}</span></span>'
     elif g.workflows == 0:  # measured: nothing in this repository can use Actions minutes
-        paid = '<span class="sub small">this repository has no workflows, so it uses no Actions minutes</span>'
+        paid = '<span class="use">Paid <span class="sub">none: this repository has no workflows</span></span>'
     else:
-        paid = _not_connected(g.paid_why)
-    return (f'<div class="line"><strong>GitHub</strong><span class="tag">hosted</span>{wf}'
-            f'<span class="use">running jobs <strong>{g.running}</strong></span><span class="use">queued <strong>{g.queued}</strong></span>'
+        paid = f'<span class="use" title="{h(g.paid_why)}">Paid <span class="sub">not readable · billing permission missing</span></span>'
+    return (f'<div class="line"><strong>GitHub</strong>{where}{wf}'
+            f'<span class="use">jobs running <strong>{g.running}</strong></span><span class="use">queued <strong>{g.queued}</strong></span>'
             f'{paid}<span class="read">read {_local(g.read_at)}</span></div>')
 
 
@@ -538,7 +598,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 <div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
 {_github_line(ext.machines.github)}
 {_machine_line(ext.machines.mac, rows_h, since, "mac")}
-{_machine_line(ext.machines.vps, rows_h, since, "vps")}
+{_machine_line(ext.machines.vps, rows_h, since, "vps", runner="none")}
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects, ext.machines.fixed_names)}
 </div></div>""")
 

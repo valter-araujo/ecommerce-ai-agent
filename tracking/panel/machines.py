@@ -51,6 +51,7 @@ class Machine:
     oom_1h: int | None = None
     containers: list[Container] | None = None
     error: str = ""
+    runner: str | None = None  # CI slot on this computer: not installed, stopped, free, busy; None = not read
 
 
 @dataclass
@@ -66,6 +67,7 @@ class GithubActions:
     paid_why: str = "billing not readable with this gh login"
     error: str = ""
     workflows: int | None = None   # workflow files in this repository; 0 means it uses no Actions minutes
+    self_hosted_only: bool | None = None  # every job asks for a self-hosted runner, so no hosted minute is spent
 
 
 @dataclass
@@ -175,6 +177,22 @@ def _mac_memory(run) -> tuple[int | None, int | None]:
         return None, None
 
 
+# the CI runner on the Mac (docs/ci-runner-mac.md): one slot, one job at a time
+RUNNER_BIN = "/usr/local/libexec/retail-ci-run-one-job"
+RUNNER_LOOP = "mac-runner/loop.sh"
+RUNNER_JOB = "Runner.Worker"  # the GitHub runner starts this process only while it runs a job
+
+
+def read_runner(run=subprocess.run, exists=os.path.exists) -> str:
+    """The state of the CI slot, read from the process list; nothing is started or changed."""
+    if not exists(RUNNER_BIN):
+        return "not installed"
+    procs = run(["ps", "-A", "-o", "command="], capture_output=True, text=True, timeout=3).stdout
+    if RUNNER_JOB in procs:
+        return "busy"
+    return "free" if RUNNER_LOOP in procs else "stopped"
+
+
 def read_local(run=subprocess.run) -> Machine:
     name = "Mac" if os.uname().sysname == "Darwin" else "This computer"
     m = Machine(name, True, read_at=_now_iso())
@@ -187,6 +205,7 @@ def read_local(run=subprocess.run) -> Machine:
         m.mem_total, m.mem_used = _mac_memory(run)
         du = shutil.disk_usage("/")
         m.disk_pct = round(100 * du.used / du.total)
+        m.runner = read_runner(run)
         if shutil.which("docker"):
             out = run(["docker", "ps", "-a", "--format",
                        '{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label "com.myonlineretail.commit"}}'],
@@ -227,6 +246,17 @@ def read_github_actions(run=subprocess.run) -> GithubActions:
         g.paid_why = ("account billing not readable with this gh login "
                       "(the usage report needs the account's billing permission)")
     return g
+
+
+def self_hosted_only(repo_root: str) -> bool | None:
+    """True when every `runs-on:` of .github/workflows names self-hosted; None when there is no workflow file."""
+    wf = os.path.join(repo_root, ".github", "workflows")
+    try:
+        texts = [open(os.path.join(wf, f), encoding="utf-8").read() for f in sorted(os.listdir(wf)) if f.endswith((".yml", ".yaml"))]
+    except OSError:
+        return None
+    runs = [line for t in texts for line in t.splitlines() if line.strip().startswith("runs-on:")]
+    return all("self-hosted" in line for line in runs) if runs else None
 
 
 COMPOSE_FILES = ("docker-compose.yml", "docker-compose.vps.yml")
