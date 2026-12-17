@@ -50,6 +50,7 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       agentSuggestions: [
         { label: "Onde está o pedido", text: "Onde está o pedido ORD-100006?" },
         { label: "Prazo de devolução", text: "Qual o prazo de devolução no Brasil?" },
+        { label: "Salvar preferência", text: "A Ana prefere ser contatada pelo WhatsApp" },
         { label: "Canal preferido", text: "Qual o canal preferido da Ana?" },
       ],
     },
@@ -102,6 +103,7 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       agentSuggestions: [
         { label: "Where is the order", text: "Where is order ORD-100006?" },
         { label: "Return window", text: "What is the return window in Brazil?" },
+        { label: "Save preference", text: "Ana prefers to be contacted on WhatsApp" },
         { label: "Preferred channel", text: "What is Ana's preferred channel?" },
       ],
     },
@@ -154,6 +156,7 @@ const STORIES: Record<Locale, Record<string, StoryText>> = {
       agentSuggestions: [
         { label: "Dónde está el pedido", text: "¿Dónde está el pedido ORD-100006?" },
         { label: "Plazo de devolución", text: "¿Cuál es el plazo de devolución en Brasil?" },
+        { label: "Guardar preferencia", text: "Ana prefiere que la contacten por WhatsApp" },
         { label: "Canal preferido", text: "¿Cuál es el canal preferido de Ana?" },
       ],
     },
