@@ -39,3 +39,12 @@ def test_seed_removes_stale_seeded_documents_and_keeps_the_live_ones(shipments):
     assert (inserted, removed) == (len(docs), 1)
     assert shipments.find_one({"_id": "SHP-LIVE"}) and not shipments.find_one({"_id": "SHP-STALE"})
     assert load_collection(shipments, docs, NOT_LIVE) == (0, 0, len(docs), 0)
+
+
+def test_seed_replaces_a_document_whose_region_changed(shipments):
+    docs = load_seed_documents(db.SHIPMENTS)
+    moved = {**docs[0], "region": "APAC" if docs[0]["region"] != "APAC" else "EU"}
+    shipments.insert_one(moved)  # same _id, the region an older generator gave it
+    inserted, changed, same, removed = load_collection(shipments, docs, NOT_LIVE)
+    assert (inserted, removed) == (len(docs), 1)
+    assert shipments.find_one({"_id": docs[0]["_id"]})["region"] == docs[0]["region"]
