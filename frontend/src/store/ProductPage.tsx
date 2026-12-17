@@ -8,6 +8,7 @@ import { Icon } from "./Icon";
 import { ProductTile } from "./ProductTile";
 import { installment, mySize, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
 import type { StoreText } from "./storeText";
+import { priceWithTax } from "./cart";
 
 interface PageProps {
   s: StoreText;
@@ -96,7 +97,9 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
           <h1>{card.name}</h1>
           <div className="price-row">
             <span className="price big">{formatMoney(card.price, card.currency, locale)}</span>
-            <span className="muted">{s.installments(formatMoney(installment(card.price), card.currency, locale))}</span>
+            <span className="muted">
+              {s.plusTax} · {s.installmentsWithTax(formatMoney(installment(priceWithTax(card.price)), card.currency, locale))}
+            </span>
           </div>
           <p className="muted">{card.description}</p>
           <div className="pick">

@@ -79,8 +79,18 @@ const cents = (value: number) => Math.round(value * 100) / 100;
 export function cartTotals(cart: CartItem[]): CartTotals {
   const subtotal = cents(cart.reduce((sum, line) => sum + line.price * line.qty, 0));
   const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
-  const tax = cents(subtotal * TAX_RATE);
+  const tax = taxOf(subtotal);
   return { subtotal, shipping, tax, total: cents(subtotal + shipping + tax) };
+}
+
+/** One unit with its 10% tax, as the order will charge it: what the 6 installments of a product page divide. */
+export function priceWithTax(price: number): number {
+  return cents(price + taxOf(price));
+}
+
+/** 10% of the subtotal, rounded to cents: the server's rule (copilot/pricing.py order_totals). */
+function taxOf(subtotal: number): number {
+  return cents(subtotal * TAX_RATE);
 }
 
 export function checkoutLines(cart: CartItem[]): CheckoutLine[] {

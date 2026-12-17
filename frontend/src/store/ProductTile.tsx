@@ -6,6 +6,7 @@ import { PRODUCT_COLOR, ProductArt } from "./art";
 import { Icon } from "./Icon";
 import { installment, sizeLabel, stockLevel } from "./storeLogic";
 import type { StoreText } from "./storeText";
+import { priceWithTax } from "./cart";
 
 export function Rating({ card, locale, s }: { card: ProductCard; locale: Locale; s: StoreText }) {
   if (!card.rating.count || card.rating.average === null) return <span className="rating muted">{s.noReviews}</span>;
@@ -64,14 +65,16 @@ export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) 
         <span className="muted small">{s.materials[card.attributes.material ?? ""] ?? card.attributes.material}</span>
         <Rating card={card} locale={locale} s={s} />
         <div className="tile-price-row">
-          <span className="price">{formatMoney(card.price, card.currency, locale)}</span>
+          <span className="price">
+            {formatMoney(card.price, card.currency, locale)} <span className="plus-tax">{s.plusTax}</span>
+          </span>
           <span className="swatches" aria-hidden="true">
             {card.colors.map((c) => (
               <i key={c} className="swatch" style={{ background: PRODUCT_COLOR[c] }} />
             ))}
           </span>
         </div>
-        <span className="muted small installments">{s.installments(formatMoney(installment(card.price), card.currency, locale))}</span>
+        <span className="muted small installments">{s.installmentsWithTax(formatMoney(installment(priceWithTax(card.price)), card.currency, locale))}</span>
         <StockLine units={card.units} place={place} s={s} />
         {add && (
           <button
