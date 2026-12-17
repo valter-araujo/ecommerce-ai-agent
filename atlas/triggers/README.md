@@ -1,4 +1,16 @@
-# Atlas Trigger: order status moves on its own (TRG-01)
+# Atlas Triggers: order status moves on its own (TRG-01, TRG-02)
+
+Two Triggers, same writes, both limited to `source: "live-demo"`:
+
+| Trigger | Type | Steps | Role |
+|---|---|---|---|
+| `advanceOnChange` ([`advance_on_change.js`](advance_on_change.js)) | Database Trigger on `orders` | ~10 s each: the update it writes fires it again | Main path. Same pattern as MongoDB's *omnichannel ordering* solution («a database trigger that listens to the `orders` collection for insert and update events», status «every 10 seconds») |
+| `advanceOrderStatus` ([`advance_order_status.js`](advance_order_status.js)) | Scheduled, `* * * * *` | moves an order that sat 60 s in a step | Safety net: if one event of the chain is lost or fails, the order still moves a minute later |
+
+Both update only `WHERE status = <the status they saw>`, so the two never move an order twice
+(Atlas delivers events «at least once»).
+
+## Scheduled Trigger (TRG-01)
 
 A **Scheduled Trigger** runs [`advance_order_status.js`](advance_order_status.js) every minute.
 It moves each order with `source: "live-demo"` one step, after 60 s in the current step:
@@ -17,15 +29,18 @@ The agent reads the result with `retail_ro` (read-only), as it does for any othe
 | Cost | 1,440 runs a day; the daily free tier is 50,000 requests and 25 h of compute per project |
 | Not verified | Nothing in the docs mentions MongoDB 9.0 (our cluster runs 9.0.9) |
 
-## Test locally
+## Test locally (both Functions)
 
 ```bash
 LOCAL_ATLAS_URI="mongodb://localhost:27017/?directConnection=true" make trigger-test
 ```
 
 The test loads the file exactly as Atlas does (a script that assigns `exports`, with a global
-`context`) and runs it against a local MongoDB with the Node driver. It covers the 60 s wait,
-the four steps, the shipment, the untouched seeded orders, and two runs in the same minute.
+`context`) and runs it against a local MongoDB with the Node driver. For the Scheduled one it covers the 60 s
+wait, the four steps, the shipment, the untouched seeded orders, and two runs in the same minute.
+For the Database one it opens a change stream with the Trigger's match expression (Full Document
+on) and hands each event to the Function, as Atlas does: an insert walks to `delivered`, seeded
+orders and non-status updates do not fire it, and a duplicate event moves the order once.
 
 ## Create it in Atlas (Project Owner, project `ecommerce-ai-agent`)
 
@@ -42,3 +57,20 @@ the four steps, the shipment, the untouched seeded orders, and two runs in the s
    `advanceOrderStatus: 1 order(s) moved`.
 
 To stop it: **Triggers → advanceOrderStatus → Enabled off → Save**.
+
+## Database Trigger (TRG-02)
+
+Not verified in Atlas: the 10 s wait uses the Node `timers` module, which the Atlas Functions
+JavaScript support page lists as «Fully Supported»; global `setTimeout` is not listed. If the
+wait fails, the Logs show an `Error` and the Scheduled Trigger still moves the order a minute later.
+
+1. Copy the Function: `cd ~/Developer/ecommerce-ai-agent && pbcopy < atlas/triggers/advance_on_change.js`
+2. **Atlas → project `ecommerce-ai-agent` → Streaming Data → Triggers → Add Trigger**.
+3. **Trigger Type** `Database`. Cluster `retail-demo`, database `retail_demo`, collection `orders`.
+4. **Operation Type**: `Insert`, `Update`, `Replace`. **Full Document**: on. **Event Ordering**: off.
+5. **Advanced → Match Expression**: paste [`match_expression.json`](match_expression.json)
+   (`cd ~/Developer/ecommerce-ai-agent && pbcopy < atlas/triggers/match_expression.json`).
+6. **Event Type** `Function` → **+ New Function** `advanceOnChange`; replace the sample with the Function.
+7. **Trigger Name** `advanceOnChange` → **Save**.
+8. Check: `make demo-order`; in about 30 s **Triggers → Logs** shows three `OK` entries
+   (`placed -> processing`, `processing -> shipped`, `shipped -> delivered`).

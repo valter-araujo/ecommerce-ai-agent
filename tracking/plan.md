@@ -57,6 +57,7 @@
 | 3 | **DIF-09** agent trace stored in Atlas (`agent_traces`, one document per question) and shown in Atlas I/O; schema and screen preview approved first | each answer has its trace document in Atlas | AGT-06, UI-01 | agent | 20/12 |
 | 3 | **DIF-10** live purchase: a phone buys one unit in a transaction (stock + order), the projector shows the order and the stock through a change stream; `checkout_events` funnel for Atlas Charts; user `checkout_app` | a purchase on the phone appears on the projector | UI-03, PUB-02 | agent + Valter | 20/12 |
 | 3 | **TRG-01** order status moves on its own: Atlas Scheduled Trigger on live-demo orders (`atlas/triggers/`) | agent answers with the status the Trigger wrote | AGT-04 | agent + Valter | 20/12 |
+| 3 | **TRG-02** Database Trigger on `orders` moves live-demo orders every ~10 s (official omnichannel pattern); the scheduled one stays as safety net | an order placed on stage reaches delivered in about 30 s | TRG-01 | agent + Valter | 20/12 |
 | 4 | **FIM-01** architecture diagram | diagram in the repository | AGT-06 | agent | 21/12 |
 | 4 | **FIM-02** line-by-line README | README reviewed by Valter | AGT-06 | agent | 21/12 |
 | 4 | **FIM-03** objection handling sheet | short file in the repository | — | agent | 21/12 |

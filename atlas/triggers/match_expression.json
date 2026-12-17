@@ -1,0 +1,8 @@
+{
+  "fullDocument.source": "live-demo",
+  "fullDocument.status": { "$in": ["placed", "processing", "shipped"] },
+  "$or": [
+    { "operationType": { "$in": ["insert", "replace"] } },
+    { "updateDescription.updatedFields.status": { "$exists": true } }
+  ]
+}
