@@ -349,7 +349,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           t={t}
           s={s}
           conversation={conversation}
-          limit={session.messages_left}
           suggestions={s.miraSuggestions}
           shopperName={name.split(" ")[0]}
           onClose={() => setMiraOpen(false)}
