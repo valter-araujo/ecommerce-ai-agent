@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check explain test api smoke scene replay-record replay-check failover-watch
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear check explain test api smoke scene replay-record replay-check failover-watch
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -36,6 +36,12 @@ seed:               ## load synthetic data and the knowledge base into Atlas
 
 indexes:            ## create regular, vector and text indexes; wait until queryable
 	cd backend && $(PY) -m scripts.create_indexes
+
+traces-synthetic:   ## fabricated agent traces (source=synthetic, ~1,500 over 14 days) so Atlas Charts has volume
+	cd backend && $(PY) -m scripts.synthetic_traces
+
+traces-synthetic-clear: ## delete only the fabricated agent traces
+	cd backend && $(PY) -m scripts.synthetic_traces --clear
 
 check:              ## check Atlas users, data, indexes and the LLM provider
 	cd backend && $(PY) -m scripts.check_env
