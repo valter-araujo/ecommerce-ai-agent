@@ -22,7 +22,7 @@ VPS_COMMAND = (
     "df -P / | awk 'NR==2{print $5}'; echo ---; "
     "(journalctl -k --since '-1h' 2>/dev/null | grep -ci 'out of memory' || true); echo ---; "
     "(docker ps -a --format '{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label \"com.myonlineretail.commit\"}}' 2>/dev/null || echo NO_DOCKER); echo ---; "
-    "(docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemPerc}}' 2>/dev/null || true)"
+    "(docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemPerc}}\t{{.MemUsage}}' 2>/dev/null || true)"
 )
 
 
@@ -31,9 +31,10 @@ class Container:
     name: str
     state: str
     status: str
-    cpu: float | None = None
-    mem: float | None = None
+    cpu: float | None = None  # docker stats CPUPerc: percent of ONE core (a 4-core VPS goes up to 400)
+    mem: float | None = None  # docker stats MemPerc: percent of the memory limit; with no limit, of the host RAM
     commit: str = ""  # label com.myonlineretail.commit: the short commit the image was built from
+    mem_bytes: int | None = None  # docker stats MemUsage, the part before " / "
 
 
 @dataclass
@@ -123,15 +124,26 @@ def parse_vps(out: str) -> Machine:
         stats = {}
         for line in (parts[7] if len(parts) > 7 else "").splitlines():
             f = line.split("\t")
-            if len(f) == 3:
-                stats[f[0]] = (_pct(f[1]), _pct(f[2]))
+            if len(f) >= 3:
+                stats[f[0]] = (_pct(f[1]), _pct(f[2]), _bytes(f[3].split("/")[0]) if len(f) > 3 else None)
         m.containers = []
         for line in parts[6].splitlines():
             f = line.split("\t")
             if len(f) in (3, 4):
-                cpu, mem_pct = stats.get(f[0], (None, None))
-                m.containers.append(Container(f[0], f[1], f[2], cpu, mem_pct, f[3].strip() if len(f) == 4 else ""))
+                cpu, mem_pct, mem_bytes = stats.get(f[0], (None, None, None))
+                m.containers.append(Container(f[0], f[1], f[2], cpu, mem_pct, f[3].strip() if len(f) == 4 else "", mem_bytes))
     return m
+
+
+UNITS = {"B": 1, "KiB": 1024, "MiB": 1024 ** 2, "GiB": 1024 ** 3, "TiB": 1024 ** 4, "kB": 1000, "MB": 1000 ** 2, "GB": 1000 ** 3}
+
+
+def _bytes(s: str) -> int | None:
+    """'152.3MiB' -> bytes, as docker stats writes MemUsage."""
+    match = re.fullmatch(r"([\d.]+)\s*([A-Za-z]+)", s.strip())
+    if not match or match.group(2) not in UNITS:
+        return None
+    return round(float(match.group(1)) * UNITS[match.group(2)])
 
 
 def _pct(s: str) -> float | None:

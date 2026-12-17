@@ -435,6 +435,19 @@ def _machine_line(m, rows, since, key: str, runner: str | None = None) -> str:
             f'{details}<span class="read">read {_local(m.read_at)}</span></div>')
 
 
+def _container_cpu(cpu: float | None) -> str:
+    """docker stats counts one core as 100%, so the meter is per core and small values keep one decimal."""
+    return "" if cpu is None else f'{_meter(cpu)} {cpu:.1f}%'
+
+
+def _container_mem(c, m) -> str:
+    if c.mem is None:
+        return ""
+    base = f" of {m.mem_total / GIB:.1f} GiB" if m.mem_total else ""
+    used = f"{c.mem_bytes / 1024 ** 2:.0f} MiB · " if c.mem_bytes is not None else ""
+    return f'<span title="{c.mem:.2f}%{h(base)}">{_meter(c.mem)} {used}{c.mem:.1f}%</span>'
+
+
 def _docker_line(mac, vps, expected: list[str], projects: set[str], fixed: dict | None = None) -> str:
     """Only this project's containers count. The VPS must run every service of the compose files; this computer is
     the fallback, so it only reports what runs. Containers of other projects are shown apart."""
@@ -461,14 +474,13 @@ def _docker_line(mac, vps, expected: list[str], projects: set[str], fixed: dict 
             ok = c.state == "running"
             rows.append(f'<tr><td><span class="dot {"ok" if ok else "bad"}"></span></td><td class="mono">{h(m.name)}</td>'
                         f'<td class="wrap">{h(c.name)}</td><td>{h(c.status)}</td><td class="mono">{h(c.commit)}</td>'
-                        f'<td>{_meter(c.cpu) + " " + f"{c.cpu:.0f}%" if c.cpu is not None else ""}</td>'
-                        f'<td>{_meter(c.mem) + " " + f"{c.mem:.0f}%" if c.mem is not None else ""}</td></tr>')
+                        f'<td>{_container_cpu(c.cpu)}</td><td>{_container_mem(c, m)}</td></tr>')
     running = marks.count(MERGED)
     return (f'<div class="line"><strong>Docker</strong>{_cells(marks)}<span>{running}/{len(marks)} running</span>'
             f'<span class="sub small">{h(" · ".join(parts))} · expected from the compose files: {h(", ".join(expected) or "none")}'
             f' · other projects, not counted: {h(", ".join(others))}</span>'
             f'<details class="more" id="more-docker"><summary>Show details</summary><div class="scroll"><table>'
-            f'<thead><tr><th></th><th>Where</th><th>Container</th><th>Status</th><th>Commit</th><th>CPU</th><th>Memory</th></tr></thead>'
+            f'<thead><tr><th></th><th>Where</th><th>Container</th><th>Status</th><th>Commit</th><th title="docker stats: percent of one CPU core">CPU (of 1 core)</th><th title="docker stats: memory used, and its share of the machine RAM (no container has a memory limit)">Memory (MiB · % of RAM)</th></tr></thead>'
             f'<tbody>{"".join(rows) or "<tr><td colspan=7 class=sub>no container of this project yet</td></tr>"}</tbody></table></div></details></div>')
 
 
