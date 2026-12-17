@@ -7,7 +7,7 @@ The panel reads it from `usage_file` in tracking/.panel-local.json (for example 
 already refreshes), else from tracking/.panel-cache/claude-usage.json, which `python3 -m tracking.panel.usage` writes.
 
 Agents: the threads' branches on GitHub (`claude/...`): a commit pushed in the last 15 minutes means the thread works,
-an open pull request means it waits for review. The list of the project's cloud threads is not readable from the Mac.
+an open pull request means it is still active; a branch with neither in the last 2 h is history, not an agent. The list of the project's cloud threads is not readable from the Mac.
 """
 import json
 import os
@@ -21,6 +21,7 @@ USAGE_STALE_AFTER = timedelta(hours=1)
 USAGE_WHY = "no usage file yet: run python3 -m tracking.panel.usage, or set usage_file in tracking/.panel-local.json"
 WINDOWS = (("five", "5 h", timedelta(hours=5)), ("week", "Week", timedelta(days=7)), ("fable", "Fable", None))
 WORKING_WINDOW = timedelta(minutes=15)
+ACTIVE_WINDOW = timedelta(hours=2)  # a thread with a push in this window, or an open PR, counts as an agent now
 AGENTS_SINCE = timedelta(hours=24)
 
 
@@ -59,6 +60,9 @@ def read_usage(path: str, now: datetime) -> Optional:
     return Optional(True, read_at=read_at, items=items, source=path, stale=now - read_at > USAGE_STALE_AFTER)
 
 
+_COMMIT_DATES: dict[str, str] = {}  # sha -> committer date; a commit never changes, so --watch asks once per sha
+
+
 def read_agents(now: datetime, run=subprocess.run) -> Optional:
     def gh(path: str):
         out = run(["gh", "api", path], capture_output=True, text=True, timeout=config.GITHUB_TIMEOUT_S, check=True)
@@ -69,12 +73,16 @@ def read_agents(now: datetime, run=subprocess.run) -> Optional:
         open_heads = {p["head"]["ref"]: p["number"] for p in gh(f"repos/{config.REPO}/pulls?state=open&per_page=100")}
         items = []
         for b in branches:
-            commit = gh(f"repos/{config.REPO}/commits/{b['commit']['sha']}")
-            at = datetime.fromisoformat(commit["commit"]["committer"]["date"].replace("Z", "+00:00"))
+            sha = b["commit"]["sha"]
+            if sha not in _COMMIT_DATES:
+                _COMMIT_DATES[sha] = gh(f"repos/{config.REPO}/commits/{sha}")["commit"]["committer"]["date"]
+            at = datetime.fromisoformat(_COMMIT_DATES[sha].replace("Z", "+00:00"))
             if now - at > AGENTS_SINCE and b["name"] not in open_heads:
                 continue
+            # merges need no review here, so an open PR is not "waiting for review"; old branches are history only
             state = ("working" if now - at <= WORKING_WINDOW else
-                     "waits for review" if b["name"] in open_heads else "idle")
+                     "active" if now - at <= ACTIVE_WINDOW else
+                     "PR open" if b["name"] in open_heads else "history")
             items.append({"name": b["name"].removeprefix("claude/"), "where": "cloud", "state": state,
                           "pr": open_heads.get(b["name"]), "last_push": at.isoformat()})
     except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as exc:
