@@ -13,7 +13,7 @@ lint:               ## check formatting and lint rules without changing files
 	cd backend && ../.venv/bin/ruff format --check . && ../.venv/bin/ruff check .
 
 secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
-	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_demo_reset_password|mongodb_seed_admin_password|openai_api_key|twilio_auth_token> (access codes: make access-codes)"; exit 1; }
+	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_demo_reset_password|mongodb_seed_admin_password|openai_api_key|twilio_auth_token|mongodb_metrics_ro_password|grafana_cloud_metrics_token> (access codes: make access-codes)"; exit 1; }
 	cd backend && pbpaste | $(PY) -m scripts.manage_secrets set $(NAME) && pbcopy < /dev/null
 
 secrets-migrate:    ## old format (connection strings in .env or secrets/) -> one password per file, host in .env

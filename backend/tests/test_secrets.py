@@ -5,7 +5,7 @@ import stat
 import pytest
 
 from copilot import db
-from copilot.config import SecretFileError, Settings, read_secret
+from copilot.config import METRICS_SECRET_NAMES, SecretFileError, Settings, read_secret
 from scripts.manage_secrets import migrate, save_secret, secret_status, split_connection_string
 
 
@@ -33,6 +33,13 @@ def test_saved_secret_is_read_only_for_its_owner(secrets_folder):
     assert mode_of(secrets_folder / "openai_api_key") == 0o400
     assert mode_of(secrets_folder) == 0o700
     assert read_secret("openai_api_key").get_secret_value() == "sk-test-value"
+
+
+@pytest.mark.parametrize("name", METRICS_SECRET_NAMES)
+def test_metrics_collector_secrets_are_saved_but_never_given_to_the_api(secrets_folder, name):
+    save_secret(secrets_folder, name, "value-for-the-collector")
+    assert mode_of(secrets_folder / name) == 0o400
+    assert name not in Settings.model_fields
 
 
 def test_saving_again_replaces_a_read_only_file(secrets_folder):
