@@ -12,6 +12,7 @@ from copilot import db
 from copilot.config import DATA_DIR, get_settings
 from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
 from copilot.knowledge import embedding_input, load_chunks
+from scripts.synthetic_checkout import synthetic_checkout_events
 
 SEED_DIR = DATA_DIR / "seed"
 
@@ -54,6 +55,13 @@ def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
     return len(chunks) - len(missing), len(missing)
 
 
+def seeded_checkout_events() -> list[dict]:
+    """The synthetic shopper funnel behind the seeded orders (source="synthetic")."""
+    return synthetic_checkout_events(
+        *(load_seed_documents(name) for name in (db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS))
+    )
+
+
 def report(name: str, counts: tuple[int, int, int]) -> None:
     inserted, changed, same = counts
     print(f"{name:<20} {inserted:>8} {changed:>8} {same:>6}")
@@ -65,6 +73,7 @@ def main() -> None:
     print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6}")
     for name in db.RETAIL_COLLECTIONS:
         report(name, upsert_all(database[name], load_seed_documents(name)))
+    report(db.CHECKOUT_EVENTS, upsert_all(database[db.CHECKOUT_EVENTS], seeded_checkout_events()))
     chunks = load_chunks(settings.tenant_id)
     from_cache, computed = attach_embeddings(settings, chunks)
     report(db.KNOWLEDGE, upsert_all(database[db.KNOWLEDGE], chunks))

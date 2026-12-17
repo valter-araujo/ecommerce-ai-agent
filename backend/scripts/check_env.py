@@ -14,6 +14,7 @@ from openai import OpenAI
 from pymongo.errors import OperationFailure
 
 from copilot import access, db
+from copilot.checkout import LIVE_DEMO
 from copilot.config import SECRET_NAMES, DbUser, get_settings
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes, trace_indexes
 from copilot.replay import LLMMode, Recording, Section
@@ -158,10 +159,14 @@ def check_least_privilege(role: str, held: dict[str, set[str]], protected: list[
     report("FAIL" if writes else "PASS", f"least privilege ({role})", detail)
 
 
+# Orders bought live on the phone (DIF-10) are not part of the seed; make stock-reset removes them.
+SEEDED_ONLY = {"source": {"$ne": LIVE_DEMO}}
+
+
 def check_data(database) -> None:
     for name in db.RETAIL_COLLECTIONS:
         expected = len(load_seed_documents(name))
-        actual = database[name].count_documents({})
+        actual = database[name].count_documents(SEEDED_ONLY)
         report("PASS" if actual == expected else "FAIL", f"data {name}", f"{actual} of {expected} documents")
     with_vectors = database[db.KNOWLEDGE].count_documents({"embedding": {"$exists": True}})
     report("PASS" if with_vectors else "FAIL", f"data {db.KNOWLEDGE}", f"{with_vectors} chunks with embedding")
@@ -300,6 +305,7 @@ def main() -> int:
     run("Atlas connection (admin)", lambda: check_user(settings, settings.admin_user, None))
     run("Atlas connection (app)", lambda: check_user(settings, settings.app_user, access.COPILOT_APP))
     run("Atlas connection (retail_ro)", lambda: check_user(settings, settings.retail_user, access.RETAIL_RO))
+    run("Atlas connection (checkout)", lambda: check_user(settings, settings.checkout_user, access.CHECKOUT_APP))
     if settings.admin_user.password is None:
         report("SKIP", "data and indexes", "no seed_admin password")
     else:

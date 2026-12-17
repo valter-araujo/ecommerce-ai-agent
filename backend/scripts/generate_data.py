@@ -12,6 +12,7 @@ from pathlib import Path
 from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
+from copilot.pricing import REGION_CURRENCY, order_totals
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
@@ -23,15 +24,30 @@ BRAZIL_ORDERS = [(6, 3, "shipped"), (64, 10, "delivered")]  # (order number, age
 
 # Region mix from the business case: US 40%, EU 40%, LATAM 10%, APAC 10%.
 REGIONS = {
-    "US": {"weight": 40, "currency": "USD", "countries": ["US"], "carriers": ["ParcelJet", "Coastline Freight"]},
+    "US": {
+        "weight": 40,
+        "currency": REGION_CURRENCY["US"],
+        "countries": ["US"],
+        "carriers": ["ParcelJet", "Coastline Freight"],
+    },
     "EU": {
         "weight": 40,
-        "currency": "EUR",
+        "currency": REGION_CURRENCY["EU"],
         "countries": ["ES", "DE", "FR", "IT"],
         "carriers": ["EuroDash", "Rapido Post"],
     },
-    "LATAM": {"weight": 10, "currency": "BRL", "countries": ["BR", "MX"], "carriers": ["Andes Express"]},
-    "APAC": {"weight": 10, "currency": "SGD", "countries": ["SG", "AU"], "carriers": ["Lotus Logistics"]},
+    "LATAM": {
+        "weight": 10,
+        "currency": REGION_CURRENCY["LATAM"],
+        "countries": ["BR", "MX"],
+        "carriers": ["Andes Express"],
+    },
+    "APAC": {
+        "weight": 10,
+        "currency": REGION_CURRENCY["APAC"],
+        "countries": ["SG", "AU"],
+        "carriers": ["Lotus Logistics"],
+    },
 }
 WAREHOUSES = {
     "US": ["WH-US-EAST", "WH-US-WEST"],
@@ -77,9 +93,6 @@ CATEGORIES = {
 ADJECTIVES = ["Alder", "Birch", "Cedar", "Drift", "Ember", "Fjord", "Glen", "Harbor", "Isle", "Juniper"]
 COLORS = {"BLK": "black", "NVY": "navy", "OLV": "olive", "SND": "sand", "RED": "red"}
 
-FREE_SHIPPING_FROM = 100  # subtotal, in the order's currency
-SHIPPING_FEE = 6.95
-TAX_RATE = 0.10
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
 RETURN_AFTER_DAYS = 10
@@ -230,9 +243,6 @@ def order_item(product: dict, variant: dict, qty: int) -> dict:
 
 
 def build_order(number, customer, items, placed, status) -> dict:
-    subtotal = round(sum(item["unitPrice"] * item["qty"] for item in items), 2)
-    shipping = 0.0 if subtotal >= FREE_SHIPPING_FROM else SHIPPING_FEE
-    tax = round(subtotal * TAX_RATE, 2)
     return {
         "_id": f"ORD-{100000 + number}",
         "tenantId": TENANT,
@@ -241,13 +251,7 @@ def build_order(number, customer, items, placed, status) -> dict:
         "status": status,
         "placedAt": placed,
         "items": items,
-        "totals": {
-            "subtotal": subtotal,
-            "shipping": shipping,
-            "tax": tax,
-            "total": round(subtotal + shipping + tax, 2),
-            "currency": REGIONS[customer["region"]]["currency"],
-        },
+        "totals": order_totals(items, REGIONS[customer["region"]]["currency"]),
         "statusHistory": history_for(status, placed),
     }
 
