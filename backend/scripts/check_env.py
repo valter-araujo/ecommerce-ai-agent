@@ -16,6 +16,7 @@ from pymongo.errors import OperationFailure
 from copilot import access, db
 from copilot.config import SECRET_NAMES, DbUser, get_settings
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.replay import LLMMode, Recording, Section
 from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from scripts.manage_secrets import legacy_secrets_left, secret_status
 from scripts.seed import load_seed_documents
@@ -244,6 +245,21 @@ def check_llm(settings) -> None:
     run("embedding dimensions", lambda: check_dimensions(settings, client))
 
 
+def check_replay(settings) -> None:
+    """The fallback for a failed network or LLM: how much of the rehearsal is recorded."""
+    recording = Recording(settings.replay_path)
+    answers = recording.count(Section.ANSWER_BY_QUESTION)
+    detail = f"LLM_MODE={settings.llm_mode}; {answers} questions recorded"
+    if answers:
+        report("PASS", "LLM replay recording", detail)
+    else:
+        report(
+            "FAIL" if settings.llm_mode == LLMMode.REPLAY else "WARN",
+            "LLM replay recording",
+            detail + "; run make replay-record",
+        )
+
+
 def check_model(client, model: str) -> None:
     client.models.retrieve(model)  # raises if the key cannot use this model
     report("PASS", f"model {model}", "available")
@@ -274,6 +290,7 @@ def main() -> int:
     else:
         run("data and indexes", lambda: check_cluster_contents(settings))
     run("LLM provider", lambda: check_llm(settings))
+    run("LLM replay recording", lambda: check_replay(settings))
     return print_summary()
 
 
