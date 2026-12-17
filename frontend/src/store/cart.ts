@@ -1,13 +1,11 @@
 // The cart's decisions without React: lines, quantities, totals and what the checkout sends.
 import type { CheckoutLine, ProductCard } from "../api";
-import { FREE_SHIPPING_FROM } from "./storeText";
+import { shippingRule, TAX_RATE } from "./pricing";
 import { unitsOfSize } from "./storeLogic";
 
-/** Mirrors backend/copilot/cart.py and pricing.py: the limits and the rule that prices the order. */
+/** Mirrors backend/copilot/cart.py: the limits of one cart. */
 export const MAX_LINES = 6;
 export const MAX_QTY = 3;
-const SHIPPING_FEE = 6.95;
-const TAX_RATE = 0.1;
 
 export interface CartItem {
   productId: string;
@@ -75,10 +73,11 @@ export interface CartTotals {
 
 const cents = (value: number) => Math.round(value * 100) / 100;
 
-/** The same rule as the order the server writes: free shipping from the threshold, 10% tax. */
+/** The same rule as the order the server writes: shipping free from the currency's threshold, 10% tax. */
 export function cartTotals(cart: CartItem[]): CartTotals {
   const subtotal = cents(cart.reduce((sum, line) => sum + line.price * line.qty, 0));
-  const shipping = subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
+  const rule = shippingRule(cart[0]?.currency ?? "USD");
+  const shipping = subtotal >= rule.freeFrom ? 0 : rule.fee;
   const tax = cents(subtotal * TAX_RATE);
   return { subtotal, shipping, tax, total: cents(subtotal + shipping + tax) };
 }

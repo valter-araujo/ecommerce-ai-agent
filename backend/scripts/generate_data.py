@@ -12,7 +12,7 @@ from pathlib import Path
 from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
-from copilot.pricing import REGION_CURRENCY, order_totals
+from copilot.pricing import BASE_CURRENCY, REGION_CURRENCY, order_totals, retail_price, variant_cost, variant_price
 from copilot.seed_data import SEED_ANCHOR
 from scripts.catalog import add_ratings, polish_catalog
 from scripts.customer_names import name_customers
@@ -179,7 +179,7 @@ def make_products(rng: random.Random, count: int = 50) -> list[dict]:
         category = categories[(i - 1) % len(categories)]
         spec = CATEGORIES[category]
         name = f"{rng.choice(ADJECTIVES)} {rng.choice(spec['nouns'])}"
-        price = round(rng.uniform(*spec["price"]), 2)
+        price = retail_price(round(rng.uniform(*spec["price"]), 2), BASE_CURRENCY)  # base price, US dollars
         colors = rng.sample(list(COLORS), k=2)
         variants = [
             {"sku": f"PRD-{i:04d}-{c}-{s}", "color": COLORS[c], "size": s, "price": price}
@@ -273,7 +273,7 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
         items = []
         for product in rng.sample(sellable, k=rng.randint(1, 3)):
             variant = rng.choice(product["variants"])
-            items.append(order_item(product, variant, qty=rng.randint(1, 2)))
+            items.append(order_item(product, variant, rng.randint(1, 2), REGION_CURRENCY[region]))
         orders.append(build_order(i, customer, items, placed, status_for_age(rng, (ANCHOR - placed).days)))
     apply_fixtures(orders, customers, products)
     for order in orders:
@@ -283,8 +283,8 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
     return orders, shipments
 
 
-def order_item(product: dict, variant: dict, qty: int) -> dict:
-    """Snapshot of name, category, price and cost at purchase time: does not change if the catalog changes."""
+def order_item(product: dict, variant: dict, qty: int, currency: str) -> dict:
+    """Snapshot of name, category, price and cost at purchase time, in the order's currency (copilot/pricing.py)."""
     return {
         "productId": product["_id"],
         "sku": variant["sku"],
@@ -292,8 +292,8 @@ def order_item(product: dict, variant: dict, qty: int) -> dict:
         "category": product["category"],
         "color": variant["color"],
         "size": variant["size"],
-        "unitPrice": variant["price"],
-        "unitCost": variant["unitCost"],
+        "unitPrice": variant_price(variant, currency),
+        "unitCost": variant_cost(variant, currency),
         "qty": qty,
     }
 
@@ -331,11 +331,21 @@ def apply_stage_fixtures(orders, customers, products) -> None:
     coat = products[0]
     coat_size_m = next(variant for variant in coat["variants"] if variant["size"] == "M")
     # ORD-100001: coat bought 40 days ago and delivered (returns scenario).
-    orders[0] = build_order(1, ari, [order_item(coat, coat_size_m, qty=1)], ANCHOR - timedelta(days=40), "delivered")
+    orders[0] = build_order(
+        1,
+        ari,
+        [order_item(coat, coat_size_m, 1, REGION_CURRENCY[ari["region"]])],
+        ANCHOR - timedelta(days=40),
+        "delivered",
+    )
     # ORD-100002: order in transit (where is my order scenario).
     other = next(product for product in products[1:] if "EU" in product["regionAvailability"])
     orders[1] = build_order(
-        2, ari, [order_item(other, other["variants"][0], qty=1)], ANCHOR - timedelta(days=3), "shipped"
+        2,
+        ari,
+        [order_item(other, other["variants"][0], 1, REGION_CURRENCY[ari["region"]])],
+        ANCHOR - timedelta(days=3),
+        "shipped",
     )
 
 

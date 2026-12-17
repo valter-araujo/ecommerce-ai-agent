@@ -14,57 +14,57 @@
     "sku": "PRD-0001-RED-S",
     "color": "red",
     "size": "S",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-RED-M",
     "color": "red",
     "size": "M",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-RED-L",
     "color": "red",
     "size": "L",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    },
    {
     "sku": "PRD-0001-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 212.19,
-    "unitCost": 91.55
+    "price": 211.99,
+    "unitCost": 91.46
    }
   ],
   "regionAvailability": [
@@ -104,57 +104,57 @@
     "sku": "PRD-0002-SND-38",
     "color": "sand",
     "size": "38",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-SND-40",
     "color": "sand",
     "size": "40",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-SND-42",
     "color": "sand",
     "size": "42",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-SND-44",
     "color": "sand",
     "size": "44",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-RED-38",
     "color": "red",
     "size": "38",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-RED-40",
     "color": "red",
     "size": "40",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-RED-42",
     "color": "red",
     "size": "42",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    },
    {
     "sku": "PRD-0002-RED-44",
     "color": "red",
     "size": "44",
-    "price": 85.53,
-    "unitCost": 41.85
+    "price": 85.99,
+    "unitCost": 42.07
    }
   ],
   "regionAvailability": [
@@ -282,57 +282,57 @@
     "sku": "PRD-0004-NVY-28",
     "color": "navy",
     "size": "28",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-NVY-30",
     "color": "navy",
     "size": "30",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-NVY-32",
     "color": "navy",
     "size": "32",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-NVY-34",
     "color": "navy",
     "size": "34",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-RED-28",
     "color": "red",
     "size": "28",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-RED-30",
     "color": "red",
     "size": "30",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-RED-32",
     "color": "red",
     "size": "32",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    },
    {
     "sku": "PRD-0004-RED-34",
     "color": "red",
     "size": "34",
-    "price": 115.52,
-    "unitCost": 46.14
+    "price": 115.99,
+    "unitCost": 46.32
    }
   ],
   "regionAvailability": [
@@ -370,15 +370,15 @@
     "sku": "PRD-0005-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 50.18,
-    "unitCost": 15.91
+    "price": 49.99,
+    "unitCost": 15.85
    },
    {
     "sku": "PRD-0005-NVY-ONE",
     "color": "navy",
     "size": "ONE",
-    "price": 50.18,
-    "unitCost": 15.91
+    "price": 49.99,
+    "unitCost": 15.85
    }
   ],
   "regionAvailability": [
@@ -416,57 +416,57 @@
     "sku": "PRD-0006-RED-S",
     "color": "red",
     "size": "S",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-RED-M",
     "color": "red",
     "size": "M",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-RED-L",
     "color": "red",
     "size": "L",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    },
    {
     "sku": "PRD-0006-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 93.72,
-    "unitCost": 39.65
+    "price": 93.99,
+    "unitCost": 39.76
    }
   ],
   "regionAvailability": [
@@ -504,57 +504,57 @@
     "sku": "PRD-0007-RED-38",
     "color": "red",
     "size": "38",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-RED-40",
     "color": "red",
     "size": "40",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-RED-42",
     "color": "red",
     "size": "42",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-RED-44",
     "color": "red",
     "size": "44",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-SND-38",
     "color": "sand",
     "size": "38",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-SND-40",
     "color": "sand",
     "size": "40",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-SND-42",
     "color": "sand",
     "size": "42",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    },
    {
     "sku": "PRD-0007-SND-44",
     "color": "sand",
     "size": "44",
-    "price": 59.72,
-    "unitCost": 32.0
+    "price": 59.99,
+    "unitCost": 32.14
    }
   ],
   "regionAvailability": [
@@ -593,57 +593,57 @@
     "sku": "PRD-0008-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-SND-S",
     "color": "sand",
     "size": "S",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-SND-M",
     "color": "sand",
     "size": "M",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-SND-L",
     "color": "sand",
     "size": "L",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    },
    {
     "sku": "PRD-0008-SND-XL",
     "color": "sand",
     "size": "XL",
-    "price": 98.63,
-    "unitCost": 38.37
+    "price": 98.99,
+    "unitCost": 38.51
    }
   ],
   "regionAvailability": [
@@ -683,57 +683,57 @@
     "sku": "PRD-0009-SND-28",
     "color": "sand",
     "size": "28",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-SND-30",
     "color": "sand",
     "size": "30",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-SND-32",
     "color": "sand",
     "size": "32",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-SND-34",
     "color": "sand",
     "size": "34",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-OLV-28",
     "color": "olive",
     "size": "28",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-OLV-30",
     "color": "olive",
     "size": "30",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-OLV-32",
     "color": "olive",
     "size": "32",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    },
    {
     "sku": "PRD-0009-OLV-34",
     "color": "olive",
     "size": "34",
-    "price": 57.52,
-    "unitCost": 21.11
+    "price": 57.99,
+    "unitCost": 21.28
    }
   ],
   "regionAvailability": [
@@ -771,15 +771,15 @@
     "sku": "PRD-0010-OLV-ONE",
     "color": "olive",
     "size": "ONE",
-    "price": 30.04,
-    "unitCost": 9.7
+    "price": 29.99,
+    "unitCost": 9.69
    },
    {
     "sku": "PRD-0010-SND-ONE",
     "color": "sand",
     "size": "ONE",
-    "price": 30.04,
-    "unitCost": 9.7
+    "price": 29.99,
+    "unitCost": 9.69
    }
   ],
   "regionAvailability": [
@@ -819,57 +819,57 @@
     "sku": "PRD-0011-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    },
    {
     "sku": "PRD-0011-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 101.24,
-    "unitCost": 42.52
+    "price": 100.99,
+    "unitCost": 42.42
    }
   ],
   "regionAvailability": [
@@ -909,57 +909,57 @@
     "sku": "PRD-0012-SND-38",
     "color": "sand",
     "size": "38",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-SND-40",
     "color": "sand",
     "size": "40",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-SND-42",
     "color": "sand",
     "size": "42",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-SND-44",
     "color": "sand",
     "size": "44",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-NVY-38",
     "color": "navy",
     "size": "38",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-NVY-40",
     "color": "navy",
     "size": "40",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-NVY-42",
     "color": "navy",
     "size": "42",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    },
    {
     "sku": "PRD-0012-NVY-44",
     "color": "navy",
     "size": "44",
-    "price": 106.58,
-    "unitCost": 48.84
+    "price": 106.99,
+    "unitCost": 49.03
    }
   ],
   "regionAvailability": [
@@ -997,57 +997,57 @@
     "sku": "PRD-0013-SND-S",
     "color": "sand",
     "size": "S",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-SND-M",
     "color": "sand",
     "size": "M",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-SND-L",
     "color": "sand",
     "size": "L",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-SND-XL",
     "color": "sand",
     "size": "XL",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    },
    {
     "sku": "PRD-0013-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 53.9,
-    "unitCost": 22.48
+    "price": 53.99,
+    "unitCost": 22.51
    }
   ],
   "regionAvailability": [
@@ -1086,57 +1086,57 @@
     "sku": "PRD-0014-OLV-28",
     "color": "olive",
     "size": "28",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-OLV-30",
     "color": "olive",
     "size": "30",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-OLV-32",
     "color": "olive",
     "size": "32",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-OLV-34",
     "color": "olive",
     "size": "34",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-BLK-28",
     "color": "black",
     "size": "28",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-BLK-30",
     "color": "black",
     "size": "30",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-BLK-32",
     "color": "black",
     "size": "32",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    },
    {
     "sku": "PRD-0014-BLK-34",
     "color": "black",
     "size": "34",
-    "price": 87.66,
-    "unitCost": 37.01
+    "price": 87.99,
+    "unitCost": 37.15
    }
   ],
   "regionAvailability": [
@@ -1174,15 +1174,15 @@
     "sku": "PRD-0015-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 41.34,
-    "unitCost": 14.09
+    "price": 40.99,
+    "unitCost": 13.97
    },
    {
     "sku": "PRD-0015-SND-ONE",
     "color": "sand",
     "size": "ONE",
-    "price": 41.34,
-    "unitCost": 14.09
+    "price": 40.99,
+    "unitCost": 13.97
    }
   ],
   "regionAvailability": [
@@ -1220,57 +1220,57 @@
     "sku": "PRD-0016-SND-S",
     "color": "sand",
     "size": "S",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-SND-M",
     "color": "sand",
     "size": "M",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-SND-L",
     "color": "sand",
     "size": "L",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-SND-XL",
     "color": "sand",
     "size": "XL",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    },
    {
     "sku": "PRD-0016-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 221.63,
-    "unitCost": 113.12
+    "price": 221.99,
+    "unitCost": 113.3
    }
   ],
   "regionAvailability": [
@@ -1309,57 +1309,57 @@
     "sku": "PRD-0017-SND-38",
     "color": "sand",
     "size": "38",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-SND-40",
     "color": "sand",
     "size": "40",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-SND-42",
     "color": "sand",
     "size": "42",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-SND-44",
     "color": "sand",
     "size": "44",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-OLV-38",
     "color": "olive",
     "size": "38",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-OLV-40",
     "color": "olive",
     "size": "40",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-OLV-42",
     "color": "olive",
     "size": "42",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    },
    {
     "sku": "PRD-0017-OLV-44",
     "color": "olive",
     "size": "44",
-    "price": 144.7,
-    "unitCost": 72.39
+    "price": 144.99,
+    "unitCost": 72.54
    }
   ],
   "regionAvailability": [
@@ -1397,57 +1397,57 @@
     "sku": "PRD-0018-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-SND-S",
     "color": "sand",
     "size": "S",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-SND-M",
     "color": "sand",
     "size": "M",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-SND-L",
     "color": "sand",
     "size": "L",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    },
    {
     "sku": "PRD-0018-SND-XL",
     "color": "sand",
     "size": "XL",
-    "price": 30.87,
-    "unitCost": 12.85
+    "price": 30.99,
+    "unitCost": 12.9
    }
   ],
   "regionAvailability": [
@@ -1486,57 +1486,57 @@
     "sku": "PRD-0019-SND-28",
     "color": "sand",
     "size": "28",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-SND-30",
     "color": "sand",
     "size": "30",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-SND-32",
     "color": "sand",
     "size": "32",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-SND-34",
     "color": "sand",
     "size": "34",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-RED-28",
     "color": "red",
     "size": "28",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-RED-30",
     "color": "red",
     "size": "30",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-RED-32",
     "color": "red",
     "size": "32",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    },
    {
     "sku": "PRD-0019-RED-34",
     "color": "red",
     "size": "34",
-    "price": 70.43,
-    "unitCost": 29.15
+    "price": 69.99,
+    "unitCost": 28.97
    }
   ],
   "regionAvailability": [
@@ -1575,15 +1575,15 @@
     "sku": "PRD-0020-SND-ONE",
     "color": "sand",
     "size": "ONE",
-    "price": 36.64,
-    "unitCost": 13.68
+    "price": 36.99,
+    "unitCost": 13.81
    },
    {
     "sku": "PRD-0020-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 36.64,
-    "unitCost": 13.68
+    "price": 36.99,
+    "unitCost": 13.81
    }
   ],
   "regionAvailability": [
@@ -1623,57 +1623,57 @@
     "sku": "PRD-0021-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-RED-S",
     "color": "red",
     "size": "S",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-RED-M",
     "color": "red",
     "size": "M",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-RED-L",
     "color": "red",
     "size": "L",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    },
    {
     "sku": "PRD-0021-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 141.75,
-    "unitCost": 62.83
+    "price": 141.99,
+    "unitCost": 62.93
    }
   ],
   "regionAvailability": [
@@ -1712,57 +1712,57 @@
     "sku": "PRD-0022-SND-38",
     "color": "sand",
     "size": "38",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-SND-40",
     "color": "sand",
     "size": "40",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-SND-42",
     "color": "sand",
     "size": "42",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-SND-44",
     "color": "sand",
     "size": "44",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-NVY-38",
     "color": "navy",
     "size": "38",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-NVY-40",
     "color": "navy",
     "size": "40",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-NVY-42",
     "color": "navy",
     "size": "42",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    },
    {
     "sku": "PRD-0022-NVY-44",
     "color": "navy",
     "size": "44",
-    "price": 131.18,
-    "unitCost": 60.8
+    "price": 130.99,
+    "unitCost": 60.71
    }
   ],
   "regionAvailability": [
@@ -1802,57 +1802,57 @@
     "sku": "PRD-0023-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-RED-S",
     "color": "red",
     "size": "S",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-RED-M",
     "color": "red",
     "size": "M",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-RED-L",
     "color": "red",
     "size": "L",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    },
    {
     "sku": "PRD-0023-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 36.26,
-    "unitCost": 12.28
+    "price": 35.99,
+    "unitCost": 12.19
    }
   ],
   "regionAvailability": [
@@ -1892,57 +1892,57 @@
     "sku": "PRD-0024-NVY-28",
     "color": "navy",
     "size": "28",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-NVY-30",
     "color": "navy",
     "size": "30",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-NVY-32",
     "color": "navy",
     "size": "32",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-NVY-34",
     "color": "navy",
     "size": "34",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-SND-28",
     "color": "sand",
     "size": "28",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-SND-30",
     "color": "sand",
     "size": "30",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-SND-32",
     "color": "sand",
     "size": "32",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    },
    {
     "sku": "PRD-0024-SND-34",
     "color": "sand",
     "size": "34",
-    "price": 40.57,
-    "unitCost": 16.87
+    "price": 40.99,
+    "unitCost": 17.05
    }
   ],
   "regionAvailability": [
@@ -1979,15 +1979,15 @@
     "sku": "PRD-0025-NVY-ONE",
     "color": "navy",
     "size": "ONE",
-    "price": 32.65,
-    "unitCost": 10.11
+    "price": 32.99,
+    "unitCost": 10.22
    },
    {
     "sku": "PRD-0025-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 32.65,
-    "unitCost": 10.11
+    "price": 32.99,
+    "unitCost": 10.22
    }
   ],
   "regionAvailability": [
@@ -2026,57 +2026,57 @@
     "sku": "PRD-0026-RED-S",
     "color": "red",
     "size": "S",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-RED-M",
     "color": "red",
     "size": "M",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-RED-L",
     "color": "red",
     "size": "L",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    },
    {
     "sku": "PRD-0026-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 160.56,
-    "unitCost": 75.8
+    "price": 160.99,
+    "unitCost": 76.0
    }
   ],
   "regionAvailability": [
@@ -2116,57 +2116,57 @@
     "sku": "PRD-0027-OLV-38",
     "color": "olive",
     "size": "38",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-OLV-40",
     "color": "olive",
     "size": "40",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-OLV-42",
     "color": "olive",
     "size": "42",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-OLV-44",
     "color": "olive",
     "size": "44",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-RED-38",
     "color": "red",
     "size": "38",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-RED-40",
     "color": "red",
     "size": "40",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-RED-42",
     "color": "red",
     "size": "42",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    },
    {
     "sku": "PRD-0027-RED-44",
     "color": "red",
     "size": "44",
-    "price": 100.34,
-    "unitCost": 45.52
+    "price": 99.99,
+    "unitCost": 45.36
    }
   ],
   "regionAvailability": [
@@ -2206,57 +2206,57 @@
     "sku": "PRD-0028-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    },
    {
     "sku": "PRD-0028-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 34.47,
-    "unitCost": 11.65
+    "price": 33.99,
+    "unitCost": 11.49
    }
   ],
   "regionAvailability": [
@@ -2295,57 +2295,57 @@
     "sku": "PRD-0029-BLK-28",
     "color": "black",
     "size": "28",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-BLK-30",
     "color": "black",
     "size": "30",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-BLK-32",
     "color": "black",
     "size": "32",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-BLK-34",
     "color": "black",
     "size": "34",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-RED-28",
     "color": "red",
     "size": "28",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-RED-30",
     "color": "red",
     "size": "30",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-RED-32",
     "color": "red",
     "size": "32",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    },
    {
     "sku": "PRD-0029-RED-34",
     "color": "red",
     "size": "34",
-    "price": 75.49,
-    "unitCost": 30.48
+    "price": 74.99,
+    "unitCost": 30.27
    }
   ],
   "regionAvailability": [
@@ -2384,15 +2384,15 @@
     "sku": "PRD-0030-SND-ONE",
     "color": "sand",
     "size": "ONE",
-    "price": 49.73,
-    "unitCost": 18.86
+    "price": 49.99,
+    "unitCost": 18.96
    },
    {
     "sku": "PRD-0030-OLV-ONE",
     "color": "olive",
     "size": "ONE",
-    "price": 49.73,
-    "unitCost": 18.86
+    "price": 49.99,
+    "unitCost": 18.96
    }
   ],
   "regionAvailability": [
@@ -2432,57 +2432,57 @@
     "sku": "PRD-0031-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    },
    {
     "sku": "PRD-0031-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 208.23,
-    "unitCost": 90.84
+    "price": 207.99,
+    "unitCost": 90.73
    }
   ],
   "regionAvailability": [
@@ -2521,57 +2521,57 @@
     "sku": "PRD-0032-RED-38",
     "color": "red",
     "size": "38",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-RED-40",
     "color": "red",
     "size": "40",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-RED-42",
     "color": "red",
     "size": "42",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-RED-44",
     "color": "red",
     "size": "44",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-NVY-38",
     "color": "navy",
     "size": "38",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-NVY-40",
     "color": "navy",
     "size": "40",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-NVY-42",
     "color": "navy",
     "size": "42",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    },
    {
     "sku": "PRD-0032-NVY-44",
     "color": "navy",
     "size": "44",
-    "price": 103.32,
-    "unitCost": 52.65
+    "price": 102.99,
+    "unitCost": 52.48
    }
   ],
   "regionAvailability": [
@@ -2611,57 +2611,57 @@
     "sku": "PRD-0033-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    },
    {
     "sku": "PRD-0033-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 89.03,
-    "unitCost": 30.81
+    "price": 88.99,
+    "unitCost": 30.79
    }
   ],
   "regionAvailability": [
@@ -2699,57 +2699,57 @@
     "sku": "PRD-0034-NVY-28",
     "color": "navy",
     "size": "28",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-NVY-30",
     "color": "navy",
     "size": "30",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-NVY-32",
     "color": "navy",
     "size": "32",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-NVY-34",
     "color": "navy",
     "size": "34",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-RED-28",
     "color": "red",
     "size": "28",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-RED-30",
     "color": "red",
     "size": "30",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-RED-32",
     "color": "red",
     "size": "32",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    },
    {
     "sku": "PRD-0034-RED-34",
     "color": "red",
     "size": "34",
-    "price": 88.16,
-    "unitCost": 32.66
+    "price": 87.99,
+    "unitCost": 32.6
    }
   ],
   "regionAvailability": [
@@ -2786,15 +2786,15 @@
     "sku": "PRD-0035-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 46.95,
-    "unitCost": 16.7
+    "price": 46.99,
+    "unitCost": 16.72
    },
    {
     "sku": "PRD-0035-SND-ONE",
     "color": "sand",
     "size": "ONE",
-    "price": 46.95,
-    "unitCost": 16.7
+    "price": 46.99,
+    "unitCost": 16.72
    }
   ],
   "regionAvailability": [
@@ -2834,57 +2834,57 @@
     "sku": "PRD-0036-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-SND-S",
     "color": "sand",
     "size": "S",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-SND-M",
     "color": "sand",
     "size": "M",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-SND-L",
     "color": "sand",
     "size": "L",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    },
    {
     "sku": "PRD-0036-SND-XL",
     "color": "sand",
     "size": "XL",
-    "price": 128.66,
-    "unitCost": 55.2
+    "price": 128.99,
+    "unitCost": 55.34
    }
   ],
   "regionAvailability": [
@@ -2924,57 +2924,57 @@
     "sku": "PRD-0037-BLK-38",
     "color": "black",
     "size": "38",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-BLK-40",
     "color": "black",
     "size": "40",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-BLK-42",
     "color": "black",
     "size": "42",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-BLK-44",
     "color": "black",
     "size": "44",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-RED-38",
     "color": "red",
     "size": "38",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-RED-40",
     "color": "red",
     "size": "40",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-RED-42",
     "color": "red",
     "size": "42",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    },
    {
     "sku": "PRD-0037-RED-44",
     "color": "red",
     "size": "44",
-    "price": 162.18,
-    "unitCost": 73.54
+    "price": 161.99,
+    "unitCost": 73.45
    }
   ],
   "regionAvailability": [
@@ -3012,57 +3012,57 @@
     "sku": "PRD-0038-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-RED-S",
     "color": "red",
     "size": "S",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-RED-M",
     "color": "red",
     "size": "M",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-RED-L",
     "color": "red",
     "size": "L",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    },
    {
     "sku": "PRD-0038-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 87.57,
-    "unitCost": 35.0
+    "price": 87.99,
+    "unitCost": 35.16
    }
   ],
   "regionAvailability": [
@@ -3102,57 +3102,57 @@
     "sku": "PRD-0039-NVY-28",
     "color": "navy",
     "size": "28",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-NVY-30",
     "color": "navy",
     "size": "30",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-NVY-32",
     "color": "navy",
     "size": "32",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-NVY-34",
     "color": "navy",
     "size": "34",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-SND-28",
     "color": "sand",
     "size": "28",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-SND-30",
     "color": "sand",
     "size": "30",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-SND-32",
     "color": "sand",
     "size": "32",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    },
    {
     "sku": "PRD-0039-SND-34",
     "color": "sand",
     "size": "34",
-    "price": 116.3,
-    "unitCost": 50.23
+    "price": 115.99,
+    "unitCost": 50.1
    }
   ],
   "regionAvailability": [
@@ -3189,15 +3189,15 @@
     "sku": "PRD-0040-SND-ONE",
     "color": "sand",
     "size": "ONE",
-    "price": 30.53,
-    "unitCost": 11.47
+    "price": 30.99,
+    "unitCost": 11.64
    },
    {
     "sku": "PRD-0040-RED-ONE",
     "color": "red",
     "size": "ONE",
-    "price": 30.53,
-    "unitCost": 11.47
+    "price": 30.99,
+    "unitCost": 11.64
    }
   ],
   "regionAvailability": [
@@ -3237,57 +3237,57 @@
     "sku": "PRD-0041-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-RED-S",
     "color": "red",
     "size": "S",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-RED-M",
     "color": "red",
     "size": "M",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-RED-L",
     "color": "red",
     "size": "L",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    },
    {
     "sku": "PRD-0041-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 141.57,
-    "unitCost": 68.51
+    "price": 141.99,
+    "unitCost": 68.71
    }
   ],
   "regionAvailability": [
@@ -3327,57 +3327,57 @@
     "sku": "PRD-0042-OLV-38",
     "color": "olive",
     "size": "38",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-OLV-40",
     "color": "olive",
     "size": "40",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-OLV-42",
     "color": "olive",
     "size": "42",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-OLV-44",
     "color": "olive",
     "size": "44",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-NVY-38",
     "color": "navy",
     "size": "38",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-NVY-40",
     "color": "navy",
     "size": "40",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-NVY-42",
     "color": "navy",
     "size": "42",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    },
    {
     "sku": "PRD-0042-NVY-44",
     "color": "navy",
     "size": "44",
-    "price": 78.59,
-    "unitCost": 40.63
+    "price": 78.99,
+    "unitCost": 40.84
    }
   ],
   "regionAvailability": [
@@ -3416,57 +3416,57 @@
     "sku": "PRD-0043-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-SND-S",
     "color": "sand",
     "size": "S",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-SND-M",
     "color": "sand",
     "size": "M",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-SND-L",
     "color": "sand",
     "size": "L",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    },
    {
     "sku": "PRD-0043-SND-XL",
     "color": "sand",
     "size": "XL",
-    "price": 55.82,
-    "unitCost": 21.44
+    "price": 55.99,
+    "unitCost": 21.51
    }
   ],
   "regionAvailability": [
@@ -3505,57 +3505,57 @@
     "sku": "PRD-0044-SND-28",
     "color": "sand",
     "size": "28",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-SND-30",
     "color": "sand",
     "size": "30",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-SND-32",
     "color": "sand",
     "size": "32",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-SND-34",
     "color": "sand",
     "size": "34",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-RED-28",
     "color": "red",
     "size": "28",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-RED-30",
     "color": "red",
     "size": "30",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-RED-32",
     "color": "red",
     "size": "32",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    },
    {
     "sku": "PRD-0044-RED-34",
     "color": "red",
     "size": "34",
-    "price": 41.55,
-    "unitCost": 16.54
+    "price": 41.99,
+    "unitCost": 16.71
    }
   ],
   "regionAvailability": [
@@ -3594,15 +3594,15 @@
     "sku": "PRD-0045-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 63.44,
-    "unitCost": 19.36
+    "price": 62.99,
+    "unitCost": 19.23
    },
    {
     "sku": "PRD-0045-OLV-ONE",
     "color": "olive",
     "size": "ONE",
-    "price": 63.44,
-    "unitCost": 19.36
+    "price": 62.99,
+    "unitCost": 19.23
    }
   ],
   "regionAvailability": [
@@ -3640,57 +3640,57 @@
     "sku": "PRD-0046-NVY-S",
     "color": "navy",
     "size": "S",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-NVY-M",
     "color": "navy",
     "size": "M",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-NVY-L",
     "color": "navy",
     "size": "L",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-NVY-XL",
     "color": "navy",
     "size": "XL",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-RED-S",
     "color": "red",
     "size": "S",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-RED-M",
     "color": "red",
     "size": "M",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-RED-L",
     "color": "red",
     "size": "L",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    },
    {
     "sku": "PRD-0046-RED-XL",
     "color": "red",
     "size": "XL",
-    "price": 180.03,
-    "unitCost": 77.07
+    "price": 179.99,
+    "unitCost": 77.05
    }
   ],
   "regionAvailability": [
@@ -3729,57 +3729,57 @@
     "sku": "PRD-0047-OLV-38",
     "color": "olive",
     "size": "38",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-OLV-40",
     "color": "olive",
     "size": "40",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-OLV-42",
     "color": "olive",
     "size": "42",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-OLV-44",
     "color": "olive",
     "size": "44",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-RED-38",
     "color": "red",
     "size": "38",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-RED-40",
     "color": "red",
     "size": "40",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-RED-42",
     "color": "red",
     "size": "42",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    },
    {
     "sku": "PRD-0047-RED-44",
     "color": "red",
     "size": "44",
-    "price": 65.02,
-    "unitCost": 33.85
+    "price": 64.99,
+    "unitCost": 33.83
    }
   ],
   "regionAvailability": [
@@ -3817,57 +3817,57 @@
     "sku": "PRD-0048-OLV-S",
     "color": "olive",
     "size": "S",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-OLV-M",
     "color": "olive",
     "size": "M",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-OLV-L",
     "color": "olive",
     "size": "L",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-OLV-XL",
     "color": "olive",
     "size": "XL",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-BLK-S",
     "color": "black",
     "size": "S",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-BLK-M",
     "color": "black",
     "size": "M",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-BLK-L",
     "color": "black",
     "size": "L",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    },
    {
     "sku": "PRD-0048-BLK-XL",
     "color": "black",
     "size": "XL",
-    "price": 46.03,
-    "unitCost": 15.06
+    "price": 45.99,
+    "unitCost": 15.04
    }
   ],
   "regionAvailability": [
@@ -3905,57 +3905,57 @@
     "sku": "PRD-0049-NVY-28",
     "color": "navy",
     "size": "28",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-NVY-30",
     "color": "navy",
     "size": "30",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-NVY-32",
     "color": "navy",
     "size": "32",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-NVY-34",
     "color": "navy",
     "size": "34",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-OLV-28",
     "color": "olive",
     "size": "28",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-OLV-30",
     "color": "olive",
     "size": "30",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-OLV-32",
     "color": "olive",
     "size": "32",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    },
    {
     "sku": "PRD-0049-OLV-34",
     "color": "olive",
     "size": "34",
-    "price": 78.16,
-    "unitCost": 33.17
+    "price": 77.99,
+    "unitCost": 33.1
    }
   ],
   "regionAvailability": [
@@ -3994,15 +3994,15 @@
     "sku": "PRD-0050-RED-ONE",
     "color": "red",
     "size": "ONE",
-    "price": 55.46,
-    "unitCost": 15.42
+    "price": 54.99,
+    "unitCost": 15.29
    },
    {
     "sku": "PRD-0050-BLK-ONE",
     "color": "black",
     "size": "ONE",
-    "price": 55.46,
-    "unitCost": 15.42
+    "price": 54.99,
+    "unitCost": 15.29
    }
   ],
   "regionAvailability": [
