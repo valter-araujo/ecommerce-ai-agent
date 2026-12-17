@@ -17,7 +17,7 @@ ORDER_CUES = re.compile(r"\b(my orders?|where is my|track(ing)?|delivery status|
 # Questions about the conversation itself or the customer's own preferences (en, pt-BR, es).
 MEMORY_CUES = re.compile(
     r"\b(what did i|asked (you )?before|earlier|remind me|my preferences?|i prefer|contact me"
-    r"|what do you know about me"
+    r"|what do you know about me|preferred channel|prefers"
     r"|canal preferido|preferências?|prefiro|prefere|me avise|o que eu (perguntei|disse)"
     r"|canal preferid[oa]|preferencias?|prefiero|prefiere|avísame|qué (te )?pregunté)\b",
     re.I,

@@ -20,7 +20,7 @@ MIN_CONFIDENCE = 0.7
 # Words that suggest a durable preference, in the three screen languages (en, pt-BR, es).
 # Without one, the extractor is not called.
 PREFERENCE_CUES = re.compile(
-    r"\b(prefer|preferred|always|usually|my size|i wear|contact me|reach me|language"
+    r"\b(prefers?|preferred|always|usually|my size|i wear|contact me|reach me|language"
     r"|prefiro|prefere|preferid[oa]|preferências?|sempre|geralmente|meu tamanho|eu visto"
     r"|me (avise|chame|contate)|contatad[oa]|idioma|língua"
     r"|prefiero|prefiere|preferencias?|siempre|normalmente|mi talla|contáctame|avísame)\b",
