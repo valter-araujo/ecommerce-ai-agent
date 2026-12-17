@@ -1,0 +1,105 @@
+# CI on the self-hosted runner on Valter's Mac (docs/ci-runner-mac.md). It never uses GitHub-hosted runners:
+#   - every job asks for the label "self-hosted" plus the label in the repository variable CI_RUNNER;
+#   - with CI_RUNNER empty or deleted, every job is SKIPPED (no runner is requested, so no minutes are billed).
+# Turn on:  gh variable set CI_RUNNER --body retail-mac      Turn off: gh variable delete CI_RUNNER
+# Tests that need Atlas Search / $vectorSearch run against a throwaway mongodb-atlas-local container,
+# never against the M10 cluster: CI has no secret and no OpenAI key (the replay check uses the offline LLM).
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # a PR only needs its latest commit; main keeps every result
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  NPM_CONFIG_FUND: "false"
+  NPM_CONFIG_AUDIT: "false"
+
+jobs:
+  backend:
+    name: backend (lint, unit, local Atlas, replay)
+    # Runs only when a runner label is configured, not for drafts, and never for a pull request from a fork.
+    if: >-
+      vars.CI_RUNNER != '' &&
+      (github.event_name != 'pull_request' ||
+       (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: [self-hosted, "${{ vars.CI_RUNNER }}"]
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tools from Homebrew on the PATH (Mac runner)
+        run: .github/scripts/homebrew-path.sh
+
+      - name: Install (Python 3.12 virtualenv, pinned dependencies)
+        run: make install
+
+      - name: Lint (ruff format --check, ruff check)
+        run: make lint
+
+      - name: Unit tests (no Atlas, no LLM)
+        run: make test
+
+      - name: Start local Atlas (mongodb-atlas-local:9, port chosen by Docker)
+        run: .github/scripts/atlas-local.sh start
+
+      - name: Tests against local Atlas (graph, checkout, explain, live)
+        working-directory: backend
+        run: ../.venv/bin/python -m pytest -q tests/test_graph_local.py tests/test_checkout_local.py tests/test_explain_local.py tests/test_live_local.py -k "not replay"
+
+      - name: Replay check (recorded LLM, no OpenAI, local Atlas)
+        working-directory: backend
+        run: ../.venv/bin/python -m pytest -q tests/test_graph_local.py -k replay
+
+      - name: Remove local Atlas
+        if: always()
+        run: .github/scripts/atlas-local.sh stop
+
+  frontend:
+    name: frontend (tsc --noEmit, vitest)
+    if: >-
+      vars.CI_RUNNER != '' &&
+      (github.event_name != 'pull_request' ||
+       (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: [self-hosted, "${{ vars.CI_RUNNER }}"]
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tools from Homebrew on the PATH (Mac runner)
+        working-directory: .
+        run: .github/scripts/homebrew-path.sh
+
+      - name: Install (npm ci, from package-lock.json)
+        run: npm ci
+
+      - name: Type check (tsc --noEmit, never tsc -b)
+        run: npx tsc --noEmit
+
+      - name: Unit tests (vitest)
+        run: npx vitest run
