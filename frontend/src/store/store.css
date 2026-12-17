@@ -159,7 +159,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 @keyframes mira-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.1); } }
 @keyframes mira-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mira-eye, .mira-dot { animation: none; } }
-.results { padding-bottom: 96px; }
+.results { padding-bottom: 24px; }
 .mira-fab-wrap { position: fixed; right: 28px; bottom: 28px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .mira-hint { padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 4px 14px; font-size: var(--size-sm); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .mira-fab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px 0 11px; background: var(--action); color: var(--onAction); border: 0; border-radius: 28px; font-weight: 700; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
@@ -284,3 +284,4 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 }
 
 .nowrap { white-space: nowrap; }
+.store-foot { padding: 20px 28px 96px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }

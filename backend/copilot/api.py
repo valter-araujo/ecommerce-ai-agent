@@ -16,6 +16,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from datetime import UTC, datetime
 from urllib.parse import parse_qsl
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
@@ -124,6 +125,7 @@ async def lifespan(app: FastAPI):
     app.state.primary_watch = PrimaryWatch()
     app.state.mongo = db.connect(settings, settings.app_user, listeners=[app.state.primary_watch])
     app.state.settings = settings
+    app.state.started_at = datetime.now(UTC)  # the deploy restarts the API: this is when the version went live
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
     app.state.metrics, app.state.business = open_metrics(settings)
@@ -294,6 +296,12 @@ def atlas_unavailable(request, error: ConnectionFailure) -> JSONResponse:
         status_code=503,
         headers={"Retry-After": str(RETRY_AFTER_SECONDS)},
     )
+
+
+@app.get("/api/version")
+def version() -> dict:
+    """The release on screen (short commit) and when it started: the store's footer shows both."""
+    return {"version": app.state.settings.app_version, "started_at": app.state.started_at.isoformat()}
 
 
 @app.get("/api/health")
