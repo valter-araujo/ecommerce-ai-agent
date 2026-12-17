@@ -334,7 +334,7 @@ class MachineTests(unittest.TestCase):
         "4", "---", "0.52 0.40 0.30 1/200 999", "---",
         "cpu  100 0 100 800 0 0 0 0 0 0", "cpu  110 0 110 870 10 0 0 0 0 0", "---",
         "16000000000 2000000000", "---", "33%", "---", "0", "---",
-        "app-api-1\trunning\tUp 2 hours", "---", "app-api-1\t1.50%\t12.00%"])
+        "app-api-1\trunning\tUp 2 hours", "---", "app-api-1\t1.50%\t12.00%\t152.3MiB / 15.62GiB"])
 
     def test_parse_vps(self):
         from tracking.panel.machines import parse_vps
@@ -343,6 +343,17 @@ class MachineTests(unittest.TestCase):
         self.assertEqual(m.cpu_pct, 20.0)  # 20 busy of 100 jiffies (10 idle + 10 iowait excluded)
         self.assertEqual(m.mem_used, 2000000000)
         self.assertEqual((m.containers[0].name, m.containers[0].cpu, m.containers[0].mem), ("app-api-1", 1.5, 12.0))
+        self.assertEqual(round(m.containers[0].mem_bytes / 1024 ** 2, 1), 152.3)
+
+    def test_container_cells_show_mib_and_one_decimal(self):
+        from tracking.panel import render_html
+        from tracking.panel.machines import parse_vps
+        m = parse_vps(self.SAMPLE)
+        c = m.containers[0]
+        self.assertIn("1.5%", render_html._container_cpu(c.cpu))
+        cell = render_html._container_mem(c, m)
+        self.assertIn("152 MiB · 12.0%", cell)
+        self.assertIn("of 14.9 GiB", cell)  # 16e9 bytes of RAM
 
     def test_vps_not_configured_is_not_connected(self):
         from tracking.panel.machines import read_vps
