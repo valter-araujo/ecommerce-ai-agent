@@ -12,7 +12,7 @@ import { Mira } from "./Mira";
 import { MiraPanel } from "./MiraPanel";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
-import { activeChips, clearedFilters, EMPTY_FILTERS, sizeLabel, sizeToAdd, withoutChip } from "./storeLogic";
+import { activeChips, clearedFilters, EMPTY_FILTERS, sizeLabel, sizeToAdd, trustLines, withoutChip } from "./storeLogic";
 import { REGION_PLACE, STORE_TEXT } from "./storeText";
 import "./store.css";
 
@@ -77,6 +77,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
   }
 
   const chips = activeChips(filters);
+  const trust = trustLines(s, session.customer.region, prefs.locale);
   const facets = result?.facets ?? EMPTY_FACETS;
   const answeredMode = result?.atlas.mode;
   const name = session.customer.name ?? session.customer.id;
@@ -165,7 +166,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
         {(["truck", "refresh-ccw", "credit-card", "shield-check"] as const).map((icon, i) => (
           <span key={icon}>
             <Icon name={icon} size={16} />
-            {s.trust[i]}
+            {trust[i]}
           </span>
         ))}
       </div>
@@ -230,9 +231,8 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
                     s={s}
                     locale={prefs.locale}
                     place={place}
-                    addSize={size}
                     onOpen={() => openProduct(card.id)}
-                    onAdd={() => add(card, size)}
+                    add={{ size, onAdd: () => size && add(card, size) }}
                   />
                 );
               })}
@@ -254,6 +254,7 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
           conversation={conversation}
           limit={session.messages_left}
           suggestions={s.miraSuggestions}
+          shopperName={name.split(" ")[0]}
           onClose={() => setMiraOpen(false)}
         />
       ) : (

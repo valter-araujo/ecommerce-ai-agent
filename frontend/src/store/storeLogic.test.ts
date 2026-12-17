@@ -7,6 +7,7 @@ import {
   installment,
   sizeLabel,
   sizeOrder,
+  sizeRows,
   sizeToAdd,
   stars,
   stockLevel,
@@ -56,9 +57,14 @@ describe("store filters", () => {
 });
 
 describe("sizes and stock", () => {
-  it("adds the ticked size, else the first size with units", () => {
+  it("adds the ticked size or the only one, else asks the shopper to choose", () => {
     expect(sizeToAdd(card, toggled(EMPTY_FILTERS, "size", "L"))).toBe("L");
-    expect(sizeToAdd(card, EMPTY_FILTERS)).toBe("M");
+    expect(sizeToAdd({ ...card, sizes: ["ONE"] }, EMPTY_FILTERS)).toBe("ONE");
+    expect(sizeToAdd(card, EMPTY_FILTERS)).toBeNull();
+  });
+  it("splits sizes into letters and numbers", () => {
+    expect(sizeRows(["S", "M", "28", "30"])).toEqual([["S", "M"], ["28", "30"]]);
+    expect(sizeRows(["38"])).toEqual([["38"]]);
   });
   it("sums units of a size, for one color or all", () => {
     expect(unitsOfSize(card, "M")).toBe(6);

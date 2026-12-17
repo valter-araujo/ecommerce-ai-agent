@@ -6,7 +6,7 @@ import { formatMoney } from "../liveFeed";
 import { PRODUCT_COLOR, ProductArt } from "./art";
 import { Icon } from "./Icon";
 import { ProductTile } from "./ProductTile";
-import { installment, sizeLabel, sizeOrder, stars, unitsOfSize } from "./storeLogic";
+import { installment, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
 import type { StoreText } from "./storeText";
 
 interface PageProps {
@@ -26,6 +26,13 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
   const [color, setColor] = useState<string | null>(null);
   const [size, setSize] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [needSize, setNeedSize] = useState(false);
+  const trust = trustLines(s, session.customer.region, locale);
+
+  function askForSize() {
+    setNeedSize(true);
+    document.getElementById("size-pick")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 
   useEffect(() => {
     setDetail(null);
@@ -77,7 +84,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
               {stars(card.rating.average).map((kind, i) => (
                 <Icon key={i} name="star" size={16} className={kind === "empty" ? "" : kind === "full" ? "filled" : "half"} />
               ))}
-              <b>{card.rating.average.toLocaleString(undefined, { minimumFractionDigits: 1 })}</b>
+              <b>{card.rating.average.toLocaleString(locale, { minimumFractionDigits: 1 })}</b>
               <span className="muted">· {s.reviews(card.rating.count)}</span>
             </span>
           ) : (
@@ -109,7 +116,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
               ))}
             </div>
           </div>
-          <div className="pick">
+          <div className={needSize ? "pick need" : "pick"} id="size-pick">
             <span className="label">
               {s.size}: {size ? <b>{sizeLabel(size, s)}</b> : <span className="muted">{s.pickSize}</span>}
             </span>
@@ -123,7 +130,10 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
                     className={["size", value === size ? "on" : "", none ? "off" : ""].join(" ").trim()}
                     aria-pressed={value === size}
                     disabled={none}
-                    onClick={() => setSize(value)}
+                    onClick={() => {
+                      setSize(value);
+                      setNeedSize(false);
+                    }}
                   >
                     {sizeLabel(value, s)}
                   </button>
@@ -150,7 +160,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
             )}
           </div>
           <div className="buy-row">
-            <button type="button" className="primary" disabled={!size || units <= 0} onClick={() => size && onAdd(card, size)}>
+            <button type="button" className="primary" disabled={units <= 0} onClick={() => (size ? onAdd(card, size) : askForSize())}>
               <Icon name="shopping-bag" />
               {s.addToCart}
             </button>
@@ -164,15 +174,15 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
           <ul className="trust-list">
             <li>
               <Icon name="truck" />
-              {s.trust[0]}
+              {trust[0]}
             </li>
             <li>
               <Icon name="refresh-ccw" />
-              {s.trust[1]}
+              {trust[1]}
             </li>
             <li>
               <Icon name="credit-card" />
-              {s.trust[2]}
+              {trust[2]}
             </li>
           </ul>
           <dl className="attrs">
@@ -209,7 +219,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
           <p className="muted">{s.similarSub}</p>
           <div className="similar-grid">
             {similar.map((other) => (
-              <ProductTile key={other.id} card={other} s={s} locale={locale} place={place} addSize={null} onOpen={() => onOpen(other.id)} />
+              <ProductTile key={other.id} card={other} s={s} locale={locale} place={place} onOpen={() => onOpen(other.id)} />
             ))}
           </div>
         </section>

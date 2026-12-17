@@ -12,23 +12,35 @@ interface PanelProps {
   conversation: Conversation;
   limit: number;
   suggestions: { label: string; text: string }[];
+  shopperName: string;
   onClose: () => void;
 }
 
-export function MiraPanel({ t, s, conversation, limit, suggestions, onClose }: PanelProps) {
+export function MiraPanel({ t, s, conversation, limit, suggestions, shopperName, onClose }: PanelProps) {
+  const greeting = <div className="bubble agent">{s.miraGreeting(shopperName)}</div>;
   return (
-    <aside className="mira-panel" aria-label={s.miraTitle}>
-      <header className="mira-head">
-        <Mira size={34} state={conversation.busy ? "thinking" : "idle"} />
-        <div>
-          <b>{s.miraTitle}</b> <span className="muted">· {s.miraRole}</span>
-          <div className="muted small">{s.miraSees}</div>
-        </div>
-        <button type="button" className="square ghost-x" aria-label={s.close} onClick={onClose}>
-          <Icon name="x" />
-        </button>
-      </header>
-      <Chat t={t} conversation={conversation} placeholder={t.customerPlaceholder} limit={limit} suggestions={suggestions} />
-    </aside>
+    <>
+      <div className="mira-scrim" aria-hidden="true" onClick={onClose} />
+      <aside className="mira-panel" aria-label={s.miraTitle}>
+        <header className="mira-head">
+          <Mira size={34} state={conversation.busy ? "thinking" : "idle"} />
+          <div>
+            <b>{s.miraTitle}</b> <span className="muted">· {s.miraRole}</span>
+            <div className="muted small">{s.miraSees}</div>
+          </div>
+          <button type="button" className="square ghost-x" aria-label={s.close} onClick={onClose}>
+            <Icon name="x" />
+          </button>
+        </header>
+        <Chat
+          t={t}
+          conversation={conversation}
+          placeholder={t.customerPlaceholder}
+          limit={limit}
+          suggestions={suggestions}
+          emptyState={greeting}
+        />
+      </aside>
+    </>
   );
 }

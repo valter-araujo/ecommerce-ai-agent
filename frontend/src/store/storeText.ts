@@ -3,6 +3,10 @@ import type { SearchMode } from "../api";
 import type { Locale } from "../i18n";
 
 // The region's main warehouse city, as the shopper reads it ("2 left in São Paulo").
+/** Mirrors backend/copilot/pricing.py: the currency and the free shipping threshold of each region. */
+export const REGION_CURRENCY: Record<string, string> = { US: "USD", EU: "EUR", LATAM: "BRL", APAC: "SGD" };
+export const FREE_SHIPPING_FROM = 100;
+
 export const REGION_PLACE: Record<Locale, Record<string, string>> = {
   en: { LATAM: "São Paulo", EU: "Madrid", US: "the US", APAC: "Singapore" },
   "pt-BR": { LATAM: "São Paulo", EU: "Madri", US: "EUA", APAC: "Singapura" },
@@ -25,7 +29,7 @@ const en = {
     bottoms: "Trousers",
     accessories: "Accessories",
   } as Record<string, string>,
-  trust: ["Free shipping over 100", "Free returns within 30 days", "6 interest-free payments", "Secure checkout"],
+  trust: (freeFrom: string) => [`Free shipping over ${freeFrom}`, "Free returns within 30 days", "6 interest-free payments", "Secure checkout"],
   inStockIn: (place: string) => `In stock in ${place}`,
   category: "Category",
   waterproof: "Waterproof",
@@ -70,11 +74,13 @@ const en = {
   reviews: (n: number) => `${n} review${n === 1 ? "" : "s"}`,
   noReviews: "No reviews yet",
   askMira: "Ask Mira",
-  miraHint: "Can I help you find your size?",
+  miraHint: "Questions about an order, delivery or return?",
   miraTitle: "Mira",
   miraRole: "store assistant",
   miraSees: "orders, deliveries and returns",
-  pickSize: "choose one",
+  pickSize: "choose a size to add",
+  chooseSize: "Choose size",
+  miraGreeting: (name: string) => `Hi, ${name}! I can check your order, the delivery time or start a return.`,
   oneSize: "One size",
   miraSuggestions: [
     { label: "Where is my order?", text: "Where is my last order?" },
@@ -113,7 +119,7 @@ const ptBR: StoreText = {
   deals: "Ofertas da semana",
   all: "Tudo",
   categories: { outerwear: "Casacos", footwear: "Calçados", tops: "Blusas", bottoms: "Calças", accessories: "Acessórios" },
-  trust: ["Frete grátis acima de 100", "Troca grátis em 30 dias", "6× sem juros", "Compra segura"],
+  trust: (freeFrom: string) => [`Frete grátis acima de ${freeFrom}`, "Troca grátis em 30 dias", "6× sem juros", "Compra segura"],
   inStockIn: (place) => `Com estoque em ${place}`,
   category: "Categoria",
   waterproof: "Impermeável",
@@ -158,10 +164,12 @@ const ptBR: StoreText = {
   reviews: (n) => `${n} ${n === 1 ? "avaliação" : "avaliações"}`,
   noReviews: "Sem avaliações ainda",
   askMira: "Pergunte à Mira",
-  miraHint: "Posso ajudar a achar seu tamanho?",
+  miraHint: "Dúvidas sobre pedido, entrega ou troca?",
   miraRole: "assistente da loja",
   miraSees: "pedidos, entregas e trocas",
-  pickSize: "escolha um",
+  pickSize: "escolha um para adicionar",
+  chooseSize: "Escolher tamanho",
+  miraGreeting: (name) => `Oi, ${name}! Posso ver seu pedido, o prazo de entrega ou fazer uma troca.`,
   oneSize: "Único",
   miraSuggestions: [
     { label: "Onde está meu pedido?", text: "Onde está meu último pedido?" },
@@ -198,7 +206,7 @@ const es: StoreText = {
   deals: "Ofertas de la semana",
   all: "Todo",
   categories: { outerwear: "Abrigos", footwear: "Calzado", tops: "Partes de arriba", bottoms: "Pantalones", accessories: "Accesorios" },
-  trust: ["Envío gratis desde 100", "Devolución gratis en 30 días", "6 cuotas sin interés", "Compra segura"],
+  trust: (freeFrom: string) => [`Envío gratis desde ${freeFrom}`, "Devolución gratis en 30 días", "6 cuotas sin interés", "Compra segura"],
   inStockIn: (place) => `Con stock en ${place}`,
   category: "Categoría",
   waterproof: "Impermeable",
@@ -243,10 +251,12 @@ const es: StoreText = {
   reviews: (n) => `${n} ${n === 1 ? "reseña" : "reseñas"}`,
   noReviews: "Aún sin reseñas",
   askMira: "Pregunta a Mira",
-  miraHint: "¿Te ayudo a encontrar tu talla?",
+  miraHint: "¿Dudas sobre un pedido, entrega o cambio?",
   miraRole: "asistente de la tienda",
   miraSees: "pedidos, entregas y cambios",
-  pickSize: "elige una",
+  pickSize: "elige una para añadir",
+  chooseSize: "Elegir talla",
+  miraGreeting: (name) => `¡Hola, ${name}! Puedo ver tu pedido, el plazo de entrega o hacer un cambio.`,
   oneSize: "Única",
   miraSuggestions: [
     { label: "¿Dónde está mi pedido?", text: "¿Dónde está mi último pedido?" },

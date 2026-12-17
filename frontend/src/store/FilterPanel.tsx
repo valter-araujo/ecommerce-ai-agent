@@ -2,7 +2,7 @@
 import type { Facets, StoreFilters } from "../api";
 import { PRODUCT_COLOR } from "./art";
 import { Icon } from "./Icon";
-import { type ListFilter, sizeLabel, sizeOrder, toggled } from "./storeLogic";
+import { type ListFilter, sizeLabel, sizeOrder, sizeRows, toggled } from "./storeLogic";
 import type { StoreText } from "./storeText";
 
 interface PanelProps {
@@ -90,19 +90,21 @@ export function FilterPanel({ s, facets, filters, place, onChange }: PanelProps)
         <Icon name="ruler" size={15} />
         {s.size}
       </h3>
-      <div className="size-row">
-        {sizes.map((value) => (
-          <button
-            key={value}
-            type="button"
-            className={filters.size.includes(value) ? "size on" : "size"}
-            aria-pressed={filters.size.includes(value)}
-            onClick={() => flip("size", value)}
-          >
-            {sizeLabel(value, s)}
-          </button>
-        ))}
-      </div>
+      {sizeRows(sizes).map((row) => (
+        <div className="size-row" key={row[0]}>
+          {row.map((value) => (
+            <button
+              key={value}
+              type="button"
+              className={filters.size.includes(value) ? "size on" : "size"}
+              aria-pressed={filters.size.includes(value)}
+              onClick={() => flip("size", value)}
+            >
+              {sizeLabel(value, s)}
+            </button>
+          ))}
+        </div>
+      ))}
       <h3>{s.material}</h3>
       {values(facets.material, filters.material).map((value) => (
         <CheckRow

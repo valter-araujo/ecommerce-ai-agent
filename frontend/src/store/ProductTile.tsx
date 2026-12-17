@@ -7,12 +7,12 @@ import { Icon } from "./Icon";
 import { installment, sizeLabel, stockLevel } from "./storeLogic";
 import type { StoreText } from "./storeText";
 
-export function Rating({ card, compact = false }: { card: ProductCard; compact?: boolean }) {
-  if (!card.rating.count || card.rating.average === null) return null;
+export function Rating({ card, locale, s }: { card: ProductCard; locale: Locale; s: StoreText }) {
+  if (!card.rating.count || card.rating.average === null) return <span className="rating muted">{s.noReviews}</span>;
   return (
-    <span className={compact ? "rating compact" : "rating"}>
+    <span className="rating">
       <Icon name="star" size={14} className="filled" />
-      <b>{card.rating.average.toLocaleString(undefined, { minimumFractionDigits: 1 })}</b>
+      <b>{card.rating.average.toLocaleString(locale, { minimumFractionDigits: 1 })}</b>
       <span className="muted">({card.rating.count})</span>
     </span>
   );
@@ -31,8 +31,8 @@ export function StockLine({ units, place, s }: { units: number; place: string; s
   }
   return (
     <span className="stock">
-      <Icon name="truck" size={14} />
-      {s.unitsIn(units, place)}
+      <Icon name="package" size={14} />
+      {s.inStockIn(place)}
     </span>
   );
 }
@@ -42,12 +42,12 @@ interface TileProps {
   s: StoreText;
   locale: Locale;
   place: string;
-  addSize: string | null; // null: the tile has no add button (similar products)
   onOpen: () => void;
-  onAdd?: () => void;
+  /** The grid's add button; similar products have none. size null: the shopper chooses on the product page. */
+  add?: { size: string | null; onAdd: () => void };
 }
 
-export function ProductTile({ card, s, locale, place, addSize, onOpen, onAdd }: TileProps) {
+export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) {
   const color = card.colors[0];
   return (
     <article className="tile">
@@ -62,7 +62,7 @@ export function ProductTile({ card, s, locale, place, addSize, onOpen, onAdd }: 
           {card.name}
         </button>
         <span className="muted small">{s.materials[card.attributes.material ?? ""] ?? card.attributes.material}</span>
-        <Rating card={card} compact />
+        <Rating card={card} locale={locale} s={s} />
         <div className="tile-price-row">
           <span className="price">{formatMoney(card.price, card.currency, locale)}</span>
           <span className="swatches" aria-hidden="true">
@@ -73,10 +73,15 @@ export function ProductTile({ card, s, locale, place, addSize, onOpen, onAdd }: 
         </div>
         <span className="muted small installments">{s.installments(formatMoney(installment(card.price), card.currency, locale))}</span>
         <StockLine units={card.units} place={place} s={s} />
-        {addSize !== null && (
-          <button type="button" className="tile-add" disabled={card.units <= 0} onClick={onAdd}>
-            <Icon name="shopping-bag" size={16} />
-            {s.addSize(sizeLabel(addSize, s))}
+        {add && (
+          <button
+            type="button"
+            className="tile-add"
+            disabled={card.units <= 0}
+            onClick={add.size === null ? onOpen : add.onAdd}
+          >
+            <Icon name={add.size === null ? "ruler" : "shopping-bag"} size={16} />
+            {add.size === null ? s.chooseSize : s.addSize(sizeLabel(add.size, s))}
           </button>
         )}
       </div>
