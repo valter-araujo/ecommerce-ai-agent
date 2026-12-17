@@ -64,6 +64,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .bubble.thinking { color: var(--muted); }
 .bubble.error { border-color: var(--danger); color: var(--danger); }
 .chip { display: block; width: fit-content; margin-top: var(--space-sm); padding: 2px var(--space-sm); border-radius: var(--radius-sm); background: var(--chip); font-size: var(--size-xs); }
+.conversation .chip { font-size: var(--size-sm); }
 /* Example questions: one row that scrolls on the phone, wrapped rows on the projector. */
 .suggestions { display: flex; align-items: center; gap: 6px; padding: 6px var(--space-md) 0; overflow-x: auto; scrollbar-width: none; }
 .suggestions button { flex: none; min-height: var(--touch); padding: 0 var(--space-md); background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-pill); font-size: 13px; white-space: nowrap; cursor: pointer; }

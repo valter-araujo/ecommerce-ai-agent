@@ -35,4 +35,14 @@ describe("llm step", () => {
     ]);
     expect(totalMs(steps)).toBe(27);
   });
+  it("describes every kind of model call: answer, fact proposal and route tie-break", () => {
+    const steps = toSteps([
+      { node: "memory_policy", op: "llm", collection: null, detail: { model: "gpt-4o-mini", candidates: 1 }, ms: 900 },
+      { node: "route", op: "llm", collection: null, detail: { route: "direct", reason: "llm_tie_break" }, ms: 300 },
+    ]);
+    expect(steps.map((step) => [step.op, step.target, step.detail])).toEqual([
+      ["LLM", "OpenAI", "gpt-4o-mini · candidates=1"],
+      ["LLM", "OpenAI", "route=direct · reason=llm_tie_break"],
+    ]);
+  });
 });

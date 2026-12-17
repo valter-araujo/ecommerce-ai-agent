@@ -3,9 +3,9 @@ export type Locale = "en" | "pt-BR" | "es";
 
 // The graph's routes (backend/copilot/routes.py) as the audience reads them.
 const ROUTE_NAMES: Record<Locale, Record<string, string>> = {
-  en: { retrieve: "search", orders: "orders", direct: "direct", refuse: "refused", forget: "forget" },
-  "pt-BR": { retrieve: "busca", orders: "pedidos", direct: "direta", refuse: "recusa", forget: "esquecer" },
-  es: { retrieve: "búsqueda", orders: "pedidos", direct: "directa", refuse: "rechazo", forget: "olvidar" },
+  en: { retrieve: "knowledge base", orders: "orders", direct: "memory", refuse: "refused", forget: "forget" },
+  "pt-BR": { retrieve: "base de conhecimento", orders: "pedidos", direct: "memória", refuse: "recusa", forget: "esquecer" },
+  es: { retrieve: "base de conocimiento", orders: "pedidos", direct: "memoria", refuse: "rechazo", forget: "olvidar" },
 };
 export const LOCALES: Locale[] = ["pt-BR", "en", "es"];
 export const LOCALE_LABEL: Record<Locale, string> = { "pt-BR": "PT-BR", en: "EN", es: "ES" };
@@ -46,7 +46,7 @@ const en = {
   lastAnswer: (steps: number, ms: number) => `last answer · ${steps} steps · ${ms} ms`,
   allSteps: (steps: number) => `See all ${steps} steps`,
   fewerSteps: "Show fewer steps",
-  ioFooter: "READ and WRITE are real Atlas calls. DECIDE is code. LLM is the only model call.",
+  ioFooter: "READ and WRITE are real Atlas calls. DECIDE is code. LLM is a call to the model.",
   tryOnPhone: "Try it on your phone",
   showQr: "Show the QR Code to try it on a phone",
   close: "Close",
@@ -95,7 +95,7 @@ const ptBR: Messages = {
   lastAnswer: (steps, ms) => `última resposta · ${steps} passos · ${ms} ms`,
   allSteps: (steps) => `Ver os ${steps} passos`,
   fewerSteps: "Ver menos passos",
-  ioFooter: "READ e WRITE são chamadas reais ao Atlas. DECIDE é código. LLM é a única chamada ao modelo.",
+  ioFooter: "READ e WRITE são chamadas reais ao Atlas. DECIDE é código. LLM é uma chamada ao modelo.",
   tryOnPhone: "Teste no seu celular",
   showQr: "Mostrar o QR Code para testar no celular",
   close: "Fechar",
@@ -143,7 +143,7 @@ const es: Messages = {
   lastAnswer: (steps, ms) => `última respuesta · ${steps} pasos · ${ms} ms`,
   allSteps: (steps) => `Ver los ${steps} pasos`,
   fewerSteps: "Ver menos pasos",
-  ioFooter: "READ y WRITE son llamadas reales a Atlas. DECIDE es código. LLM es la única llamada al modelo.",
+  ioFooter: "READ y WRITE son llamadas reales a Atlas. DECIDE es código. LLM es una llamada al modelo.",
   tryOnPhone: "Pruébalo en tu móvil",
   showQr: "Mostrar el código QR para probar en el móvil",
   close: "Cerrar",
