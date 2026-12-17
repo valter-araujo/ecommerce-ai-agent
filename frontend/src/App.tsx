@@ -4,12 +4,15 @@ import { api, ApiError, type Session } from "./api";
 import { MESSAGES, type Messages } from "./i18n";
 import { usePreferences } from "./preferences";
 import { PhoneChat } from "./screens/PhoneChat";
+import { Insights } from "./screens/Insights";
 import { Projector } from "./screens/Projector";
 import { Welcome } from "./screens/Welcome";
 
 const STAGE_CUSTOMER = "CUS-0020"; // the projector opens serving Ana Souza (Brazil), the first card
 const params = new URLSearchParams(location.search);
-const agentMode = params.get("mode") === "agent";
+// /insights: the Atlas Charts dashboards in the brand frame, for the support agent only (same access code).
+const insightsPage = location.pathname.replace(/\/$/, "") === "/insights";
+const agentMode = params.get("mode") === "agent" || insightsPage;
 const accessCode = takeAccessCode(params);
 
 /**
@@ -52,6 +55,7 @@ export function App() {
   }, []);
 
   if (agentMode) {
+    if (session && insightsPage) return <Insights t={t} prefs={prefs} />;
     return session ? <Projector t={t} prefs={prefs} session={session} /> : <p className="error-box">{error ? t[error] : t.thinking}</p>;
   }
   if (!session) {
