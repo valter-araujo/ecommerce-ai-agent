@@ -64,7 +64,7 @@ api:                ## run the API locally on http://localhost:8000
 demo-order:         ## put the live-demo order ORD-199001 (Ari) back at "placed"; the Atlas Trigger moves it each minute
 	cd backend && $(PY) -m scripts.demo_order
 
-trigger-test:       ## run the Atlas Trigger Function against a local MongoDB (needs LOCAL_ATLAS_URI)
+trigger-test:       ## run both Atlas Trigger Functions against a local MongoDB (needs LOCAL_ATLAS_URI)
 	cd atlas && npm install --no-audit --no-fund && npm test
 
 smoke:              ## the demo scenarios end to end against Atlas + LLM (writes only memory)

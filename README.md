@@ -330,15 +330,19 @@ Não medido ainda no M10 (MongoDB 9.0.9).
 
 ## Status do pedido por Atlas Trigger
 
-Um **Scheduled Trigger** do Atlas roda a cada minuto e avança só os pedidos `source: "live-demo"`:
-`placed → processing → shipped → delivered`, um passo por minuto. Grava `status`, `updatedAt`
-e um item em `statusHistory` assinado `by: "atlas-trigger"`, com datas em UTC. Em `shipped`
-cria o envio. O agente lê com `retail_ro`, como qualquer pedido, e responde com o status real.
+Os pedidos `source: "live-demo"` andam sozinhos: `placed → processing → shipped → delivered`.
+Cada passo grava `status`, `updatedAt` e um item em `statusHistory` assinado `by: "atlas-trigger"`,
+com datas em UTC. Em `shipped` o envio é criado. O agente lê com `retail_ro`, como qualquer pedido.
 
-- **Código:** [`atlas/triggers/advance_order_status.js`](atlas/triggers/advance_order_status.js), versionado aqui e colado no Atlas.
-- **Teste:** `make trigger-test` roda a Function contra um MongoDB local.
+| Trigger | Tipo | Passo | Papel |
+|---|---|---|---|
+| `advanceOnChange` | Database Trigger em `orders` | ~10 s; a gravação dispara o próximo | Caminho principal, mesmo padrão da solução oficial *omnichannel ordering* da MongoDB |
+| `advanceOrderStatus` | Scheduled, a cada minuto | pedido parado há 60 s | Rede de segurança se um evento da cadeia falhar |
+
+- **Código:** [`atlas/triggers/`](atlas/triggers/), versionado aqui e colado no Atlas.
+- **Teste:** `make trigger-test` roda as duas Functions contra um MongoDB local (a de banco por change stream).
 - **Ensaio:** `make demo-order` põe o pedido `ORD-199001` da Ari de volta em `placed`.
-- **Privilégio:** a Function roda como usuário de sistema do Atlas e ignora as roles. A proteção é o filtro `source: "live-demo"`, que tem índice parcial próprio (`source_1_status_1_updatedAt_1`).
+- **Privilégio:** as Functions rodam como usuário de sistema do Atlas e ignoram as roles. A proteção é o filtro `source: "live-demo"` (no match expression e no código); a gravação só acontece se o status ainda for o que a Function viu.
 - **Criar no Atlas:** passo a passo em [`atlas/triggers/README.md`](atlas/triggers/README.md).
 
 ## Modo replay (reserva sem LLM)
