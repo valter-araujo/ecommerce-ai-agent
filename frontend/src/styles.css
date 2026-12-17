@@ -3,8 +3,8 @@
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: var(--size-md); line-height: 1.5; }
 h1, h2 { font-family: var(--font-heading); margin: 0; }
 button, input, select { font: inherit; color: inherit; }
-/* currentColor keeps the focus ring at text contrast in both themes. */
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+/* The text color keeps the focus ring visible on filled buttons too, in both themes. */
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .logo { display: block; width: auto; }
 .link-button { min-height: var(--touch); padding: 0; background: none; border: 0; color: var(--action); font-weight: 600; font-size: var(--size-sm); cursor: pointer; align-self: flex-start; }
@@ -23,21 +23,26 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .setting-value { font-weight: 600; }
 .display-inline .setting-face { height: var(--touch); gap: 10px; padding: 0 14px; font-size: var(--size-md); }
 .display-inline .setting-face svg { width: 20px; height: 20px; }
-.display-inline .setting-value { color: var(--muted); }
+.display-inline .setting-name { color: var(--muted); }
+.setting-face.icon-only { padding: 0 12px; }
 .sheet-theme .setting { width: 100%; }
 .sheet-theme .setting-face { width: 100%; height: 48px; gap: var(--space-md); padding: 0 14px; font-size: var(--size-md); border-radius: var(--radius-md); }
 .sheet-theme .setting-value { margin-left: auto; color: var(--muted); font-weight: 400; }
 .welcome-intro { display: flex; flex-direction: column; gap: var(--space-sm); }
 .welcome-intro h1 { font-size: 26px; line-height: 1.2; }
+.code-hint { margin: 0; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: var(--space-sm) 14px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 14px; font-size: var(--size-sm); }
+.code-hint svg { flex: none; color: var(--muted); }
+/* Short laptop screens: the whole entry still fits without scrolling. */
+@media (max-height: 760px) { .welcome { padding: var(--space-lg) 20px; gap: var(--space-md); } }
 .welcome-intro p, .fine-print { margin: 0; color: var(--muted); }
-.fine-print { font-size: var(--size-sm); }
+.fine-print { font-size: var(--size-xs); }
 .customers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.customers button { width: 100%; min-height: 64px; display: flex; align-items: center; gap: var(--space-md); padding: 7px var(--space-md); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; text-align: left; cursor: pointer; }
+.customers button { width: 100%; min-height: 56px; display: flex; align-items: center; gap: var(--space-md); padding: 7px var(--space-md); background: var(--surface); border: 2px solid var(--line); border-radius: 14px; text-align: left; cursor: pointer; }
 .customers button[aria-pressed="true"] { border-color: var(--action); background: var(--userBubble); }
 .customers .region { width: 56px; text-align: center; font-size: var(--size-sm); padding: 4px 0; }
 .who { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
 .who .ask { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.who .meta { font-size: var(--size-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .meta { font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who .order { font-family: var(--font-mono); }
 .spacer { flex: 1; }
 
@@ -62,10 +67,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 /* Example questions: one row that scrolls on the phone, wrapped rows on the projector. */
 .suggestions { display: flex; align-items: center; gap: 6px; padding: 6px var(--space-md) 0; overflow-x: auto; scrollbar-width: none; }
 .suggestions button { flex: none; min-height: var(--touch); padding: 0 var(--space-md); background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-pill); font-size: 13px; white-space: nowrap; cursor: pointer; }
-.suggestions.wrap { flex-wrap: wrap; overflow: visible; gap: var(--space-sm) 10px; }
 .suggestions .try { flex: none; color: var(--muted); font-size: var(--size-md); }
 .conversation .suggestions { padding: 14px var(--space-xxl) 0; }
-.conversation .suggestions button { font-size: 15px; padding: 0 var(--space-lg); }
+.conversation .suggestions button { font-size: 15px; padding: 0 14px; background: transparent; }
 .counter { margin: 0; padding: var(--space-sm) var(--space-lg) 0; border-top: 1px solid var(--line); font-size: var(--size-xs); color: var(--muted); }
 .counter.warn { color: var(--write); }
 .composer { display: flex; gap: var(--space-sm); padding: 6px var(--space-md) var(--space-lg); }
@@ -112,13 +116,22 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .projector aside { background: var(--surface); padding: var(--space-xl) 28px; overflow-y: auto; }
 .projector .atlas-io h2 { font-size: 22px; }
 .projector .atlas-io .meta { font-size: var(--size-sm); }
-.projector .step { display: grid; grid-template-columns: 150px 62px minmax(0, 1fr) 64px; gap: 10px; padding: 10px var(--space-md); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font-size: var(--size-sm); }
-.projector .step .ms { text-align: right; color: var(--muted); }
+.io-rows { border-top: 1px solid var(--line); gap: 0; }
+.io-rows li { border-bottom: 1px solid var(--line); }
+.io-rows button { width: 100%; min-height: var(--touch); display: grid; grid-template-columns: 64px minmax(0, 1fr) 96px; gap: var(--space-md); align-items: baseline; padding: 10px 4px; background: none; border: 0; text-align: left; cursor: pointer; font-family: var(--font-mono); font-size: 15px; }
+.io-rows .op { font-size: 15px; font-weight: 600; color: var(--muted); }
+.io-rows .op-read .op, .io-rows li.op-read .op { color: var(--read); }
+.io-rows li.op-write .op { color: var(--write); }
+.io-rows .target { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.io-rows .node { color: var(--muted); font-size: var(--size-sm); }
+.io-rows .ms { text-align: right; color: var(--muted); font-size: var(--size-sm); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.io-rows .detail { margin: 0; padding: 0 4px 10px 80px; color: var(--muted); font-family: var(--font-mono); font-size: var(--size-sm); overflow-wrap: anywhere; }
 .io-footer { margin: 0; font-size: var(--size-sm); color: var(--muted); }
-.qr-card { margin: 0 var(--space-xxl) 20px; display: flex; align-items: center; gap: var(--space-xl); padding: var(--space-lg); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
-.qr-card div:last-child { display: flex; flex-direction: column; gap: var(--space-xs); }
-.qr-card strong { font-family: var(--font-heading); font-size: 24px; }
-.qr-card span { color: var(--muted); }
+.qr-anchor { position: relative; }
+.qr-popover { position: absolute; top: calc(100% + 12px); right: 0; z-index: 3; width: 360px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: var(--space-xl); background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+.qr-popover strong { font-family: var(--font-heading); font-size: 24px; }
+.qr-popover span { color: var(--muted); font-size: var(--size-md); text-align: center; }
+.qr-popover .link-button { align-self: center; font-size: var(--size-md); }
 /* A QR Code needs dark modules on white in both themes, so these two whites are fixed. */
 .qr { position: relative; flex: none; background: #FFFFFF; border-radius: 8px; overflow: hidden; }
 .qr-icon { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); background: #FFFFFF; border-radius: 8px; padding: 4px; }

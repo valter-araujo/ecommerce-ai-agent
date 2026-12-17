@@ -5,7 +5,7 @@ import { AtlasIO } from "../components/AtlasIO";
 import { Chat } from "../components/Chat";
 import { LanguageButton, ThemeButton } from "../components/Pickers";
 import { Logo } from "../components/Logo";
-import { QrCard } from "../components/QrCard";
+import { QrButton } from "../components/QrButton";
 import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
@@ -44,8 +44,9 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
           </select>
         </label>
         <div className="display-inline" role="group" aria-label={t.display}>
-          <LanguageButton t={t} prefs={prefs} named />
-          <ThemeButton t={t} prefs={prefs} named />
+          <QrButton t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />
+          <LanguageButton t={t} prefs={prefs} />
+          <ThemeButton t={t} prefs={prefs} wide />
         </div>
       </header>
       <div className="columns">
@@ -55,11 +56,10 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             conversation={conversation}
             placeholder={t.agentPlaceholder}
             limit={initial.messages_left}
-            suggestions={storyFor(session.customer.id, prefs.locale)?.agentSuggestions.map((text) => ({ label: text, text }))}
-            fullSuggestions
+            suggestions={storyFor(session.customer.id, prefs.locale)?.agentSuggestions}
+            labelSuggestions
             showCounter={false}
           />
-          <QrCard t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />
         </section>
         <aside>
           <AtlasIO t={t} steps={conversation.steps} compact={false} />

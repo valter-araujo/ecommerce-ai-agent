@@ -179,6 +179,7 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 | `backend/copilot/agent.py` | Monta o grafo com os clientes reais e roda um turno |
 | `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/graph` |
 | `backend/scripts/smoke.py` | Os cenários da demo de ponta a ponta (`make smoke`) |
+| `backend/scripts/scene.py` | Cena Europa × América Latina: mesma pergunta, dois clientes (`make scene`) |
 | `backend/scripts/generate_data.py` | Gera os JSON sintéticos (determinístico) |
 | `backend/scripts/seed.py` | Carrega dados e conhecimento no Atlas (idempotente, nunca apaga) |
 | `backend/scripts/create_indexes.py` | Índices comuns, vetorial e de texto; espera ficarem consultáveis |
@@ -229,8 +230,18 @@ make seed                     # na 1ª vez calcula 140 embeddings e grava o cach
 make indexes                  # cria índices e espera "queryable"
 make check                    # tudo PASS = pronto para ensaiar
 make smoke                    # 9 checagens dos cenários da demo contra Atlas + LLM
+make scene                    # 11 checagens da cena Europa × América Latina
 make explain                  # plano de execução das leituras de pedidos: todas usam índice?
 ```
+
+**Cena Europa × América Latina (`make scene`).** Ari (Madri, EU) e Ana (São Paulo, LATAM)
+fazem a mesma pergunta, no mesmo idioma: «Can I return an item 10 days after delivery?».
+Só muda a região que vem da sessão; o pré-filtro do `$vectorSearch` passa a ser
+`EU + GLOBAL` ou `LATAM + GLOBAL`, e cada um recebe a regra da sua região (UE: 14 dias de
+arrependimento por lei e 30 dias na loja; Brasil: 7 dias de arrependimento com frete grátis, depois a janela padrão de 30 dias).
+Depois cada um consulta o próprio pedido e a Ana tenta ler o pedido do Ari (não encontra).
+As checagens com «Q» no nome dependem do significado dos embeddings: só passam com o
+provedor real, por isso o teste local com a imagem `mongodb-atlas-local` não as cobra.
 
 Depois do primeiro `make seed`, faça commit de `backend/data/embeddings.cache.json`
 (vetores de texto sintético, sem segredo): assim o próximo seed não depende do provedor.

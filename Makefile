@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check explain test api smoke
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check explain test api smoke scene
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -51,6 +51,9 @@ api:                ## run the API locally on http://localhost:8000
 
 smoke:              ## the demo scenarios end to end against Atlas + LLM (writes only memory)
 	cd backend && $(PY) -m scripts.smoke
+
+scene:              ## Europe x Latin America: same question, two customers, two regions (writes only checkpoints)
+	cd backend && $(PY) -m scripts.scene
 
 web:                ## the React screen on http://localhost:5173 (needs make api running in another terminal)
 	cd frontend && npm install --no-audit --no-fund && npx vite
