@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { api, type CustomerCard, type Session } from "../api";
 import { AtlasIO } from "../components/AtlasIO";
 import { Chat } from "../components/Chat";
+import { LivePanel } from "../components/LivePanel";
 import { LanguageButton, ThemeButton } from "../components/Pickers";
 import { Logo } from "../components/Logo";
 import { QrButton } from "../components/QrButton";
 import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
+import { useLiveFeed } from "../liveFeed";
 import type { Preferences } from "../preferences";
 import { countryName, CUSTOMER_LIMIT } from "./Welcome";
 
@@ -61,10 +63,47 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             showCounter={false}
           />
         </section>
-        <aside>
-          <AtlasIO t={t} steps={conversation.steps} compact={false} />
-        </aside>
+        <AsideTabs t={t} sessionId={session.session_id} locale={prefs.locale} steps={conversation.steps} />
       </div>
     </main>
+  );
+}
+
+const CLOCK_TICK_MS = 30_000; // "2 min ago" labels move on without a new event
+
+// Atlas I/O (the last answer) and Live (change streams). A badge counts changes that arrived while Live was closed.
+function AsideTabs({ t, sessionId, locale, steps }: {
+  t: Messages;
+  sessionId: string;
+  locale: string;
+  steps: ReturnType<typeof useConversation>["steps"];
+}) {
+  const [tab, setTab] = useState<"io" | "live">("io");
+  const [seen, setSeen] = useState(0);
+  const [now, setNow] = useState(Date.now());
+  const feed = useLiveFeed(sessionId);
+  const unseen = tab === "live" ? 0 : feed.received - seen;
+  useEffect(() => {
+    if (tab === "live") setSeen(feed.received);
+  }, [tab, feed.received]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <aside>
+      <div className="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === "io"} onClick={() => setTab("io")}>
+          Atlas I/O
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "live"} onClick={() => setTab("live")}>
+          <span className={feed.connected ? "dot on" : "dot"} aria-hidden="true" />
+          {t.liveTab}
+          {unseen > 0 && <span className="badge">{unseen}</span>}
+        </button>
+      </div>
+      {tab === "io" ? <AtlasIO t={t} steps={steps} compact={false} /> : <LivePanel t={t} feed={feed} locale={locale} now={now} />}
+    </aside>
   );
 }
