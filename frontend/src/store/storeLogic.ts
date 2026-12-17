@@ -2,7 +2,8 @@
 import type { ProductCard, StoreFilters } from "../api";
 import type { Locale } from "../i18n";
 import { formatMoney } from "../liveFeed";
-import { FREE_SHIPPING_FROM, REGION_CURRENCY, type StoreText } from "./storeText";
+import { currencyOf, shippingRule } from "./pricing";
+import type { StoreText } from "./storeText";
 
 export const EMPTY_FILTERS: StoreFilters = {
   category: [],
@@ -103,9 +104,10 @@ export function sizeLabel(size: string, s: Pick<StoreText, "oneSize">): string {
   return size === "ONE" ? s.oneSize : size;
 }
 
-/** The trust strip in the shopper's currency: "Free shipping over R$ 100,00", returns, installments, secure checkout. */
+/** The trust strip in the shopper's currency: "Free shipping over R$ 500,00", returns, installments, secure checkout. */
 export function trustLines(s: Pick<StoreText, "trust">, region: string, locale: Locale): string[] {
-  return s.trust(formatMoney(FREE_SHIPPING_FROM, REGION_CURRENCY[region] ?? "USD", locale));
+  const currency = currencyOf(region);
+  return s.trust(formatMoney(shippingRule(currency).freeFrom, currency, locale));
 }
 
 /** Sizes in two rows, letters (clothes) then numbers (trousers and shoes); an empty row is left out. */

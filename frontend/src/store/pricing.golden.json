@@ -1,0 +1,276 @@
+{
+  "note": "Numbers both sides are tested against: backend/tests/test_pricing.py and frontend/src/store/pricing.test.ts. Change copilot/pricing.py and store/pricing.ts together, then this file.",
+  "taxRate": 0.1,
+  "shipping": {
+    "USD": {
+      "fee": 6.95,
+      "freeFrom": 100
+    },
+    "EUR": {
+      "fee": 6.95,
+      "freeFrom": 100
+    },
+    "BRL": {
+      "fee": 37.9,
+      "freeFrom": 500
+    },
+    "SGD": {
+      "fee": 9.9,
+      "freeFrom": 130
+    }
+  },
+  "cases": [
+    {
+      "productId": "PRD-0001",
+      "name": "Alder Wool Coat",
+      "baseUsd": 211.99,
+      "currency": "USD",
+      "price": 211.99,
+      "cart": {
+        "1": {
+          "subtotal": 211.99,
+          "shipping": 0.0,
+          "tax": 21.2,
+          "total": 233.19
+        },
+        "2": {
+          "subtotal": 423.98,
+          "shipping": 0.0,
+          "tax": 42.4,
+          "total": 466.38
+        }
+      }
+    },
+    {
+      "productId": "PRD-0001",
+      "name": "Alder Wool Coat",
+      "baseUsd": 211.99,
+      "currency": "EUR",
+      "price": 195.99,
+      "cart": {
+        "1": {
+          "subtotal": 195.99,
+          "shipping": 0.0,
+          "tax": 19.6,
+          "total": 215.59
+        },
+        "2": {
+          "subtotal": 391.98,
+          "shipping": 0.0,
+          "tax": 39.2,
+          "total": 431.18
+        }
+      }
+    },
+    {
+      "productId": "PRD-0001",
+      "name": "Alder Wool Coat",
+      "baseUsd": 211.99,
+      "currency": "BRL",
+      "price": 1145.9,
+      "cart": {
+        "1": {
+          "subtotal": 1145.9,
+          "shipping": 0.0,
+          "tax": 114.59,
+          "total": 1260.49
+        },
+        "2": {
+          "subtotal": 2291.8,
+          "shipping": 0.0,
+          "tax": 229.18,
+          "total": 2520.98
+        }
+      }
+    },
+    {
+      "productId": "PRD-0001",
+      "name": "Alder Wool Coat",
+      "baseUsd": 211.99,
+      "currency": "SGD",
+      "price": 282.9,
+      "cart": {
+        "1": {
+          "subtotal": 282.9,
+          "shipping": 0.0,
+          "tax": 28.29,
+          "total": 311.19
+        },
+        "2": {
+          "subtotal": 565.8,
+          "shipping": 0.0,
+          "tax": 56.58,
+          "total": 622.38
+        }
+      }
+    },
+    {
+      "productId": "PRD-0002",
+      "name": "Ember Trail Runner",
+      "baseUsd": 85.99,
+      "currency": "USD",
+      "price": 85.99,
+      "cart": {
+        "1": {
+          "subtotal": 85.99,
+          "shipping": 6.95,
+          "tax": 8.6,
+          "total": 101.54
+        },
+        "2": {
+          "subtotal": 171.98,
+          "shipping": 0.0,
+          "tax": 17.2,
+          "total": 189.18
+        }
+      }
+    },
+    {
+      "productId": "PRD-0002",
+      "name": "Ember Trail Runner",
+      "baseUsd": 85.99,
+      "currency": "EUR",
+      "price": 79.99,
+      "cart": {
+        "1": {
+          "subtotal": 79.99,
+          "shipping": 6.95,
+          "tax": 8.0,
+          "total": 94.94
+        },
+        "2": {
+          "subtotal": 159.98,
+          "shipping": 0.0,
+          "tax": 16.0,
+          "total": 175.98
+        }
+      }
+    },
+    {
+      "productId": "PRD-0002",
+      "name": "Ember Trail Runner",
+      "baseUsd": 85.99,
+      "currency": "BRL",
+      "price": 464.9,
+      "cart": {
+        "1": {
+          "subtotal": 464.9,
+          "shipping": 37.9,
+          "tax": 46.49,
+          "total": 549.29
+        },
+        "2": {
+          "subtotal": 929.8,
+          "shipping": 0.0,
+          "tax": 92.98,
+          "total": 1022.78
+        }
+      }
+    },
+    {
+      "productId": "PRD-0002",
+      "name": "Ember Trail Runner",
+      "baseUsd": 85.99,
+      "currency": "SGD",
+      "price": 114.9,
+      "cart": {
+        "1": {
+          "subtotal": 114.9,
+          "shipping": 9.9,
+          "tax": 11.49,
+          "total": 136.29
+        },
+        "2": {
+          "subtotal": 229.8,
+          "shipping": 0.0,
+          "tax": 22.98,
+          "total": 252.78
+        }
+      }
+    },
+    {
+      "productId": "PRD-0003",
+      "name": "Cedar Merino Sweater",
+      "baseUsd": 70.99,
+      "currency": "USD",
+      "price": 70.99,
+      "cart": {
+        "1": {
+          "subtotal": 70.99,
+          "shipping": 6.95,
+          "tax": 7.1,
+          "total": 85.04
+        },
+        "2": {
+          "subtotal": 141.98,
+          "shipping": 0.0,
+          "tax": 14.2,
+          "total": 156.18
+        }
+      }
+    },
+    {
+      "productId": "PRD-0003",
+      "name": "Cedar Merino Sweater",
+      "baseUsd": 70.99,
+      "currency": "EUR",
+      "price": 65.99,
+      "cart": {
+        "1": {
+          "subtotal": 65.99,
+          "shipping": 6.95,
+          "tax": 6.6,
+          "total": 79.54
+        },
+        "2": {
+          "subtotal": 131.98,
+          "shipping": 0.0,
+          "tax": 13.2,
+          "total": 145.18
+        }
+      }
+    },
+    {
+      "productId": "PRD-0003",
+      "name": "Cedar Merino Sweater",
+      "baseUsd": 70.99,
+      "currency": "BRL",
+      "price": 383.9,
+      "cart": {
+        "1": {
+          "subtotal": 383.9,
+          "shipping": 37.9,
+          "tax": 38.39,
+          "total": 460.19
+        },
+        "2": {
+          "subtotal": 767.8,
+          "shipping": 0.0,
+          "tax": 76.78,
+          "total": 844.58
+        }
+      }
+    },
+    {
+      "productId": "PRD-0003",
+      "name": "Cedar Merino Sweater",
+      "baseUsd": 70.99,
+      "currency": "SGD",
+      "price": 94.9,
+      "cart": {
+        "1": {
+          "subtotal": 94.9,
+          "shipping": 9.9,
+          "tax": 9.49,
+          "total": 114.29
+        },
+        "2": {
+          "subtotal": 189.8,
+          "shipping": 0.0,
+          "tax": 18.98,
+          "total": 208.78
+        }
+      }
+    }
+  ]
+}

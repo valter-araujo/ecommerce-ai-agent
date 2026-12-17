@@ -3,10 +3,6 @@ import type { SearchMode } from "../api";
 import type { Locale } from "../i18n";
 
 // The region's main warehouse city, as the shopper reads it ("2 left in São Paulo").
-/** Mirrors backend/copilot/pricing.py: the currency and the free shipping threshold of each region. */
-export const REGION_CURRENCY: Record<string, string> = { US: "USD", EU: "EUR", LATAM: "BRL", APAC: "SGD" };
-export const FREE_SHIPPING_FROM = 100;
-
 export const REGION_PLACE: Record<Locale, Record<string, string>> = {
   en: { LATAM: "São Paulo", EU: "Madrid", US: "the US", APAC: "Singapore" },
   "pt-BR": { LATAM: "São Paulo", EU: "Madri", US: "EUA", APAC: "Singapura" },

@@ -9,9 +9,9 @@ tem `source: "live-demo"`). Números são plausíveis para uma loja de moda on-l
 | Coleção | Documentos | Campos úteis |
 |---|---|---|
 | `customers` | 260 | `region`, `country`, `tier`, `createdAt`; nome inventado do país do cliente |
-| `products` | 50 | `category`, `variants[].price`, `variants[].unitCost` |
+| `products` | 50 | `category`, `variants[].price` e `variants[].unitCost` (preço base e custo em USD; o preço de cada região sai de `copilot/pricing.py`, ver [precos-por-regiao.md](precos-por-regiao.md)) |
 | `inventory` | 1.612 | `onHand`, `reserved` (nunca maior que `onHand`), `warehouse`, `region` |
-| `orders` | 300 | `placedAt`, `status`, `region`, `coupon`, `totals.{subtotal,discount,shipping,tax,total,currency,totalUsd}`, `items[].{category,unitPrice,unitCost,qty}`, `return.{reason,refundAmount,refundAmountUsd,currency,at}` |
+| `orders` | 300 | `placedAt`, `status`, `region`, `coupon`, `totals.{subtotal,discount,shipping,tax,total,currency,totalUsd}`, `items[].{category,unitPrice,unitCost,qty}` (na moeda do pedido), `return.{reason,refundAmount,refundAmountUsd,currency,at}` |
 | `shipments` | 282 | `eta`, `deliveredAt`, `onTime` (null enquanto em trânsito), `carrier` |
 | `checkout_events` | 9.554 | `type` (`product_viewed` → `add_to_cart` → `checkout_started` → `buy_tapped` → `order_placed`, ou `sold_out`), `channel`, `utmSource`, `sessionId`, `value`, `currency`, `valueUsd`, `at`, `source` |
 | `reviews` | 123 | `productId`, `category`, `rating` (1 a 5), `at`; sem texto |

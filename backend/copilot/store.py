@@ -16,7 +16,7 @@ from functools import lru_cache
 from pymongo.collection import Collection
 
 from copilot import db
-from copilot.pricing import REGION_CURRENCY
+from copilot.pricing import REGION_CURRENCY, max_base_price, shelf_price
 
 log = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ class Filters:
     sizes: tuple[str, ...] = ()
     materials: tuple[str, ...] = ()
     waterproof: bool | None = None
-    max_price: float | None = None
+    max_price: float | None = None  # in the shopper's currency
     in_stock: bool = False  # only products with units in the shopper's region
 
 
@@ -80,6 +80,11 @@ def text_paths(text_locale: str) -> list[str]:
     return [f"locales.{text_locale}.name", f"locales.{text_locale}.description", "name"]
 
 
+def base_price_ceiling(query: StoreQuery) -> float:
+    """The catalog keeps base prices in US dollars; the shopper's ceiling is in their currency."""
+    return max_base_price(query.filters.max_price, REGION_CURRENCY[query.region])
+
+
 def search_filters(query: StoreQuery) -> list[dict]:
     """The ticked filters as $search filter clauses (they narrow, they do not score)."""
     f = query.filters
@@ -98,7 +103,7 @@ def search_filters(query: StoreQuery) -> list[dict]:
     if f.waterproof is not None:
         clauses.append({"equals": {"path": "attributes.waterproof", "value": f.waterproof}})
     if f.max_price is not None:
-        clauses.append({"range": {"path": "variants.price", "lte": f.max_price}})
+        clauses.append({"range": {"path": "variants.price", "lte": base_price_ceiling(query)}})
     return clauses
 
 
@@ -117,7 +122,7 @@ def vector_filter(query: StoreQuery) -> dict:
     if f.waterproof is not None:
         conditions.append({"attributes.waterproof": f.waterproof})
     if f.max_price is not None:
-        conditions.append({"variants.price": {"$lte": f.max_price}})
+        conditions.append({"variants.price": {"$lte": base_price_ceiling(query)}})
     return {"$and": conditions}
 
 
@@ -234,7 +239,7 @@ def unique(values) -> list:
 
 
 def card_from(doc: dict, region: str, locale: str) -> Card:
-    """A pipeline result -> Card. Prices are in the region's currency, as the orders (copilot/pricing.py)."""
+    """A pipeline result -> Card, priced at the region's shelf price: the one the order charges (copilot/pricing.py)."""
     text_locale = TEXT_LOCALE.get(locale)
     localized = doc.get("locales", {}).get(text_locale, {}) if text_locale else {}
     units_by_sku = {row["_id"]: max(row["units"], 0) for row in doc.get("stock", [])}
@@ -248,7 +253,7 @@ def card_from(doc: dict, region: str, locale: str) -> Card:
         attributes=doc.get("attributes", {}),
         colors=unique(v["color"] for v in variants),
         sizes=unique(v["size"] for v in variants),
-        price=min(v["price"] for v in variants),
+        price=shelf_price(min(v["price"] for v in variants), REGION_CURRENCY[region]),
         currency=REGION_CURRENCY[region],
         rating=doc.get("rating", {"average": None, "count": 0}),
         units=sum(units_by_sku.values()),
@@ -273,6 +278,16 @@ def facet_counts(cards: list[Card]) -> dict[str, dict[str, int]]:
         for size in card.sizes:
             bump("size", size)
     return counts
+
+
+def shown_cards(docs, query: StoreQuery) -> list[Card]:
+    """Pipeline results -> the cards the shopper sees: at most their price ceiling, in stock when ticked."""
+    cards = [card_from(doc, query.region, query.locale) for doc in docs]
+    if query.filters.max_price is not None:
+        cards = [card for card in cards if card.price <= query.filters.max_price]
+    if query.filters.in_stock:
+        cards = [card for card in cards if in_stock_for(card, query.filters)]
+    return cards
 
 
 def in_stock_for(card: Card, filters: Filters) -> bool:
@@ -328,9 +343,7 @@ def short_pipeline(pipeline: list[dict]) -> list[dict]:
 
 def search_products(products: Collection, query: StoreQuery, vector: list[float] | None) -> SearchAnswer:
     pipeline = search_pipeline(query, vector)
-    cards = [card_from(doc, query.region, query.locale) for doc in products.aggregate(pipeline)]
-    if query.filters.in_stock:
-        cards = [card for card in cards if in_stock_for(card, query.filters)]
+    cards = shown_cards(products.aggregate(pipeline), query)
     return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=short_pipeline(pipeline), mode=query.mode)
 
 
@@ -438,9 +451,7 @@ class StoreWindow:
             *stock_stages(query.region),
             {"$project": CARD_FIELDS},
         ]
-        cards = [card_from(doc, query.region, query.locale) for doc in self.products.aggregate(pipeline)]
-        if query.filters.in_stock:
-            cards = [card for card in cards if in_stock_for(card, query.filters)]
+        cards = shown_cards(self.products.aggregate(pipeline), query)
         return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=pipeline, mode=None)
 
     def bought_categories(self, tenant_id: str, customer_id: str) -> list[str]:
