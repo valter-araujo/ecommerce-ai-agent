@@ -16,7 +16,7 @@ from xml.sax.saxutils import escape
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs" / "assets"
 BRAND = REPO / "brand"
-W, H = 1600, 1490
+W, H = 1600, 1560
 AS_OF = "Dec 17, 2026"
 
 TOKENS = json.loads((BRAND / "tokens.json").read_text(encoding="utf-8"))
@@ -39,7 +39,8 @@ DESC = (
     "replica set, database retail_demo, with collections by capability: knowledge_documents with the vector "
     "index, the retail collections (read only by retail_ro), short-term memory (checkpoints, TTL 7 days) and "
     "long-term memory (agent_memories, TTL 180 days, and the append-only memory_audit). Planned Atlas "
-    "features: change streams, Atlas Triggers, Atlas Charts and Online Archive. A second M30 cluster with "
+    "features: change streams, Atlas Triggers, Atlas Charts, Online Archive, and agent_traces (one trace "
+    "document per turn, read by the «Atlas I/O» panel). A second M30 cluster with "
     "2 shards exists only on December 22 and 23 for the Atlas tour. Bottom: the security, observability and "
     "failure-handling boundaries, each item marked as done or planned."
 )
@@ -169,7 +170,7 @@ def draw(t) -> str:
 
     # ---------- VPS ----------
     vy = 244
-    s.rect(20, vy, 930, 940, fill=t["band"], r=10)
+    s.rect(20, vy, 930, 1010, fill=t["band"], r=10)
     s.text(34, vy + 22, "Hostinger VPS · Docker Compose", "ct", t["text"], "start")
     s.text(296, vy + 22, "retail-demo.logusconsultoria.com.br · ufw 22 / 80 / 443", "lg", t["sub"], "start")
 
@@ -262,7 +263,7 @@ def draw(t) -> str:
 
     # ---------- Atlas ----------
     ax, aw = 1060, 520
-    s.rect(ax - 10, vy, aw + 20, 940, fill=t["band"], stroke=t["border"], r=10, sw=1.5)
+    s.rect(ax - 10, vy, aw + 20, 1010, fill=t["band"], stroke=t["border"], r=10, sw=1.5)
     s.text(ax + 4, vy + 22, "MongoDB Atlas M10 · sa-east-1 · db retail_demo", "ct", t["text"], "start")
     s.text(ax + 4, vy + 40, "TLS · access list: VPS IP + laptop IP · no 0.0.0.0/0 · auto-scaling off", "lg",
            t["sub"], "start")
@@ -316,7 +317,10 @@ def draw(t) -> str:
            "Atlas Charts: sales by region, stock, average ticket",
            "Online Archive: orders older than 30 days to cheap storage",
            "the agent's «where is my order» reads the real status"], t["border"], dashed=True)
-    group(1074, 98, "Second cluster: M30 · 2 shards · Dec 22–23 only", "FIM-05",
+    group(1074, 70, "Agent traces · planned", "copilot_app · insert",
+          ["agent_traces: one document per turn {node, op, collection, ms}",
+           "read back by the «Atlas I/O» panel · no Langfuse, no LangSmith"], t["write"], dashed=True)
+    group(1156, 98, "Second cluster: M30 · 2 shards · Dec 22–23 only", "FIM-05",
           ["Atlas tour: shards, metrics, explain (DIF-05)",
            "seed writes with _id + region: region = shard key prefix",
            "EU data stays in the EU zone · deleted after the demo"], t["border"], dashed=True)
@@ -341,7 +345,11 @@ def draw(t) -> str:
     s.text(997, 984, "change stream", "el", t["read"])
 
     # ---------- Boundaries ----------
-    y0 = 1198
+    # api -> agent_traces (planned)
+    s.line([(934, 1109), (ax, 1109)], color=t["write"], dashed=True)
+    s.text(997, 1103, "trace per turn", "el", t["write"])
+
+    y0 = 1268
     s.rect(10, y0, 1580, 280, fill=t["band"], r=10)
     cols = [
         ("Security boundary", [
@@ -362,7 +370,7 @@ def draw(t) -> str:
             ("○", "Alloy → Grafana Cloud (DIF-02): business (synthetic traffic),"),
             ("", "agent (latency per node, «not found», route, tokens, memory),"),
             ("", "Atlas platform (replication lag, oplog, elections, ops)"),
-            ("○", "Atlas Charts for the business view (planned)"),
+            ("○", "agent_traces in Atlas, shown in «Atlas I/O» (planned)"),
         ]),
         ("Failure handling", [
             ("✓", "score below the floor → «not found», never a guess"),
