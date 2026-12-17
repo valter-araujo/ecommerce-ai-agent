@@ -28,6 +28,11 @@ automaticamente) e o replica set de 3 nós do M10.
 
 ## Roteiro no palco (cerca de 2 minutos)
 
+**10 minutos antes:** abrir Atlas → Clusters e conferir que NÃO há a faixa azul «We are deploying your
+changes». Com mudança ou snapshot de backup em andamento o Atlas recusa o teste com «The operation
+cannot begin while cluster is working or has activity pending» (visto no ensaio de 17/12, durante
+um snapshot). O snapshot diário (Backup → Backup Policy) deve ficar longe das 14h BRT do dia 23.
+
 Pré-requisitos do Atlas ([Test Primary Failover](https://www.mongodb.com/docs/atlas/tutorial/test-resilience/test-primary-failover/)):
 cluster M10 ou maior, sem mudança pendente, todos os nós saudáveis, atraso de replicação abaixo de 10 s.
 Papel exigido: Project Owner ou Project Cluster Manager.

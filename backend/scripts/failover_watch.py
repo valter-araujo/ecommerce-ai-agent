@@ -122,6 +122,7 @@ def main(argv=None) -> int:
             write=probe_writer(app_db[db.MEMORY_AUDIT], settings.tenant_id, uuid.uuid4().hex[:8]),
             watch=watch,
         )
+        client.admin.command("ping")  # waits until the driver has found the primary, so tick 0 is not "election"
         print(f"watching for {args.seconds} s; now start the failover in Atlas (Ctrl-C stops)")
         try:
             for number in range(int(args.seconds / TICK_SECONDS)):
