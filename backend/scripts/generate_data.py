@@ -6,13 +6,14 @@ produces the same files. All names are invented; there is no personal data
 """
 
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
+from copilot.seed_data import SEED_ANCHOR
 from scripts.customer_names import name_customers
 from scripts.order_history import (
     PROMISED_TRANSIT_DAYS,
@@ -26,7 +27,7 @@ from scripts.synthetic_marketing import FxTable, add_usd_values, make_fx_rates, 
 from scripts.synthetic_reviews import make_reviews
 
 SEED = 20261223
-ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
+ANCHOR = SEED_ANCHOR  # "today" in the data; make seed moves it to the day of the load
 OUT_DIR = DATA_DIR / "seed"
 TENANT = DEFAULT_TENANT_ID
 # CUS-0020: the first Brazilian customer the generator creates; ORD-100006 and ORD-100064 are hers.

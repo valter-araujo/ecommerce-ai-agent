@@ -1,7 +1,9 @@
 """Load the synthetic dataset and the knowledge base into Atlas. Idempotent.
 
 Every document has a deterministic _id and is written with replace+upsert, so
-running it twice leaves the same data. After a change to the generator, a seeded
+running it twice the same day leaves the same data. Every date is moved by whole days so
+the history ends on the day of the load (days_to_today): no order is in the future.
+After a change to the generator, a seeded
 document that the new data no longer has (an order that is not shipped yet any more,
 for instance) is removed, so make check counts match. What the audience bought live
 (source="live-demo") is never removed here; make stock-reset does that.
@@ -9,13 +11,21 @@ Run: python -m scripts.seed   (as seed_admin)
 """
 
 from collections import defaultdict
+from datetime import UTC, datetime, timedelta
 
 from copilot import db
 from copilot.checkout import LIVE_DEMO, SYNTHETIC
 from copilot.config import get_settings
 from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
 from copilot.knowledge import embedding_input, load_chunks
-from copilot.seed_data import key_filter, load_seed_documents, upsert_all  # noqa: F401 (re-exported for scripts and tests)
+from copilot.seed_data import (  # noqa: F401 (key_filter and upsert_all re-exported for scripts and tests)
+    SEED_ANCHOR,
+    days_to_today,
+    key_filter,
+    load_seed_documents,
+    shifted_document,
+    upsert_all,
+)
 from scripts.channel_daily import build_channel_daily
 from scripts.synthetic_checkout import synthetic_checkout_events
 
@@ -56,10 +66,15 @@ def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
     return len(chunks) - len(missing), len(missing)
 
 
-def seeded_checkout_events() -> list[dict]:
+def dated_seed_documents(collection: str, delta: timedelta) -> list[dict]:
+    """The committed documents of one collection, every date moved by delta."""
+    return [shifted_document(doc, delta) for doc in load_seed_documents(collection)]
+
+
+def seeded_checkout_events(delta: timedelta = timedelta(0)) -> list[dict]:
     """The synthetic shopper funnel behind the seeded orders (source="synthetic")."""
     return synthetic_checkout_events(
-        *(load_seed_documents(name) for name in (db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS))
+        *(dated_seed_documents(name, delta) for name in (db.CUSTOMERS, db.PRODUCTS, db.INVENTORY, db.ORDERS))
     )
 
 
@@ -71,13 +86,19 @@ def report(name: str, counts: tuple[int, ...]) -> None:
 def main() -> None:
     settings = get_settings()
     database = db.connect(settings, settings.admin_user)[settings.mongodb_db]
+    delta = days_to_today(datetime.now(UTC))
+    print(f"dates moved by {delta.days} days: the history ends {SEED_ANCHOR + delta:%Y-%m-%d %H:%M} UTC")
     print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6} {'removed':>8}")
     for name in db.RETAIL_COLLECTIONS:
-        report(name, load_collection(database[name], load_seed_documents(name), {"source": {"$ne": LIVE_DEMO}}))
-    events = seeded_checkout_events()
+        docs = dated_seed_documents(name, delta)
+        report(name, load_collection(database[name], docs, {"source": {"$ne": LIVE_DEMO}}))
+    events = seeded_checkout_events(delta)
     report(db.CHECKOUT_EVENTS, load_collection(database[db.CHECKOUT_EVENTS], events, {"source": SYNTHETIC}))
     daily = build_channel_daily(
-        events, load_seed_documents(db.ORDERS), load_seed_documents(db.MARKETING_SPEND), settings.tenant_id
+        events,
+        dated_seed_documents(db.ORDERS, delta),
+        dated_seed_documents(db.MARKETING_SPEND, delta),
+        settings.tenant_id,
     )
     report(db.CHANNEL_DAILY, load_collection(database[db.CHANNEL_DAILY], daily, {"source": SYNTHETIC}))
     chunks = load_chunks(settings.tenant_id)

@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from pymongo.database import Database
 
 from copilot import db
-from copilot.seed_data import key_filter, load_seed_documents, upsert_all
+from copilot.seed_data import days_to_today, key_filter, load_seed_documents, shifted_document, upsert_all
 
 LIVE = {"source": db.LIVE_DEMO}
 DEMO_ORDER_ID = "ORD-199001"  # above the seeded ORD-100xxx, below the live purchases' ORD-2xxxxx
@@ -72,6 +72,8 @@ def reset_demo(database: Database, now: datetime | None = None) -> ResetResult:
     shipments = database[db.SHIPMENTS].delete_many({"$or": [{"orderId": {"$in": live_orders}}, LIVE]})
     database[db.ORDERS].delete_many(LIVE)
     events = database[db.CHECKOUT_EVENTS].delete_many(LIVE)
-    _, restored, _ = upsert_all(database[db.INVENTORY], load_seed_documents(db.INVENTORY))
-    order = reset_demo_order(database, now or datetime.now(UTC))
+    now = now or datetime.now(UTC)
+    stock = [shifted_document(row, days_to_today(now)) for row in load_seed_documents(db.INVENTORY)]
+    _, restored, _ = upsert_all(database[db.INVENTORY], stock)
+    order = reset_demo_order(database, now)
     return ResetResult(purchases, shipments.deleted_count, events.deleted_count, restored, order["_id"])

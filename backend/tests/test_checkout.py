@@ -127,3 +127,13 @@ def test_channel_daily_adds_up_to_the_funnel_orders_and_spend():
     customers_who_bought = {order["customerId"] for order in orders}
     assert sum(row["newCustomers"] for row in rows) == len(customers_who_bought)
     assert len({row["_id"] for row in rows}) == len(rows)
+
+
+def test_channel_daily_revenue_leaves_out_the_cancelled_orders():
+    events = seeded_funnel()
+    orders = load_seed_documents("orders")
+    rows = build_channel_daily(events, orders, load_seed_documents("marketing_spend"), "myonlineretail")
+    kept = {order["_id"] for order in orders if order["status"] != "cancelled"}
+    placed = [e for e in events if e["type"] == EventType.PLACED and e["orderId"] in kept]
+    assert len(kept) < len(orders)
+    assert abs(sum(row["revenueUsd"] for row in rows) - sum(e["valueUsd"] for e in placed)) < 1
