@@ -13,7 +13,8 @@ from copilot.checkout import Offer, Purchase
 from copilot.config import Settings
 from copilot.demo_reset import ResetResult
 from copilot.graph.nodes import UnknownCustomer
-from copilot.roles import MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
+from copilot.roles import PURCHASES_PER_SESSION, Role
+from copilot.spend import PAUSED_DETAIL
 
 UNREACHABLE = "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200"
 AGENT_CODE, CUSTOMER_CODE = "agent-test-code", "customer-test-code"
@@ -79,7 +80,6 @@ def test_the_access_code_decides_the_role(client):
     assert start(client, AGENT_CODE).json()["role"] == Role.AGENT
     customer = start(client, CUSTOMER_CODE).json()
     assert customer["role"] == Role.CUSTOMER
-    assert customer["messages_left"] == MESSAGES_PER_SESSION[Role.CUSTOMER]
 
 
 def test_role_is_closed_when_its_code_is_not_configured(client):
@@ -124,8 +124,10 @@ def test_only_the_agent_gets_the_qr_address(client):
 
 
 class EchoAgent:
+    COST_USD = 0.002
+
     def ask(self, customer_id, session_id, text, locale, role):
-        return {"reply": text, "role": role}
+        return {"reply": text, "role": role, "cost_usd": self.COST_USD}
 
 
 def test_the_session_role_reaches_the_agent(client):
@@ -135,14 +137,31 @@ def test_the_session_role_reaches_the_agent(client):
     assert turn["role"] == Role.AGENT
 
 
-def test_customer_messages_per_minute_are_limited(client):
+def send(client, session_id: str):
+    return client.post("/api/chat", json={"session_id": session_id, "message": "hi"})
+
+
+def test_a_visitor_has_no_message_limit(client):
     api.app.state.agent = EchoAgent()
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
-    codes = [
-        client.post("/api/chat", json={"session_id": session_id, "message": "hi"}).status_code
-        for _ in range(MESSAGES_PER_MINUTE[Role.CUSTOMER] + 1)
-    ]
-    assert codes[-1] == 429 and set(codes[:-1]) == {200}
+    assert {send(client, session_id).status_code for _ in range(30)} == {200}
+
+
+def test_visitors_pause_once_the_daily_budget_is_spent(client):
+    api.app.state.agent = EchoAgent()
+    api.app.state.spend.cap_usd = 2 * EchoAgent.COST_USD
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    codes = [send(client, session_id).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+    assert send(client, session_id).json()["detail"] == PAUSED_DETAIL
+
+
+def test_the_support_agent_is_never_paused(client):
+    api.app.state.agent = EchoAgent()
+    api.app.state.spend.cap_usd = 0.0
+    session_id = start(client, AGENT_CODE).json()["session_id"]
+    assert send(client, session_id).status_code == 200
+    assert api.app.state.spend.spent_usd == 0.0  # the stage does not use the visitors' budget
 
 
 class AgentWithoutCustomer:
@@ -173,11 +192,11 @@ def test_a_turn_during_an_election_is_503_with_retry_after(client):
     assert response.headers["Retry-After"] == str(api.RETRY_AFTER_SECONDS)
 
 
-def test_a_turn_lost_to_an_election_does_not_spend_a_message(client):
+def test_a_turn_lost_to_an_election_spends_nothing(client):
     api.app.state.agent = ElectionAgent()
     session = start(client, CUSTOMER_CODE).json()
-    client.post("/api/chat", json={"session_id": session["session_id"], "message": "hi"})
-    assert api.app.state.sessions[session["session_id"]].messages_left() == session["messages_left"]
+    send(client, session["session_id"])
+    assert api.app.state.spend.spent_usd == 0.0
 
 
 def test_only_the_agent_sees_the_cluster(client):

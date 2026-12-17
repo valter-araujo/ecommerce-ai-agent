@@ -65,11 +65,11 @@ function noticeText(t: Messages, voice: VoiceInput) {
   }
 }
 
-export function MicButton({ t, voice, disabled }: { t: Messages; voice: VoiceInput; disabled: boolean }) {
+export function MicButton({ t, voice }: { t: Messages; voice: VoiceInput }) {
   const unavailable = voice.status === "blocked" || voice.status === "limit";
   const label = voice.status === "blocked" ? t.voiceBlockedLabel : voice.status === "limit" ? t.voiceLimit : t.voiceStart;
   return (
-    <button type="button" className="mic" aria-label={label} title={label} disabled={disabled || unavailable || voice.busy} onClick={() => void voice.start()}>
+    <button type="button" className="mic" aria-label={label} title={label} disabled={unavailable || voice.busy} onClick={() => void voice.start()}>
       <MicIcon crossed={unavailable} />
     </button>
   );

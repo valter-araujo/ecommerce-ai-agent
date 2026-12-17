@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from . import about, history, machines, render_html, render_text, sources
+from . import about, ci_runner, history, machines, render_html, render_text, sources
 from .checklist import parse_checklist
 from .github import Reading, _load_cache, read_prs, to_prs
 from .links import IN_PROGRESS, MERGED
@@ -31,6 +31,8 @@ class Extra:
     machines: machines.Machines
     usage: sources.Optional
     agents: sources.Optional
+    ci: ci_runner.CiRunner = field(default_factory=ci_runner.CiRunner)
+    sessions: sources.Optional = field(default_factory=lambda: sources.Optional(False, why="not read"))
     history: list = field(default_factory=list)
     events: list = field(default_factory=list)
     findings: list = field(default_factory=list)
@@ -139,7 +141,7 @@ def once(offline: bool) -> str:
         return f"plan not understood: {exc}"
     local = machines.local_settings(TRACKING)
     cache = _machine_cache()
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         if offline:
             raw, read_at = _load_cache(CACHE)
             f_prs = None
@@ -150,11 +152,15 @@ def once(offline: bool) -> str:
         f_vps = pool.submit(_timed, machines.read_vps, local.get("vps_ssh"))
         f_gha = pool.submit(_timed, machines.read_github_actions) if not offline else None
         f_agents = pool.submit(sources.read_agents, now) if not offline else None
+        f_ci = pool.submit(ci_runner.read, offline=offline)
+        f_sessions = pool.submit(sources.read_local_sessions, REPO_ROOT, now)
         if f_prs:
             reading, t_prs = f_prs.result()
         mac, t_mac = f_mac.result()
         vps, t_vps = f_vps.result()
         gha, t_gha = f_gha.result() if f_gha else (machines.GithubActions(True, error="offline"), 0.0)
+    ci = f_ci.result()
+    mac.runner = ci.slot
     vps = machines.keep_last_good(vps, cache.get("vps"))
     _write_atomic(os.path.join(CACHE_DIR, "machines.json"),
                   json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
@@ -177,7 +183,7 @@ def once(offline: bool) -> str:
     if not local.get("usage_file") and (not usage.connected or now - usage.read_at > timedelta(minutes=15)):
         _refresh_usage_in_background()
     agents = f_agents.result() if f_agents else sources.Optional(False, why="offline")
-    ext = Extra(m, usage, agents, rows,
+    ext = Extra(m, usage, agents, ci, f_sessions.result(), rows,
                 about.events(reading.prs, judged, now))
     ext.mac_flow = mac_flow(reading.prs, now, vps_commit(vps))
     ext.findings, ext.checks = about.findings(st, plan, reading.prs, m)

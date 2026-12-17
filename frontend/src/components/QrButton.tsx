@@ -6,7 +6,7 @@ import { api } from "../api";
 import type { Messages } from "../i18n";
 import { iconUrl } from "./Logo";
 
-const QR_SIZE = 280;
+const QR_SIZE = 400; // read from the back of the room (UX review, PUB-03)
 
 function useQrImage(sessionId: string): string | null {
   const [image, setImage] = useState<string | null>(null);
@@ -21,7 +21,7 @@ function useQrImage(sessionId: string): string | null {
   return image;
 }
 
-export function QrButton({ t, sessionId, limit }: { t: Messages; sessionId: string; limit: number }) {
+export function QrButton({ t, sessionId }: { t: Messages; sessionId: string }) {
   const image = useQrImage(sessionId);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -43,7 +43,7 @@ export function QrButton({ t, sessionId, limit }: { t: Messages; sessionId: stri
         <div role="dialog" aria-label={t.tryOnPhone} className="qr-popover">
           <QrImage image={image} size={QR_SIZE} />
           <strong>{t.tryOnPhone}</strong>
-          <span>{t.qrHint(limit)}</span>
+          <span>{t.qrHint}</span>
           <button type="button" className="link-button" onClick={() => setOpen(false)}>
             {t.close}
           </button>
@@ -57,13 +57,13 @@ export function QrButton({ t, sessionId, limit }: { t: Messages; sessionId: stri
  * The QR Code in the middle of the projector's empty conversation, so the panel can scan it
  * without anyone opening the header icon. It leaves when the first question is sent.
  */
-export function QrStage({ t, sessionId, limit }: { t: Messages; sessionId: string; limit: number }) {
+export function QrStage({ t, sessionId }: { t: Messages; sessionId: string }) {
   const image = useQrImage(sessionId);
   return (
     <div className="qr-stage">
       {image && <QrImage image={image} />}
       <strong>{t.tryOnPhone}</strong>
-      <span>{t.qrHint(limit)}</span>
+      <span>{t.qrHint}</span>
     </div>
   );
 }

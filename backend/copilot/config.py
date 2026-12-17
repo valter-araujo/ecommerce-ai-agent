@@ -102,6 +102,10 @@ class Settings(BaseSettings):
     # Voice input (DIF-08). OpenAI's recommended model for recorded speech, USD 0.0045 per minute
     # (developers.openai.com, read Dec 17, 2026); whisper-1 and gpt-4o-*-transcribe shut down Feb 26, 2027.
     transcription_model: str = "gpt-transcribe"
+    transcription_usd_per_minute: float = 0.0045
+    # PUB-03: visitors have no message limit; past this estimated LLM + voice spend per day (BRT) their
+    # questions pause until midnight. The support agent on the projector never pauses.
+    public_daily_budget_usd: float = 3.0
     embedding_dimensions: int = 1536
 
     tenant_id: str = DEFAULT_TENANT_ID

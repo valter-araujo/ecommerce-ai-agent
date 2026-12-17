@@ -5,7 +5,7 @@ one read of the knowledge base and one insert in memory_audit (op "resilience_pr
 Each line shows the primary, the latency of both, and any error. When Atlas restarts
 the primary, the screen shows the election and whether a read or write was lost.
 
-Run: python -m scripts.failover_watch [--seconds 180]   (Ctrl-C stops; exit 1 if a write was lost)
+Run: python -m scripts.failover_watch [--seconds 300]   (Ctrl-C stops; exit 1 if a write was lost)
 """
 
 import argparse
@@ -23,7 +23,7 @@ from copilot.config import get_settings
 from copilot.memory.long_term import AuditEntry
 
 TICK_SECONDS = 1.0
-DEFAULT_SECONDS = 180
+DEFAULT_SECONDS = 300  # Atlas starts the election ~2 min after the click (measured on the M10)
 
 
 @dataclass(frozen=True)
@@ -122,6 +122,7 @@ def main(argv=None) -> int:
             write=probe_writer(app_db[db.MEMORY_AUDIT], settings.tenant_id, uuid.uuid4().hex[:8]),
             watch=watch,
         )
+        client.admin.command("ping")  # waits until the driver has found the primary, so tick 0 is not "election"
         print(f"watching for {args.seconds} s; now start the failover in Atlas (Ctrl-C stops)")
         try:
             for number in range(int(args.seconds / TICK_SECONDS)):

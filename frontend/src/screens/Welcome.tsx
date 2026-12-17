@@ -7,7 +7,6 @@ import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
-export const CUSTOMER_LIMIT = 20; // same as roles.MESSAGES_PER_SESSION in the API
 
 interface WelcomeProps {
   t: Messages;
@@ -94,7 +93,7 @@ export function Welcome({ t, prefs, onStart, needsCode, error, store = false }: 
         })}
       </ul>
       <div className="spacer" />
-      <p className="fine-print">{t.footer(CUSTOMER_LIMIT)}</p>
+      <p className="fine-print">{t.footer}</p>
       {needsCode ? (
         <p role="status" className="code-hint">
           <QrHintIcon />

@@ -10,13 +10,12 @@ interface PanelProps {
   t: Messages;
   s: StoreText;
   conversation: Conversation;
-  limit: number;
   suggestions: { label: string; text: string }[];
   shopperName: string;
   onClose: () => void;
 }
 
-export function MiraPanel({ t, s, conversation, limit, suggestions, shopperName, onClose }: PanelProps) {
+export function MiraPanel({ t, s, conversation, suggestions, shopperName, onClose }: PanelProps) {
   const greeting = <div className="bubble agent">{s.miraGreeting(shopperName)}</div>;
   return (
     <>
@@ -36,7 +35,6 @@ export function MiraPanel({ t, s, conversation, limit, suggestions, shopperName,
           t={t}
           conversation={conversation}
           placeholder={t.customerPlaceholder}
-          limit={limit}
           suggestions={suggestions}
           emptyState={greeting}
         />
