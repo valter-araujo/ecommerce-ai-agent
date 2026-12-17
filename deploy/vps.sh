@@ -15,13 +15,16 @@ DOMAIN="${DOMAIN:-retail-demo.logusconsultoria.com.br}"
 REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compose project has the same name
 PROJECT_LABEL="com.myonlineretail.project=retail-copilot"
 API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password mongodb_checkout_app_password openai_api_key access_code_agent access_code_customer)
+OPTIONAL_SECRETS=(twilio_auth_token)   # WhatsApp channel: copied when present; the channel stays off without it
 APP_UID=1000                            # appuser inside the api image
 
 SSH=(ssh -i "$VPS_KEY" -o IdentitiesOnly=yes "$VPS_SSH")
 SCP=(scp -q -i "$VPS_KEY" -o IdentitiesOnly=yes)
 
+# Compose files on the VPS, read there: the WhatsApp file only when its token is on the server.
+REMOTE_FILES='-f docker-compose.yml -f docker-compose.vps.yml $(test -f secrets/twilio_auth_token && echo -f docker-compose.whatsapp.yml)'
 # Compose on the VPS, always with the tag in ~/retail-copilot/RELEASE, so a plain restart never picks another image.
-REMOTE_COMPOSE='cd ~/'"$REMOTE_DIR"' && APP_VERSION=$(cat RELEASE) APP_ENV=vps docker compose -f docker-compose.yml -f docker-compose.vps.yml'
+REMOTE_COMPOSE='cd ~/'"$REMOTE_DIR"' && APP_VERSION=$(cat RELEASE) APP_ENV=vps docker compose '"$REMOTE_FILES"
 
 check() {
   "${SSH[@]}" bash -s <<'EOF'
@@ -41,10 +44,14 @@ secrets() {
     test -s "secrets/$file" || { echo "missing secrets/$file (make secret NAME=$file or make access-codes)"; exit 1; }
   done
   test -f .env || { echo "missing .env"; exit 1; }
+  local names=("${API_SECRETS[@]}")
+  for file in "${OPTIONAL_SECRETS[@]}"; do
+    if test -s "secrets/$file"; then names+=("$file"); else echo "skipping secrets/$file (optional; make secret NAME=$file)"; fi
+  done
   local upload
   upload=$("${SSH[@]}" "mkdir -p ~/$REMOTE_DIR && mktemp -d")
-  "${SCP[@]}" .env "${API_SECRETS[@]/#/secrets/}" "$VPS_SSH:$upload/"
-  "${SSH[@]}" bash -s -- "$upload" "$REMOTE_DIR" "$DOMAIN" "$APP_UID" "${API_SECRETS[@]}" <<'EOF'
+  "${SCP[@]}" .env "${names[@]/#/secrets/}" "$VPS_SSH:$upload/"
+  "${SSH[@]}" bash -s -- "$upload" "$REMOTE_DIR" "$DOMAIN" "$APP_UID" "${names[@]}" <<'EOF'
 set -euo pipefail
 upload=$1 dir=$2 domain=$3 uid=$4; shift 4
 cd ~/"$dir"
@@ -71,7 +78,9 @@ dir=$1 version=$2
 cd ~/"$dir"
 test -f RELEASE && cp RELEASE RELEASE.previous
 echo "$version" > RELEASE
-compose() { APP_VERSION="$version" APP_ENV=vps docker compose -f docker-compose.yml -f docker-compose.vps.yml "$@"; }
+files=(-f docker-compose.yml -f docker-compose.vps.yml)
+test -f secrets/twilio_auth_token && files+=(-f docker-compose.whatsapp.yml)   # WhatsApp channel only with its token
+compose() { APP_VERSION="$version" APP_ENV=vps docker compose "${files[@]}" "$@"; }
 compose build
 for service in api web; do docker tag "retail-copilot/$service:$version" "retail-copilot/$service:latest"; done
 compose up -d

@@ -1,0 +1,12 @@
+# WhatsApp channel (DIF-07), on top of the other Compose files. deploy/vps.sh adds this file
+# only when secrets/twilio_auth_token exists on the server, so a deploy without the token still works.
+services:
+  api:
+    environment:
+      TWILIO_AUTH_TOKEN_FILE: /run/secrets/twilio_auth_token
+    secrets:
+      - twilio_auth_token
+
+secrets:
+  twilio_auth_token:
+    file: ./secrets/twilio_auth_token

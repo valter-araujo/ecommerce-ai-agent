@@ -30,6 +30,7 @@ SECRET_NAMES = (
     "openai_api_key",  # LLM and embeddings
     "access_code_agent",  # opens the support-agent mode (projector)
     "access_code_customer",  # opens the customer mode (phone, inside the QR Code)
+    "twilio_auth_token",  # WhatsApp channel: checks Twilio's signature and sends the replies
 )
 
 
@@ -74,8 +75,15 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     access_code_agent: SecretStr | None = None
     access_code_customer: SecretStr | None = None
+    twilio_auth_token: SecretStr | None = None
     # Public address of the screen; the QR Code points here.
     public_url: str = "http://localhost:5173"
+    # WhatsApp channel (DIF-07), off until both the Account SID and the Auth Token exist.
+    # The Account SID identifies the account (not a secret); the sandbox number is shared by Twilio.
+    twilio_account_sid: str | None = None
+    twilio_whatsapp_from: str = "whatsapp:+14155238886"
+    # Replies the API may send per process: the trial gives 100 free messages in all.
+    whatsapp_reply_budget: int = 60
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     # Voice input (DIF-08). OpenAI's recommended model for recorded speech, USD 0.0045 per minute
