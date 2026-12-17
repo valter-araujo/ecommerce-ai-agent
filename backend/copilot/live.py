@@ -16,7 +16,7 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 
 from pymongo.database import Database
-from pymongo.errors import PyMongoError
+from pymongo.errors import OperationFailure, PyMongoError
 
 from copilot import db
 from copilot.checkout import LOW_STOCK_AT, OFFER_SKU, OFFER_WAREHOUSE
@@ -24,7 +24,12 @@ from copilot.checkout import LOW_STOCK_AT, OFFER_SKU, OFFER_WAREHOUSE
 log = logging.getLogger("copilot.live")
 
 KEPT_EVENTS = 20  # a projector that connects late still sees the latest purchases
-REOPEN_AFTER_SECONDS = 2
+# After an error the stream reopens after 2 s, then 4, 8... up to 60 s, so a long outage
+# (wrong role, cluster paused) does not hammer Atlas; a stream that opens resets the wait.
+REOPEN_FIRST_SECONDS = 2
+REOPEN_MAX_SECONDS = 60
+# The resume token points to history the oplog no longer has: start again from now.
+CHANGE_STREAM_HISTORY_LOST = 286
 WAIT_FOR_CHANGE_MS = 1000  # how long one getMore waits; also how fast stop() is noticed
 ORDER_CHANGES = [{"$match": {"operationType": {"$in": ["insert", "update", "replace"]}}}]
 STOCK_CHANGES = [{"$match": {"operationType": {"$in": ["update", "replace"]}}}]
@@ -87,6 +92,10 @@ def stock_event(change: dict, before: int | None) -> dict | None:
     }
 
 
+def next_wait(seconds: float) -> float:
+    return min(seconds * 2, REOPEN_MAX_SECONDS)
+
+
 class LiveFeed:
     """Reads the change streams in background threads and keeps the latest events for the screen."""
 
@@ -128,8 +137,9 @@ class LiveFeed:
             log.warning("live feed: offer stock not read (%s)", type(error).__name__)
 
     def follow(self, collection: str, pipeline: list[dict], translate: Callable[[dict], dict | None]) -> None:
-        """Watch one collection until stop(); after an error, reopen from the last resume token."""
+        """Watch one collection until stop(); after an error, reopen from the last resume token, with backoff."""
         resume_token = None
+        wait = REOPEN_FIRST_SECONDS
         while not self.stopping.is_set():
             try:
                 with self.database[collection].watch(
@@ -139,6 +149,7 @@ class LiveFeed:
                     max_await_time_ms=WAIT_FOR_CHANGE_MS,
                 ) as stream:
                     self.connected[collection] = True
+                    wait = REOPEN_FIRST_SECONDS
                     while not self.stopping.is_set():
                         change = stream.try_next()
                         if change is not None:
@@ -146,8 +157,11 @@ class LiveFeed:
                         resume_token = stream.resume_token
             except PyMongoError as error:
                 self.connected[collection] = False
-                log.warning("live feed %s: %s; reopening", collection, type(error).__name__)
-                self.stopping.wait(REOPEN_AFTER_SECONDS)
+                if isinstance(error, OperationFailure) and error.code == CHANGE_STREAM_HISTORY_LOST:
+                    resume_token = None
+                log.warning("live feed %s: %s; reopening in %s s", collection, type(error).__name__, wait)
+                self.stopping.wait(wait)
+                wait = next_wait(wait)
         self.connected[collection] = False
 
     def translate_stock(self, change: dict) -> dict | None:

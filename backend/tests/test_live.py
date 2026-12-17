@@ -2,7 +2,9 @@
 
 from datetime import datetime, timezone
 
-from copilot.live import Kind, LiveFeed, order_event, stock_event
+from pymongo.errors import AutoReconnect
+
+from copilot.live import REOPEN_FIRST_SECONDS, REOPEN_MAX_SECONDS, Kind, LiveFeed, next_wait, order_event, stock_event
 
 PLACED = datetime(2026, 12, 23, 17, 0, tzinfo=timezone.utc)
 
@@ -73,3 +75,32 @@ def test_a_late_projector_gets_the_latest_events_first():
     live = feed()
     live.publish({"kind": Kind.ORDER_PLACED}, {})
     assert live.subscribe(lambda event: None)[0]["kind"] == Kind.ORDER_PLACED
+
+
+def test_reopening_waits_longer_each_time_up_to_a_minute():
+    waits = [REOPEN_FIRST_SECONDS]
+    for _ in range(8):
+        waits.append(next_wait(waits[-1]))
+    assert waits[:4] == [2, 4, 8, 16] and waits[-1] == REOPEN_MAX_SECONDS
+
+
+class FailingCollection:
+    def __init__(self, feed):
+        self.feed = feed
+        self.opened = 0
+
+    def watch(self, *args, **kwargs):
+        self.opened += 1
+        if self.opened == 3:
+            self.feed.stopping.set()
+        raise AutoReconnect("down")
+
+
+def test_a_failing_stream_backs_off_instead_of_spinning(monkeypatch):
+    live = LiveFeed({})
+    waits = []
+    monkeypatch.setattr(live.stopping, "wait", lambda seconds: waits.append(seconds))
+    collection = FailingCollection(live)
+    live.database = {"orders": collection}
+    live.follow("orders", [], order_event)
+    assert waits == [2, 4, 8] and live.connected["orders"] is False
