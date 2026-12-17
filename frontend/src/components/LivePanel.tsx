@@ -58,7 +58,8 @@ function FeedRow({ t, event, fresh, locale, now }: { t: Messages; event: LiveEve
 
 function describe(t: Messages, event: LiveEvent, locale: string) {
   const who = [event.customer_name, event.country && `(${event.country})`].filter(Boolean).join(" ");
-  const item = [event.product, event.color, event.size].filter(Boolean).join(" ");
+  const others = (event.lines ?? 1) - 1;
+  const item = [event.product, event.color, event.size, others > 0 ? `+ ${others}` : ""].filter(Boolean).join(" ");
   if (event.kind === "stock") {
     return (
       <>

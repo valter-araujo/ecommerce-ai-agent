@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import type { ProductCard } from "../api";
+import { type CartItem, cartTotals, checkoutLines, colorToAdd, itemCount, itemOf, MAX_LINES, MAX_QTY, withItem, withoutItem, withQty } from "./cart";
+
+const card: ProductCard = {
+  id: "PRD-0001",
+  name: "Casaco de Lã Alder",
+  description: "",
+  category: "outerwear",
+  image: "wool-coat",
+  attributes: {},
+  colors: ["red", "navy"],
+  sizes: ["S", "M"],
+  price: 60,
+  currency: "BRL",
+  rating: { average: null, count: 0 },
+  units: 7,
+  units_by_variant: { "red/M": 0, "navy/M": 2, "red/S": 5 },
+  score: null,
+  low_stock: false,
+};
+const navyM = itemOf(card, "navy", "M");
+
+describe("cart lines", () => {
+  it("adds the first color that has the size", () => {
+    expect(colorToAdd(card, "M")).toBe("navy");
+    expect(navyM.units).toBe(2);
+  });
+  it("merges the same variant and never goes past the units in the region", () => {
+    let cart = withItem([], navyM);
+    cart = withItem(cart, navyM);
+    cart = withItem(cart, navyM);
+    expect(cart).toHaveLength(1);
+    expect(cart[0].qty).toBe(2);
+  });
+  it("keeps quantities between 1 and the cart limit", () => {
+    const plenty: CartItem = { ...itemOf(card, "red", "S"), units: 50 };
+    expect(withQty([plenty], plenty, 9)[0].qty).toBe(MAX_QTY);
+    expect(withQty([plenty], plenty, 0)[0].qty).toBe(1);
+  });
+  it("holds at most the line limit and removes a line", () => {
+    let cart: CartItem[] = [];
+    for (let n = 0; n <= MAX_LINES; n++) cart = withItem(cart, { ...navyM, productId: `PRD-${n}` });
+    expect(cart).toHaveLength(MAX_LINES);
+    expect(withoutItem(cart, cart[0])).toHaveLength(MAX_LINES - 1);
+  });
+});
+
+describe("cart totals", () => {
+  it("charges shipping below the threshold and 10% tax, like the server", () => {
+    const cart = [{ ...navyM, qty: 1 }];
+    expect(cartTotals(cart)).toEqual({ subtotal: 60, shipping: 6.95, tax: 6, total: 72.95 });
+  });
+  it("ships for free from the threshold", () => {
+    const cart = [{ ...navyM, qty: 2 }];
+    expect(cartTotals(cart)).toEqual({ subtotal: 120, shipping: 0, tax: 12, total: 132 });
+    expect(itemCount(cart)).toBe(2);
+  });
+  it("sends product, color, size and quantity to the checkout", () => {
+    expect(checkoutLines([{ ...navyM, qty: 2 }])).toEqual([{ product_id: "PRD-0001", color: "navy", size: "M", qty: 2 }]);
+  });
+});

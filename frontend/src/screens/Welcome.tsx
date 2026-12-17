@@ -15,6 +15,7 @@ interface WelcomeProps {
   onStart: (customerId: string) => void;
   /** No valid access code: show how to get one instead of the start button. */
   needsCode: boolean;
+  store?: boolean; // /loja: the same pick of customer, worded as entering the store
   error: string | null;
 }
 
@@ -27,7 +28,7 @@ export function countryName(code: string | null, locale: string): string | null 
   return SHORT_COUNTRY[code]?.[locale] ?? new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
 }
 
-export function Welcome({ t, prefs, onStart, needsCode, error }: WelcomeProps) {
+export function Welcome({ t, prefs, onStart, needsCode, error, store = false }: WelcomeProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => {
@@ -51,8 +52,8 @@ export function Welcome({ t, prefs, onStart, needsCode, error }: WelcomeProps) {
         </div>
       </div>
       <div className="welcome-intro">
-        <h1>{t.welcomeTitle}</h1>
-        <p>{t.welcomeText}</p>
+        <h1>{store ? t.storeWelcomeTitle : t.welcomeTitle}</h1>
+        <p>{store ? t.storeWelcomeText : t.welcomeText}</p>
       </div>
       {error && <p className="error-box">{error}</p>}
       <ul aria-label={t.customers} className="customers">
@@ -90,7 +91,7 @@ export function Welcome({ t, prefs, onStart, needsCode, error }: WelcomeProps) {
         </p>
       ) : (
         <button type="button" className="primary" disabled={!picked} onClick={() => picked && onStart(picked)}>
-          {t.startAs} {pickedName}
+          {store ? t.enterStoreAs : t.startAs} {pickedName}
         </button>
       )}
     </main>

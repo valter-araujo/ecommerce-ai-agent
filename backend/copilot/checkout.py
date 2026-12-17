@@ -116,23 +116,29 @@ def available(stock_row: dict) -> int:
     return stock_row["onHand"] - stock_row["reserved"]
 
 
+def order_item(offer: Offer, qty: int = 1) -> dict:
+    """One order line, with the category and the unit cost the margin charts need."""
+    return {
+        "productId": offer.product_id,
+        "sku": offer.sku,
+        "name": offer.name,
+        "category": offer.category,
+        "color": offer.color,
+        "size": offer.size,
+        "unitPrice": offer.price,
+        "unitCost": offer.unit_cost,
+        "qty": qty,
+    }
+
+
 def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) -> dict:
     """Same shape as a seeded order, plus source and updatedAt (the order-status Trigger filters on both)."""
-    items = [
-        {
-            "productId": offer.product_id,
-            "sku": offer.sku,
-            "name": offer.name,
-            "category": offer.category,
-            "color": offer.color,
-            "size": offer.size,
-            "unitPrice": offer.price,
-            "unitCost": offer.unit_cost,
-            "qty": 1,
-        }
-    ]
-    totals = order_totals(items, offer.currency)
-    totals["totalUsd"] = to_usd(totals["total"], REFERENCE_USD_PER_UNIT[offer.currency])
+    return order_of_items(order_id, shopper, [order_item(offer)], offer.currency, at)
+
+
+def order_of_items(order_id: str, shopper: Shopper, items: list[dict], currency: str, at: datetime) -> dict:
+    totals = order_totals(items, currency)
+    totals["totalUsd"] = to_usd(totals["total"], REFERENCE_USD_PER_UNIT[currency])
     return {
         "_id": order_id,
         "tenantId": shopper.tenant,

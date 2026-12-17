@@ -64,6 +64,7 @@ def order_event(change: dict) -> dict | None:
         "customer_id": order.get("customerId"),
         "region": order.get("region"),
         "product": item.get("name"),
+        "lines": len(order.get("items", [])),  # a cart order shows "Coat + 2"
         "color": item.get("color"),
         "size": item.get("size"),
         "total": order.get("totals", {}).get("total"),

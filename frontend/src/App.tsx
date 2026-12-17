@@ -64,7 +64,7 @@ export function App() {
   if (!session) {
     // A missing or wrong code is not a failure the visitor caused: Welcome shows a neutral hint instead.
     const needsCode = error === "errorCode";
-    return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} needsCode={needsCode} error={error && !needsCode ? t[error] : null} />;
+    return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} needsCode={needsCode} error={error && !needsCode ? t[error] : null} store={storePage} />;
   }
   if (storePage) return <Store t={t} prefs={prefs} session={session} />;
   return <PhoneChat t={t} prefs={prefs} session={session} onChangeCustomer={() => setSession(null)} />;
