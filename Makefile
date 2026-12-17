@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check test api smoke
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check test api smoke replay-record replay-check
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -48,6 +48,12 @@ api:                ## run the API locally on http://localhost:8000
 
 smoke:              ## the demo scenarios end to end against Atlas + LLM (writes only memory)
 	cd backend && $(PY) -m scripts.smoke
+
+replay-record:      ## run the smoke scenarios with OpenAI and save every LLM result in backend/data/replay.json
+	cd backend && LLM_MODE=record $(PY) -m scripts.smoke
+
+replay-check:       ## run the smoke scenarios WITHOUT OpenAI, from the recording (fallback test)
+	cd backend && LLM_MODE=replay $(PY) -m scripts.smoke
 
 web:                ## the React screen on http://localhost:5173 (needs make api running in another terminal)
 	cd frontend && npm install --no-audit --no-fund && npx vite

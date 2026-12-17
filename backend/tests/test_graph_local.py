@@ -22,6 +22,7 @@ from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
 from copilot.knowledge import embedding_input, load_chunks
 from copilot.memory.checkpointer import build_checkpointer
 from copilot.memory.long_term import LongTermMemory
+from copilot.replay import Recording, RecordingLLM, ReplayLLM, recording_embedder, replay_embedder
 from copilot.routes import Route
 from scripts.create_indexes import create_regular, create_search, wait_queryable
 from scripts.seed import load_seed_documents, upsert_all
@@ -70,6 +71,36 @@ def test_demo_scenarios_offline(stack):
     results = run_scenarios(agent, lambda: database[db.ORDERS].count_documents({}))
     failures = [(name, detail) for name, ok, detail in results if not ok and not name.startswith("3")]
     assert failures == []
+
+
+def agent_with(stack, llm, embed_query) -> Agent:
+    """The stack's agent, with another LLM and question embedder."""
+    agent, database = stack
+    deps = Deps(
+        settings=Settings(mongodb_db=DB, retrieval_min_score=0.6, _env_file=None),
+        llm=llm,
+        embed_query=embed_query,
+        app_db=database,
+        retail_db=database,
+        memory=LongTermMemory(database),
+    )
+    return Agent(deps, agent.graph.checkpointer)
+
+
+def test_replay_plays_the_recorded_demo_without_the_provider(stack, tmp_path):
+    _, database = stack
+    orders_count = lambda: database[db.ORDERS].count_documents({})  # noqa: E731
+    recording = Recording(tmp_path / "replay.json")
+    recorder = agent_with(stack, RecordingLLM(FakeLLM(), recording), recording_embedder(hashing_embed, recording))
+    recorded = run_scenarios(recorder, orders_count)
+
+    played = Recording(tmp_path / "replay.json")
+    player = agent_with(stack, ReplayLLM(played), replay_embedder(played, 1536))
+    replayed = run_scenarios(player, orders_count)
+    assert [(name, ok) for name, ok, _ in replayed] == [(name, ok) for name, ok, _ in recorded]
+    turn = player.ask("CUS-0001", "it-replay", "Can I return a coat I bought 40 days ago in Madrid?")
+    answer = next(item for item in turn["trace"] if item["node"] == "answer")
+    assert answer["detail"]["model"].endswith("(replay)")
 
 
 def test_retrieval_filters_by_region_and_applies_floor(stack):

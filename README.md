@@ -14,7 +14,7 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 
 ## Sumário
 
-[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Sharding](#sharding)
+[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Modo replay](#modo-replay-reserva-sem-llm) · [Sharding](#sharding)
 
 ## Visão geral
 
@@ -50,7 +50,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Atlas M10 sa-east-1 | Três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | configuração do Valter, não verificada aqui |
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (Sprint 3, DIF-02) |
 | M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
-| Modo replay do LLM | A demo roda sem chamar a OpenAI | planejado (DIF-06) |
+| Modo replay do LLM | A demo roda sem chamar a OpenAI, com as respostas gravadas no ensaio | **no código** (DIF-06); gravação real ainda não feita |
 
 - **O LLM não decide o que acessar.** Ele recebe texto e devolve texto ou JSON validado (Pydantic). Quem chama a busca, os pedidos e a memória é o grafo, com filtros escritos em código ([`llm.py`](backend/copilot/llm.py)).
 - **O cliente vem da sessão.** `POST /api/session` escolhe um cliente fictício e devolve um `session_id`; em `/api/chat` o servidor troca o `session_id` pelo cliente. Nem a mensagem nem o LLM escolhem o cliente, então um cliente não lê pedido de outro (cenário 4b do `make smoke`).
@@ -176,6 +176,7 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 | `backend/copilot/memory/` | Checkpointer (curta), store + auditoria (longa), política de memória |
 | `backend/copilot/tools/` | Busca vetorial, pedidos só leitura, regras de rota e recusa |
 | `backend/copilot/llm.py` | As três coisas que o LLM faz, e só elas |
+| `backend/copilot/replay.py` | Modo replay: grava as respostas do LLM no ensaio e as devolve sem chamar a OpenAI |
 | `backend/copilot/agent.py` | Monta o grafo com os clientes reais e roda um turno |
 | `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/graph` |
 | `backend/scripts/smoke.py` | Os cenários da demo de ponta a ponta (`make smoke`) |
@@ -275,6 +276,23 @@ Um agente só, com dois modos. O que muda é o papel guardado na sessão do serv
 | Igual nos dois | Grafo, ferramentas só de leitura, coleções e memória por cliente | idem |
 
 Códigos: `make access-codes` cria os dois em `secrets/` (aleatórios, modo 400). `make agent-link` copia o endereço do projetor para a área de transferência sem mostrar o código. O QR Code do celular vem de `GET /api/qr`, que só o atendente pode chamar.
+
+## Modo replay (reserva sem LLM)
+
+Se a OpenAI ou a rede até ela falhar na banca, a API responde com o que foi gravado no ensaio.
+O Atlas continua sendo usado de verdade (busca vetorial, pedidos, memória); só o LLM e o vetor da
+pergunta vêm do arquivo `backend/data/replay.json`. A escolha é a variável `LLM_MODE` no `.env`:
+
+| `LLM_MODE` | O que faz |
+|---|---|
+| `live` (padrão) | Chama a OpenAI |
+| `record` | Chama a OpenAI e grava cada resultado (resposta, rota, fatos, vetor da pergunta) |
+| `replay` | Não chama a OpenAI nem precisa da chave; o painel «Atlas I/O» mostra `gpt-4o-mini (replay)` |
+
+- **Gravar:** `make replay-record` roda os cenários do `make smoke` gravando. Para gravar as perguntas da tela, suba a API com `LLM_MODE=record` e faça o ensaio pela tela; tudo o que for perguntado fica gravado.
+- **Conferir:** `make replay-check` roda os mesmos cenários sem a OpenAI; `make check` diz quantas perguntas estão gravadas.
+- **Pergunta não gravada:** resposta fixa no idioma da tela («esta pergunta não fez parte do ensaio»), nunca um chute. A mesma pergunta com contexto diferente usa a resposta gravada para ela.
+- **Limite:** sem rede nenhuma o Atlas também cai; para isso a reserva é o vídeo do FIM-04.
 
 ## Sharding
 
