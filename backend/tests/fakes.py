@@ -8,7 +8,7 @@ import hashlib
 import math
 import re
 
-from copilot.llm import FactCandidate, LLMAnswer
+from copilot.llm import FactCandidate, FactProposal, LLMAnswer
 from copilot.routes import Route
 
 WORD = re.compile(r"[a-z]+")
@@ -43,14 +43,14 @@ class FakeLLM:
             return f"Your saved preference is {channel.capitalize()}."
         return "Based on the context [1]: " + context_block.splitlines()[-1][:120]
 
-    def extract_facts(self, user_text: str) -> list[FactCandidate]:
+    def extract_facts(self, user_text: str) -> FactProposal:
         found = []
         for channel in ("whatsapp", "email", "chat", "phone"):
             if channel in user_text.lower():
                 found.append(FactCandidate(type="contact_channel", value=channel, confidence=0.9))
         for email in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", user_text):
             found.append(FactCandidate(type="contact_email", value=email, confidence=0.9))
-        return found
+        return FactProposal(facts=found, tokens=self.NO_TOKENS)
 
     def classify_route(self, user_text: str) -> str:
         return Route.DIRECT

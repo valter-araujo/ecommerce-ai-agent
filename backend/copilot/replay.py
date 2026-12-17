@@ -21,7 +21,7 @@ from langchain_core.messages import AnyMessage
 
 from copilot.config import Settings
 from copilot.embeddings import embed_texts
-from copilot.llm import AnswerStyle, CopilotLLM, FactCandidate, LanguageModel, LLMAnswer
+from copilot.llm import AnswerStyle, CopilotLLM, FactCandidate, FactProposal, LanguageModel, LLMAnswer
 from copilot.replies import fixed_reply
 from copilot.routes import Route
 
@@ -109,11 +109,11 @@ class RecordingLLM:
         self.recording.put(Section.ANSWER_BY_QUESTION, by_question, question, value)
         return result
 
-    def extract_facts(self, user_text: str) -> list[FactCandidate]:
-        facts = self.llm.extract_facts(user_text)
-        value = [fact.model_dump() for fact in facts]
+    def extract_facts(self, user_text: str) -> FactProposal:
+        proposal = self.llm.extract_facts(user_text)
+        value = [fact.model_dump() for fact in proposal.facts]
         self.recording.put(Section.FACTS, key_of(normalized(user_text)), user_text, value)
-        return facts
+        return proposal
 
     def classify_route(self, user_text: str) -> str:
         route = self.llm.classify_route(user_text)
@@ -137,9 +137,9 @@ class ReplayLLM:
             return LLMAnswer(text=fixed_reply(style.locale, "not_recorded"), tokens={}, replayed=True)
         return LLMAnswer(text=recorded["text"], tokens=recorded["tokens"], replayed=True)
 
-    def extract_facts(self, user_text: str) -> list[FactCandidate]:
+    def extract_facts(self, user_text: str) -> FactProposal:
         recorded = self.recording.get(Section.FACTS, key_of(normalized(user_text))) or []
-        return [FactCandidate(**fact) for fact in recorded]
+        return FactProposal(facts=[FactCandidate(**fact) for fact in recorded], tokens={})
 
     def classify_route(self, user_text: str) -> str:
         # Not recorded: the safe route, which ends in the "not recorded" answer.

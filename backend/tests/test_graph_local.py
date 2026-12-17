@@ -173,6 +173,7 @@ def test_portuguese_preference_is_saved_and_read_in_a_new_session(stack):
     assert nodes.index("memory_policy") < nodes.index("answer")  # the answer knows what was just saved
     proposal = next(item for item in saved["trace"] if item["node"] == "memory_policy")
     assert proposal["op"] == "llm" and proposal["detail"]["candidates"] == 1  # the model call is its own row
+    assert "tokens" in proposal["detail"] and proposal["detail"]["llm_ms"] == proposal["ms"]
     assert "Saved in this turn: contact_channel=whatsapp" in saved["reply"]  # FakeLLM echoes the last context line
     stored = database[db.MEMORIES].find_one({"namespace": ["myonlineretail", "CUS-0020", "facts"]})
     assert stored and stored["key"] == "contact_channel" and stored["value"]["value"] == "whatsapp"

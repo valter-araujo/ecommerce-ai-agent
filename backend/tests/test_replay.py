@@ -59,15 +59,15 @@ def test_unrecorded_question_gets_a_fixed_reply_and_a_safe_route(tmp_path):
     question = [HumanMessage("Do you sell bicycles on Mars?")]
     assert replay.answer(CONTEXT, question, STYLE).text == fixed_reply("pt-BR", "not_recorded")
     assert replay.classify_route("Do you sell bicycles on Mars?") == Route.DIRECT
-    assert replay.extract_facts("Do you sell bicycles on Mars?") == []
+    assert replay.extract_facts("Do you sell bicycles on Mars?").facts == []
 
 
 def test_facts_and_route_are_played_back(tmp_path):
     live = recorder(tmp_path)
-    facts = live.extract_facts("Please use WhatsApp to reach me")
+    facts = live.extract_facts("Please use WhatsApp to reach me").facts
     route = live.classify_route("Please use WhatsApp to reach me")
     replay = player(tmp_path)
-    assert replay.extract_facts("please use whatsapp to reach me") == facts
+    assert replay.extract_facts("please use whatsapp to reach me").facts == facts
     assert facts and replay.classify_route("Please use WhatsApp to reach me") == route
 
 
