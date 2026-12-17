@@ -32,6 +32,7 @@ export function Welcome({ t, prefs, onStart, needsCode, error, store = false }: 
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => {
+    if (needsCode) return;
     api
       .customers()
       .then((cards) => {
@@ -39,8 +40,18 @@ export function Welcome({ t, prefs, onStart, needsCode, error, store = false }: 
         setPicked((current) => current ?? cards[0]?.id ?? null); // the first card (Brazil) starts selected
       })
       .catch(() => setCustomers([]));
-  }, []);
+  }, [needsCode]);
   const pickedName = customers.find((customer) => customer.id === picked)?.name ?? picked ?? "";
+
+  // Without the access code nothing of the demo shows: no customers, no store, one neutral line.
+  if (needsCode) {
+    return (
+      <main className="phone welcome no-access">
+        <Logo theme={prefs.theme} height={28} />
+        <p className="muted">{t.accessOnly}</p>
+      </main>
+    );
+  }
 
   return (
     <main className="phone welcome">
