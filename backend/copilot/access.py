@@ -30,9 +30,15 @@ COPILOT_APP = {
     "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE, db.CHECKOUT_EVENTS],
 }
 
-# retail_ro: resolves the session's customer and looks up orders and shipments.
+# retail_ro: resolves the session's customer and looks up orders and shipments; follows
+# orders and inventory with change streams for the projector (DIF-10). Read-only.
 RETAIL_RO = {
-    "needs": {db.CUSTOMERS: {"find"}, db.ORDERS: {"find"}, db.SHIPMENTS: {"find"}},
+    "needs": {
+        db.CUSTOMERS: {"find"},
+        db.ORDERS: {"find", "changeStream"},
+        db.SHIPMENTS: {"find"},
+        db.INVENTORY: {"find", "changeStream"},
+    },
     "must_not_write": db.RETAIL_COLLECTIONS
     + [db.KNOWLEDGE, db.CHECKOUT_EVENTS]
     + MEMORY
