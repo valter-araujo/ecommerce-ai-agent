@@ -20,12 +20,14 @@ from urllib.parse import parse_qsl
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response, StreamingResponse
+from prometheus_client import CollectorRegistry
 from pydantic import BaseModel, Field
 from pymongo.database import Database
 from pymongo.errors import ConnectionFailure
 
 from copilot import db
 from copilot.agent import Agent
+from copilot.business_metrics import BusinessMetrics
 from copilot.checkout import Checkout, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
@@ -88,9 +90,9 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
-    app.state.checkout = open_checkout(settings)
+    app.state.metrics, app.state.business = open_metrics(settings)
+    app.state.checkout = open_checkout(settings, app.state.business)
     app.state.live = open_live_feed(settings)
-    app.state.metrics = open_metrics(settings)
     app.state.demo_reset = open_demo_reset(settings)
     app.state.last_reset = None  # monotonic time of the last reset
     try:
@@ -111,22 +113,25 @@ async def lifespan(app: FastAPI):
         app.state.live.database.client.close()
 
 
-def open_metrics(settings) -> AgentMetrics:
-    """The agent's Prometheus series (DIF-02). A port that cannot be opened is logged; the API goes on."""
-    metrics = AgentMetrics()
-    metrics.set_version(settings.app_version)
-    serve(metrics, settings.metrics_port)
-    return metrics
+def open_metrics(settings) -> tuple[AgentMetrics, BusinessMetrics]:
+    """The agent's and the live purchase's Prometheus series (DIF-02), on one internal port.
+    A port that cannot be opened is logged; the API goes on."""
+    registry = CollectorRegistry()
+    agent = AgentMetrics(registry)
+    agent.set_version(settings.app_version)
+    business = BusinessMetrics(registry)
+    serve(registry, settings.metrics_port)
+    return agent, business
 
 
-def open_checkout(settings) -> Checkout | None:
+def open_checkout(settings, business: BusinessMetrics) -> Checkout | None:
     """The live purchase runs as checkout_app; without its password the rest of the demo still works."""
     try:
         client = db.connect(settings, settings.checkout_user)
     except RuntimeError as error:
         log.warning("live purchase off: %s", error)
         return None
-    return Checkout(client[settings.mongodb_db])
+    return Checkout(client[settings.mongodb_db], on_event=business.record_checkout_event)
 
 
 def open_demo_reset(settings) -> Database | None:

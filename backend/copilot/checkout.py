@@ -187,10 +187,12 @@ class Checkout:
         database: Database,
         clock: Callable[[], datetime] = utc_now,
         new_order_id: Callable[[], str] = random_order_id,
+        on_event: Callable[[dict], None] = lambda event: None,
     ):
         self.database = database
         self.clock = clock
         self.new_order_id = new_order_id
+        self.on_event = on_event  # the business metrics of Grafana (DIF-02) count each step
 
     def close(self) -> None:
         self.database.client.close()
@@ -205,7 +207,8 @@ class Checkout:
         return offer_from(product, stock, REGION_CURRENCY[region])
 
     def record(self, event: dict) -> None:
-        """Append a funnel step. A failed write is logged and never fails the purchase."""
+        """Append a funnel step and count it in /metrics. A failed write is logged and never fails the purchase."""
+        self.on_event(event)
         try:
             self.database[db.CHECKOUT_EVENTS].insert_one(event)
         except PyMongoError as error:

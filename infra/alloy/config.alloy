@@ -6,38 +6,42 @@
 // Band 3 · Atlas: the MongoDB exporter embedded in Alloy (Percona mongodb_exporter), as user metrics_ro
 //   (clusterMonitor on admin + read on local, Percona README «Permissions»). It reads serverStatus and
 //   replSetGetStatus of the M10: replication lag, oplog head and tail, member state, elections, ops, latency.
-// Band 1 · business: the synthetic traffic generator (next PR) is added here as its own scrape.
+// Band 1 · business: the synthetic traffic generator (copilot/traffic.py, service traffic) and the live purchase,
+//   counted by the api on the same /metrics as the agent.
 
 logging {
 	level  = "warn"
 	format = "logfmt"
 }
 
-// ---- Band 2 · agent ----------------------------------------------------------------------------------------------
-prometheus.scrape "agent" {
+// ---- Bands 1 and 2 · business and agent ----------------------------------------------------------------------------------------------
+prometheus.scrape "app" {
 	targets = [{
 		"__address__" = coalesce(sys.env("AGENT_METRICS_TARGET"), "api:9464"),
-		"job"         = "retail-agent",
+		"job"         = "retail-api",
+	}, {
+		"__address__" = coalesce(sys.env("TRAFFIC_METRICS_TARGET"), "traffic:9465"),
+		"job"         = "retail-traffic",
 	}]
 	scrape_interval = "60s"
 	scrape_timeout  = "10s"
-	// docs/metrics.md: at most 618 series for the agent; a scrape above the limit fails whole instead of sending an
+	// docs/metrics.md: at most 618 agent + 80 business series per target; a scrape above the limit fails whole instead of sending an
 	// explosion.
 	sample_limit             = 800
 	label_limit              = 10
 	label_value_length_limit = 64
-	forward_to               = [prometheus.relabel.agent.receiver]
+	forward_to               = [prometheus.relabel.app.receiver]
 }
 
-prometheus.relabel "agent" {
+prometheus.relabel "app" {
 	rule {
 		source_labels = ["__name__"]
-		regex         = "retail_agent_(turns_total|turn_duration_seconds|node_duration_seconds|llm_tokens_total|llm_cost_usd_total|memory_ops_total|build_info)(_bucket|_sum|_count)?"
+		regex         = "retail_(agent_(turns_total|turn_duration_seconds|node_duration_seconds|llm_tokens_total|llm_cost_usd_total|memory_ops_total|build_info)(_bucket|_sum|_count)?|funnel_steps_total|orders_total|revenue_usd_total)"
 		action        = "keep"
 	}
 
 	rule {
-		regex  = "__name__|job|le|route|outcome|mode|locale|source|node|direction|op|version"
+		regex  = "__name__|job|le|route|outcome|mode|locale|source|node|direction|op|version|region|step|customer_type"
 		action = "labelkeep"
 	}
 	forward_to = [prometheus.remote_write.grafana_cloud.receiver]

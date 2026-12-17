@@ -4,6 +4,33 @@ Closed list of the Prometheus series the demo sends to Grafana Cloud. The collec
 these names and labels; anything else is dropped before it leaves the VPS. No label carries a person: no customer
 id, session id, IP or message text. Design and decisions: Grafana Cloud in three bands (business, agent, Atlas).
 
+## Band 1 · Business (synthetic traffic, labelled)
+
+Sources, told apart by `source`:
+- `synthetic`: `copilot/traffic.py`, service `traffic` (profile `metrics`) on the VPS. It plays visitors through the
+  funnel with the seeded rates (12% cart, 6% checkout, 4% order; region mix US 40, EU 40, LATAM 10, APAC 10; 31%
+  returning buyers) at `TRAFFIC_VISITORS_PER_MINUTE` (default 30). **Writes nothing to Atlas**; fabricated numbers with
+  plausible rates, never measurements.
+- `live`: the live purchase on the phone, from each `checkout_events` document the api writes (`copilot/checkout.py`).
+  Live orders have `customer_type="demo"`.
+
+| Series | Labels (values) | Series, worst case |
+|---|---|---|
+| `retail_funnel_steps_total` | source (synthetic, live), region (US, EU, LATAM, APAC), step (product_viewed, add_to_cart, checkout_started, buy_tapped, order_placed, sold_out) | 48 |
+| `retail_orders_total` | source, region, customer_type (new, returning, demo) | 24 |
+| `retail_revenue_usd_total` | source, region | 8 |
+
+| KPI | PromQL idea (15-minute window) |
+|---|---|
+| Conversion | `sum(increase(retail_funnel_steps_total{step="order_placed"}[15m])) / sum(increase(retail_funnel_steps_total{step="product_viewed"}[15m]))` |
+| Cart abandonment | `1 - order_placed / add_to_cart` (same form) |
+| Average order value | `sum(increase(retail_revenue_usd_total[15m])) / sum(increase(retail_orders_total[15m]))` |
+| Revenue per visitor | revenue / product_viewed |
+| Returning share | `retail_orders_total{customer_type="returning"}` / all orders |
+
+Measured 17/12 through Alloy to a local receiver: 35 business series at 600 visitors per minute (all regions and steps
+reached).
+
 ## Band 2 · Agent (measured)
 
 Source: the `agent_traces` document of each question (`copilot/trace_store.py`), counted by `copilot/metrics.py`
