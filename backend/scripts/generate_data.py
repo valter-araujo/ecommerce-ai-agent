@@ -13,6 +13,7 @@ from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
+from scripts.order_history import assign_buyers
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
@@ -100,8 +101,12 @@ COST_SHARE = {
     "bottoms": (0.35, 0.45),
     "accessories": (0.25, 0.38),
 }
+FIRST_CUSTOMERS = 60  # the customers the demo script knows (stage fixtures live among them)
+MORE_CUSTOMERS = 200
 # Every enrichment draws from its own generator, so adding one never moves the values drawn before it.
 COST_SEED = SEED + 1
+CUSTOMERS_SEED = SEED + 2
+BUYERS_SEED = SEED + 3
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
@@ -115,27 +120,32 @@ def pick_region(rng: random.Random) -> str:
     return rng.choices(names, weights=[REGIONS[n]["weight"] for n in names])[0]
 
 
-def make_customers(rng: random.Random, count: int = 60) -> list[dict]:
-    customers = []
-    for i in range(1, count + 1):
-        region = pick_region(rng)
-        customers.append(
-            {
-                "_id": f"CUS-{i:04d}",
-                "tenantId": TENANT,
-                "displayName": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
-                "region": region,
-                "country": rng.choice(REGIONS[region]["countries"]),
-                "tier": rng.choices(["standard", "plus"], weights=[80, 20])[0],
-                "locale": "en",
-                "createdAt": ANCHOR - timedelta(days=rng.randint(100, 900)),
-            }
-        )
+def new_customer(rng: random.Random, number: int) -> dict:
+    region = pick_region(rng)
+    return {
+        "_id": f"CUS-{number:04d}",
+        "tenantId": TENANT,
+        "displayName": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
+        "region": region,
+        "country": rng.choice(REGIONS[region]["countries"]),
+        "tier": rng.choices(["standard", "plus"], weights=[80, 20])[0],
+        "locale": "en",
+        "createdAt": ANCHOR - timedelta(days=rng.randint(100, 900)),
+    }
+
+
+def make_customers(rng: random.Random, count: int = FIRST_CUSTOMERS) -> list[dict]:
+    customers = [new_customer(rng, number) for number in range(1, count + 1)]
     # Demo fixture: the customer used on stage lives in Madrid (EU).
     customers[0].update({"displayName": "Ari Brightwater", "region": "EU", "country": "ES", "tier": "standard"})
     # Demo fixture: the first Brazilian customer has a common Brazilian name and speaks Portuguese.
     customers[BRAZIL_CUSTOMER_INDEX].update({"displayName": "Ana Souza", "locale": "pt-BR"})
     return customers
+
+
+def make_more_customers(rng: random.Random, first_number: int, count: int = MORE_CUSTOMERS) -> list[dict]:
+    """Shoppers who bought once or never: without them almost every customer is a repeat buyer."""
+    return [new_customer(rng, number) for number in range(first_number, first_number + count)]
 
 
 def make_products(rng: random.Random, count: int = 50) -> list[dict]:
@@ -341,6 +351,8 @@ def main() -> None:
     add_unit_costs(random.Random(COST_SEED), products)
     inventory = make_inventory(rng, products)
     orders, shipments = make_orders(rng, customers, products)
+    customers += make_more_customers(random.Random(CUSTOMERS_SEED), first_number=len(customers) + 1)
+    assign_buyers(random.Random(BUYERS_SEED), orders, customers)
     for name, docs in [
         ("customers", customers),
         ("products", products),

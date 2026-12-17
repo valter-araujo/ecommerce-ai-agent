@@ -67,3 +67,15 @@ def test_every_variant_has_a_cost_below_its_price_and_orders_keep_a_snapshot():
     assert all(0 < variant["unitCost"] < variant["price"] for variant in variants)
     items = [item for order in load("orders") for item in order["items"]]
     assert all(item["category"] and 0 < item["unitCost"] < item["unitPrice"] for item in items)
+
+
+def test_about_a_third_of_the_buyers_come_back():
+    orders_per_buyer = Counter(order["customerId"] for order in load("orders"))
+    repeat_buyers = sum(1 for count in orders_per_buyer.values() if count > 1)
+    assert 0.25 <= repeat_buyers / len(orders_per_buyer) <= 0.35
+    assert len(orders_per_buyer) < len(load("customers"))  # some customers never bought
+
+
+def test_orders_go_to_customers_of_their_own_region():
+    region_of = {customer["_id"]: customer["region"] for customer in load("customers")}
+    assert all(region_of[order["customerId"]] == order["region"] for order in load("orders"))
