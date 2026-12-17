@@ -1,5 +1,5 @@
 // The conversation and the message box. Same component on the phone and the projector.
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useRef, useState } from "react";
 import type { Conversation } from "../conversation";
 import type { Suggestion } from "../demoStories";
 import type { Messages } from "../i18n";
@@ -18,9 +18,11 @@ interface ChatProps {
   labelSuggestions?: boolean;
   /** The message counter is the visitor's limit; the support agent on the projector does not need it. */
   showCounter?: boolean;
+  /** Shown before the first message instead of the default hint (the projector shows the QR Code). */
+  emptyState?: ReactNode;
 }
 
-export function Chat({ t, conversation, placeholder, limit, suggestions = [], labelSuggestions = false, showCounter = true }: ChatProps) {
+export function Chat({ t, conversation, placeholder, limit, suggestions = [], labelSuggestions = false, showCounter = true, emptyState }: ChatProps) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const { messages, busy, error, messagesLeft } = conversation;
@@ -50,7 +52,7 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], la
   return (
     <>
       <div className="messages" aria-live="polite" ref={list}>
-        {messages.length === 0 && !busy && <p className="chat-empty">{t.emptyChat}</p>}
+        {messages.length === 0 && !busy && (emptyState ?? <p className="chat-empty">{t.emptyChat}</p>)}
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
             {message.text}

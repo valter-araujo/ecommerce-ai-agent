@@ -58,10 +58,10 @@ export function ResetButton({ t, sessionId, onReset }: { t: Messages; sessionId:
 
   return (
     <>
-      <button ref={opener} type="button" className="setting" onClick={() => void ask()}>
+      <button ref={opener} type="button" className="setting" aria-label={t.resetDemo} title={t.resetDemo} onClick={() => void ask()}>
         <span className="setting-face">
           <ResetIcon />
-          {t.resetDemo}
+          <span className="setting-label">{t.resetDemo}</span>
         </span>
       </button>
       {open && (

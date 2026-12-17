@@ -41,10 +41,7 @@ export function QrButton({ t, sessionId, limit }: { t: Messages; sessionId: stri
       </button>
       {open && (
         <div role="dialog" aria-label={t.tryOnPhone} className="qr-popover">
-          <div className="qr" style={{ width: QR_SIZE, height: QR_SIZE }}>
-            <img src={image} alt="QR Code" width={QR_SIZE} height={QR_SIZE} />
-            <img className="qr-icon" src={iconUrl} alt="" />
-          </div>
+          <QrImage image={image} size={QR_SIZE} />
           <strong>{t.tryOnPhone}</strong>
           <span>{t.qrHint(limit)}</span>
           <button type="button" className="link-button" onClick={() => setOpen(false)}>
@@ -52,6 +49,31 @@ export function QrButton({ t, sessionId, limit }: { t: Messages; sessionId: stri
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The QR Code in the middle of the projector's empty conversation, so the panel can scan it
+ * without anyone opening the header icon. It leaves when the first question is sent.
+ */
+export function QrStage({ t, sessionId, limit }: { t: Messages; sessionId: string; limit: number }) {
+  const image = useQrImage(sessionId);
+  return (
+    <div className="qr-stage">
+      {image && <QrImage image={image} />}
+      <strong>{t.tryOnPhone}</strong>
+      <span>{t.qrHint(limit)}</span>
+    </div>
+  );
+}
+
+/** Without a size the QR follows the CSS (the stage grows with the screen height). */
+function QrImage({ image, size }: { image: string; size?: number }) {
+  return (
+    <div className="qr" style={size ? { width: size, height: size } : undefined}>
+      <img src={image} alt="QR Code" width={size} height={size} />
+      <img className="qr-icon" src={iconUrl} alt="" />
     </div>
   );
 }
