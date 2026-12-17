@@ -51,6 +51,8 @@ def test_size_must_be_a_whole_word():
         ("Ana prefers to be contacted on WhatsApp", True),
         ("La clienta prefiere WhatsApp", True),
         ("Onde está o pedido ORD-100006?", False),
+        ("Qual o canal preferido da Ana?", False),
+        ("¿Cuál es el canal preferido de Ana?", False),
     ],
 )
 def test_extractor_runs_only_on_preference_cues(text, extract):

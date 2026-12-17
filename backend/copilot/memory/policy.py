@@ -21,9 +21,9 @@ MIN_CONFIDENCE = 0.7
 # Without one, the extractor is not called.
 PREFERENCE_CUES = re.compile(
     r"\b(prefers?|preferred|always|usually|my size|i wear|contact me|reach me|language"
-    r"|prefiro|prefere|preferid[oa]|preferências?|sempre|geralmente|meu tamanho|eu visto"
+    r"|prefiro|prefere|sempre|geralmente|meu tamanho|eu visto"
     r"|me (avise|chame|contate)|contatad[oa]|idioma|língua"
-    r"|prefiero|prefiere|preferencias?|siempre|normalmente|mi talla|contáctame|avísame)\b",
+    r"|prefiero|prefiere|siempre|normalmente|mi talla|contáctame|avísame)\b",
     re.I,
 )
 TEMPORARY_CUES = re.compile(
