@@ -11,6 +11,7 @@
 - [x] Laptop IP in the access list (no 0.0.0.0/0) (VPS and laptop as /32; screenshot 14:27)
 - [x] Vector and text indexes Ready (`make check` 26/26 and `make smoke` 9/9 on the M10, 17:31 and 17:36 BRT)
 - [x] Auto-scaling off, cluster stays at M10 (Atlas Overview: Tier M10, Auto-scaling OFF; Valter screenshot Dec 16 18:24 BRT)
+- [x] Always M10: no M30 and no sharding in the demo, sharding only as a pitch proposal (Valter, Dec 17 11:07 BRT)
 
 ## LLM
 - [ ] Key with a spending limit, only in secrets/ (`make secret NAME=openai_api_key`)
@@ -21,8 +22,15 @@
 - [ ] Connection test at the venue or on the hotspot
 - [x] VPS with HTTPS and its IP in the Atlas list (https://retail-demo.logusconsultoria.com.br, certificate valid to Mar 16 2027, /api/health mongodb ok, 18:30 BRT; IP /32 in the list, screenshot 14:27)
 - [ ] QR code with access code and limits
-- [ ] LLM replay mode
+- [x] LLM replay mode (DIF-06: PR 56, smoke scenarios recorded on the M10 in PR 97)
 - [ ] Plan B video and screenshots
+- [ ] Store purchase from a real phone through the QR code on the VPS
+- [x] Grafana Cloud dashboard live, checked panel by panel (DIF-02, PR 122, Dec 17 19:10 BRT)
+
+## CI
+- [x] CI runner in the Lima VM retail-ci on the Mac; first run green (Dec 17 13:15 BRT)
+- [ ] CI off before the dry run, Dec 18 08:00 BRT (delete CI_RUNNER, close tmux retail-ci, stop the VM)
+- [ ] CI off on demo day, Dec 23
 
 ## Rehearsals
 - [ ] Friday Dec 18 dry run

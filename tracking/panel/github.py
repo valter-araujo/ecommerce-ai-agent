@@ -89,11 +89,26 @@ def _from_rest(run, pulls: list[dict]) -> list[dict]:
     return raw
 
 
+PAGE_SIZE = 100
+MAX_PAGES = 10  # 1,000 pull requests: far more than this demo will ever have
+
+
+def _all_pulls(run) -> list[dict]:
+    """Every pull request, page by page: one page of 100 dropped the oldest ones (PR 1 and PR 3 carry the base tasks)."""
+    pulls: list[dict] = []
+    for page in range(1, MAX_PAGES + 1):
+        batch = _gh_json(run, f"repos/{config.REPO}/pulls?state=all&per_page={PAGE_SIZE}&page={page}")
+        pulls += batch
+        if len(batch) < PAGE_SIZE:
+            break
+    return pulls
+
+
 def read_prs(cache_path: str, run=subprocess.run, now: datetime | None = None) -> Reading:
     """Uses the REST API through `gh api`, so it needs only an authenticated gh."""
     now = now or datetime.now(timezone.utc)
     try:
-        pulls = _gh_json(run, f"repos/{config.REPO}/pulls?state=all&per_page=100")
+        pulls = _all_pulls(run)
         raw = _from_rest(run, pulls)
         _save_cache(cache_path, raw, now)
         return Reading(to_prs(raw), now)

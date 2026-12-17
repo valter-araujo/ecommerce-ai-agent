@@ -104,7 +104,7 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
                 />
               ))}
             </ul>
-            <Totals s={s} cart={remaining} money={money} />
+            <Totals s={s} totals={cartTotals(remaining)} money={money} />
             {aborted && <AbortedBox s={s} result={aborted} items={soldOut} place={place} />}
           </>
         )}
@@ -205,8 +205,10 @@ function CartRow({ s, item, place, money, soldOut, onQty, onRemove }: RowProps) 
   );
 }
 
-function Totals({ s, cart, money }: { s: StoreText; cart: CartItem[]; money: (value: number) => string }) {
-  const totals = cartTotals(cart);
+type Breakdown = Pick<ReturnType<typeof cartTotals>, "subtotal" | "shipping" | "tax" | "total">;
+
+/** Subtotal, shipping, tax and total: the cart's estimate before Finish, the order's own numbers after. */
+function Totals({ s, totals, money }: { s: StoreText; totals: Breakdown; money: (value: number) => string }) {
   return (
     <dl className="cart-totals">
       <dt>{s.subtotal}</dt>
@@ -268,9 +270,13 @@ function Confirmation({ s, session, locale, place, result, items }: Confirmation
           </li>
         ))}
       </ul>
-      <p className="confirm-total">
-        {s.total} <b>{total}</b>
-      </p>
+      {result.totals ? (
+        <Totals s={s} totals={result.totals} money={(value) => formatMoney(value, result.totals?.currency ?? "", locale)} />
+      ) : (
+        <p className="confirm-total">
+          {s.total} <b>{total}</b>
+        </p>
+      )}
       <ol className="track">
         {s.track.map((step, index) => (
           <li key={step} className={index === 0 ? "on" : ""}>

@@ -12,6 +12,13 @@ DECIDED D6: React + FastAPI in Docker Compose, Hostinger VPS with HTTPS; compose
 DECIDED SHARD: no M30 cluster; the demo always runs on the M10, sharding is explained in the pitch only (replaces option A of Dec 16) @2026-12-17T14:07Z
 DECIDED PLAN: sprint plan approved by Valter @2026-12-16T16:31Z
 DECIDED UI-03: one agent, two modes (attendant on the projector, customer on the phone via QR), in Sprint 2 @2026-12-16T20:41Z
-DECIDED DIF-07: WhatsApp channel through the Twilio Sandbox in Sprint 3, after HTTPS on the VPS @2026-12-16T21:03Z
-DECIDED DIF-08: voice input with cloud Whisper through OpenAI, in Sprint 3, after HTTPS and the microphone button preview @2026-12-16T21:19Z
-DONE DEPLOY: demo published on the VPS at https://retail-demo.logusconsultoria.com.br (commit 411fdb5); caddy, web and api Up, api healthy; Let's Encrypt certificate valid until Mar 16 2027, HTTP/2 200; /api/health ok, mongodb ok, agent true (measured by the build thread 18:30 BRT). Not verified: a phone reading the QR code, a real agent answer through the domain @2026-12-16T21:30Z
+DONE DEPLOY: demo published on the VPS at https://retail-demo.logusconsultoria.com.br; caddy, web and api Up, Let's Encrypt certificate valid until Mar 16 2027 (measured Dec 16 18:30 BRT). The commit the VPS runs now is measured in Docker and in Now, not written here @2026-12-16T21:30Z
+DECIDED DIF-07: WhatsApp only in the pitch: no number bought, no more Twilio spending; code and docs/whatsapp.md stay (Valter 18:42 BRT) @2026-12-17T21:42Z
+DECIDED DIF-08: voice approved; besides the screen it also goes into the store's Mira (DIF-11) @2026-12-17T22:55Z
+DECIDED STORE: the store is a main deliverable with the agent, full scope (Valter 15:54 BRT, "vamos fazer tudo"); screen fixes go straight in, UX review stays @2026-12-17T18:54Z
+DECIDED SITE: the site keeps the access code; without it a neutral page opens (Valter 19:39 BRT) @2026-12-17T22:39Z
+DONE STORE-01: window, product page and search in 3 modes on the M10 (#115, #116, #117; check 42/42, $search, $vectorSearch and $rankFusion measured 17:45 BRT) @2026-12-17T20:33Z
+DONE STORE-02: cart of N items bought in one Atlas transaction, /api/store/checkout (#119) @2026-12-17T21:35Z
+DONE STORE-03: window by memory, customer switch, visitor entry and sign in from the header (#120, #123) @2026-12-17T22:26Z
+DONE STORE-07: make store-qr and the release version in the store footer (#124, #125) @2026-12-17T22:51Z
+DONE CHARTS-01: Atlas Charts store and agent-trace dashboards in the brand frame at /insights, synthetic data to today (#72, #82, #91, #109, #114) @2026-12-17T18:24Z
