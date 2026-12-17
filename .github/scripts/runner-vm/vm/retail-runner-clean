@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# After every job, as root: nothing of one job survives into the next (images stay, as a cache).
+# DOCKER_CONFIG under /root so root's docker never creates /home/runner/.docker owned by root.
+export HOME=/root DOCKER_CONFIG=/root/.docker
+
+docker ps -aq | xargs -r docker rm -fv >/dev/null 2>&1
+docker network prune -f >/dev/null 2>&1
+docker volume prune -af >/dev/null 2>&1
+rm -f /run/retail-runner/jit
+rm -rf /home/runner/actions-runner/_work
+rm -f /home/runner/actions-runner/.runner /home/runner/actions-runner/.credentials /home/runner/actions-runner/.credentials_rsaparams
+exit 0

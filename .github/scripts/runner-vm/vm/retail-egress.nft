@@ -1,0 +1,32 @@
+#!/usr/sbin/nft -f
+# Egress guard of the CI VM: jobs and their containers reach the public internet only.
+# Blocks the Mac (Lima's host gateway 192.168.5.2, except DNS), the home/office LAN and other private ranges.
+table inet retail_egress
+delete table inet retail_egress
+
+table inet retail_egress {
+  set private4 {
+    type ipv4_addr
+    flags interval
+    elements = { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 }
+  }
+  set private6 {
+    type ipv6_addr
+    flags interval
+    elements = { fc00::/7, fe80::/10 }
+  }
+  chain egress {
+    ct state established,related accept
+    ip daddr 192.168.5.2 meta l4proto { tcp, udp } th dport 53 accept
+    ip daddr @private4 counter drop
+    ip6 daddr @private6 counter drop
+  }
+  chain output {
+    type filter hook output priority filter; policy accept;
+    oifname "eth0" jump egress
+  }
+  chain forward {
+    type filter hook forward priority filter; policy accept;
+    oifname "eth0" jump egress
+  }
+}
