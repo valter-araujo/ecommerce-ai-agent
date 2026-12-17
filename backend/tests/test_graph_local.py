@@ -83,6 +83,16 @@ def test_retrieval_filters_by_region_and_applies_floor(stack):
     assert all(h["kept"] == (h["score"] >= 0.6) for h in retrieval["detail"]["hits"])
 
 
+def test_order_answer_shows_both_reads(stack):
+    agent, _ = stack
+    turn = agent.ask("CUS-0020", "it-orders", "Where is ORD-100006?")
+    reads = [(item["node"], item["collection"]) for item in turn["trace"] if item["op"] == "read"]
+    assert ("orders_lookup", db.ORDERS) in reads and ("orders_lookup", db.SHIPMENTS) in reads
+    shipments = next(item for item in turn["trace"] if item["collection"] == db.SHIPMENTS)
+    assert shipments["detail"]["found"] == ["ORD-100006"]
+    assert shipments["ms"] >= 0
+
+
 def test_portuguese_screen_retrieves_only_portuguese_chunks(stack):
     agent, _ = stack
     # English wording on purpose: the routing rules are English, and this test is about the filter.

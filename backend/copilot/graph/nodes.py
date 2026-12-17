@@ -24,7 +24,7 @@ from copilot.replies import fixed_reply
 from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
-from copilot.tools.orders_lookup import MAX_ORDERS, lookup_orders
+from copilot.tools.orders_lookup import MAX_ORDERS, attach_shipments, find_orders
 from copilot.tools.semantic_search import KnowledgeQuery, knowledge_locale, search_knowledge
 from copilot.tracing import elapsed_ms, event, traced
 
@@ -144,14 +144,35 @@ class CopilotNodes:
     @traced
     def orders_lookup(self, state):
         """Read-only: the filter always carries the session's customer."""
-        orders, query = lookup_orders(self.deps.retail_db, state["customer"], last_user_text(state))
-        detail = {
-            "filter": query,
-            "limit": MAX_ORDERS,
-            "user": "retail_ro (read-only)",
-            "found": [order["_id"] for order in orders],
-        }
-        return {"orders": orders, "trace": state["trace"] + [event("orders_lookup", "read", db.ORDERS, detail)]}
+        # Two reads, two rows in Atlas I/O, each with its own time: the answer cites both.
+        started = time.perf_counter()
+        orders, query = find_orders(self.deps.retail_db, state["customer"], last_user_text(state))
+        read_orders = event(
+            "orders_lookup",
+            "read",
+            db.ORDERS,
+            {
+                "filter": query,
+                "limit": MAX_ORDERS,
+                "user": "retail_ro (read-only)",
+                "found": [order["_id"] for order in orders],
+            },
+        )
+        read_orders["ms"] = elapsed_ms(started)
+        started = time.perf_counter()
+        with_shipment = attach_shipments(self.deps.retail_db, orders)
+        read_shipments = event(
+            "orders_lookup",
+            "read",
+            db.SHIPMENTS,
+            {
+                "filter": "orderId in found",
+                "user": "retail_ro (read-only)",
+                "found": with_shipment,
+            },
+        )
+        read_shipments["ms"] = elapsed_ms(started)
+        return {"orders": orders, "trace": state["trace"] + [read_orders, read_shipments]}
 
     @traced
     def answer(self, state):

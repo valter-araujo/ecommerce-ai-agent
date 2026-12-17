@@ -21,13 +21,17 @@ PROJECTION = {
 }
 
 
-def lookup_orders(database: Database, customer: dict, text: str) -> tuple[list[dict], dict]:
-    """Returns (orders with their shipment, the filter used)."""
+def find_orders(database: Database, customer: dict, text: str) -> tuple[list[dict], dict]:
+    """The customer's orders (the ones named in the text, if any), newest first, and the filter used."""
     query = {"tenantId": customer["tenantId"], "customerId": customer["_id"]}
     order_ids = sorted({m.upper() for m in ORDER_ID.findall(text)})
     if order_ids:
         query["_id"] = {"$in": order_ids}
-    orders = list(database[db.ORDERS].find(query, PROJECTION).sort("placedAt", -1).limit(MAX_ORDERS))
+    return list(database[db.ORDERS].find(query, PROJECTION).sort("placedAt", -1).limit(MAX_ORDERS)), query
+
+
+def attach_shipments(database: Database, orders: list[dict]) -> list[str]:
+    """Adds each order's shipment (or None); returns the ids of the orders that have one."""
     shipments = {
         s["orderId"]: s
         for s in database[db.SHIPMENTS].find(
@@ -37,4 +41,4 @@ def lookup_orders(database: Database, customer: dict, text: str) -> tuple[list[d
     }
     for order in orders:
         order["shipment"] = shipments.get(order["_id"])
-    return orders, query
+    return sorted(shipments)
