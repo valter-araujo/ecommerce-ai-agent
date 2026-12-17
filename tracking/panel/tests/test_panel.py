@@ -430,6 +430,9 @@ class UsageAndAgentsTests(unittest.TestCase):
         self.assertIn("waiting on you", line)
         self.assertEqual(line.count("<i "), 10)
         self.assertNotIn("idle", line)
+        # starts shut, and its button tells what a click does (Show while shut, Hide while open)
+        self.assertIn('<details class="more" id="agents-details"><summary>Show details', line)
+        self.assertIn("'Hide ' : 'Show '", render_html.JS)
 
 
 if __name__ == "__main__":

@@ -217,7 +217,10 @@ applyOrder();
 let opened = {}; try { opened = JSON.parse(get(OPEN_KEY)) || {} } catch (e) {}
 document.querySelectorAll('details[id]').forEach(d => {
   if (d.id in opened) d.open = opened[d.id];
-  d.addEventListener('toggle', () => { opened[d.id] = d.open; set(OPEN_KEY, JSON.stringify(opened)) });
+  // a Show button says Hide while its part is open, so the button always says what a click does
+  const label = () => { const s = d.querySelector(':scope > summary'); if (s && d.classList.contains('more')) s.textContent = s.textContent.replace(/^(Show|Hide) /, d.open ? 'Hide ' : 'Show ') };
+  label();
+  d.addEventListener('toggle', () => { opened[d.id] = d.open; set(OPEN_KEY, JSON.stringify(opened)); label() });
 });
 
 const theme = get(KEY); if (theme) root.dataset.theme = theme;
@@ -480,7 +483,7 @@ def _agents_line(a, you_count: int) -> str:
     return (f'<div class="line"><strong>Agents</strong>{dots}<span>{n}/{AGENT_SLOTS} working</span>'
             f'<span class="sub small">· {"nobody pushing now · " if n == 0 else ""}waiting on you {you} · open PRs {len(open_pr)}'
             f' · sessions on this computer not counted</span>'
-            f'<details class="more" id="more-agents"><summary>Show details</summary>'
+            f'<details class="more" id="agents-details"><summary>Show details</summary>'
             f'<p class="sub"><b>Working</b> (push in the last 15 min): {h(names(working)) or "none"}</p>'
             f'<p class="sub"><b>Open PR</b> (no push in 15 min): {h(names(open_pr)) or "none"}</p>'
             f'<p class="sub">Measured: GitHub branches claude/* and pull requests. Not read: this project\'s thread list and the '
