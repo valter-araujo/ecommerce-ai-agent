@@ -16,7 +16,8 @@ READ_WRITE = {"find", "insert", "update", "remove", "listIndexes"}
 CHECKPOINT_EXTRA = {"createIndex"}
 
 # copilot_app: the API. Reads the knowledge base, keeps the agent's memory.
-# memory_audit is append-only for it: insert, no update or remove.
+# memory_audit and agent_traces are append-only for it: no update or remove.
+# find on agent_traces lets the screen reopen a trace; TTL deletes old traces, not the app.
 COPILOT_APP = {
     "needs": {
         db.KNOWLEDGE: {"find"},
@@ -24,6 +25,7 @@ COPILOT_APP = {
         db.CHECKPOINT_WRITES: READ_WRITE | CHECKPOINT_EXTRA,
         db.MEMORIES: READ_WRITE,
         db.MEMORY_AUDIT: {"insert"},
+        db.AGENT_TRACES: {"insert", "find"},
     },
     "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE],
 }
@@ -31,7 +33,7 @@ COPILOT_APP = {
 # retail_ro: resolves the session's customer and looks up orders and shipments.
 RETAIL_RO = {
     "needs": {db.CUSTOMERS: {"find"}, db.ORDERS: {"find"}, db.SHIPMENTS: {"find"}},
-    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT],
+    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }
 
 # seed_admin: scripts only (seed, create_indexes). Built-in roles readWrite and

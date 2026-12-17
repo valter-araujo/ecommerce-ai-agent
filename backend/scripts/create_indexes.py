@@ -12,7 +12,7 @@ from pymongo.operations import SearchIndexModel
 
 from copilot import db
 from copilot.config import get_settings
-from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes, trace_indexes
 from copilot.memory.checkpointer import build_checkpointer
 
 WAIT_SECONDS = 300
@@ -78,6 +78,7 @@ def main() -> None:
     MongoDBStore(collection=database[db.MEMORIES])  # unique (namespace_str, key)
     print("index  checkpointer and store key indexes ensured")
     create_regular(database, memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days))
+    create_regular(database, trace_indexes(settings.trace_ttl_days))
     knowledge = database[db.KNOWLEDGE]
     wanted = search_indexes(settings.embedding_dimensions)
     create_search(knowledge, wanted)

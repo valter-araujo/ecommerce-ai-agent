@@ -1,4 +1,9 @@
-"""The agent: the compiled graph, and one call per conversation turn."""
+"""The agent: the compiled graph, and one call per conversation turn.
+
+Each turn leaves one trace document in Atlas (copilot.trace_store), also when the graph fails.
+"""
+
+import time
 
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -11,13 +16,17 @@ from copilot.graph.nodes import Deps
 from copilot.knowledge import DEFAULT_LOCALE
 from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
-from copilot.replay import build_providers
+from copilot.replay import LLMMode, build_providers
 from copilot.roles import Role
+from copilot.trace_store import Build, LlmPrice, Outcome, SavedTrace, Source, TraceStore, Turn, trace_document
+from copilot.tracing import elapsed_ms
 
 
 class Agent:
     def __init__(self, deps: Deps, checkpointer: BaseCheckpointSaver):
         self.graph = build_graph(deps, checkpointer)
+        self.settings = deps.settings
+        self.traces = TraceStore(deps.app_db[db.AGENT_TRACES])
 
     @classmethod
     def from_settings(cls, settings: Settings, app_client: MongoClient | None = None) -> "Agent":
@@ -46,16 +55,36 @@ class Agent:
         """One turn. Channel-independent: the web API calls it today, a WhatsApp worker can call it later."""
         configurable = {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id, "role": role}
         config = {"configurable": configurable}
-        state = self.graph.invoke({"messages": [HumanMessage(text)], "locale": locale}, config)
+        turn = Turn(self.settings.tenant_id, customer_id, session_id, role, locale)
+        started = time.perf_counter()
+        try:
+            state = self.graph.invoke({"messages": [HumanMessage(text)], "locale": locale}, config)
+        except Exception as error:
+            self.save_trace(turn, Outcome(None, elapsed_ms(started), error=type(error).__name__))
+            raise
+        saved = self.save_trace(turn, Outcome(state, elapsed_ms(started)))
         return {
             "reply": state["reply"],
             "route": state["route"],
             "role": state["role"],
             "route_reason": state["route_reason"],
             "facts": state.get("facts", {}),
-            "trace": state["trace"],
+            "trace": state["trace"] + [saved.step],
+            "trace_id": saved.trace_id,
             "thread_id": config["configurable"]["thread_id"],
         }
+
+    def save_trace(self, turn: Turn, outcome: Outcome) -> SavedTrace:
+        """One document per question in agent_traces; the write's own time is shown as its Atlas I/O row."""
+        started = time.perf_counter()
+        saved = self.traces.save(trace_document(turn, outcome, self.build()))
+        saved.step["ms"] = elapsed_ms(started)
+        return saved
+
+    def build(self) -> Build:
+        source = Source.REPLAY if self.settings.llm_mode == LLMMode.REPLAY else Source.LIVE
+        price = LlmPrice(self.settings.llm_price_input_usd_per_million, self.settings.llm_price_output_usd_per_million)
+        return Build(commit=self.settings.app_version, source=source, price=price)
 
     def mermaid(self) -> str:
         return self.graph.get_graph().draw_mermaid()
