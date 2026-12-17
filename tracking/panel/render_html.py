@@ -467,7 +467,7 @@ AGENT_SLOTS = 10  # parallel agents, as in the reference panel (fixed cap, not a
 
 
 def _agents_line(a, you_count: int) -> str:
-    """N/10 = agents working now (a push in the last 15 min on a claude/* branch). Waits are counts only.
+    """N/10 = agents working now (a push in the last 15 min on a claude/* or t/* branch). Waits are counts only.
     Empty dots are free slots; no branch is listed as idle."""
     if not a.connected:
         return f'<div class="line"><strong>Agents</strong>{_not_connected(a.why)}</div>'
@@ -486,7 +486,7 @@ def _agents_line(a, you_count: int) -> str:
             f'<details class="more" id="agents-details"><summary>Show details</summary>'
             f'<p class="sub"><b>Working</b> (push in the last 15 min): {h(names(working)) or "none"}</p>'
             f'<p class="sub"><b>Open PR</b> (no push in 15 min): {h(names(open_pr)) or "none"}</p>'
-            f'<p class="sub">Measured: GitHub branches claude/* and pull requests. Not read: this project\'s thread list and the '
+            f'<p class="sub">Measured: GitHub branches claude/* and t/* and pull requests. Not read: this project\'s thread list and the '
             f'Claude sessions on this computer, so a thread that thinks without pushing shows as a free slot.</p></details>'
             f'<span class="read">read {_local(a.read_at)}</span></div>')
 
