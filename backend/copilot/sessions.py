@@ -28,6 +28,7 @@ class Session:
     transcribed: list[float] = field(default_factory=list)  # monotonic time of each voice recording
     purchases: int = 0
     viewed_offer: bool = False  # product_viewed is recorded once per session
+    open_store: bool = False  # came in by the plain /loja link, with no access code: visitor limits apply
 
     def purchases_left(self) -> int:
         return PURCHASES_PER_SESSION[self.role] - self.purchases

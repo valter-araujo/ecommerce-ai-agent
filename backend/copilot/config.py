@@ -120,6 +120,9 @@ class Settings(BaseSettings):
     llm_price_output_usd_per_million: float = 0.60
     # Short commit of the running code, set by deploy (images are tagged with it); "dev" elsewhere.
     app_version: str = "dev"
+    # The store opens by the plain /loja link, with no access code; cost is capped (copilot/visitor_limits.py).
+    store_open: bool = True
+    store_open_purchases: bool = True  # a code-less visitor may place orders (limited per session and per IP)
     # Prometheus /metrics of the agent (DIF-02), on its own port inside the Docker network; 0 turns it off.
     metrics_port: int = 9464
     embeddings_cache_path: Path = DATA_DIR / "embeddings.cache.json"
