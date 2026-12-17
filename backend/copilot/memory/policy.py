@@ -37,7 +37,13 @@ PII = [
     ("email", re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")),
     ("phone", re.compile(r"\+?\d[\d\s().-]{7,}\d")),
 ]
-FORGET = re.compile(r"\b(forget|delete) (everything|what you know|my (preferences|data))\b|\bforget me\b", re.I)
+# An explicit request to delete the customer's facts (en, pt-BR, es); "don't forget the coat" is not one.
+FORGET = re.compile(
+    r"\b(forget|delete) (everything|what you know|my (preferences|data))\b|\bforget me\b"
+    r"|\b(esque[çc]a|apague|apaga) (tudo|o que (voc[êe] )?sabe|minhas prefer[êe]ncias|meus dados)\b|\bme esque[çc]a\b"
+    r"|\b(olvida|olvide|borra|borre) (todo|lo que sabes|mis preferencias|mis datos)\b|\bolv[íi]dame\b",
+    re.I,
+)
 
 
 @dataclass
@@ -69,12 +75,18 @@ def decide(candidate_type: str, value: str, confidence: float, user_text: str) -
         return Decision(False, candidate_type, value, "value_not_allowed")
     if confidence < MIN_CONFIDENCE:
         return Decision(False, candidate_type, value, "low_confidence")
-    said = user_text.lower().replace("-", " ").replace("whats app", "whatsapp")
+    said = spoken_form(user_text)
     if not re.search(rf"\b{re.escape(value.replace('-', ' '))}\b", said):
         return Decision(False, candidate_type, value, "not_stated_by_user")
     if TEMPORARY_CUES.search(user_text):
         return Decision(False, candidate_type, value, "temporary_statement")
     return Decision(True, candidate_type, value, "allowed")
+
+
+def spoken_form(user_text: str) -> str:
+    """The user's words with spelling variants joined, so "e-mail" or "whats app" match the allowed value."""
+    said = user_text.lower().replace("-", " ")
+    return said.replace("whats app", "whatsapp").replace("e mail", "email")
 
 
 def is_forget_request(user_text: str) -> bool:
