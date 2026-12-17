@@ -136,3 +136,39 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 /* A QR Code needs dark modules on white in both themes, so these two whites are fixed. */
 .qr { position: relative; flex: none; background: #FFFFFF; border-radius: 8px; overflow: hidden; }
 .qr-icon { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); background: #FFFFFF; border-radius: 8px; padding: 4px; }
+
+/* Live purchase (DIF-10): projector tabs and feed, phone buy card */
+.tabs { display: flex; gap: var(--space-sm); margin: calc(-1 * var(--space-md)) 0 var(--space-lg); border-bottom: 1px solid var(--line); }
+.tabs button { min-height: var(--touch); display: flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-md); background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; font-size: var(--size-md); cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--action); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; display: inline-block; }
+.dot.on { background: var(--success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 25%, transparent); }
+.badge { font-family: var(--font-mono); font-size: var(--size-xs); background: var(--write); color: var(--onAction); border-radius: var(--radius-pill); padding: 0 7px; }
+.live { display: flex; flex-direction: column; gap: 14px; }
+.live-status { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
+.latency { font-family: var(--font-mono); font-weight: 600; color: var(--success); }
+.stock-card { display: flex; flex-direction: column; gap: var(--space-sm); padding: 14px var(--space-md); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.stock-card.alert { border: 2px solid var(--write); }
+.stock-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); }
+.stock-head .mono, .mono { font-family: var(--font-mono); font-size: var(--size-sm); color: var(--muted); }
+.stock-units { display: flex; align-items: baseline; gap: 12px; font-family: var(--font-heading); font-size: 40px; font-weight: 700; line-height: 1.1; }
+.stock-units .from { font-size: 24px; color: var(--muted); text-decoration: line-through; }
+.stock-units .unit { font-family: var(--font-body); font-size: var(--size-sm); font-weight: 400; color: var(--muted); }
+.warn { margin: 0; color: var(--write); font-weight: 600; font-size: 17px; }
+.feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.event { display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; gap: 12px; padding: 10px 12px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.event.fresh { border-color: var(--action); }
+.event .op { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+.event .op.insert { color: var(--write); }
+.event .op.update { color: var(--read); }
+.event .when { font-family: var(--font-mono); font-size: var(--size-sm); color: var(--muted); white-space: nowrap; }
+.buy-card { margin: var(--space-md) var(--space-md) 0; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.buy-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.buy-info strong { font-size: var(--size-sm); }
+.buy-info .price { font-family: var(--font-heading); font-size: 20px; font-weight: 700; }
+.buy-info .units { font-size: 13px; font-weight: 600; }
+.buy-info .units.low { color: var(--write); }
+.buy-info .units.muted { color: var(--muted); }
+.buy-card .primary { min-height: 48px; padding: 0 var(--space-lg); }
+.buy-card .primary:disabled { background: var(--chip); color: var(--muted); cursor: default; }
+.buy-card .fine-print { grid-column: 1 / -1; margin: 0; }

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { Session } from "../api";
 import { AtlasIO } from "../components/AtlasIO";
+import { BuyCard } from "../components/BuyCard";
 import { Chat } from "../components/Chat";
 import { DisplaySheet } from "../components/DisplaySheet";
 import { Logo } from "../components/Logo";
@@ -39,6 +40,7 @@ export function PhoneChat({ t, prefs, session, onChangeCustomer }: {
           </svg>
         </button>
       </header>
+      <BuyCard t={t} session={session} locale={prefs.locale} />
       <Chat
         t={t}
         conversation={conversation}
