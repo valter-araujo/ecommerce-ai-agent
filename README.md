@@ -283,7 +283,7 @@ num log de erro.
 |---|---|
 | Notebook | o código lê `secrets/<nome>` |
 | Contêiner | o Compose monta só os 3 da API em `/run/secrets/<nome>` e passa o caminho em `<NOME>_FILE`; o do `seed_admin` não entra |
-| VPS | copie só os 3 da API: `scp secrets/mongodb_copilot_app_password secrets/mongodb_retail_ro_password secrets/openai_api_key <vps>:<pasta>/secrets/`; lá, `chown 1000 secrets/*` (o `appuser` do contêiner) e `chmod 400 secrets/*` |
+| VPS | copie só os da API: `scp secrets/mongodb_copilot_app_password secrets/mongodb_retail_ro_password secrets/mongodb_checkout_app_password secrets/openai_api_key <vps>:<pasta>/secrets/`; lá, `chown 1000 secrets/*` (o `appuser` do contêiner) e `chmod 400 secrets/*` |
 
 A leitura recusa arquivo que outro usuário possa ler, arquivo vazio e valor com espaço.
 `make check` confere tudo isso e avisa se ainda houver segredo no formato antigo.
