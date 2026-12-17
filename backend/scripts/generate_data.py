@@ -14,6 +14,7 @@ from bson import json_util
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
 from copilot.seed_data import SEED_ANCHOR
+from scripts.catalog import add_ratings, polish_catalog
 from scripts.customer_names import name_customers
 from scripts.order_history import (
     PROMISED_TRANSIT_DAYS,
@@ -388,6 +389,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     customers = make_customers(rng)
     products = make_products(rng)
+    polish_catalog(products, ADJECTIVES)
     add_unit_costs(random.Random(COST_SEED), products)
     inventory = make_inventory(rng, products)
     orders, base_shipments = make_orders(rng, customers, products)
@@ -399,6 +401,7 @@ def main() -> None:
     describe_returns(random.Random(RETURNS_SEED), orders)
     shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)
     reviews = make_reviews(random.Random(REVIEWS_SEED), orders, now=ANCHOR)
+    add_ratings(products, reviews)
     marketing_spend = make_marketing_spend(random.Random(MARKETING_SEED), orders, TENANT)
     fx_rates = make_fx_rates(random.Random(FX_SEED), min(o["placedAt"] for o in orders), ANCHOR)
     add_usd_values(FxTable(fx_rates), orders, marketing_spend)
