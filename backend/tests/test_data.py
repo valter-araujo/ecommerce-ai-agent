@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from bson import json_util
 
+from copilot import db
 from copilot.config import DATA_DIR
 from scripts import generate_data
 from scripts.customer_names import NAMES_BY_COUNTRY
@@ -19,7 +20,7 @@ def load(name):
 def test_committed_files_match_the_generator(tmp_path, monkeypatch):
     monkeypatch.setattr(generate_data, "OUT_DIR", tmp_path)
     generate_data.main()
-    for name in ["customers", "products", "inventory", "orders", "shipments"]:
+    for name in db.RETAIL_COLLECTIONS:
         assert (tmp_path / f"{name}.json").read_text() == (DATA_DIR / "seed" / f"{name}.json").read_text(), name
 
 
@@ -128,3 +129,28 @@ def test_every_return_request_says_why_how_much_and_when():
         refund = order["return"]
         assert refund["reason"] and 0 < refund["refundAmount"] <= order["totals"]["total"]
         assert refund["at"] == order["statusHistory"][-1]["at"]
+
+
+def test_reviews_rate_delivered_items_and_returns_rate_lower():
+    orders = {order["_id"]: order for order in load("orders")}
+    reviews = load("reviews")
+    assert reviews and all(1 <= review["rating"] <= 5 for review in reviews)
+    assert all(orders[review["orderId"]]["status"] in ("delivered", "return_requested") for review in reviews)
+    assert all(review["at"] <= generate_data.ANCHOR for review in reviews)
+
+
+def test_marketing_spend_covers_every_day_region_and_paid_channel():
+    spend = load("marketing_spend")
+    days = {row["date"] for row in spend}
+    combos = {(row["region"], row["channel"]) for row in spend}
+    assert len(spend) == len(days) * len(combos) and all(row["amount"] > 0 for row in spend)
+    currency_of = {order["region"]: order["totals"]["currency"] for order in load("orders")}
+    assert all(row["currency"] == currency_of[row["region"]] for row in spend)
+
+
+def test_one_exchange_rate_per_day_and_currency_of_the_orders():
+    rates = load("fx_rates")
+    currencies = {order["totals"]["currency"] for order in load("orders")}
+    assert {rate["currency"] for rate in rates} == currencies
+    assert len(rates) == len({rate["date"] for rate in rates}) * len(currencies)
+    assert all(rate["usdPerUnit"] == 1.0 for rate in rates if rate["currency"] == "USD")

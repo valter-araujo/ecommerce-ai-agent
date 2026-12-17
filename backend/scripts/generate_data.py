@@ -22,6 +22,8 @@ from scripts.order_history import (
     is_stage_order,
     retime_orders,
 )
+from scripts.synthetic_marketing import make_fx_rates, make_marketing_spend
+from scripts.synthetic_reviews import make_reviews
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
@@ -122,6 +124,9 @@ SHIPPING_SEED = SEED + 5
 NAMES_SEED = SEED + 6
 COUPONS_SEED = SEED + 7
 RETURNS_SEED = SEED + 8
+REVIEWS_SEED = SEED + 9
+MARKETING_SEED = SEED + 10
+FX_SEED = SEED + 11
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
@@ -392,14 +397,20 @@ def main() -> None:
     apply_coupons(random.Random(COUPONS_SEED), orders, customers)
     describe_returns(random.Random(RETURNS_SEED), orders)
     shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)
+    reviews = make_reviews(random.Random(REVIEWS_SEED), orders, now=ANCHOR)
+    marketing_spend = make_marketing_spend(random.Random(MARKETING_SEED), orders, TENANT)
+    fx_rates = make_fx_rates(random.Random(FX_SEED), min(o["placedAt"] for o in orders), ANCHOR)
     for name, docs in [
         ("customers", customers),
         ("products", products),
         ("inventory", inventory),
         ("orders", orders),
         ("shipments", shipments),
+        ("reviews", reviews),
+        ("marketing_spend", marketing_spend),
+        ("fx_rates", fx_rates),
     ]:
-        print(f"{name:<10} {len(docs):>5} documents -> {write(name, docs).name}")
+        print(f"{name:<16} {len(docs):>5} documents -> {write(name, docs).name}")
 
 
 if __name__ == "__main__":

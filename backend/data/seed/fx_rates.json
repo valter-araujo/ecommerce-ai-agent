@@ -1,0 +1,3206 @@
+[
+ {
+  "_id": "FX-2026-09-25-BRL",
+  "date": {
+   "$date": "2026-09-25T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18656,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-25-EUR",
+  "date": {
+   "$date": "2026-09-25T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07862,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-25-SGD",
+  "date": {
+   "$date": "2026-09-25T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.74706,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-25-USD",
+  "date": {
+   "$date": "2026-09-25T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-26-BRL",
+  "date": {
+   "$date": "2026-09-26T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18616,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-26-EUR",
+  "date": {
+   "$date": "2026-09-26T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08204,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-26-SGD",
+  "date": {
+   "$date": "2026-09-26T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.74912,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-26-USD",
+  "date": {
+   "$date": "2026-09-26T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-27-BRL",
+  "date": {
+   "$date": "2026-09-27T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18714,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-27-EUR",
+  "date": {
+   "$date": "2026-09-27T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08215,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-27-SGD",
+  "date": {
+   "$date": "2026-09-27T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.74752,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-27-USD",
+  "date": {
+   "$date": "2026-09-27T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-28-BRL",
+  "date": {
+   "$date": "2026-09-28T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18674,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-28-EUR",
+  "date": {
+   "$date": "2026-09-28T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07987,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-28-SGD",
+  "date": {
+   "$date": "2026-09-28T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75013,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-28-USD",
+  "date": {
+   "$date": "2026-09-28T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-29-BRL",
+  "date": {
+   "$date": "2026-09-29T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18671,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-29-EUR",
+  "date": {
+   "$date": "2026-09-29T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08293,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-29-SGD",
+  "date": {
+   "$date": "2026-09-29T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75107,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-29-USD",
+  "date": {
+   "$date": "2026-09-29T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-30-BRL",
+  "date": {
+   "$date": "2026-09-30T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18702,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-30-EUR",
+  "date": {
+   "$date": "2026-09-30T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07902,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-30-SGD",
+  "date": {
+   "$date": "2026-09-30T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75093,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-09-30-USD",
+  "date": {
+   "$date": "2026-09-30T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-01-BRL",
+  "date": {
+   "$date": "2026-10-01T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18782,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-01-EUR",
+  "date": {
+   "$date": "2026-10-01T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0815,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-01-SGD",
+  "date": {
+   "$date": "2026-10-01T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75318,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-01-USD",
+  "date": {
+   "$date": "2026-10-01T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-02-BRL",
+  "date": {
+   "$date": "2026-10-02T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18711,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-02-EUR",
+  "date": {
+   "$date": "2026-10-02T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07789,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-02-SGD",
+  "date": {
+   "$date": "2026-10-02T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75565,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-02-USD",
+  "date": {
+   "$date": "2026-10-02T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-03-BRL",
+  "date": {
+   "$date": "2026-10-03T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18762,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-03-EUR",
+  "date": {
+   "$date": "2026-10-03T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07213,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-03-SGD",
+  "date": {
+   "$date": "2026-10-03T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75997,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-03-USD",
+  "date": {
+   "$date": "2026-10-03T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-04-BRL",
+  "date": {
+   "$date": "2026-10-04T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18809,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-04-EUR",
+  "date": {
+   "$date": "2026-10-04T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07087,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-04-SGD",
+  "date": {
+   "$date": "2026-10-04T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76091,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-04-USD",
+  "date": {
+   "$date": "2026-10-04T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-05-BRL",
+  "date": {
+   "$date": "2026-10-05T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18737,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-05-EUR",
+  "date": {
+   "$date": "2026-10-05T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07776,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-05-SGD",
+  "date": {
+   "$date": "2026-10-05T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75648,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-05-USD",
+  "date": {
+   "$date": "2026-10-05T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-06-BRL",
+  "date": {
+   "$date": "2026-10-06T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18682,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-06-EUR",
+  "date": {
+   "$date": "2026-10-06T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07388,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-06-SGD",
+  "date": {
+   "$date": "2026-10-06T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75487,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-06-USD",
+  "date": {
+   "$date": "2026-10-06T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-07-BRL",
+  "date": {
+   "$date": "2026-10-07T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18755,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-07-EUR",
+  "date": {
+   "$date": "2026-10-07T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07237,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-07-SGD",
+  "date": {
+   "$date": "2026-10-07T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75405,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-07-USD",
+  "date": {
+   "$date": "2026-10-07T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-08-BRL",
+  "date": {
+   "$date": "2026-10-08T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18644,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-08-EUR",
+  "date": {
+   "$date": "2026-10-08T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06755,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-08-SGD",
+  "date": {
+   "$date": "2026-10-08T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75684,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-08-USD",
+  "date": {
+   "$date": "2026-10-08T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-09-BRL",
+  "date": {
+   "$date": "2026-10-09T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.1859,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-09-EUR",
+  "date": {
+   "$date": "2026-10-09T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0711,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-09-SGD",
+  "date": {
+   "$date": "2026-10-09T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75429,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-09-USD",
+  "date": {
+   "$date": "2026-10-09T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-10-BRL",
+  "date": {
+   "$date": "2026-10-10T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18532,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-10-EUR",
+  "date": {
+   "$date": "2026-10-10T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07324,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-10-SGD",
+  "date": {
+   "$date": "2026-10-10T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7533,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-10-USD",
+  "date": {
+   "$date": "2026-10-10T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-11-BRL",
+  "date": {
+   "$date": "2026-10-11T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18448,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-11-EUR",
+  "date": {
+   "$date": "2026-10-11T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07218,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-11-SGD",
+  "date": {
+   "$date": "2026-10-11T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75452,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-11-USD",
+  "date": {
+   "$date": "2026-10-11T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-12-BRL",
+  "date": {
+   "$date": "2026-10-12T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18484,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-12-EUR",
+  "date": {
+   "$date": "2026-10-12T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06921,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-12-SGD",
+  "date": {
+   "$date": "2026-10-12T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.74914,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-12-USD",
+  "date": {
+   "$date": "2026-10-12T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-13-BRL",
+  "date": {
+   "$date": "2026-10-13T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18513,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-13-EUR",
+  "date": {
+   "$date": "2026-10-13T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06521,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-13-SGD",
+  "date": {
+   "$date": "2026-10-13T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75263,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-13-USD",
+  "date": {
+   "$date": "2026-10-13T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-14-BRL",
+  "date": {
+   "$date": "2026-10-14T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18429,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-14-EUR",
+  "date": {
+   "$date": "2026-10-14T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06414,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-14-SGD",
+  "date": {
+   "$date": "2026-10-14T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75026,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-14-USD",
+  "date": {
+   "$date": "2026-10-14T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-15-BRL",
+  "date": {
+   "$date": "2026-10-15T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18444,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-15-EUR",
+  "date": {
+   "$date": "2026-10-15T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06136,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-15-SGD",
+  "date": {
+   "$date": "2026-10-15T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.74968,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-15-USD",
+  "date": {
+   "$date": "2026-10-15T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-16-BRL",
+  "date": {
+   "$date": "2026-10-16T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18562,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-16-EUR",
+  "date": {
+   "$date": "2026-10-16T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06157,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-16-SGD",
+  "date": {
+   "$date": "2026-10-16T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75095,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-16-USD",
+  "date": {
+   "$date": "2026-10-16T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-17-BRL",
+  "date": {
+   "$date": "2026-10-17T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18607,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-17-EUR",
+  "date": {
+   "$date": "2026-10-17T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06328,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-17-SGD",
+  "date": {
+   "$date": "2026-10-17T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.74981,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-17-USD",
+  "date": {
+   "$date": "2026-10-17T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-18-BRL",
+  "date": {
+   "$date": "2026-10-18T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18647,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-18-EUR",
+  "date": {
+   "$date": "2026-10-18T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06478,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-18-SGD",
+  "date": {
+   "$date": "2026-10-18T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7507,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-18-USD",
+  "date": {
+   "$date": "2026-10-18T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-19-BRL",
+  "date": {
+   "$date": "2026-10-19T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18622,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-19-EUR",
+  "date": {
+   "$date": "2026-10-19T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06569,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-19-SGD",
+  "date": {
+   "$date": "2026-10-19T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75434,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-19-USD",
+  "date": {
+   "$date": "2026-10-19T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-20-BRL",
+  "date": {
+   "$date": "2026-10-20T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18578,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-20-EUR",
+  "date": {
+   "$date": "2026-10-20T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0715,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-20-SGD",
+  "date": {
+   "$date": "2026-10-20T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75645,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-20-USD",
+  "date": {
+   "$date": "2026-10-20T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-21-BRL",
+  "date": {
+   "$date": "2026-10-21T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18531,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-21-EUR",
+  "date": {
+   "$date": "2026-10-21T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0759,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-21-SGD",
+  "date": {
+   "$date": "2026-10-21T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76086,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-21-USD",
+  "date": {
+   "$date": "2026-10-21T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-22-BRL",
+  "date": {
+   "$date": "2026-10-22T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18447,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-22-EUR",
+  "date": {
+   "$date": "2026-10-22T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07465,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-22-SGD",
+  "date": {
+   "$date": "2026-10-22T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76221,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-22-USD",
+  "date": {
+   "$date": "2026-10-22T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-23-BRL",
+  "date": {
+   "$date": "2026-10-23T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18439,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-23-EUR",
+  "date": {
+   "$date": "2026-10-23T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07471,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-23-SGD",
+  "date": {
+   "$date": "2026-10-23T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76462,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-23-USD",
+  "date": {
+   "$date": "2026-10-23T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-24-BRL",
+  "date": {
+   "$date": "2026-10-24T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18422,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-24-EUR",
+  "date": {
+   "$date": "2026-10-24T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0721,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-24-SGD",
+  "date": {
+   "$date": "2026-10-24T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76648,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-24-USD",
+  "date": {
+   "$date": "2026-10-24T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-25-BRL",
+  "date": {
+   "$date": "2026-10-25T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18476,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-25-EUR",
+  "date": {
+   "$date": "2026-10-25T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07584,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-25-SGD",
+  "date": {
+   "$date": "2026-10-25T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76661,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-25-USD",
+  "date": {
+   "$date": "2026-10-25T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-26-BRL",
+  "date": {
+   "$date": "2026-10-26T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18423,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-26-EUR",
+  "date": {
+   "$date": "2026-10-26T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07682,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-26-SGD",
+  "date": {
+   "$date": "2026-10-26T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76299,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-26-USD",
+  "date": {
+   "$date": "2026-10-26T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-27-BRL",
+  "date": {
+   "$date": "2026-10-27T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18509,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-27-EUR",
+  "date": {
+   "$date": "2026-10-27T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0724,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-27-SGD",
+  "date": {
+   "$date": "2026-10-27T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76299,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-27-USD",
+  "date": {
+   "$date": "2026-10-27T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-28-BRL",
+  "date": {
+   "$date": "2026-10-28T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18539,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-28-EUR",
+  "date": {
+   "$date": "2026-10-28T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07661,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-28-SGD",
+  "date": {
+   "$date": "2026-10-28T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76462,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-28-USD",
+  "date": {
+   "$date": "2026-10-28T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-29-BRL",
+  "date": {
+   "$date": "2026-10-29T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18497,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-29-EUR",
+  "date": {
+   "$date": "2026-10-29T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07422,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-29-SGD",
+  "date": {
+   "$date": "2026-10-29T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76248,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-29-USD",
+  "date": {
+   "$date": "2026-10-29T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-30-BRL",
+  "date": {
+   "$date": "2026-10-30T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18472,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-30-EUR",
+  "date": {
+   "$date": "2026-10-30T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07508,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-30-SGD",
+  "date": {
+   "$date": "2026-10-30T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76137,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-30-USD",
+  "date": {
+   "$date": "2026-10-30T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-31-BRL",
+  "date": {
+   "$date": "2026-10-31T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18488,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-31-EUR",
+  "date": {
+   "$date": "2026-10-31T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07101,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-31-SGD",
+  "date": {
+   "$date": "2026-10-31T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76146,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-10-31-USD",
+  "date": {
+   "$date": "2026-10-31T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-01-BRL",
+  "date": {
+   "$date": "2026-11-01T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18524,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-01-EUR",
+  "date": {
+   "$date": "2026-11-01T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06826,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-01-SGD",
+  "date": {
+   "$date": "2026-11-01T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76176,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-01-USD",
+  "date": {
+   "$date": "2026-11-01T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-02-BRL",
+  "date": {
+   "$date": "2026-11-02T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.185,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-02-EUR",
+  "date": {
+   "$date": "2026-11-02T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07015,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-02-SGD",
+  "date": {
+   "$date": "2026-11-02T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75868,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-02-USD",
+  "date": {
+   "$date": "2026-11-02T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-03-BRL",
+  "date": {
+   "$date": "2026-11-03T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18479,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-03-EUR",
+  "date": {
+   "$date": "2026-11-03T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07055,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-03-SGD",
+  "date": {
+   "$date": "2026-11-03T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75745,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-03-USD",
+  "date": {
+   "$date": "2026-11-03T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-04-BRL",
+  "date": {
+   "$date": "2026-11-04T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18577,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-04-EUR",
+  "date": {
+   "$date": "2026-11-04T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07371,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-04-SGD",
+  "date": {
+   "$date": "2026-11-04T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76315,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-04-USD",
+  "date": {
+   "$date": "2026-11-04T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-05-BRL",
+  "date": {
+   "$date": "2026-11-05T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18637,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-05-EUR",
+  "date": {
+   "$date": "2026-11-05T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07899,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-05-SGD",
+  "date": {
+   "$date": "2026-11-05T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76204,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-05-USD",
+  "date": {
+   "$date": "2026-11-05T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-06-BRL",
+  "date": {
+   "$date": "2026-11-06T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18655,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-06-EUR",
+  "date": {
+   "$date": "2026-11-06T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07915,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-06-SGD",
+  "date": {
+   "$date": "2026-11-06T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.75966,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-06-USD",
+  "date": {
+   "$date": "2026-11-06T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-07-BRL",
+  "date": {
+   "$date": "2026-11-07T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18698,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-07-EUR",
+  "date": {
+   "$date": "2026-11-07T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0828,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-07-SGD",
+  "date": {
+   "$date": "2026-11-07T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76494,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-07-USD",
+  "date": {
+   "$date": "2026-11-07T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-08-BRL",
+  "date": {
+   "$date": "2026-11-08T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18655,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-08-EUR",
+  "date": {
+   "$date": "2026-11-08T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0811,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-08-SGD",
+  "date": {
+   "$date": "2026-11-08T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7647,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-08-USD",
+  "date": {
+   "$date": "2026-11-08T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-09-BRL",
+  "date": {
+   "$date": "2026-11-09T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18759,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-09-EUR",
+  "date": {
+   "$date": "2026-11-09T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07806,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-09-SGD",
+  "date": {
+   "$date": "2026-11-09T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76483,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-09-USD",
+  "date": {
+   "$date": "2026-11-09T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-10-BRL",
+  "date": {
+   "$date": "2026-11-10T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18809,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-10-EUR",
+  "date": {
+   "$date": "2026-11-10T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07959,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-10-SGD",
+  "date": {
+   "$date": "2026-11-10T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7644,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-10-USD",
+  "date": {
+   "$date": "2026-11-10T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-11-BRL",
+  "date": {
+   "$date": "2026-11-11T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18767,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-11-EUR",
+  "date": {
+   "$date": "2026-11-11T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.077,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-11-SGD",
+  "date": {
+   "$date": "2026-11-11T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76626,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-11-USD",
+  "date": {
+   "$date": "2026-11-11T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-12-BRL",
+  "date": {
+   "$date": "2026-11-12T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18682,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-12-EUR",
+  "date": {
+   "$date": "2026-11-12T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08137,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-12-SGD",
+  "date": {
+   "$date": "2026-11-12T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77095,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-12-USD",
+  "date": {
+   "$date": "2026-11-12T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-13-BRL",
+  "date": {
+   "$date": "2026-11-13T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18695,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-13-EUR",
+  "date": {
+   "$date": "2026-11-13T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07866,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-13-SGD",
+  "date": {
+   "$date": "2026-11-13T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76963,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-13-USD",
+  "date": {
+   "$date": "2026-11-13T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-14-BRL",
+  "date": {
+   "$date": "2026-11-14T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18754,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-14-EUR",
+  "date": {
+   "$date": "2026-11-14T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07571,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-14-SGD",
+  "date": {
+   "$date": "2026-11-14T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76575,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-14-USD",
+  "date": {
+   "$date": "2026-11-14T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-15-BRL",
+  "date": {
+   "$date": "2026-11-15T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18756,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-15-EUR",
+  "date": {
+   "$date": "2026-11-15T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07379,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-15-SGD",
+  "date": {
+   "$date": "2026-11-15T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76239,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-15-USD",
+  "date": {
+   "$date": "2026-11-15T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-16-BRL",
+  "date": {
+   "$date": "2026-11-16T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18778,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-16-EUR",
+  "date": {
+   "$date": "2026-11-16T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07022,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-16-SGD",
+  "date": {
+   "$date": "2026-11-16T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7595,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-16-USD",
+  "date": {
+   "$date": "2026-11-16T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-17-BRL",
+  "date": {
+   "$date": "2026-11-17T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18864,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-17-EUR",
+  "date": {
+   "$date": "2026-11-17T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07013,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-17-SGD",
+  "date": {
+   "$date": "2026-11-17T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76098,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-17-USD",
+  "date": {
+   "$date": "2026-11-17T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-18-BRL",
+  "date": {
+   "$date": "2026-11-18T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18874,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-18-EUR",
+  "date": {
+   "$date": "2026-11-18T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07409,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-18-SGD",
+  "date": {
+   "$date": "2026-11-18T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7613,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-18-USD",
+  "date": {
+   "$date": "2026-11-18T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-19-BRL",
+  "date": {
+   "$date": "2026-11-19T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18899,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-19-EUR",
+  "date": {
+   "$date": "2026-11-19T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07373,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-19-SGD",
+  "date": {
+   "$date": "2026-11-19T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76513,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-19-USD",
+  "date": {
+   "$date": "2026-11-19T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-20-BRL",
+  "date": {
+   "$date": "2026-11-20T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.18958,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-20-EUR",
+  "date": {
+   "$date": "2026-11-20T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07128,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-20-SGD",
+  "date": {
+   "$date": "2026-11-20T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76416,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-20-USD",
+  "date": {
+   "$date": "2026-11-20T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-21-BRL",
+  "date": {
+   "$date": "2026-11-21T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19061,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-21-EUR",
+  "date": {
+   "$date": "2026-11-21T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06799,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-21-SGD",
+  "date": {
+   "$date": "2026-11-21T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76465,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-21-USD",
+  "date": {
+   "$date": "2026-11-21T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-22-BRL",
+  "date": {
+   "$date": "2026-11-22T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19124,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-22-EUR",
+  "date": {
+   "$date": "2026-11-22T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06894,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-22-SGD",
+  "date": {
+   "$date": "2026-11-22T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76689,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-22-USD",
+  "date": {
+   "$date": "2026-11-22T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-23-BRL",
+  "date": {
+   "$date": "2026-11-23T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19164,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-23-EUR",
+  "date": {
+   "$date": "2026-11-23T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.06766,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-23-SGD",
+  "date": {
+   "$date": "2026-11-23T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76798,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-23-USD",
+  "date": {
+   "$date": "2026-11-23T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-24-BRL",
+  "date": {
+   "$date": "2026-11-24T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19206,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-24-EUR",
+  "date": {
+   "$date": "2026-11-24T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07288,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-24-SGD",
+  "date": {
+   "$date": "2026-11-24T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.76951,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-24-USD",
+  "date": {
+   "$date": "2026-11-24T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-25-BRL",
+  "date": {
+   "$date": "2026-11-25T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19168,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-25-EUR",
+  "date": {
+   "$date": "2026-11-25T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07501,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-25-SGD",
+  "date": {
+   "$date": "2026-11-25T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77336,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-25-USD",
+  "date": {
+   "$date": "2026-11-25T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-26-BRL",
+  "date": {
+   "$date": "2026-11-26T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19131,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-26-EUR",
+  "date": {
+   "$date": "2026-11-26T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08126,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-26-SGD",
+  "date": {
+   "$date": "2026-11-26T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77185,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-26-USD",
+  "date": {
+   "$date": "2026-11-26T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-27-BRL",
+  "date": {
+   "$date": "2026-11-27T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19109,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-27-EUR",
+  "date": {
+   "$date": "2026-11-27T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08089,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-27-SGD",
+  "date": {
+   "$date": "2026-11-27T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77098,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-27-USD",
+  "date": {
+   "$date": "2026-11-27T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-28-BRL",
+  "date": {
+   "$date": "2026-11-28T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19162,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-28-EUR",
+  "date": {
+   "$date": "2026-11-28T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08211,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-28-SGD",
+  "date": {
+   "$date": "2026-11-28T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77287,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-28-USD",
+  "date": {
+   "$date": "2026-11-28T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-29-BRL",
+  "date": {
+   "$date": "2026-11-29T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19141,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-29-EUR",
+  "date": {
+   "$date": "2026-11-29T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08375,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-29-SGD",
+  "date": {
+   "$date": "2026-11-29T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77621,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-29-USD",
+  "date": {
+   "$date": "2026-11-29T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-30-BRL",
+  "date": {
+   "$date": "2026-11-30T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19091,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-30-EUR",
+  "date": {
+   "$date": "2026-11-30T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08231,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-30-SGD",
+  "date": {
+   "$date": "2026-11-30T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77842,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-11-30-USD",
+  "date": {
+   "$date": "2026-11-30T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-01-BRL",
+  "date": {
+   "$date": "2026-12-01T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19179,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-01-EUR",
+  "date": {
+   "$date": "2026-12-01T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08344,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-01-SGD",
+  "date": {
+   "$date": "2026-12-01T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.78315,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-01-USD",
+  "date": {
+   "$date": "2026-12-01T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-02-BRL",
+  "date": {
+   "$date": "2026-12-02T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19169,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-02-EUR",
+  "date": {
+   "$date": "2026-12-02T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08155,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-02-SGD",
+  "date": {
+   "$date": "2026-12-02T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77941,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-02-USD",
+  "date": {
+   "$date": "2026-12-02T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-03-BRL",
+  "date": {
+   "$date": "2026-12-03T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19268,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-03-EUR",
+  "date": {
+   "$date": "2026-12-03T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0801,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-03-SGD",
+  "date": {
+   "$date": "2026-12-03T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77861,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-03-USD",
+  "date": {
+   "$date": "2026-12-03T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-04-BRL",
+  "date": {
+   "$date": "2026-12-04T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19201,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-04-EUR",
+  "date": {
+   "$date": "2026-12-04T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.0789,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-04-SGD",
+  "date": {
+   "$date": "2026-12-04T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77791,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-04-USD",
+  "date": {
+   "$date": "2026-12-04T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-05-BRL",
+  "date": {
+   "$date": "2026-12-05T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19184,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-05-EUR",
+  "date": {
+   "$date": "2026-12-05T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07721,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-05-SGD",
+  "date": {
+   "$date": "2026-12-05T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77387,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-05-USD",
+  "date": {
+   "$date": "2026-12-05T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-06-BRL",
+  "date": {
+   "$date": "2026-12-06T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19247,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-06-EUR",
+  "date": {
+   "$date": "2026-12-06T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07427,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-06-SGD",
+  "date": {
+   "$date": "2026-12-06T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77151,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-06-USD",
+  "date": {
+   "$date": "2026-12-06T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-07-BRL",
+  "date": {
+   "$date": "2026-12-07T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19237,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-07-EUR",
+  "date": {
+   "$date": "2026-12-07T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07932,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-07-SGD",
+  "date": {
+   "$date": "2026-12-07T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77299,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-07-USD",
+  "date": {
+   "$date": "2026-12-07T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-08-BRL",
+  "date": {
+   "$date": "2026-12-08T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19366,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-08-EUR",
+  "date": {
+   "$date": "2026-12-08T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07973,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-08-SGD",
+  "date": {
+   "$date": "2026-12-08T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77624,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-08-USD",
+  "date": {
+   "$date": "2026-12-08T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-09-BRL",
+  "date": {
+   "$date": "2026-12-09T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19365,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-09-EUR",
+  "date": {
+   "$date": "2026-12-09T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07712,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-09-SGD",
+  "date": {
+   "$date": "2026-12-09T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77742,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-09-USD",
+  "date": {
+   "$date": "2026-12-09T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-10-BRL",
+  "date": {
+   "$date": "2026-12-10T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19403,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-10-EUR",
+  "date": {
+   "$date": "2026-12-10T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07718,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-10-SGD",
+  "date": {
+   "$date": "2026-12-10T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77399,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-10-USD",
+  "date": {
+   "$date": "2026-12-10T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-11-BRL",
+  "date": {
+   "$date": "2026-12-11T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.1932,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-11-EUR",
+  "date": {
+   "$date": "2026-12-11T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07758,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-11-SGD",
+  "date": {
+   "$date": "2026-12-11T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77437,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-11-USD",
+  "date": {
+   "$date": "2026-12-11T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-12-BRL",
+  "date": {
+   "$date": "2026-12-12T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19284,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-12-EUR",
+  "date": {
+   "$date": "2026-12-12T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07593,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-12-SGD",
+  "date": {
+   "$date": "2026-12-12T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77479,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-12-USD",
+  "date": {
+   "$date": "2026-12-12T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-13-BRL",
+  "date": {
+   "$date": "2026-12-13T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19231,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-13-EUR",
+  "date": {
+   "$date": "2026-12-13T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08378,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-13-SGD",
+  "date": {
+   "$date": "2026-12-13T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77324,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-13-USD",
+  "date": {
+   "$date": "2026-12-13T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-14-BRL",
+  "date": {
+   "$date": "2026-12-14T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19218,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-14-EUR",
+  "date": {
+   "$date": "2026-12-14T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08335,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-14-SGD",
+  "date": {
+   "$date": "2026-12-14T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.7763,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-14-USD",
+  "date": {
+   "$date": "2026-12-14T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-15-BRL",
+  "date": {
+   "$date": "2026-12-15T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.1922,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-15-EUR",
+  "date": {
+   "$date": "2026-12-15T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08413,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-15-SGD",
+  "date": {
+   "$date": "2026-12-15T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77496,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-15-USD",
+  "date": {
+   "$date": "2026-12-15T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-16-BRL",
+  "date": {
+   "$date": "2026-12-16T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19282,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-16-EUR",
+  "date": {
+   "$date": "2026-12-16T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08113,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-16-SGD",
+  "date": {
+   "$date": "2026-12-16T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77596,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-16-USD",
+  "date": {
+   "$date": "2026-12-16T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-17-BRL",
+  "date": {
+   "$date": "2026-12-17T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19369,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-17-EUR",
+  "date": {
+   "$date": "2026-12-17T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.07994,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-17-SGD",
+  "date": {
+   "$date": "2026-12-17T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77289,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-17-USD",
+  "date": {
+   "$date": "2026-12-17T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-18-BRL",
+  "date": {
+   "$date": "2026-12-18T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19454,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-18-EUR",
+  "date": {
+   "$date": "2026-12-18T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08018,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-18-SGD",
+  "date": {
+   "$date": "2026-12-18T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77688,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-18-USD",
+  "date": {
+   "$date": "2026-12-18T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-19-BRL",
+  "date": {
+   "$date": "2026-12-19T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19402,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-19-EUR",
+  "date": {
+   "$date": "2026-12-19T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08264,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-19-SGD",
+  "date": {
+   "$date": "2026-12-19T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77647,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-19-USD",
+  "date": {
+   "$date": "2026-12-19T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-20-BRL",
+  "date": {
+   "$date": "2026-12-20T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19361,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-20-EUR",
+  "date": {
+   "$date": "2026-12-20T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08267,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-20-SGD",
+  "date": {
+   "$date": "2026-12-20T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.776,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-20-USD",
+  "date": {
+   "$date": "2026-12-20T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-21-BRL",
+  "date": {
+   "$date": "2026-12-21T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19376,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-21-EUR",
+  "date": {
+   "$date": "2026-12-21T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08528,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-21-SGD",
+  "date": {
+   "$date": "2026-12-21T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77768,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-21-USD",
+  "date": {
+   "$date": "2026-12-21T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-22-BRL",
+  "date": {
+   "$date": "2026-12-22T00:00:00Z"
+  },
+  "currency": "BRL",
+  "usdPerUnit": 0.19424,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-22-EUR",
+  "date": {
+   "$date": "2026-12-22T00:00:00Z"
+  },
+  "currency": "EUR",
+  "usdPerUnit": 1.08836,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-22-SGD",
+  "date": {
+   "$date": "2026-12-22T00:00:00Z"
+  },
+  "currency": "SGD",
+  "usdPerUnit": 0.77535,
+  "source": "synthetic"
+ },
+ {
+  "_id": "FX-2026-12-22-USD",
+  "date": {
+   "$date": "2026-12-22T00:00:00Z"
+  },
+  "currency": "USD",
+  "usdPerUnit": 1.0,
+  "source": "synthetic"
+ }
+]
