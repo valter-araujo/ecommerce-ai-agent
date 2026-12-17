@@ -19,7 +19,14 @@ from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
 from copilot import db
-from copilot.pricing import REFERENCE_USD_PER_UNIT, REGION_CURRENCY, order_totals, to_usd
+from copilot.pricing import (
+    REFERENCE_USD_PER_UNIT,
+    REGION_CURRENCY,
+    order_totals,
+    to_usd,
+    variant_cost,
+    variant_price,
+)
 
 log = logging.getLogger("copilot.checkout")
 
@@ -69,7 +76,7 @@ class Offer:
     warehouse: str
     available: int
     category: str = ""
-    unit_cost: float | None = None  # what the store paid; snapshot in the order for margin charts
+    unit_cost: float | None = None  # what the store paid, in the same currency; snapshot for margin charts
 
     @property
     def stock_id(self) -> str:
@@ -264,6 +271,7 @@ class Checkout:
 
 
 def offer_from(product: dict, stock: dict, currency: str) -> Offer:
+    """The variant of a stock row, priced in the currency the shopper pays in."""
     variant = next(v for v in product["variants"] if v["sku"] == stock["sku"])
     return Offer(
         product_id=product["_id"],
@@ -271,12 +279,12 @@ def offer_from(product: dict, stock: dict, currency: str) -> Offer:
         sku=variant["sku"],
         color=variant["color"],
         size=variant["size"],
-        price=variant["price"],
+        price=variant_price(variant, currency),
         currency=currency,
         warehouse=stock["warehouse"],
         available=max(available(stock), 0),
         category=product.get("category", ""),
-        unit_cost=variant.get("unitCost"),
+        unit_cost=variant_cost(variant, currency),
     )
 
 

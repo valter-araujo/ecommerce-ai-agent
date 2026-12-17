@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from copilot.checkout import SYNTHETIC, EventType, Offer, Shopper, event_document, placed_event_document
-from copilot.pricing import REGION_CURRENCY
+from copilot.pricing import REGION_CURRENCY, variant_price
 
 RANDOM_SEED = 17
 CONVERSION = 0.04  # sessions with an order / sessions that saw a product
@@ -78,7 +78,7 @@ class FunnelFactory:
             sku,
             variant["color"],
             variant["size"],
-            variant["price"],
+            variant_price(variant, currency),
             currency,
             warehouse,
             available=0,
