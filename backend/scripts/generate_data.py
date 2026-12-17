@@ -13,6 +13,7 @@ from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
+from scripts.customer_names import name_customers
 from scripts.order_history import PROMISED_TRANSIT_DAYS, assign_buyers, is_stage_order, retime_orders
 
 SEED = 20261223
@@ -56,6 +57,8 @@ WAREHOUSES = {
     "LATAM": ["WH-LATAM-SAO"],
     "APAC": ["WH-APAC-SIN"],
 }
+# Placeholder names drawn with the base data (kept so no other drawn value moves);
+# scripts/customer_names.py then gives every customer a name from their country.
 FIRST = ["Ari", "Bel", "Cato", "Dara", "Eno", "Fia", "Gil", "Hana", "Ivo", "Juno", "Kai", "Lior"]
 LAST = ["Brightwater", "Copperfield", "Dunmore", "Elmsworth", "Fairhollow", "Greystone", "Hartwell", "Ivybridge"]
 
@@ -109,6 +112,7 @@ CUSTOMERS_SEED = SEED + 2
 BUYERS_SEED = SEED + 3
 TIMING_SEED = SEED + 4
 SHIPPING_SEED = SEED + 5
+NAMES_SEED = SEED + 6
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
@@ -141,9 +145,9 @@ def new_customer(rng: random.Random, number: int) -> dict:
 def make_customers(rng: random.Random, count: int = FIRST_CUSTOMERS) -> list[dict]:
     customers = [new_customer(rng, number) for number in range(1, count + 1)]
     # Demo fixture: the customer used on stage lives in Madrid (EU).
-    customers[0].update({"displayName": "Ari Brightwater", "region": "EU", "country": "ES", "tier": "standard"})
-    # Demo fixture: the first Brazilian customer has a common Brazilian name and speaks Portuguese.
-    customers[BRAZIL_CUSTOMER_INDEX].update({"displayName": "Ana Souza", "locale": "pt-BR"})
+    customers[0].update({"region": "EU", "country": "ES", "tier": "standard"})
+    # Demo fixture: the first Brazilian customer (Ana Souza) speaks Portuguese.
+    customers[BRAZIL_CUSTOMER_INDEX].update({"locale": "pt-BR"})
     return customers
 
 
@@ -372,6 +376,7 @@ def main() -> None:
     inventory = make_inventory(rng, products)
     orders, base_shipments = make_orders(rng, customers, products)
     customers += make_more_customers(random.Random(CUSTOMERS_SEED), first_number=len(customers) + 1)
+    name_customers(random.Random(NAMES_SEED), customers)
     assign_buyers(random.Random(BUYERS_SEED), orders, customers)
     retime_orders(random.Random(TIMING_SEED), orders, now=ANCHOR)
     shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)

@@ -8,6 +8,7 @@ from bson import json_util
 
 from copilot.config import DATA_DIR
 from scripts import generate_data
+from scripts.customer_names import NAMES_BY_COUNTRY
 
 
 def load(name):
@@ -96,3 +97,11 @@ def test_status_history_is_in_order_and_ends_with_the_status():
         times = [step["at"] for step in order["statusHistory"]]
         assert times == sorted(times) and times[-1] <= generate_data.ANCHOR, order["_id"]
         assert order["statusHistory"][-1]["status"] == order["status"], order["_id"]
+
+
+def test_names_sound_like_the_customer_country_and_never_repeat():
+    customers = load("customers")
+    assert len({customer["displayName"] for customer in customers}) == len(customers)
+    for customer in customers:
+        first_names, _ = NAMES_BY_COUNTRY[customer["country"]]
+        assert any(customer["displayName"].startswith(first) for first in first_names), customer["_id"]

@@ -12,7 +12,7 @@ from copilot import db
 from copilot.config import get_settings
 from copilot.routes import Route
 
-CUSTOMER = "CUS-0001"  # Ari Brightwater, EU (Madrid) - see scripts/generate_data.py
+CUSTOMER = "CUS-0001"  # Javier Ortega, EU (Madrid) - see scripts/generate_data.py
 OTHER_CUSTOMERS_ORDER = "ORD-100003"
 EU_OUTERWEAR_POLICY = "returns-eu#extended-window-for-outerwear-in-the-eu"
 

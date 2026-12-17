@@ -19,7 +19,7 @@ from copilot.routes import Route
 from tests.fakes import FakeLLM, hashing_embed
 
 STYLE = AnswerStyle(role=Role.CUSTOMER, locale="pt-BR")
-CONTEXT = "Customer: Ari Brightwater, region: EU, tier: gold\n[1] returns-eu - Outerwear: 60 days."
+CONTEXT = "Customer: Javier Ortega, region: EU, tier: gold\n[1] returns-eu - Outerwear: 60 days."
 HISTORY = [HumanMessage("Hi"), AIMessage("Hello!"), HumanMessage("Can I return a coat after 40 days?")]
 
 
