@@ -1,0 +1,13 @@
+[Unit]
+Description=retail-ci egress guard (nftables): public internet only
+Before=network-pre.target docker.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/retail-egress.nft
+ExecStop=/usr/sbin/nft delete table inet retail_egress
+
+[Install]
+WantedBy=multi-user.target

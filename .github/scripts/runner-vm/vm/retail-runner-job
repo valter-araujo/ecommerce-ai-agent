@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# One job: read the single-use JIT config the Mac loop wrote, delete it, run the runner once.
+set -euo pipefail
+
+JIT_FILE=/run/retail-runner/jit
+RUNNER_DIR=/home/runner/actions-runner
+
+[[ -s "$JIT_FILE" ]] || { echo "no JIT config in $JIT_FILE" >&2; exit 1; }
+jit_config="$(cat "$JIT_FILE")"
+rm -f "$JIT_FILE"                                  # single use: gone before the job starts
+export HOME=/home/runner
+cd "$RUNNER_DIR"
+exec ./run.sh --jitconfig "$jit_config"

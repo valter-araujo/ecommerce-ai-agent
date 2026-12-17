@@ -2,7 +2,7 @@
 # Throwaway local Atlas (mongodb-atlas-local) for the tests that need $vectorSearch, Search and change streams.
 #   .github/scripts/atlas-local.sh start   start it on a free port of 127.0.0.1, wait until healthy, export LOCAL_ATLAS_URI
 #   .github/scripts/atlas-local.sh stop    remove it and its volumes (always run it, even after a failure)
-# Works on the Mac runner (Colima or Docker Desktop) and on any Linux Docker, unlike `services:`, which is Linux only.
+# Plain `docker run` instead of `services:`, so the same step works on any runner that has Docker.
 # The port is chosen by Docker, so two runs on the same machine never collide on 27017.
 set -euo pipefail
 

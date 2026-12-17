@@ -1,0 +1,14 @@
+[Unit]
+Description=retail-ci ephemeral GitHub Actions runner (one job per start)
+After=network-online.target docker.service retail-egress.service
+Requires=docker.service retail-egress.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=runner
+Group=runner
+ExecStart=/usr/local/libexec/retail-runner-job
+ExecStopPost=+/usr/local/libexec/retail-runner-clean
+KillMode=mixed
+TimeoutStopSec=300

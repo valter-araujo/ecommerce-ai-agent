@@ -1,7 +1,8 @@
-# CI on the self-hosted runner on Valter's Mac (docs/ci-runner-mac.md). It never uses GitHub-hosted runners:
+# CI on the self-hosted runner in the Lima VM retail-ci on Valter's Mac (docs/ci-runner-mac.md).
+# It never uses GitHub-hosted runners:
 #   - every job asks for the label "self-hosted" plus the label in the repository variable CI_RUNNER;
 #   - with CI_RUNNER empty or deleted, every job is SKIPPED (no runner is requested, so no minutes are billed).
-# Turn on:  gh variable set CI_RUNNER --body retail-mac      Turn off: gh variable delete CI_RUNNER
+# Turn on:  gh variable set CI_RUNNER --body retail-ci      Turn off: gh variable delete CI_RUNNER
 # Tests that need Atlas Search / $vectorSearch run against a throwaway mongodb-atlas-local container,
 # never against the M10 cluster: CI has no secret and no OpenAI key (the replay check uses the offline LLM).
 name: ci
@@ -46,9 +47,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Tools from Homebrew on the PATH (Mac runner)
-        run: .github/scripts/homebrew-path.sh
-
       - name: Install (Python 3.12 virtualenv, pinned dependencies)
         run: make install
 
@@ -90,10 +88,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Tools from Homebrew on the PATH (Mac runner)
-        working-directory: .
-        run: .github/scripts/homebrew-path.sh
 
       - name: Install (npm ci, from package-lock.json)
         run: npm ci
