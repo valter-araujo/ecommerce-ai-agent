@@ -9,7 +9,7 @@ DONE LLM-01: OpenAI key and credit in place at 17:09 BRT, used by check and smok
 DONE VPS: VPS prepared (user deploy, ufw 22/80/443, Docker 29.10.2, root and password login off in SSH), measured on the Mac at 16:32 BRT @2026-12-16T19:35Z
 DONE PUB-01: domain retail-demo.logusconsultoria.com.br points to the VPS IP (17:34 BRT); HTTPS is PUB-02 @2026-12-16T21:05Z
 DECIDED D6: React + FastAPI in Docker Compose, Hostinger VPS with HTTPS; compose also on the laptop as a fallback @2026-12-16T16:06Z
-DECIDED SHARD: sharding option A, app on the M10; M30 with 2 shards only on Dec 22 and 23, deleted afterwards @2026-12-16T16:17Z
+DECIDED SHARD: no M30 cluster; the demo always runs on the M10, sharding is explained in the pitch only (replaces option A of Dec 16) @2026-12-17T14:07Z
 DECIDED PLAN: sprint plan approved by Valter @2026-12-16T16:31Z
 DECIDED UI-03: one agent, two modes (attendant on the projector, customer on the phone via QR), in Sprint 2 @2026-12-16T20:41Z
 DECIDED DIF-07: WhatsApp channel through the Twilio Sandbox in Sprint 3, after HTTPS on the VPS @2026-12-16T21:03Z

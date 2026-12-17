@@ -42,7 +42,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Proxy HTTPS (Caddy) | Única entrada pública (443), certificado Let's Encrypt; `web` e `api` só em 127.0.0.1 | **rodando** na VPS (PUB-02) |
 | Tela React (`web`) | Conversa + painel «Atlas I/O»; PT-BR, EN e ES; tema escuro, claro e sistema; encaminha `/api`; nunca fala com o banco | **rodando** (UI-02) |
 | Dois modos e QR Code | Código de acesso define o papel: atendente no projetor, cliente no celular; limites por sessão e por minuto | **no código** (UI-03, PUB-03); celular lendo o QR ainda não verificado |
-| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/qr`, `/api/customers`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **rodando** |
+| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/voice` (voz → texto editável, DIF-08), `/api/qr`, `/api/customers`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **rodando** |
 | Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **rodando** |
 | Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **rodando** |
 | Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **rodando** |
@@ -53,7 +53,6 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Recursos do Atlas na demo | Change streams (pedido ao vivo no projetor), Atlas Triggers (status do pedido anda), Atlas Charts, Online Archive | planejado (ainda sem id no plano) |
 | Rastreio do agente no Atlas | Coleção `agent_traces`: um documento por turno, lido pelo painel «Atlas I/O»; sem Langfuse nem LangSmith | planejado (decidido em 17/12) |
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (DIF-02) |
-| M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
 | Falha ao vivo (DIF-04) | Eleição de primário no Atlas durante a conversa; `make failover-watch` mostra leitura e escrita por segundo; `/api/cluster` dá o primário ao painel; roteiro em [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) | **no código**; medido em replica set local, ensaio no M10 pendente |
 | Modo replay do LLM | A demo roda sem chamar a OpenAI, com as respostas gravadas no ensaio | **no código** (DIF-06); gravação real ainda não feita |
 
@@ -185,7 +184,7 @@ answer -> END
 | `backend/copilot/llm.py` | As três coisas que o LLM faz, e só elas |
 | `backend/copilot/replay.py` | Modo replay: grava as respostas do LLM no ensaio e as devolve sem chamar a OpenAI |
 | `backend/copilot/agent.py` | Monta o grafo com os clientes reais e roda um turno |
-| `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/graph` |
+| `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/voice`, `/api/graph` |
 | `backend/scripts/smoke.py` | Os cenários da demo de ponta a ponta (`make smoke`) |
 | `backend/scripts/scene.py` | Cena Europa × América Latina: mesma pergunta, dois clientes (`make scene`) |
 | `backend/scripts/generate_data.py` | Gera os JSON sintéticos (determinístico) |
@@ -370,10 +369,11 @@ pergunta vêm do arquivo `backend/data/replay.json`. A escolha é a variável `L
 
 ## Sharding
 
-Decisão de 16/12 (opção A): o app roda no **M10** a semana toda; um segundo cluster
-**M30 com 2 shards** existe só em 22 e 23/12 para o passeio no Atlas. O agente não depende dele.
-O `seed` grava com filtro `_id` + `region`, então o mesmo script carrega também o cluster
-com shards (região é a candidata a prefixo da chave de shard).
+Decisão de 17/12: a demo roda sempre no **M10**; não haverá cluster com shards
+(substitui a opção A de 16/12, que previa um M30 com 2 shards em 22 e 23/12).
+Sharding entra só como explicação no pitch: chave começando pela região, cada shard um
+replica set. O `seed` já grava com filtro `_id` + `region`, então o mesmo script carregaria
+um cluster com shards (região é a candidata a prefixo da chave de shard).
 
 ## Inspirado em
 

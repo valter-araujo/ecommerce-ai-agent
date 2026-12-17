@@ -81,6 +81,9 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:5173"
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
+    # Voice input (DIF-08). OpenAI's recommended model for recorded speech, USD 0.0045 per minute
+    # (developers.openai.com, read Dec 17, 2026); whisper-1 and gpt-4o-*-transcribe shut down Feb 26, 2027.
+    transcription_model: str = "gpt-transcribe"
     embedding_dimensions: int = 1536
 
     tenant_id: str = DEFAULT_TENANT_ID
@@ -99,6 +102,8 @@ class Settings(BaseSettings):
     llm_price_output_usd_per_million: float = 0.60
     # Short commit of the running code, set by deploy (images are tagged with it); "dev" elsewhere.
     app_version: str = "dev"
+    # Prometheus /metrics of the agent (DIF-02), on its own port inside the Docker network; 0 turns it off.
+    metrics_port: int = 9464
     embeddings_cache_path: Path = DATA_DIR / "embeddings.cache.json"
     # live = call OpenAI; record = call it and save each result; replay = answer from the saved
     # results, without OpenAI (fallback when the network or the LLM fails). See copilot/replay.py.

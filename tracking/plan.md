@@ -65,6 +65,5 @@
 | 4 | **FIM-02** line-by-line README | README reviewed by Valter | AGT-06 | agent | 21/12 |
 | 4 | **FIM-03** objection handling sheet | short file in the repository | — | agent | 21/12 |
 | 4 | **FIM-04** plan B video and screenshots | files in `fallback/` | DIF-01 | agent + Valter | 21/12 |
-| 4 | **FIM-05** M30 cluster with 2 shards for the Atlas tour | shards visible in Atlas | — | Valter | 22/12 |
 | 4 | **FIM-06** timed from-scratch rehearsal and code freeze | full rehearsal, no change after it | FIM-02, FIM-04 | Valter | 22/12 |
 | X | **DEMO-01** live demo, Dec 23 at 2 pm BRT | — | FIM-06 | Valter | 23/12 |

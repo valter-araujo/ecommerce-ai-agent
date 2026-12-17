@@ -3,7 +3,8 @@
 Session flow: POST /api/session with an access code and a demo customer returns a
 session id. The code decides the role (support agent or customer); the server keeps
 role and customer, so neither the client nor the LLM can change them in a message.
-POST /api/chat sends a message within the role's limits. Only the agent role can
+POST /api/chat sends a message within the role's limits; POST /api/voice turns a short
+recording into text the person edits before sending it. Only the agent role can
 switch customer (audited), read the QR Code address for the phones and reset the demo.
 """
 
@@ -16,7 +17,8 @@ import uuid
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from pymongo.database import Database
@@ -31,7 +33,17 @@ from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
-from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
+from copilot.metrics import AgentMetrics, serve
+from copilot.roles import (
+    ACCESS_CODE_SECRET,
+    MESSAGES_PER_MINUTE,
+    MESSAGES_PER_SESSION,
+    PURCHASES_PER_SESSION,
+    TRANSCRIPTIONS_PER_MINUTE,
+    TRANSCRIPTIONS_PER_SESSION,
+    Role,
+)
+from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -40,6 +52,7 @@ log = logging.getLogger("copilot.api")
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 MAX_MESSAGE_CHARS = 500
+SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 SECONDS_PER_MINUTE = 60
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
@@ -68,6 +81,7 @@ class Session:
     customer_id: str
     channel: str = "web"
     sent: list[float] = field(default_factory=list)  # monotonic time of each message
+    transcribed: list[float] = field(default_factory=list)  # monotonic time of each voice recording
     purchases: int = 0
     viewed_offer: bool = False  # product_viewed is recorded once per session
 
@@ -78,8 +92,17 @@ class Session:
         return MESSAGES_PER_SESSION[self.role] - len(self.sent)
 
     def over_minute_limit(self, now: float) -> bool:
-        recent = [t for t in self.sent if now - t < SECONDS_PER_MINUTE]
-        return len(recent) >= MESSAGES_PER_MINUTE[self.role]
+        return count_last_minute(self.sent, now) >= MESSAGES_PER_MINUTE[self.role]
+
+    def transcriptions_left(self) -> int:
+        return TRANSCRIPTIONS_PER_SESSION[self.role] - len(self.transcribed)
+
+    def over_transcription_minute_limit(self, now: float) -> bool:
+        return count_last_minute(self.transcribed, now) >= TRANSCRIPTIONS_PER_MINUTE[self.role]
+
+
+def count_last_minute(times: list[float], now: float) -> int:
+    return sum(1 for moment in times if now - moment < SECONDS_PER_MINUTE)
 
 
 class ResetRequest(BaseModel):
@@ -88,13 +111,13 @@ class ResetRequest(BaseModel):
 
 class PurchaseRequest(BaseModel):
     session_id: str
-    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")
+    locale: str = Field(default="en", pattern=SCREEN_LOCALES)
 
 
 class ChatRequest(BaseModel):
     session_id: str
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
-    locale: str = Field(default="en", pattern=r"^(en|pt-BR|es)$")  # language chosen on the screen
+    locale: str = Field(default="en", pattern=SCREEN_LOCALES)  # language chosen on the screen
 
 
 @asynccontextmanager
@@ -107,13 +130,15 @@ async def lifespan(app: FastAPI):
     app.state.demo_customers = load_demo_customers(settings)
     app.state.checkout = open_checkout(settings)
     app.state.live = open_live_feed(settings)
+    app.state.metrics = open_metrics(settings)
     app.state.demo_reset = open_demo_reset(settings)
     app.state.last_reset = None  # monotonic time of the last reset
     try:
-        app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo)
+        app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo, metrics=app.state.metrics)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
+    app.state.transcriber = Transcriber.from_settings(settings)
     yield
     app.state.mongo.close()
     if app.state.checkout is not None:
@@ -123,6 +148,14 @@ async def lifespan(app: FastAPI):
     if app.state.live is not None:
         app.state.live.stop()
         app.state.live.database.client.close()
+
+
+def open_metrics(settings) -> AgentMetrics:
+    """The agent's Prometheus series (DIF-02). A port that cannot be opened is logged; the API goes on."""
+    metrics = AgentMetrics()
+    metrics.set_version(settings.app_version)
+    serve(metrics, settings.metrics_port)
+    return metrics
 
 
 def open_checkout(settings) -> Checkout | None:
@@ -239,6 +272,7 @@ def health() -> JSONResponse:
             "mongodb": "ok",
             "agent": app.state.agent is not None,
             "llm_mode": app.state.settings.llm_mode,
+            "voice": app.state.transcriber is not None,
         }
         return JSONResponse(status, status_code=200 if status["agent"] else 503)
     except Exception as exc:
@@ -314,6 +348,41 @@ def chat(body: ChatRequest) -> dict:
         session.sent.pop()  # not answered, so it does not count against the visitor's limit
         raise
     return {**turn, "messages_left": session.messages_left()}
+
+
+@app.post("/api/voice")
+async def voice(request: Request, session_id: str, locale: str = Query(default="en", pattern=SCREEN_LOCALES)) -> dict:
+    """Body = the recorded audio (Content-Type audio/webm or audio/mp4). Returns the text, never sends it."""
+    session = session_or_401(session_id)
+    if app.state.transcriber is None:
+        raise HTTPException(503, "voice input is off (replay mode or no OpenAI key); type the question")
+    now = time.monotonic()
+    if session.transcriptions_left() <= 0:
+        raise HTTPException(429, "voice limit of this session reached; type the question")
+    if session.over_transcription_minute_limit(now):
+        raise HTTPException(429, "too many recordings per minute; wait a moment")
+    try:
+        recording = Recording(await audio_body(request), request.headers.get("content-type", ""), locale)
+    except UnsupportedAudio as error:
+        raise HTTPException(415, f"unsupported audio format: {error}") from error
+    session.transcribed.append(now)  # counted once sent: OpenAI charges for failed tries too
+    try:
+        text = await run_in_threadpool(app.state.transcriber.transcribe, recording)
+    except TranscriptionFailed as error:
+        raise HTTPException(502, "transcription failed; try again or type the question") from error
+    return {"text": text, "transcriptions_left": session.transcriptions_left()}
+
+
+async def audio_body(request: Request) -> bytes:
+    """The request body, refused as soon as it passes MAX_AUDIO_BYTES (never held whole in memory)."""
+    audio = bytearray()
+    async for chunk in request.stream():
+        audio.extend(chunk)
+        if len(audio) > MAX_AUDIO_BYTES:
+            raise HTTPException(413, "recording too long; the limit is 30 seconds")
+    if not audio:
+        raise HTTPException(422, "empty recording")
+    return bytes(audio)
 
 
 def demo_reset_for_agent(session_id: str) -> Database:
