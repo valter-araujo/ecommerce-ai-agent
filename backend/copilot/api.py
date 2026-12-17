@@ -41,7 +41,6 @@ from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
-from copilot.visitor_limits import VisitorLimits, client_ip
 from copilot.store import Filters, Mode, StoreQuery, StoreWindow
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
 from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
@@ -71,7 +70,7 @@ MAX_PREFERRED = 5  # the five categories of the store
 
 
 class SessionRequest(BaseModel):
-    access_code: str = Field("", max_length=100)  # empty: the open store's visitor (plain /loja link)
+    access_code: str = Field(min_length=1, max_length=100)
     customer_id: str
 
 
@@ -125,8 +124,7 @@ async def lifespan(app: FastAPI):
     app.state.primary_watch = PrimaryWatch()
     app.state.mongo = db.connect(settings, settings.app_user, listeners=[app.state.primary_watch])
     app.state.settings = settings
-    app.state.sessions = {}
-    app.state.visitor_limits = VisitorLimits()  # session_id -> Session (one process; enough for the demo)
+    app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
     app.state.metrics, app.state.business = open_metrics(settings)
     app.state.checkout = open_checkout(settings, app.state.business)
@@ -320,18 +318,15 @@ def customers() -> dict:
 
 
 @app.post("/api/session")
-def new_session(body: SessionRequest, request: Request) -> dict:
-    open_store = not body.access_code and app.state.settings.store_open
-    role = Role.CUSTOMER if open_store else role_for(body.access_code, app.state.settings)
+def new_session(body: SessionRequest) -> dict:
+    role = role_for(body.access_code, app.state.settings)
     if role is None:
         raise HTTPException(403, "invalid access code")
-    if open_store and not app.state.visitor_limits.sessions.allow(ip_of(request)):
-        raise HTTPException(429, "too many new visits from this address; wait a while")
     guest = body.customer_id == GUEST_ID and role == Role.CUSTOMER
     if body.customer_id not in app.state.demo_customers and not guest:
         raise HTTPException(404, "unknown demo customer")
     session_id = uuid.uuid4().hex
-    session = Session(role=role, customer_id=body.customer_id, open_store=open_store)
+    session = Session(role=role, customer_id=body.customer_id)
     app.state.sessions[session_id] = session
     return session_view(session_id, session)
 
@@ -393,8 +388,6 @@ def chat(body: ChatRequest) -> dict:
     if session.over_minute_limit(now):
         raise HTTPException(429, "too many messages per minute; wait a moment")
     require_signed_in(session)
-    if session.open_store and not app.state.visitor_limits.messages.spend():
-        raise HTTPException(429, "Mira's daily budget for visitors is used up; try again tomorrow")
     session.sent.append(now)
     try:
         turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
@@ -621,29 +614,12 @@ def session_region(session_id: str) -> str:
     return customer_of(session)["region"]
 
 
-def ip_of(request: Request) -> str:
-    return client_ip(request.headers.get("x-forwarded-for"), request.client.host if request.client else None)
-
-
-def affordable_mode(session: Session, mode: Mode, request: Request) -> Mode:
-    """An open-store visitor is limited per IP; over the day's budget, meaning searches fall back to words."""
-    if not session.open_store:
-        return mode
-    limits = app.state.visitor_limits
-    if not limits.searches.allow(ip_of(request)):
-        raise HTTPException(429, "too many searches from this address; wait a minute")
-    if mode != Mode.EXACT and not limits.meaning_searches.spend():
-        return Mode.EXACT
-    return mode
-
-
 def listed(values: list[str] | None) -> tuple[str, ...]:
     return tuple(value for value in values or [] if value)
 
 
 @app.get("/api/store/search")
 def store_search(
-    request: Request,
     session_id: str,
     q: str = Query("", max_length=MAX_MESSAGE_CHARS),
     mode: Mode = Mode.COMBINED,
@@ -667,12 +643,11 @@ def store_search(
         max_price=max_price,
         in_stock=in_stock,
     )
-    session = session_or_401(session_id)
     query = StoreQuery(
         app.state.settings.tenant_id,
-        customer_of(session)["region"],
+        session_region(session_id),
         q.strip(),
-        affordable_mode(session, mode, request) if q.strip() else mode,
+        mode,
         locale,
         filters,
         prefer=listed(prefer)[:MAX_PREFERRED],
@@ -716,15 +691,10 @@ def store_cart_step(body: CartStepRequest) -> dict:
 
 
 @app.post("/api/store/checkout")
-def store_checkout(body: CartRequest, request: Request) -> dict:
+def store_checkout(body: CartRequest) -> dict:
     """The whole cart in one transaction. Sold out is an answer (200) that names the lines; nothing was written."""
     session = session_or_401(body.session_id)
     require_signed_in(session)
-    if session.open_store:
-        if not app.state.settings.store_open_purchases:
-            raise HTTPException(403, "orders need the access code (QR Code or link with code)")
-        if not app.state.visitor_limits.purchases.allow(ip_of(request)):
-            raise HTTPException(429, "order limit for this address reached today")
     if session.purchases_left() <= 0:
         raise HTTPException(429, "purchase limit of this session reached")
     try:

@@ -46,8 +46,7 @@ export function App() {
   const prefs = usePreferences();
   const t = MESSAGES[prefs.locale];
   const [session, setSession] = useState<Session | null>(null);
-  // The store opens by its plain link: no code needed to browse (the server caps the cost per visitor).
-  const [error, setError] = useState<ErrorKey | null>(accessCode || storePage ? null : "errorCode");
+  const [error, setError] = useState<ErrorKey | null>(accessCode ? null : "errorCode");
 
   async function start(customerId: string) {
     try {
@@ -63,7 +62,7 @@ export function App() {
   useEffect(() => {
     if (agentMode && accessCode) void start(STAGE_CUSTOMER);
     // The store opens straight on the window as a visitor; the shopper signs in from its header.
-    if (storePage) void start(GUEST_ID);
+    if (storePage && accessCode) void start(GUEST_ID);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
