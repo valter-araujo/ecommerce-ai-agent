@@ -460,24 +460,31 @@ def _ready_line(st, plan) -> str:
             f'<p class="sub"><b>Blocked:</b> {h(waits) or "none"}</p></details></div>')
 
 
+AGENT_SLOTS = 10  # parallel agents, as in the reference panel (fixed cap, not a measured capacity)
+
+
 def _agents_line(a, you_count: int) -> str:
-    """Agents now = thread branches with a push in the last 2 h or an open PR. Older branches are history."""
+    """N/10 = agents working now (a push in the last 15 min on a claude/* branch). Waits are counts only.
+    Empty dots are free slots; no branch is listed as idle."""
     if not a.connected:
         return f'<div class="line"><strong>Agents</strong>{_not_connected(a.why)}</div>'
-    now_items = [x for x in a.items if x["state"] != "history"]
-    past = [x for x in a.items if x["state"] == "history"]
-    working = [x for x in now_items if x["state"] == "working"]
-    marks = [MERGED if x["state"] == "working" else IN_PROGRESS for x in now_items]
+    working = [x for x in a.items if x["state"] == "working"]
+    open_pr = [x for x in a.items if x["state"] == "PR open"]
+    n = len(working)
+    marks = [MERGED] * min(AGENT_SLOTS, n) + [WAITING] * (AGENT_SLOTS - min(AGENT_SLOTS, n))
 
     def names(xs):
-        return " · ".join(f'{x["name"]} {x["state"]}, last push {_local(x["last_push"])}' + (f' #{x["pr"]}' if x.get("pr") else "")
-                          for x in xs)
-    return (f'<div class="line"><strong>Agents</strong>{_cells(marks, kind="dots")}<span>{len(now_items)} active · {len(working)} pushing now</span>'
-            f'<span class="sub small">· active = a push in the last 2 h or an open PR · wait {you_count} you · {len(past)} older branches in history</span>'
-            f'<details class="more" id="more-agents"><summary>Show history</summary>'
-            f'<p class="sub"><b>Active:</b> {h(names(now_items)) or "none"}</p>'
-            f'<p class="sub"><b>History (last 24 h, no push in 2 h, no open PR):</b> {h(names(past)) or "none"}</p>'
-            f'<p class="sub">Not read: the list of this project\'s threads (a thread with no push shows here only through its branch).</p></details>'
+        return " · ".join(f'{x["name"]}, last push {_local(x["last_push"])}' + (f' #{x["pr"]}' if x.get("pr") else "") for x in xs)
+    you = f'<b class="state you">{you_count}</b>' if you_count else "0"
+    dots = _cells(marks, kind="dots").replace("<span ", '<span title="filled = working now (push in the last 15 min) · empty = free slot" ', 1)
+    return (f'<div class="line"><strong>Agents</strong>{dots}<span>{n}/{AGENT_SLOTS} working</span>'
+            f'<span class="sub small">· {"nobody pushing now · " if n == 0 else ""}waiting on you {you} · open PRs {len(open_pr)}'
+            f' · sessions on this computer not counted</span>'
+            f'<details class="more" id="more-agents"><summary>Show details</summary>'
+            f'<p class="sub"><b>Working</b> (push in the last 15 min): {h(names(working)) or "none"}</p>'
+            f'<p class="sub"><b>Open PR</b> (no push in 15 min): {h(names(open_pr)) or "none"}</p>'
+            f'<p class="sub">Measured: GitHub branches claude/* and pull requests. Not read: this project\'s thread list and the '
+            f'Claude sessions on this computer, so a thread that thinks without pushing shows as a free slot.</p></details>'
             f'<span class="read">read {_local(a.read_at)}</span></div>')
 
 

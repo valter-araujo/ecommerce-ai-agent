@@ -7,7 +7,7 @@ The panel reads it from `usage_file` in tracking/.panel-local.json (for example 
 already refreshes), else from tracking/.panel-cache/claude-usage.json, which `python3 -m tracking.panel.usage` writes.
 
 Agents: the threads' branches on GitHub (`claude/...`): a commit pushed in the last 15 minutes means the thread works,
-an open pull request means it is still active; a branch with neither in the last 2 h is history, not an agent. The list of the project's cloud threads is not readable from the Mac.
+an open pull request is a wait (counted, not an agent); any other branch is an empty slot. The list of the project's cloud threads is not readable from the Mac.
 """
 import json
 import os
@@ -71,20 +71,26 @@ def read_agents(now: datetime, run=subprocess.run) -> Optional:
     try:
         branches = [b for b in gh(f"repos/{config.REPO}/branches?per_page=100") if b["name"].startswith("claude/")]
         open_heads = {p["head"]["ref"]: p["number"] for p in gh(f"repos/{config.REPO}/pulls?state=open&per_page=100")}
+        # a branch whose last commit already went into a merged PR is finished work, not an agent
+        done_shas = {p["head"]["sha"] for p in gh(f"repos/{config.REPO}/pulls?state=closed&per_page=100") if p.get("merged_at")}
         items = []
         for b in branches:
-            sha = b["commit"]["sha"]
+            sha, name = b["commit"]["sha"], b["name"]
+            if name not in open_heads and sha in done_shas:
+                continue
             if sha not in _COMMIT_DATES:
                 _COMMIT_DATES[sha] = gh(f"repos/{config.REPO}/commits/{sha}")["commit"]["committer"]["date"]
             at = datetime.fromisoformat(_COMMIT_DATES[sha].replace("Z", "+00:00"))
-            if now - at > AGENTS_SINCE and b["name"] not in open_heads:
+            # like the reference panel: only who works now (push in 15 min) counts; an open PR is a wait, counted
+            # apart; every other branch is an empty slot, never listed as "idle"
+            if now - at <= WORKING_WINDOW:
+                state = "working"
+            elif name in open_heads:
+                state = "PR open"
+            else:
                 continue
-            # merges need no review here, so an open PR is not "waiting for review"; old branches are history only
-            state = ("working" if now - at <= WORKING_WINDOW else
-                     "active" if now - at <= ACTIVE_WINDOW else
-                     "PR open" if b["name"] in open_heads else "history")
-            items.append({"name": b["name"].removeprefix("claude/"), "where": "cloud", "state": state,
-                          "pr": open_heads.get(b["name"]), "last_push": at.isoformat()})
+            items.append({"name": name.removeprefix("claude/"), "where": "cloud", "state": state,
+                          "pr": open_heads.get(name), "last_push": at.isoformat()})
     except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as exc:
         return Optional(False, why=f"GitHub branches not read ({type(exc).__name__})")
     return Optional(True, read_at=now, items=items, source="GitHub branches claude/*")
