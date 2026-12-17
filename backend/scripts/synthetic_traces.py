@@ -67,7 +67,7 @@ class TurnFactory:
             "route_reason": "synthetic",
             "no_context": route == Route.RETRIEVE and not found,
             "orders": orders,
-            "trace": steps,
+            "trace": with_node_times(steps),
         }
 
     def timed(self, step: dict, low: float, high: float) -> dict:
@@ -115,6 +115,14 @@ class TurnFactory:
             fact = {"type": self.rng.choice(sorted(ALLOWED)), "op": "create"}
             return [self.timed(event("memory_policy", "write", db.MEMORIES, fact), 300, 800)]
         return [self.timed(event("memory_policy", "decide", None, {"extract": False}), 0.1, 1)]
+
+
+def with_node_times(steps: list[dict]) -> list[dict]:
+    """Like copilot.tracing.traced: every row of a node carries the node's wall time (here, the sum of its rows)."""
+    totals: dict[str, float] = {}
+    for step in steps:
+        totals[step["node"]] = round(totals.get(step["node"], 0.0) + step["ms"], 1)
+    return [{**step, "node_ms": totals[step["node"]]} for step in steps]
 
 
 def weighted(rng: random.Random, weights: dict[str, int]) -> str:

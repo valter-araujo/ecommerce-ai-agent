@@ -137,3 +137,17 @@ def test_outcome_is_one_word_for_charts():
     assert document(answered_state(route=Route.REFUSE))["outcome"] == "refused"
     assert document(answered_state(route=Route.FORGET))["outcome"] == "forgotten"
     assert document(None, error="AutoReconnect")["outcome"] == "error"
+
+
+def test_a_node_with_two_rows_is_timed_once():
+    state = answered_state(
+        trace=[
+            {"node": "load_memory", "op": "read", "collection": db.CHECKPOINTS, "ms": 6.9, "node_ms": 6.9},
+            {"node": "load_memory", "op": "read", "collection": db.MEMORIES, "ms": 6.9, "node_ms": 6.9},
+            {"node": "forget", "op": "write", "collection": db.MEMORIES, "ms": 75.1, "node_ms": 75.1},
+            {"node": "forget", "op": "write", "collection": db.MEMORY_AUDIT, "ms": 75.1, "node_ms": 75.1},
+        ]
+    )
+    nodes = document(state)["nodes"]
+    assert nodes == [{"node": "load_memory", "ms": 6.9}, {"node": "forget", "ms": 75.1}]
+    assert sum(node["ms"] for node in nodes) <= document(state)["totalMs"]

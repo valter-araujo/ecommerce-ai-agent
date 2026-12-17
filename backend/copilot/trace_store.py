@@ -94,6 +94,7 @@ def trace_document(turn: Turn, outcome: Outcome, build: Build) -> dict:
         "totalMs": outcome.total_ms,
         "llm": llm_summary(steps, build.price),
         "steps": steps,
+        "nodes": node_times(state.get("trace", [])),
         "source": build.source,
         "commit": build.commit,
         "error": outcome.error,
@@ -113,6 +114,17 @@ def private_step(step: dict) -> dict:
         "ms": step.get("ms", 0.0),
         "detail": detail,
     }
+
+
+def node_times(events: list[dict]) -> list[dict]:
+    """One entry per node run, with its wall time. A node with two rows (two reads) counts once,
+    so a chart of time per node, or their sum, does not count it twice."""
+    nodes = []
+    for item in events:
+        if nodes and nodes[-1]["node"] == item["node"]:
+            continue
+        nodes.append({"node": item["node"], "ms": item.get("node_ms", item.get("ms", 0.0))})
+    return nodes
 
 
 def not_found(state: dict) -> bool:

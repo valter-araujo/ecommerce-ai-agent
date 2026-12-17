@@ -38,3 +38,9 @@ def test_charts_have_every_language_route_and_outcome():
 def test_same_seed_same_traces():
     first, second = traces(50), traces(50)
     assert [d["totalMs"] for d in first] == [d["totalMs"] for d in second]
+
+
+def test_node_times_never_exceed_the_total():
+    for document in traces():
+        assert sum(node["ms"] for node in document["nodes"]) <= document["totalMs"]
+        assert len({node["node"] for node in document["nodes"]}) == len(document["nodes"])
