@@ -12,6 +12,7 @@ class CopilotState(TypedDict, total=False):
     role: str  # copilot.roles.Role, from the server session: picks the answer voice only
     locale: str  # language chosen on the screen (en, pt-BR, es); picks the knowledge language
     facts: dict  # long-term facts loaded for this customer: {type: value}
+    saved_now: dict  # facts created or changed in this turn, for the answer to confirm: {type: value}
     route: str  # one of copilot.routes.Route
     route_reason: str
     context: list[dict]  # knowledge chunks above the score floor

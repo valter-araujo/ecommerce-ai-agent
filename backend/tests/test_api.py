@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
+from pymongo.errors import AutoReconnect
 
 from copilot import api
 from copilot.config import Settings
@@ -23,8 +24,8 @@ def settings_with_codes() -> Settings:
     )
 
 
-def unreachable_atlas(settings, user) -> MongoClient:
-    return MongoClient(UNREACHABLE)
+def unreachable_atlas(settings, user, listeners=()) -> MongoClient:
+    return MongoClient(UNREACHABLE, event_listeners=list(listeners))
 
 
 def test_health_is_503_when_atlas_is_unreachable(monkeypatch):
@@ -150,3 +151,32 @@ def test_chat_for_a_customer_missing_from_the_data_is_404(client):
     response = client.post("/api/chat", json={"session_id": session_id, "message": "hi"})
     assert response.status_code == 404
     assert "CUS-0001" in response.json()["detail"]
+
+
+class ElectionAgent:
+    """An agent whose turn fails as if Atlas had no primary for longer than the driver's retry."""
+
+    def ask(self, customer_id, session_id, text, locale, role):
+        raise AutoReconnect("no primary")
+
+
+def test_a_turn_during_an_election_is_503_with_retry_after(client):
+    api.app.state.agent = ElectionAgent()
+    session = start(client, CUSTOMER_CODE).json()
+    response = client.post("/api/chat", json={"session_id": session["session_id"], "message": "hi"})
+    assert response.status_code == 503
+    assert response.headers["Retry-After"] == str(api.RETRY_AFTER_SECONDS)
+
+
+def test_a_turn_lost_to_an_election_does_not_spend_a_message(client):
+    api.app.state.agent = ElectionAgent()
+    session = start(client, CUSTOMER_CODE).json()
+    client.post("/api/chat", json={"session_id": session["session_id"], "message": "hi"})
+    assert api.app.state.sessions[session["session_id"]].messages_left() == session["messages_left"]
+
+
+def test_only_the_agent_sees_the_cluster(client):
+    customer_session = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert client.get("/api/cluster", params={"session_id": customer_session}).status_code == 403
+    agent_session = start(client, AGENT_CODE).json()["session_id"]
+    assert client.get("/api/cluster", params={"session_id": agent_session}).json() == {"primary": None, "changes": []}

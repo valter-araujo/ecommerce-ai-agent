@@ -209,18 +209,20 @@ class CopilotNodes:
     def memory_policy(self, state, config: RunnableConfig):
         """The LLM proposes facts from the user's words; policy.decide accepts or rejects each one."""
         text = last_user_text(state)
-        if not policy.should_extract(text):
-            skipped = event("memory_policy", "decide", None, {"extract": False, "reason": "no_preference_cue"})
-            return {"trace": state["trace"] + [skipped]}
+        reason = skip_reason(state["route"], text)
+        if reason:
+            skipped = event("memory_policy", "decide", None, {"extract": False, "reason": reason})
+            return {"saved_now": {}, "trace": state["trace"] + [skipped]}
         facts = dict(state.get("facts", {}))
-        events = []
+        saved_now, events = {}, []
         for candidate in self.deps.llm.extract_facts(text):
             decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
             operation = self.apply_decision(decision, state["customer"], thread_of(config))
             if decision.accepted:
                 facts[decision.type] = decision.value
+                saved_now[decision.type] = decision.value
             events.append(memory_event(decision, operation))
-        return {"facts": facts, "trace": state["trace"] + events}
+        return {"facts": facts, "saved_now": saved_now, "trace": state["trace"] + events}
 
     def apply_decision(self, decision: policy.Decision, customer: dict, thread_id: str) -> str:
         """Returns the operation: create | supersede | unchanged | reject."""
@@ -236,9 +238,17 @@ def route_by_rules(text: str) -> tuple[str | None, str]:
     return guardrails.route_by_rules(text)
 
 
+def skip_reason(route: str, text: str) -> str | None:
+    """Why no fact is extracted this turn, or None to extract."""
+    if route in (Route.REFUSE, Route.FORGET):
+        return f"{route}_route"
+    if not policy.should_extract(text):
+        return "no_preference_cue"
+    return None
+
+
 def last_user_text(state) -> str:
-    """The latest HUMAN message. After `answer`, the last message is the AI reply,
-    and facts must never come from the AI's own words."""
+    """The latest HUMAN message: facts must never come from the AI's own words."""
     return next(message.content for message in reversed(state["messages"]) if message.type == "human")
 
 
@@ -266,6 +276,8 @@ def context_block(state) -> str:
     lines = [f"Customer: {name}, region: {customer['region']}, tier: {customer['tier']}"]
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
+    if state.get("saved_now"):
+        lines.append("Saved in this turn: " + ", ".join(f"{key}={value}" for key, value in state["saved_now"].items()))
     for number, chunk in enumerate(state.get("context", []), start=1):
         lines.append(f"[{number}] {chunk['source']} - {chunk['section']}: {chunk['text']}")
     for order in state.get("orders", []):
