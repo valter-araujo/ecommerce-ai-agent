@@ -1,7 +1,7 @@
 """Shows one order's status history, read-only (retail_ro): proof that the Atlas Triggers moved it.
 
 Run: python -m scripts.order_status [ORDER_ID] [--watch SECONDS]
-Default order: the rehearsal order of make demo-order. With --watch it re-reads every 5 s.
+Default order: the rehearsal order that make stock-reset puts back at placed. With --watch it re-reads every 5 s.
 """
 
 import argparse

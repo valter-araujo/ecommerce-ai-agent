@@ -11,6 +11,7 @@ from pymongo import MongoClient
 
 from copilot import db
 from copilot.checkout import LIVE_DEMO, OFFER_SKU, Checkout, EventType, Shopper
+from scripts.demo_order import DEMO_ORDER_ID
 from scripts.seed import load_seed_documents, upsert_all
 from scripts.stock_reset import reset
 
@@ -77,6 +78,19 @@ def test_stock_reset_removes_only_live_purchases(database):
     seeded_orders = len(load_seed_documents(db.ORDERS))
     removed = reset(database)
     assert removed[db.ORDERS] == 1 and removed[db.SHIPMENTS] == 1 and removed[db.CHECKOUT_EVENTS] == 2
-    assert database[db.ORDERS].count_documents({}) == seeded_orders
+    assert database[db.ORDERS].count_documents({}) == seeded_orders + 1  # + the rehearsal order, back at placed
+    live = list(database[db.ORDERS].find({"source": LIVE_DEMO}, {"status": 1}))
+    assert live == [{"_id": DEMO_ORDER_ID, "status": "placed"}]
     seeded = next(row for row in load_seed_documents(db.INVENTORY) if row["_id"] == SAO_STOCK)
     assert stock(database)["onHand"] == seeded["onHand"]
+
+
+def test_stock_reset_puts_a_moved_rehearsal_order_back_at_placed(database):
+    reset(database)
+    database[db.ORDERS].update_one({"_id": DEMO_ORDER_ID}, {"$set": {"status": "delivered"}})
+    database[db.SHIPMENTS].insert_one({"_id": "SHP-199001", "orderId": DEMO_ORDER_ID, "source": LIVE_DEMO})
+
+    reset(database)
+
+    assert database[db.ORDERS].find_one({"_id": DEMO_ORDER_ID})["status"] == "placed"
+    assert database[db.SHIPMENTS].find_one({"_id": "SHP-199001"}) is None

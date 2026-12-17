@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch demo-order order-status trigger-test
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -40,7 +40,7 @@ seed:               ## load synthetic data and the knowledge base into Atlas
 indexes:            ## create regular, vector and text indexes; wait until queryable
 	cd backend && $(PY) -m scripts.create_indexes
 
-stock-reset:        ## before a rehearsal: delete what the audience bought live and put the stock back as seeded
+stock-reset:        ## demo reset: delete what the audience bought live, stock back as seeded, ORD-199001 back at placed
 	cd backend && $(PY) -m scripts.stock_reset
 
 traces-synthetic:   ## fabricated agent traces (source=synthetic, ~1,500 over 14 days) so Atlas Charts has volume
@@ -60,9 +60,6 @@ test:               ## unit tests (no Atlas, no LLM)
 
 api:                ## run the API locally on http://localhost:8000
 	cd backend && ../.venv/bin/uvicorn copilot.api:app --port 8000
-
-demo-order:         ## put the live-demo order ORD-199001 (Ari) back at "placed"; the Atlas Trigger moves it each minute
-	cd backend && $(PY) -m scripts.demo_order
 
 order-status:       ## read-only (retail_ro): status history of ORD-199001 or ID=..., WATCH=60 re-reads every 5 s
 	cd backend && $(PY) -m scripts.order_status $(ID) --watch $(or $(WATCH),0)
