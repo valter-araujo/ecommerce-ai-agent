@@ -12,7 +12,11 @@ PRODUCTS = "products"
 INVENTORY = "inventory"
 ORDERS = "orders"
 SHIPMENTS = "shipments"
-RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS]
+# Store analytics for Atlas Charts (synthetic): ratings, marketing spend, exchange rates.
+REVIEWS = "reviews"
+MARKETING_SPEND = "marketing_spend"
+FX_RATES = "fx_rates"
+RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS, REVIEWS, MARKETING_SPEND, FX_RATES]
 # Knowledge base for Atlas Vector Search.
 KNOWLEDGE = "knowledge_documents"
 # Agent memory (written by the API with the copilot_app user).

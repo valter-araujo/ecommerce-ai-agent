@@ -13,6 +13,17 @@ from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
+from scripts.customer_names import name_customers
+from scripts.order_history import (
+    PROMISED_TRANSIT_DAYS,
+    apply_coupons,
+    assign_buyers,
+    describe_returns,
+    is_stage_order,
+    retime_orders,
+)
+from scripts.synthetic_marketing import make_fx_rates, make_marketing_spend
+from scripts.synthetic_reviews import make_reviews
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
@@ -55,6 +66,8 @@ WAREHOUSES = {
     "LATAM": ["WH-LATAM-SAO"],
     "APAC": ["WH-APAC-SIN"],
 }
+# Placeholder names drawn with the base data (kept so no other drawn value moves);
+# scripts/customer_names.py then gives every customer a name from their country.
 FIRST = ["Ari", "Bel", "Cato", "Dara", "Eno", "Fia", "Gil", "Hana", "Ivo", "Juno", "Kai", "Lior"]
 LAST = ["Brightwater", "Copperfield", "Dunmore", "Elmsworth", "Fairhollow", "Greystone", "Hartwell", "Ivybridge"]
 
@@ -92,12 +105,36 @@ CATEGORIES = {
 }
 ADJECTIVES = ["Alder", "Birch", "Cedar", "Drift", "Ember", "Fjord", "Glen", "Harbor", "Isle", "Juniper"]
 COLORS = {"BLK": "black", "NVY": "navy", "OLV": "olive", "SND": "sand", "RED": "red"}
+# What the store pays the supplier, as a share of the selling price (plausible apparel ranges, not measured).
+COST_SHARE = {
+    "outerwear": (0.42, 0.52),
+    "footwear": (0.45, 0.55),
+    "tops": (0.30, 0.42),
+    "bottoms": (0.35, 0.45),
+    "accessories": (0.25, 0.38),
+}
+FIRST_CUSTOMERS = 60  # the customers the demo script knows (stage fixtures live among them)
+MORE_CUSTOMERS = 200
+# Every enrichment draws from its own generator, so adding one never moves the values drawn before it.
+COST_SEED = SEED + 1
+CUSTOMERS_SEED = SEED + 2
+BUYERS_SEED = SEED + 3
+TIMING_SEED = SEED + 4
+SHIPPING_SEED = SEED + 5
+NAMES_SEED = SEED + 6
+COUPONS_SEED = SEED + 7
+RETURNS_SEED = SEED + 8
+REVIEWS_SEED = SEED + 9
+MARKETING_SEED = SEED + 10
+FX_SEED = SEED + 11
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
 RETURN_AFTER_DAYS = 10
-# Days after placement of each status step: placed, processing, shipped, delivered, return_requested.
+# Days after placement of each status step of the base orders: placed, processing, shipped, delivered,
+# return_requested. Only the stage orders keep them; scripts/order_history.py varies the others.
 STEP_OFFSETS_DAYS = [0, 0.5, 1.5, 5, 12]
+STAGE_PROMISED_DAYS = 4  # eta of the stage shipments: shipped + 4 days
 
 
 def pick_region(rng: random.Random) -> str:
@@ -105,27 +142,32 @@ def pick_region(rng: random.Random) -> str:
     return rng.choices(names, weights=[REGIONS[n]["weight"] for n in names])[0]
 
 
-def make_customers(rng: random.Random, count: int = 60) -> list[dict]:
-    customers = []
-    for i in range(1, count + 1):
-        region = pick_region(rng)
-        customers.append(
-            {
-                "_id": f"CUS-{i:04d}",
-                "tenantId": TENANT,
-                "displayName": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
-                "region": region,
-                "country": rng.choice(REGIONS[region]["countries"]),
-                "tier": rng.choices(["standard", "plus"], weights=[80, 20])[0],
-                "locale": "en",
-                "createdAt": ANCHOR - timedelta(days=rng.randint(100, 900)),
-            }
-        )
+def new_customer(rng: random.Random, number: int) -> dict:
+    region = pick_region(rng)
+    return {
+        "_id": f"CUS-{number:04d}",
+        "tenantId": TENANT,
+        "displayName": f"{rng.choice(FIRST)} {rng.choice(LAST)}",
+        "region": region,
+        "country": rng.choice(REGIONS[region]["countries"]),
+        "tier": rng.choices(["standard", "plus"], weights=[80, 20])[0],
+        "locale": "en",
+        "createdAt": ANCHOR - timedelta(days=rng.randint(100, 900)),
+    }
+
+
+def make_customers(rng: random.Random, count: int = FIRST_CUSTOMERS) -> list[dict]:
+    customers = [new_customer(rng, number) for number in range(1, count + 1)]
     # Demo fixture: the customer used on stage lives in Madrid (EU).
-    customers[0].update({"displayName": "Ari Brightwater", "region": "EU", "country": "ES", "tier": "standard"})
-    # Demo fixture: the first Brazilian customer has a common Brazilian name and speaks Portuguese.
-    customers[BRAZIL_CUSTOMER_INDEX].update({"displayName": "Ana Souza", "locale": "pt-BR"})
+    customers[0].update({"region": "EU", "country": "ES", "tier": "standard"})
+    # Demo fixture: the first Brazilian customer (Ana Souza) speaks Portuguese.
+    customers[BRAZIL_CUSTOMER_INDEX].update({"locale": "pt-BR"})
     return customers
+
+
+def make_more_customers(rng: random.Random, first_number: int, count: int = MORE_CUSTOMERS) -> list[dict]:
+    """Shoppers who bought once or never: without them almost every customer is a repeat buyer."""
+    return [new_customer(rng, number) for number in range(first_number, first_number + count)]
 
 
 def make_products(rng: random.Random, count: int = 50) -> list[dict]:
@@ -163,12 +205,22 @@ def make_products(rng: random.Random, count: int = 50) -> list[dict]:
     return products
 
 
+def add_unit_costs(rng: random.Random, products: list[dict]) -> None:
+    """variants[].unitCost: one cost share per product, applied to the price of each of its variants."""
+    for product in products:
+        share = rng.uniform(*COST_SHARE[product["category"]])
+        for variant in product["variants"]:
+            variant["unitCost"] = round(variant["price"] * share, 2)
+
+
 def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
     rows = []
     for product in products:
         for region in product["regionAvailability"]:
             for warehouse in WAREHOUSES[region]:
                 for variant in product["variants"]:
+                    on_hand = rng.randint(0, 40)
+                    reserved = min(rng.randint(0, 3), on_hand)  # a warehouse cannot hold more than it has
                     rows.append(
                         {
                             "_id": f"{variant['sku']}@{warehouse}",
@@ -176,8 +228,8 @@ def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
                             "productId": product["_id"],
                             "warehouse": warehouse,
                             "region": region,
-                            "onHand": rng.randint(0, 40),
-                            "reserved": rng.randint(0, 3),
+                            "onHand": on_hand,
+                            "reserved": reserved,
                             "updatedAt": ANCHOR - timedelta(hours=rng.randint(1, 72)),
                         }
                     )
@@ -230,14 +282,16 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
 
 
 def order_item(product: dict, variant: dict, qty: int) -> dict:
-    """Snapshot of name and price at purchase time: does not change if the catalog changes."""
+    """Snapshot of name, category, price and cost at purchase time: does not change if the catalog changes."""
     return {
         "productId": product["_id"],
         "sku": variant["sku"],
         "name": product["name"],
+        "category": product["category"],
         "color": variant["color"],
         "size": variant["size"],
         "unitPrice": variant["price"],
+        "unitCost": variant["unitCost"],
         "qty": qty,
     }
 
@@ -252,6 +306,7 @@ def build_order(number, customer, items, placed, status) -> dict:
         "placedAt": placed,
         "items": items,
         "totals": order_totals(items, REGIONS[customer["region"]]["currency"]),
+        "coupon": None,
         "statusHistory": history_for(status, placed),
     }
 
@@ -282,14 +337,28 @@ def apply_stage_fixtures(orders, customers, products) -> None:
     )
 
 
-def build_shipment(rng: random.Random, order: dict) -> dict | None:
-    if order["status"] in ("processing", "cancelled"):
+def ship_orders(rng: random.Random, orders: list[dict], stage_shipments: list[dict]) -> list[dict]:
+    """Stage orders keep the shipment drawn with the base data; the others get one for their new dates."""
+    kept = {shipment["orderId"]: shipment for shipment in stage_shipments}
+    shipments = []
+    for order in orders:
+        if is_stage_order(order):
+            shipment = kept.get(order["_id"])
+        else:
+            shipment = build_shipment(rng, order, PROMISED_TRANSIT_DAYS[order["region"]])
+        if shipment:
+            shipments.append(shipment)
+    return shipments
+
+
+def build_shipment(rng: random.Random, order: dict, promised_days: float = STAGE_PROMISED_DAYS) -> dict | None:
+    shipped_at = next((h["at"] for h in order["statusHistory"] if h["status"] == "shipped"), None)
+    if shipped_at is None:  # not shipped yet, or cancelled
         return None
-    shipped_at = next(h["at"] for h in order["statusHistory"] if h["status"] == "shipped")
-    delivered = order["status"] in ("delivered", "return_requested")
+    eta = shipped_at + timedelta(days=promised_days)
+    delivered_at = next((h["at"] for h in order["statusHistory"] if h["status"] == "delivered"), None)
     events = [{"status": "picked_up", "at": shipped_at}, {"status": "in_transit", "at": shipped_at + timedelta(days=1)}]
-    if delivered:
-        delivered_at = next(h["at"] for h in order["statusHistory"] if h["status"] == "delivered")
+    if delivered_at:
         events.append({"status": "delivered", "at": delivered_at})
     number = order["_id"].split("-")[1]
     return {
@@ -299,8 +368,10 @@ def build_shipment(rng: random.Random, order: dict) -> dict | None:
         "region": order["region"],
         "carrier": rng.choice(REGIONS[order["region"]]["carriers"]),
         "trackingNumber": f"TRK{number}{rng.randint(1000, 9999)}",
-        "status": "delivered" if delivered else "in_transit",
-        "eta": shipped_at + timedelta(days=4),
+        "status": "delivered" if delivered_at else "in_transit",
+        "eta": eta,
+        "deliveredAt": delivered_at,
+        "onTime": delivered_at <= eta if delivered_at else None,  # None: still on the way
         "events": events,
     }
 
@@ -316,16 +387,30 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     customers = make_customers(rng)
     products = make_products(rng)
+    add_unit_costs(random.Random(COST_SEED), products)
     inventory = make_inventory(rng, products)
-    orders, shipments = make_orders(rng, customers, products)
+    orders, base_shipments = make_orders(rng, customers, products)
+    customers += make_more_customers(random.Random(CUSTOMERS_SEED), first_number=len(customers) + 1)
+    name_customers(random.Random(NAMES_SEED), customers)
+    assign_buyers(random.Random(BUYERS_SEED), orders, customers)
+    retime_orders(random.Random(TIMING_SEED), orders, now=ANCHOR)
+    apply_coupons(random.Random(COUPONS_SEED), orders, customers)
+    describe_returns(random.Random(RETURNS_SEED), orders)
+    shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)
+    reviews = make_reviews(random.Random(REVIEWS_SEED), orders, now=ANCHOR)
+    marketing_spend = make_marketing_spend(random.Random(MARKETING_SEED), orders, TENANT)
+    fx_rates = make_fx_rates(random.Random(FX_SEED), min(o["placedAt"] for o in orders), ANCHOR)
     for name, docs in [
         ("customers", customers),
         ("products", products),
         ("inventory", inventory),
         ("orders", orders),
         ("shipments", shipments),
+        ("reviews", reviews),
+        ("marketing_spend", marketing_spend),
+        ("fx_rates", fx_rates),
     ]:
-        print(f"{name:<10} {len(docs):>5} documents -> {write(name, docs).name}")
+        print(f"{name:<16} {len(docs):>5} documents -> {write(name, docs).name}")
 
 
 if __name__ == "__main__":

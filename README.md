@@ -250,12 +250,12 @@ make scene                    # 11 checagens da cena Europa × América Latina
 make explain                  # plano de execução das leituras de pedidos: todas usam índice?
 ```
 
-**Cena Europa × América Latina (`make scene`).** Ari (Madri, EU) e Ana (São Paulo, LATAM)
+**Cena Europa × América Latina (`make scene`).** Javier (Madri, EU) e Ana (São Paulo, LATAM)
 fazem a mesma pergunta, no mesmo idioma: «Can I return an item 10 days after delivery?».
 Só muda a região que vem da sessão; o pré-filtro do `$vectorSearch` passa a ser
 `EU + GLOBAL` ou `LATAM + GLOBAL`, e cada um recebe a regra da sua região (UE: 14 dias de
 arrependimento por lei e 30 dias na loja; Brasil: 7 dias de arrependimento com frete grátis, depois a janela padrão de 30 dias).
-Depois cada um consulta o próprio pedido e a Ana tenta ler o pedido do Ari (não encontra).
+Depois cada um consulta o próprio pedido e a Ana tenta ler o pedido do Javier (não encontra).
 As checagens com «Q» no nome dependem do significado dos embeddings: só passam com o
 provedor real, por isso o teste local com a imagem `mongodb-atlas-local` não as cobra.
 

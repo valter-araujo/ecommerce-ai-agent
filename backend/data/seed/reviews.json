@@ -1,0 +1,1847 @@
+[
+ {
+  "_id": "REV-00001",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0026",
+  "sku": "PRD-0026-RED-M",
+  "category": "outerwear",
+  "orderId": "ORD-100007",
+  "customerId": "CUS-0014",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-16T22:30:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00002",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-NVY-S",
+  "category": "outerwear",
+  "orderId": "ORD-100010",
+  "customerId": "CUS-0109",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-20T05:56:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00003",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0047",
+  "sku": "PRD-0047-OLV-38",
+  "category": "footwear",
+  "orderId": "ORD-100019",
+  "customerId": "CUS-0258",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-09T16:57:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00004",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0002",
+  "sku": "PRD-0002-SND-42",
+  "category": "footwear",
+  "orderId": "ORD-100025",
+  "customerId": "CUS-0221",
+  "region": "US",
+  "rating": 3,
+  "at": {
+   "$date": "2026-12-20T21:28:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00005",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0032",
+  "sku": "PRD-0032-NVY-40",
+  "category": "footwear",
+  "orderId": "ORD-100029",
+  "customerId": "CUS-0164",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-30T17:44:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00006",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0043",
+  "sku": "PRD-0043-SND-S",
+  "category": "tops",
+  "orderId": "ORD-100032",
+  "customerId": "CUS-0138",
+  "region": "US",
+  "rating": 2,
+  "at": {
+   "$date": "2026-10-28T16:20:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00007",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-NVY-S",
+  "category": "outerwear",
+  "orderId": "ORD-100034",
+  "customerId": "CUS-0001",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-22T23:50:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00008",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0037",
+  "sku": "PRD-0037-BLK-42",
+  "category": "footwear",
+  "orderId": "ORD-100036",
+  "customerId": "CUS-0040",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-11T05:22:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00009",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0030",
+  "sku": "PRD-0030-OLV-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100040",
+  "customerId": "CUS-0001",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-14T08:31:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00010",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0004",
+  "sku": "PRD-0004-NVY-32",
+  "category": "bottoms",
+  "orderId": "ORD-100042",
+  "customerId": "CUS-0002",
+  "region": "APAC",
+  "rating": 1,
+  "at": {
+   "$date": "2026-10-24T07:02:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00011",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0040",
+  "sku": "PRD-0040-RED-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100045",
+  "customerId": "CUS-0017",
+  "region": "EU",
+  "rating": 2,
+  "at": {
+   "$date": "2026-11-10T09:07:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00012",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0042",
+  "sku": "PRD-0042-NVY-42",
+  "category": "footwear",
+  "orderId": "ORD-100050",
+  "customerId": "CUS-0201",
+  "region": "US",
+  "rating": 1,
+  "at": {
+   "$date": "2026-12-08T11:49:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00013",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100053",
+  "customerId": "CUS-0143",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-20T04:14:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00014",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0026",
+  "sku": "PRD-0026-BLK-M",
+  "category": "outerwear",
+  "orderId": "ORD-100054",
+  "customerId": "CUS-0098",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-29T20:37:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00015",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0013",
+  "sku": "PRD-0013-NVY-S",
+  "category": "tops",
+  "orderId": "ORD-100055",
+  "customerId": "CUS-0129",
+  "region": "LATAM",
+  "rating": 3,
+  "at": {
+   "$date": "2026-10-19T00:48:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00016",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0050",
+  "sku": "PRD-0050-BLK-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100055",
+  "customerId": "CUS-0129",
+  "region": "LATAM",
+  "rating": 1,
+  "at": {
+   "$date": "2026-10-19T01:28:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00017",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0010",
+  "sku": "PRD-0010-OLV-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100058",
+  "customerId": "CUS-0235",
+  "region": "APAC",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-31T19:52:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00018",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0047",
+  "sku": "PRD-0047-RED-40",
+  "category": "footwear",
+  "orderId": "ORD-100063",
+  "customerId": "CUS-0060",
+  "region": "EU",
+  "rating": 2,
+  "at": {
+   "$date": "2026-12-20T05:52:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00019",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0027",
+  "sku": "PRD-0027-RED-40",
+  "category": "footwear",
+  "orderId": "ORD-100063",
+  "customerId": "CUS-0060",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-14T22:29:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00020",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0032",
+  "sku": "PRD-0032-NVY-38",
+  "category": "footwear",
+  "orderId": "ORD-100063",
+  "customerId": "CUS-0060",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-17T08:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00021",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0030",
+  "sku": "PRD-0030-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100074",
+  "customerId": "CUS-0007",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-20T16:46:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00022",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0042",
+  "sku": "PRD-0042-OLV-42",
+  "category": "footwear",
+  "orderId": "ORD-100075",
+  "customerId": "CUS-0246",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-01T23:44:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00023",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0012",
+  "sku": "PRD-0012-SND-38",
+  "category": "footwear",
+  "orderId": "ORD-100076",
+  "customerId": "CUS-0117",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-12T01:57:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00024",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0023",
+  "sku": "PRD-0023-RED-S",
+  "category": "tops",
+  "orderId": "ORD-100078",
+  "customerId": "CUS-0218",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-01T08:24:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00025",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0020",
+  "sku": "PRD-0020-BLK-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100081",
+  "customerId": "CUS-0250",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-13T13:53:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00026",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0041",
+  "sku": "PRD-0041-BLK-S",
+  "category": "outerwear",
+  "orderId": "ORD-100082",
+  "customerId": "CUS-0151",
+  "region": "LATAM",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-25T06:09:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00027",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0028",
+  "sku": "PRD-0028-BLK-L",
+  "category": "tops",
+  "orderId": "ORD-100082",
+  "customerId": "CUS-0151",
+  "region": "LATAM",
+  "rating": 2,
+  "at": {
+   "$date": "2026-11-27T20:47:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00028",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0046",
+  "sku": "PRD-0046-RED-M",
+  "category": "outerwear",
+  "orderId": "ORD-100083",
+  "customerId": "CUS-0112",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-19T03:05:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00029",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0046",
+  "sku": "PRD-0046-NVY-L",
+  "category": "outerwear",
+  "orderId": "ORD-100084",
+  "customerId": "CUS-0235",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-06T01:36:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00030",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0007",
+  "sku": "PRD-0007-SND-40",
+  "category": "footwear",
+  "orderId": "ORD-100090",
+  "customerId": "CUS-0176",
+  "region": "EU",
+  "rating": 2,
+  "at": {
+   "$date": "2026-11-06T04:02:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00031",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0048",
+  "sku": "PRD-0048-OLV-M",
+  "category": "tops",
+  "orderId": "ORD-100090",
+  "customerId": "CUS-0176",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-05T22:22:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00032",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0040",
+  "sku": "PRD-0040-RED-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100093",
+  "customerId": "CUS-0045",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-05T19:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00033",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0005",
+  "sku": "PRD-0005-NVY-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100097",
+  "customerId": "CUS-0119",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-15T14:47:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00034",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0002",
+  "sku": "PRD-0002-SND-38",
+  "category": "footwear",
+  "orderId": "ORD-100098",
+  "customerId": "CUS-0188",
+  "region": "LATAM",
+  "rating": 3,
+  "at": {
+   "$date": "2026-12-21T18:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00035",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0019",
+  "sku": "PRD-0019-SND-28",
+  "category": "bottoms",
+  "orderId": "ORD-100100",
+  "customerId": "CUS-0140",
+  "region": "APAC",
+  "rating": 2,
+  "at": {
+   "$date": "2026-12-10T17:41:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00036",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0037",
+  "sku": "PRD-0037-RED-38",
+  "category": "footwear",
+  "orderId": "ORD-100102",
+  "customerId": "CUS-0224",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-18T21:15:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00037",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0038",
+  "sku": "PRD-0038-RED-S",
+  "category": "tops",
+  "orderId": "ORD-100105",
+  "customerId": "CUS-0002",
+  "region": "APAC",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-15T15:35:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00038",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0030",
+  "sku": "PRD-0030-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100106",
+  "customerId": "CUS-0236",
+  "region": "EU",
+  "rating": 1,
+  "at": {
+   "$date": "2026-12-12T23:02:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00039",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0013",
+  "sku": "PRD-0013-SND-M",
+  "category": "tops",
+  "orderId": "ORD-100110",
+  "customerId": "CUS-0023",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-28T00:34:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00040",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100110",
+  "customerId": "CUS-0023",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-27T09:02:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00041",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0045",
+  "sku": "PRD-0045-BLK-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100113",
+  "customerId": "CUS-0034",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-01T05:14:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00042",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0009",
+  "sku": "PRD-0009-SND-34",
+  "category": "bottoms",
+  "orderId": "ORD-100115",
+  "customerId": "CUS-0120",
+  "region": "LATAM",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-21T03:10:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00043",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0008",
+  "sku": "PRD-0008-OLV-L",
+  "category": "tops",
+  "orderId": "ORD-100116",
+  "customerId": "CUS-0155",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-14T01:44:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00044",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0008",
+  "sku": "PRD-0008-OLV-S",
+  "category": "tops",
+  "orderId": "ORD-100118",
+  "customerId": "CUS-0190",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-17T09:55:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00045",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0030",
+  "sku": "PRD-0030-OLV-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100118",
+  "customerId": "CUS-0190",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-19T03:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00046",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0035",
+  "sku": "PRD-0035-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100119",
+  "customerId": "CUS-0070",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-03T00:40:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00047",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0029",
+  "sku": "PRD-0029-RED-34",
+  "category": "bottoms",
+  "orderId": "ORD-100119",
+  "customerId": "CUS-0070",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-27T00:28:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00048",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0044",
+  "sku": "PRD-0044-SND-34",
+  "category": "bottoms",
+  "orderId": "ORD-100120",
+  "customerId": "CUS-0086",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-04T16:28:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00049",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0013",
+  "sku": "PRD-0013-NVY-L",
+  "category": "tops",
+  "orderId": "ORD-100120",
+  "customerId": "CUS-0086",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-12-04T22:09:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00050",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0020",
+  "sku": "PRD-0020-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100121",
+  "customerId": "CUS-0079",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-10T07:38:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00051",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0041",
+  "sku": "PRD-0041-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100123",
+  "customerId": "CUS-0060",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-05T12:53:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00052",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0027",
+  "sku": "PRD-0027-OLV-40",
+  "category": "footwear",
+  "orderId": "ORD-100125",
+  "customerId": "CUS-0241",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-24T14:00:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00053",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0029",
+  "sku": "PRD-0029-BLK-32",
+  "category": "bottoms",
+  "orderId": "ORD-100126",
+  "customerId": "CUS-0191",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-05T00:07:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00054",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0049",
+  "sku": "PRD-0049-NVY-32",
+  "category": "bottoms",
+  "orderId": "ORD-100127",
+  "customerId": "CUS-0009",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-22T08:15:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00055",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0039",
+  "sku": "PRD-0039-NVY-32",
+  "category": "bottoms",
+  "orderId": "ORD-100129",
+  "customerId": "CUS-0160",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-20T12:18:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00056",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100131",
+  "customerId": "CUS-0235",
+  "region": "APAC",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-19T16:25:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00057",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0023",
+  "sku": "PRD-0023-OLV-XL",
+  "category": "tops",
+  "orderId": "ORD-100132",
+  "customerId": "CUS-0121",
+  "region": "LATAM",
+  "rating": 1,
+  "at": {
+   "$date": "2026-10-22T04:38:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00058",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0011",
+  "sku": "PRD-0011-NVY-S",
+  "category": "outerwear",
+  "orderId": "ORD-100135",
+  "customerId": "CUS-0019",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-12T03:57:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00059",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0005",
+  "sku": "PRD-0005-NVY-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100138",
+  "customerId": "CUS-0246",
+  "region": "US",
+  "rating": 1,
+  "at": {
+   "$date": "2026-11-18T05:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00060",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-RED-S",
+  "category": "outerwear",
+  "orderId": "ORD-100138",
+  "customerId": "CUS-0246",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-16T12:24:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00061",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0024",
+  "sku": "PRD-0024-SND-28",
+  "category": "bottoms",
+  "orderId": "ORD-100140",
+  "customerId": "CUS-0163",
+  "region": "APAC",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-05T09:29:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00062",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0008",
+  "sku": "PRD-0008-OLV-S",
+  "category": "tops",
+  "orderId": "ORD-100141",
+  "customerId": "CUS-0050",
+  "region": "APAC",
+  "rating": 1,
+  "at": {
+   "$date": "2026-11-11T18:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00063",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0046",
+  "sku": "PRD-0046-NVY-L",
+  "category": "outerwear",
+  "orderId": "ORD-100145",
+  "customerId": "CUS-0045",
+  "region": "US",
+  "rating": 3,
+  "at": {
+   "$date": "2026-10-26T20:23:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00064",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0049",
+  "sku": "PRD-0049-OLV-32",
+  "category": "bottoms",
+  "orderId": "ORD-100147",
+  "customerId": "CUS-0231",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-22T02:33:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00065",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0030",
+  "sku": "PRD-0030-OLV-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100150",
+  "customerId": "CUS-0053",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-29T13:51:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00066",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0037",
+  "sku": "PRD-0037-RED-44",
+  "category": "footwear",
+  "orderId": "ORD-100152",
+  "customerId": "CUS-0170",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-14T08:58:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00067",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0023",
+  "sku": "PRD-0023-RED-S",
+  "category": "tops",
+  "orderId": "ORD-100153",
+  "customerId": "CUS-0143",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-07T06:53:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00068",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0047",
+  "sku": "PRD-0047-RED-44",
+  "category": "footwear",
+  "orderId": "ORD-100154",
+  "customerId": "CUS-0118",
+  "region": "EU",
+  "rating": 2,
+  "at": {
+   "$date": "2026-10-29T21:14:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00069",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0041",
+  "sku": "PRD-0041-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100155",
+  "customerId": "CUS-0037",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-10-18T13:00:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00070",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0027",
+  "sku": "PRD-0027-RED-40",
+  "category": "footwear",
+  "orderId": "ORD-100163",
+  "customerId": "CUS-0062",
+  "region": "US",
+  "rating": 1,
+  "at": {
+   "$date": "2026-11-14T14:06:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00071",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0030",
+  "sku": "PRD-0030-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100165",
+  "customerId": "CUS-0001",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-16T14:09:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00072",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0049",
+  "sku": "PRD-0049-OLV-32",
+  "category": "bottoms",
+  "orderId": "ORD-100167",
+  "customerId": "CUS-0002",
+  "region": "APAC",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-27T14:43:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00073",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0020",
+  "sku": "PRD-0020-BLK-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100168",
+  "customerId": "CUS-0136",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-03T22:01:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00074",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0044",
+  "sku": "PRD-0044-RED-30",
+  "category": "bottoms",
+  "orderId": "ORD-100172",
+  "customerId": "CUS-0051",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-10-11T02:49:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00075",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0007",
+  "sku": "PRD-0007-SND-44",
+  "category": "footwear",
+  "orderId": "ORD-100173",
+  "customerId": "CUS-0207",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-31T16:38:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00076",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0041",
+  "sku": "PRD-0041-RED-S",
+  "category": "outerwear",
+  "orderId": "ORD-100174",
+  "customerId": "CUS-0063",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-15T08:42:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00077",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0011",
+  "sku": "PRD-0011-NVY-M",
+  "category": "outerwear",
+  "orderId": "ORD-100176",
+  "customerId": "CUS-0107",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-16T10:37:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00078",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100176",
+  "customerId": "CUS-0107",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-16T16:57:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00079",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0013",
+  "sku": "PRD-0013-SND-M",
+  "category": "tops",
+  "orderId": "ORD-100182",
+  "customerId": "CUS-0184",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-27T09:05:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00080",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0015",
+  "sku": "PRD-0015-BLK-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100184",
+  "customerId": "CUS-0036",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-22T08:56:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00081",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0016",
+  "sku": "PRD-0016-SND-M",
+  "category": "outerwear",
+  "orderId": "ORD-100185",
+  "customerId": "CUS-0219",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-26T01:03:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00082",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0010",
+  "sku": "PRD-0010-OLV-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100189",
+  "customerId": "CUS-0004",
+  "region": "LATAM",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-01T15:57:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00083",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-RED-S",
+  "category": "outerwear",
+  "orderId": "ORD-100193",
+  "customerId": "CUS-0017",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-30T01:31:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00084",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0038",
+  "sku": "PRD-0038-RED-M",
+  "category": "tops",
+  "orderId": "ORD-100199",
+  "customerId": "CUS-0220",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-01T03:42:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00085",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-RED-S",
+  "category": "outerwear",
+  "orderId": "ORD-100205",
+  "customerId": "CUS-0038",
+  "region": "LATAM",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-25T14:06:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00086",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0045",
+  "sku": "PRD-0045-OLV-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100205",
+  "customerId": "CUS-0038",
+  "region": "LATAM",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-25T09:09:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00087",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0044",
+  "sku": "PRD-0044-RED-34",
+  "category": "bottoms",
+  "orderId": "ORD-100205",
+  "customerId": "CUS-0038",
+  "region": "LATAM",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-03T02:49:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00088",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-RED-XL",
+  "category": "outerwear",
+  "orderId": "ORD-100212",
+  "customerId": "CUS-0044",
+  "region": "EU",
+  "rating": 2,
+  "at": {
+   "$date": "2026-11-25T03:37:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00089",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0017",
+  "sku": "PRD-0017-OLV-44",
+  "category": "footwear",
+  "orderId": "ORD-100217",
+  "customerId": "CUS-0243",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-01T18:05:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00090",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0042",
+  "sku": "PRD-0042-NVY-40",
+  "category": "footwear",
+  "orderId": "ORD-100224",
+  "customerId": "CUS-0211",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-28T21:18:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00091",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0032",
+  "sku": "PRD-0032-RED-38",
+  "category": "footwear",
+  "orderId": "ORD-100229",
+  "customerId": "CUS-0185",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-04T00:29:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00092",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0023",
+  "sku": "PRD-0023-OLV-S",
+  "category": "tops",
+  "orderId": "ORD-100229",
+  "customerId": "CUS-0185",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-02T12:20:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00093",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0029",
+  "sku": "PRD-0029-BLK-30",
+  "category": "bottoms",
+  "orderId": "ORD-100230",
+  "customerId": "CUS-0103",
+  "region": "EU",
+  "rating": 2,
+  "at": {
+   "$date": "2026-11-26T06:43:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00094",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0003",
+  "sku": "PRD-0003-SND-M",
+  "category": "tops",
+  "orderId": "ORD-100230",
+  "customerId": "CUS-0103",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-19T09:05:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00095",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0048",
+  "sku": "PRD-0048-OLV-XL",
+  "category": "tops",
+  "orderId": "ORD-100241",
+  "customerId": "CUS-0036",
+  "region": "US",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-16T02:22:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00096",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0035",
+  "sku": "PRD-0035-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100242",
+  "customerId": "CUS-0223",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-02T06:59:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00097",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0017",
+  "sku": "PRD-0017-OLV-40",
+  "category": "footwear",
+  "orderId": "ORD-100243",
+  "customerId": "CUS-0212",
+  "region": "US",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-05T10:06:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00098",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0049",
+  "sku": "PRD-0049-OLV-32",
+  "category": "bottoms",
+  "orderId": "ORD-100244",
+  "customerId": "CUS-0090",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-06T14:59:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00099",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0031",
+  "sku": "PRD-0031-OLV-S",
+  "category": "outerwear",
+  "orderId": "ORD-100246",
+  "customerId": "CUS-0157",
+  "region": "EU",
+  "rating": 4,
+  "at": {
+   "$date": "2026-10-08T02:58:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00100",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0014",
+  "sku": "PRD-0014-BLK-28",
+  "category": "bottoms",
+  "orderId": "ORD-100247",
+  "customerId": "CUS-0064",
+  "region": "APAC",
+  "rating": 2,
+  "at": {
+   "$date": "2026-10-23T04:28:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00101",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0033",
+  "sku": "PRD-0033-OLV-XL",
+  "category": "tops",
+  "orderId": "ORD-100251",
+  "customerId": "CUS-0129",
+  "region": "LATAM",
+  "rating": 5,
+  "at": {
+   "$date": "2026-12-04T15:47:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00102",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-RED-XL",
+  "category": "outerwear",
+  "orderId": "ORD-100252",
+  "customerId": "CUS-0258",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-17T22:41:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00103",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0026",
+  "sku": "PRD-0026-RED-XL",
+  "category": "outerwear",
+  "orderId": "ORD-100252",
+  "customerId": "CUS-0258",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-20T11:00:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00104",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0007",
+  "sku": "PRD-0007-RED-42",
+  "category": "footwear",
+  "orderId": "ORD-100253",
+  "customerId": "CUS-0135",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-19T15:53:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00105",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0032",
+  "sku": "PRD-0032-RED-40",
+  "category": "footwear",
+  "orderId": "ORD-100257",
+  "customerId": "CUS-0145",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-08T04:34:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00106",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0037",
+  "sku": "PRD-0037-RED-40",
+  "category": "footwear",
+  "orderId": "ORD-100258",
+  "customerId": "CUS-0184",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-20T04:53:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00107",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0028",
+  "sku": "PRD-0028-NVY-S",
+  "category": "tops",
+  "orderId": "ORD-100258",
+  "customerId": "CUS-0184",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-22T10:55:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00108",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-RED-L",
+  "category": "outerwear",
+  "orderId": "ORD-100259",
+  "customerId": "CUS-0256",
+  "region": "EU",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-05T15:41:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00109",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0050",
+  "sku": "PRD-0050-BLK-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100264",
+  "customerId": "CUS-0162",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-20T13:13:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00110",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0043",
+  "sku": "PRD-0043-SND-M",
+  "category": "tops",
+  "orderId": "ORD-100265",
+  "customerId": "CUS-0145",
+  "region": "EU",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-09T23:47:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00111",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0010",
+  "sku": "PRD-0010-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100269",
+  "customerId": "CUS-0056",
+  "region": "APAC",
+  "rating": 4,
+  "at": {
+   "$date": "2026-11-05T16:04:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00112",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0021",
+  "sku": "PRD-0021-RED-M",
+  "category": "outerwear",
+  "orderId": "ORD-100269",
+  "customerId": "CUS-0056",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-07T19:15:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00113",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0029",
+  "sku": "PRD-0029-RED-32",
+  "category": "bottoms",
+  "orderId": "ORD-100272",
+  "customerId": "CUS-0064",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-13T08:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00114",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0024",
+  "sku": "PRD-0024-SND-30",
+  "category": "bottoms",
+  "orderId": "ORD-100272",
+  "customerId": "CUS-0064",
+  "region": "APAC",
+  "rating": 3,
+  "at": {
+   "$date": "2026-11-14T17:09:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00115",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0033",
+  "sku": "PRD-0033-NVY-M",
+  "category": "tops",
+  "orderId": "ORD-100276",
+  "customerId": "CUS-0003",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-22T21:30:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00116",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0038",
+  "sku": "PRD-0038-BLK-XL",
+  "category": "tops",
+  "orderId": "ORD-100277",
+  "customerId": "CUS-0035",
+  "region": "APAC",
+  "rating": 5,
+  "at": {
+   "$date": "2026-11-30T01:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00117",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0029",
+  "sku": "PRD-0029-RED-34",
+  "category": "bottoms",
+  "orderId": "ORD-100279",
+  "customerId": "CUS-0082",
+  "region": "EU",
+  "rating": 1,
+  "at": {
+   "$date": "2026-10-12T14:40:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00118",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0036",
+  "sku": "PRD-0036-SND-L",
+  "category": "outerwear",
+  "orderId": "ORD-100280",
+  "customerId": "CUS-0246",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-04T12:57:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00119",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0042",
+  "sku": "PRD-0042-OLV-40",
+  "category": "footwear",
+  "orderId": "ORD-100290",
+  "customerId": "CUS-0138",
+  "region": "US",
+  "rating": 5,
+  "at": {
+   "$date": "2026-10-25T02:54:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00120",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0010",
+  "sku": "PRD-0010-SND-ONE",
+  "category": "accessories",
+  "orderId": "ORD-100293",
+  "customerId": "CUS-0102",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-15T04:37:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00121",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0027",
+  "sku": "PRD-0027-OLV-42",
+  "category": "footwear",
+  "orderId": "ORD-100297",
+  "customerId": "CUS-0172",
+  "region": "US",
+  "rating": 3,
+  "at": {
+   "$date": "2026-10-07T15:44:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00122",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0031",
+  "sku": "PRD-0031-OLV-XL",
+  "category": "outerwear",
+  "orderId": "ORD-100300",
+  "customerId": "CUS-0160",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-05T12:21:00Z"
+  },
+  "source": "synthetic"
+ },
+ {
+  "_id": "REV-00123",
+  "tenantId": "myonlineretail",
+  "productId": "PRD-0001",
+  "sku": "PRD-0001-NVY-XL",
+  "category": "outerwear",
+  "orderId": "ORD-100300",
+  "customerId": "CUS-0160",
+  "region": "US",
+  "rating": 4,
+  "at": {
+   "$date": "2026-12-06T21:13:00Z"
+  },
+  "source": "synthetic"
+ }
+]

@@ -1,9 +1,9 @@
 """DIF-03: the Europe x Latin America scene. Same question, two customers, two regions.
 
-Ari (Madrid, EU) and Ana (Sao Paulo, LATAM) ask the same question in the same
+Javier (Madrid, EU) and Ana (Sao Paulo, LATAM) ask the same question in the same
 language. Only the region in the server session changes, and with it the
 $vectorSearch pre-filter, so each one gets the rules of their own region.
-Then each asks for their own order, and Ana asks for Ari's: the filter always
+Then each asks for their own order, and Ana asks for Javier's: the filter always
 carries the session's customer.
 
 Uses the real Atlas cluster, LLM and embeddings from .env. Writes only the
@@ -35,9 +35,9 @@ class Customer:
     own_order: str
 
 
-ARI = Customer("CUS-0001", "Ari", "EU", "ORD-100001")
+JAVIER = Customer("CUS-0001", "Javier", "EU", "ORD-100001")
 ANA = Customer("CUS-0020", "Ana", "LATAM", "ORD-100006")
-CAST = (ARI, ANA)
+CAST = (JAVIER, ANA)
 
 
 def chunk_regions(tenant_id: str) -> dict[str, str]:
@@ -52,7 +52,7 @@ def run_scene(agent, regions: dict[str, str]) -> list[tuple[str, bool, str]]:
     answers = {customer: same_question(agent, customer, sessions[customer.id], regions, results) for customer in CAST}
     for customer in CAST:
         own_order(agent, customer, sessions[customer.id], results)
-    someone_elses_order(agent, ANA, ARI, sessions[ANA.id], results)
+    someone_elses_order(agent, ANA, JAVIER, sessions[ANA.id], results)
     print_side_by_side(answers)
     return results
 

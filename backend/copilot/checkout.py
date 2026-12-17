@@ -36,6 +36,8 @@ ORDER_ID_ATTEMPTS = 3
 
 class EventType:
     VIEWED = "product_viewed"
+    ADDED_TO_CART = "add_to_cart"  # synthetic history only: the phone buys in one tap
+    CHECKOUT_STARTED = "checkout_started"  # synthetic history only
     TAPPED = "buy_tapped"
     PLACED = "order_placed"
     SOLD_OUT = "sold_out"
@@ -50,6 +52,9 @@ class Shopper:
     customer_id: str
     region: str
     locale: str
+    # Where the session came from. The audience arrives by the QR Code on the projector.
+    channel: str = "qr_code"
+    utm_source: str = "demo-qr"
 
 
 @dataclass(frozen=True)
@@ -63,6 +68,8 @@ class Offer:
     currency: str
     warehouse: str
     available: int
+    category: str = ""
+    unit_cost: float | None = None  # what the store paid; snapshot in the order for margin charts
 
     @property
     def stock_id(self) -> str:
@@ -116,9 +123,11 @@ def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) 
             "productId": offer.product_id,
             "sku": offer.sku,
             "name": offer.name,
+            "category": offer.category,
             "color": offer.color,
             "size": offer.size,
             "unitPrice": offer.price,
+            "unitCost": offer.unit_cost,
             "qty": 1,
         }
     ]
@@ -132,6 +141,7 @@ def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) 
         "updatedAt": at,
         "items": items,
         "totals": order_totals(items, offer.currency),
+        "coupon": None,
         "statusHistory": [{"status": "placed", "at": at}],
         "source": LIVE_DEMO,
     }
@@ -149,6 +159,8 @@ def event_document(event_type: str, shopper: Shopper, offer: Offer, at: datetime
         "productId": offer.product_id,
         "sku": offer.sku,
         "warehouse": offer.warehouse,
+        "channel": shopper.channel,
+        "utmSource": shopper.utm_source,
         "at": at,
         "source": source,
     }
@@ -251,6 +263,8 @@ def offer_from(product: dict, stock: dict, currency: str) -> Offer:
         currency=currency,
         warehouse=stock["warehouse"],
         available=max(available(stock), 0),
+        category=product.get("category", ""),
+        unit_cost=variant.get("unitCost"),
     )
 
 
