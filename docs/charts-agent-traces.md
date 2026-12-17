@@ -63,7 +63,7 @@ Observações:
 
 - Percentil 95 não existe nas opções de agregação do Charts (documentação lida em 17/12). Por isso o gráfico 2 usa mediana e máximo. A mediana do Charts é aproximada e exige MongoDB 7.0 ou mais novo; o cluster é 9.0.
 - No gráfico 2, use `nodes`, não `steps`: em `steps`, um nó com duas leituras (`load_memory`, `forget`) aparece duas vezes com o mesmo tempo e seria contado em dobro. `Unwind array` transforma cada nó numa linha; escolha **Unwind array** nos três campos (`node`, `ms` mediana, `ms` máximo). Conferido na tela em 17/12: as medianas batem com a tabela abaixo.
-- Fuso: `at` está em UTC e a aba Customize do gráfico não tem opção de fuso (conferido em 17/12). Por isso o título do gráfico 1 diz «(UTC)»: para Brasília, subtraia 3 horas (pico 12-22 UTC = 9-19 BRT).
+- Fuso: `at` é gravado em UTC. Nos gráficos 1 e 5, ligue o fuso de Brasília em Customize → Fields → `at` → **Convert Time Zone** → **(UTC-03:00) Brasilia**. O Charts reagrupa as horas e os dias no fuso escolhido; não é só o rótulo (conferido em 17/12: o pico das 13h UTC passou para as 10h). Ponha «(BRT)» no título e no eixo.
 
 ## Números esperados com os dados fabricados
 
