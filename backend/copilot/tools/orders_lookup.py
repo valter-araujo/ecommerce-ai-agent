@@ -18,6 +18,8 @@ PROJECTION = {
     "items.qty": 1,
     "totals.total": 1,
     "totals.currency": 1,
+    "updatedAt": 1,  # live-demo orders: when the order-status Trigger last moved it
+    "statusHistory": {"$slice": -1},  # only the latest step: who moved it and when
 }
 
 SHIPMENT_PROJECTION = {"_id": 0, "orderId": 1, "carrier": 1, "status": 1, "eta": 1, "trackingNumber": 1}

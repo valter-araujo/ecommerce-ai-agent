@@ -13,6 +13,8 @@ INVENTORY = "inventory"
 ORDERS = "orders"
 SHIPMENTS = "shipments"
 RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS]
+# Orders created during the demo carry this source; only they move on their own (TRG-01 Trigger).
+LIVE_DEMO = "live-demo"
 # Knowledge base for Atlas Vector Search.
 KNOWLEDGE = "knowledge_documents"
 # Agent memory (written by the API with the copilot_app user).

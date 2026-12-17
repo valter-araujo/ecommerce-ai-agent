@@ -28,6 +28,12 @@ REGULAR_INDEXES = [
         {},
         "operations view: orders by region and status",
     ),
+    (
+        db.ORDERS,
+        [("source", ASCENDING), ("status", ASCENDING), ("updatedAt", ASCENDING)],
+        {"partialFilterExpression": {"source": db.LIVE_DEMO}},
+        "order-status Trigger: live-demo orders due for their next step (atlas/triggers)",
+    ),
     (db.SHIPMENTS, [("orderId", ASCENDING)], {}, "shipment of an order"),
     (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
 ]

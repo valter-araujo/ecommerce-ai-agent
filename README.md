@@ -14,7 +14,7 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 
 ## Sumário
 
-[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Modo replay](#modo-replay-reserva-sem-llm) · [Sharding](#sharding)
+[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Status por Trigger](#status-do-pedido-por-atlas-trigger) · [Modo replay](#modo-replay-reserva-sem-llm) · [Sharding](#sharding)
 
 ## Visão geral
 
@@ -320,6 +320,19 @@ Medido em 17/12 no Atlas local (`mongodb-atlas-local:8`, MongoDB 8.3.18, 300 ped
 O índice composto `customerId + placedAt` já devolve os pedidos na ordem pedida, então não há
 etapa de ordenação em memória (`SORT`) e o servidor lê só os 5 documentos que devolve.
 Não medido ainda no M10 (MongoDB 9.0.9).
+
+## Status do pedido por Atlas Trigger
+
+Um **Scheduled Trigger** do Atlas roda a cada minuto e avança só os pedidos `source: "live-demo"`:
+`placed → processing → shipped → delivered`, um passo por minuto. Grava `status`, `updatedAt`
+e um item em `statusHistory` assinado `by: "atlas-trigger"`, com datas em UTC. Em `shipped`
+cria o envio. O agente lê com `retail_ro`, como qualquer pedido, e responde com o status real.
+
+- **Código:** [`atlas/triggers/advance_order_status.js`](atlas/triggers/advance_order_status.js), versionado aqui e colado no Atlas.
+- **Teste:** `make trigger-test` roda a Function contra um MongoDB local.
+- **Ensaio:** `make demo-order` põe o pedido `ORD-199001` da Ari de volta em `placed`.
+- **Privilégio:** a Function roda como usuário de sistema do Atlas e ignora as roles. A proteção é o filtro `source: "live-demo"`, que tem índice parcial próprio (`source_1_status_1_updatedAt_1`).
+- **Criar no Atlas:** passo a passo em [`atlas/triggers/README.md`](atlas/triggers/README.md).
 
 ## Modo replay (reserva sem LLM)
 
