@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     mongodb_admin_user: str = "seed_admin"
     mongodb_checkout_user: str = "checkout_app"
     mongodb_demo_reset_user: str = "demo_reset"
+    mongodb_metrics_user: str = (
+        "metrics_ro"  # the metrics collector on the VPS (DIF-02); its password is read by check_env only
+    )
 
     mongodb_copilot_app_password: SecretStr | None = None
     mongodb_retail_ro_password: SecretStr | None = None
@@ -149,6 +152,11 @@ class Settings(BaseSettings):
         return DbUser(
             "reset", self.mongodb_demo_reset_user, "mongodb_demo_reset_password", self.mongodb_demo_reset_password
         )
+
+    def metrics_user(self) -> "DbUser":
+        """Never part of the API: the collector reads the password from its own secret file. check_env tests it."""
+        name = "mongodb_metrics_ro_password"
+        return DbUser("metrics", self.mongodb_metrics_user, name, read_secret(name))
 
     @property
     def admin_user(self) -> "DbUser":

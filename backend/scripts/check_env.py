@@ -307,6 +307,7 @@ def main() -> int:
     run("Atlas connection (retail_ro)", lambda: check_user(settings, settings.retail_user, access.RETAIL_RO))
     run("Atlas connection (checkout)", lambda: check_user(settings, settings.checkout_user, access.CHECKOUT_APP))
     run("Atlas connection (reset)", lambda: check_user(settings, settings.demo_reset_user, access.DEMO_RESET))
+    run("Atlas connection (metrics_ro)", lambda: check_metrics_user(settings))
     if settings.admin_user.password is None:
         report("SKIP", "data and indexes", "no seed_admin password")
     else:
@@ -314,6 +315,30 @@ def main() -> int:
     run("LLM provider", lambda: check_llm(settings))
     run("LLM replay recording", lambda: check_replay(settings))
     return print_summary()
+
+
+def check_metrics_user(settings) -> None:
+    """The Grafana collector's user (DIF-02): replica set state and the oplog window, what its panels read."""
+    user = settings.metrics_user()
+    if user.password is None:
+        report("WARN", "Atlas connection (metrics_ro)", "no password: Grafana Atlas panels stay empty")
+        return
+    with db.connect(settings, user) as client:
+        members = [member["stateStr"] for member in client.admin.command("replSetGetStatus")["members"]]
+        report("PASS", "replica set status (metrics_ro)", f"{len(members)} members: {', '.join(sorted(members))}")
+        try:
+            hours = oplog_window_hours(client)
+        except OperationFailure as error:
+            report("WARN", "oplog window (metrics_ro)", f"no read on local: {error.code_name or error.code}")
+            return
+        report("PASS", "oplog window (metrics_ro)", f"{hours:.1f} h")
+
+
+def oplog_window_hours(client) -> float:
+    oplog = client.local["oplog.rs"]
+    oldest = oplog.find_one({}, {"ts": 1}, sort=[("$natural", 1)])["ts"].as_datetime()
+    newest = oplog.find_one({}, {"ts": 1}, sort=[("$natural", -1)])["ts"].as_datetime()
+    return (newest - oldest).total_seconds() / 3600
 
 
 def check_cluster_contents(settings) -> None:
