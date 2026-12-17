@@ -35,8 +35,8 @@ customer-link:      ## copy the phone address (customer mode, same as the QR) to
 store-link:         ## copy the public store address (/loja, customer code) to the clipboard, without showing it
 	cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | pbcopy && echo "store address copied; paste it in the browser"
 
-store-qr:           ## QR Code of the open store (plain /loja link) for the pitch: pitch-assets/qr-loja.png + .svg
-	mkdir -p pitch-assets && echo https://$(STORE_DOMAIN)/loja | (cd frontend && node scripts/store-qr.mjs ../pitch-assets/qr-loja)
+store-qr:           ## QR Code of the store (customer code inside) for the pitch: pitch-assets/qr-loja.png + .svg, not committed
+	mkdir -p pitch-assets && cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | (cd ../frontend && node scripts/store-qr.mjs ../pitch-assets/qr-loja)
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data

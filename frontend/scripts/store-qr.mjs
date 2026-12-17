@@ -1,6 +1,6 @@
-// The store's QR Code for the pitch: reads the store address on stdin (the plain /loja link: the store is
-// open to visitors) and writes <out>.png (plain, scans anywhere) and <out>.svg (brand card: icon in the
-// middle, short address below). Usage: echo https://<domain>/loja | node scripts/store-qr.mjs <out-path>
+// The store's QR Code for the pitch: reads the full address (with the customer code) on stdin and
+// writes <out>.png (plain, scans anywhere) and <out>.svg (brand card: icon in the middle, short address
+// below). Never prints the address. Usage: make store-link-stdout | node scripts/store-qr.mjs <out-path>
 import { readFileSync, writeFileSync } from "node:fs";
 import QRCode from "qrcode";
 
@@ -11,7 +11,7 @@ const PNG_WIDTH = 1200;
 const out = process.argv[2];
 if (!out) throw new Error("usage: store-qr.mjs <out-path-without-extension>");
 const address = readFileSync(0, "utf8").trim();
-if (!address.startsWith("https://")) throw new Error("expected the store address (https://...) on stdin");
+if (!address.startsWith("https://") || !address.includes("code=")) throw new Error("expected the store address with its code on stdin");
 
 // High error correction keeps the code readable with the brand icon covering its center (SVG only).
 const options = { errorCorrectionLevel: "H", margin: 4, color: { dark: INK, light: "#FFFFFF" } };
@@ -38,4 +38,4 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${box} ${box +
 </svg>
 `;
 writeFileSync(`${out}.svg`, svg);
-console.log(`written ${out}.png and ${out}.svg for ${shortAddress}`);
+console.log(`written ${out}.png and ${out}.svg (address not shown)`);

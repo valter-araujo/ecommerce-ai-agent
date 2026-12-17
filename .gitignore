@@ -1,7 +1,7 @@
 # Secrets: never commit. secrets/ holds one value per file (make secret NAME=...).
 secrets/*
 !secrets/.gitkeep
-# Generated QR Codes (make store-qr).
+# QR Codes carry the customer access code (make store-qr): never commit.
 pitch-assets/
 # Plain settings: copy .env.example to .env.
 .env
