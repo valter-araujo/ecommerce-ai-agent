@@ -119,11 +119,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .io-rows { border-top: 1px solid var(--line); gap: 0; }
 .io-rows li { border-bottom: 1px solid var(--line); }
 .io-rows button { width: 100%; min-height: var(--touch); display: grid; grid-template-columns: 64px minmax(0, 1fr) 96px; gap: var(--space-md); align-items: baseline; padding: 10px 4px; background: none; border: 0; text-align: left; cursor: pointer; font-family: var(--font-mono); font-size: 15px; }
-.io-rows .op { font-size: 13px; font-weight: 600; color: var(--muted); }
+.io-rows .op { font-size: 15px; font-weight: 600; color: var(--muted); }
 .io-rows .op-read .op, .io-rows li.op-read .op { color: var(--read); }
 .io-rows li.op-write .op { color: var(--write); }
 .io-rows .target { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.io-rows .node { color: var(--muted); font-size: 13px; }
+.io-rows .node { color: var(--muted); font-size: var(--size-sm); }
 .io-rows .ms { text-align: right; color: var(--muted); font-size: var(--size-sm); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .io-rows .detail { margin: 0; padding: 0 4px 10px 80px; color: var(--muted); font-family: var(--font-mono); font-size: var(--size-sm); overflow-wrap: anywhere; }
 .io-footer { margin: 0; font-size: var(--size-sm); color: var(--muted); }

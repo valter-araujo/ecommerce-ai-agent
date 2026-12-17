@@ -1,5 +1,12 @@
 // Screen text in the three languages. The agent answers in the same language (API locale).
 export type Locale = "en" | "pt-BR" | "es";
+
+// The graph's routes (backend/copilot/routes.py) as the audience reads them.
+const ROUTE_NAMES: Record<Locale, Record<string, string>> = {
+  en: { retrieve: "search", orders: "orders", direct: "direct", refuse: "refused", forget: "forget" },
+  "pt-BR": { retrieve: "busca", orders: "pedidos", direct: "direta", refuse: "recusa", forget: "esquecer" },
+  es: { retrieve: "búsqueda", orders: "pedidos", direct: "directa", refuse: "rechazo", forget: "olvidar" },
+};
 export const LOCALES: Locale[] = ["pt-BR", "en", "es"];
 export const LOCALE_LABEL: Record<Locale, string> = { "pt-BR": "PT-BR", en: "EN", es: "ES" };
 /** Each language in its own words, for screen readers. */
@@ -49,6 +56,7 @@ const en = {
   errorLimit: "Message limit reached for this session.",
   errorGeneric: "Something went wrong. Try again.",
   sources: "Sources",
+  route: (route: string) => `route: ${ROUTE_NAMES.en[route] ?? route}`,
 };
 export type Messages = typeof en;
 
@@ -97,6 +105,7 @@ const ptBR: Messages = {
   errorLimit: "Limite de mensagens desta sessão atingido.",
   errorGeneric: "Algo deu errado. Tente de novo.",
   sources: "Fontes",
+  route: (route) => `rota: ${ROUTE_NAMES["pt-BR"][route] ?? route}`,
 };
 
 const es: Messages = {
@@ -144,6 +153,7 @@ const es: Messages = {
   errorLimit: "Se alcanzó el límite de mensajes de esta sesión.",
   errorGeneric: "Algo salió mal. Inténtalo de nuevo.",
   sources: "Fuentes",
+  route: (route) => `ruta: ${ROUTE_NAMES.es[route] ?? route}`,
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, "pt-BR": ptBR, es };

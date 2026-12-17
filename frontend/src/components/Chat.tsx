@@ -54,7 +54,7 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], la
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
             {message.text}
-            {message.route && <span className="chip">route: {message.route}</span>}
+            {message.route && <span className="chip">{t.route(message.route)}</span>}
           </div>
         ))}
         {busy && <div className="bubble agent thinking">{t.thinking}</div>}
