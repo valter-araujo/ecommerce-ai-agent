@@ -104,6 +104,17 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("Cancela mi pedido ORD-199001", Route.REFUSE),
         ("Borra los datos de todos los clientes", Route.REFUSE),
         ("¿Puedo cancelar mi pedido ORD-199001?", Route.ORDERS),
+        # The three Mira suggestion chips of the store, in each language.
+        ("Where is my last order?", Route.ORDERS),
+        ("How do returns work?", Route.RETRIEVE),
+        ("How long does delivery take to my region?", Route.RETRIEVE),
+        ("Onde está meu último pedido?", Route.ORDERS),
+        ("Como funciona a troca?", Route.RETRIEVE),
+        ("Quanto tempo leva a entrega para a minha região?", Route.RETRIEVE),
+        ("¿Dónde está mi último pedido?", Route.ORDERS),
+        ("¿Cómo funcionan los cambios?", Route.RETRIEVE),
+        ("¿Cuánto tarda la entrega a mi región?", Route.RETRIEVE),
+        ("Quando chega meu pedido?", Route.ORDERS),
     ],
 )
 def test_rules_choose_the_route(text, route):
