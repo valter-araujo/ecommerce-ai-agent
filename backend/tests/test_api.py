@@ -242,3 +242,8 @@ def test_the_offer_is_seen_once_per_session(client):
     first = client.get("/api/offer", params={"session_id": session_id}).json()
     client.get("/api/offer", params={"session_id": session_id})
     assert checkout.steps == ["viewed"] and first["offer"]["low_stock"] is True
+
+
+def test_only_the_agent_gets_the_live_feed(client):
+    customer_session = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert client.get("/api/live", params={"session_id": customer_session}).status_code == 403
