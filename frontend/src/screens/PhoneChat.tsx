@@ -48,7 +48,7 @@ export function PhoneChat({ t, prefs, session, onChangeCustomer }: {
         limit={session.messages_left}
         suggestions={storyFor(session.customer.id, prefs.locale)?.customerSuggestions}
       />
-      {conversation.steps.length > 0 && <AtlasIO t={t} steps={conversation.steps} compact />}
+      {conversation.steps.length > 0 && <AtlasIO t={t} steps={conversation.steps} />}
       {sheetOpen && <DisplaySheet t={t} prefs={prefs} onClose={() => setSheetOpen(false)} />}
     </main>
   );

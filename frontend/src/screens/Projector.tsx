@@ -1,13 +1,15 @@
 // Support-agent mode on the projector: conversation beside the full Atlas I/O, the QR Code and Reset demo.
 import { useEffect, useState } from "react";
 import { api, type CustomerCard, type Session } from "../api";
-import { AtlasIO } from "../components/AtlasIO";
 import { Chat } from "../components/Chat";
+import { GraphButton } from "../components/GraphModal";
 import { LivePanel } from "../components/LivePanel";
 import { LanguageButton, ThemeButton } from "../components/Pickers";
 import { Logo } from "../components/Logo";
 import { QrButton, QrStage } from "../components/QrButton";
 import { ResetButton } from "../components/ResetButton";
+import { TurnPanel } from "../components/TurnPanel";
+import type { LastTurn } from "../graphTurn";
 import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
@@ -66,7 +68,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             emptyState={<QrStage t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />}
           />
         </section>
-        <AsideTabs t={t} sessionId={session.session_id} locale={prefs.locale} steps={conversation.steps} />
+        <AsideTabs t={t} sessionId={session.session_id} locale={prefs.locale} turn={conversation.lastTurn} />
       </div>
     </main>
   );
@@ -75,12 +77,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
 const CLOCK_TICK_MS = 30_000; // "2 min ago" labels move on without a new event
 
 // Atlas I/O (the last answer) and Live (change streams). A badge counts changes that arrived while Live was closed.
-function AsideTabs({ t, sessionId, locale, steps }: {
-  t: Messages;
-  sessionId: string;
-  locale: string;
-  steps: ReturnType<typeof useConversation>["steps"];
-}) {
+function AsideTabs({ t, sessionId, locale, turn }: { t: Messages; sessionId: string; locale: string; turn: LastTurn | null }) {
   const [tab, setTab] = useState<"io" | "live">("io");
   const [seen, setSeen] = useState(0);
   const [now, setNow] = useState(Date.now());
@@ -96,17 +93,20 @@ function AsideTabs({ t, sessionId, locale, steps }: {
 
   return (
     <aside>
-      <div className="tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "io"} onClick={() => setTab("io")}>
-          Atlas I/O
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "live"} onClick={() => setTab("live")}>
-          <span className={feed.connected ? "dot on" : "dot"} aria-hidden="true" />
-          {t.liveTab}
-          {unseen > 0 && <span className="badge">{unseen}</span>}
-        </button>
+      <div className="aside-top">
+        <div className="tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "io"} onClick={() => setTab("io")}>
+            Atlas I/O
+          </button>
+          <button type="button" role="tab" aria-selected={tab === "live"} onClick={() => setTab("live")}>
+            <span className={feed.connected ? "dot on" : "dot"} aria-hidden="true" />
+            {t.liveTab}
+            {unseen > 0 && <span className="badge">{unseen}</span>}
+          </button>
+        </div>
+        {tab === "io" && <GraphButton t={t} turn={turn} />}
       </div>
-      {tab === "io" ? <AtlasIO t={t} steps={steps} compact={false} /> : <LivePanel t={t} feed={feed} locale={locale} now={now} />}
+      {tab === "io" ? <TurnPanel t={t} turn={turn} /> : <LivePanel t={t} feed={feed} locale={locale} now={now} />}
     </aside>
   );
 }

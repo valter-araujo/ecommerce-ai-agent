@@ -96,3 +96,18 @@ class Agent:
 
     def mermaid(self) -> str:
         return self.graph.get_graph().draw_mermaid()
+
+    def structure(self) -> dict:
+        """The compiled graph as data, so the screen can check its drawing against the code."""
+        return graph_structure(self.graph)
+
+
+def graph_structure(compiled) -> dict:
+    """Node names and edges (conditional ones flagged) of a compiled LangGraph, start and end included."""
+    drawable = compiled.get_graph()
+    return {
+        "nodes": list(drawable.nodes),
+        "edges": [
+            {"source": edge.source, "target": edge.target, "conditional": edge.conditional} for edge in drawable.edges
+        ],
+    }

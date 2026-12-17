@@ -608,7 +608,7 @@ def cluster(session_id: str) -> dict:
 def graph() -> dict:
     if app.state.agent is None:
         raise HTTPException(503, "agent not available")
-    return {"mermaid": app.state.agent.mermaid()}
+    return {"mermaid": app.state.agent.mermaid(), **app.state.agent.structure()}
 
 
 def store_or_503() -> StoreWindow:
