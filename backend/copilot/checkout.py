@@ -36,6 +36,8 @@ ORDER_ID_ATTEMPTS = 3
 
 class EventType:
     VIEWED = "product_viewed"
+    ADDED_TO_CART = "add_to_cart"  # synthetic history only: the phone buys in one tap
+    CHECKOUT_STARTED = "checkout_started"  # synthetic history only
     TAPPED = "buy_tapped"
     PLACED = "order_placed"
     SOLD_OUT = "sold_out"
@@ -50,6 +52,9 @@ class Shopper:
     customer_id: str
     region: str
     locale: str
+    # Where the session came from. The audience arrives by the QR Code on the projector.
+    channel: str = "qr_code"
+    utm_source: str = "demo-qr"
 
 
 @dataclass(frozen=True)
@@ -154,6 +159,8 @@ def event_document(event_type: str, shopper: Shopper, offer: Offer, at: datetime
         "productId": offer.product_id,
         "sku": offer.sku,
         "warehouse": offer.warehouse,
+        "channel": shopper.channel,
+        "utmSource": shopper.utm_source,
         "at": at,
         "source": source,
     }

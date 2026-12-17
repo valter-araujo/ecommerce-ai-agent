@@ -17,7 +17,7 @@ from copilot.checkout import (
 )
 from copilot.pricing import order_totals
 from scripts.seed import load_seed_documents
-from scripts.synthetic_checkout import CONVERSION, synthetic_checkout_events
+from scripts.synthetic_checkout import CART_RATE, CHANNELS, CONVERSION, synthetic_checkout_events
 
 NOW = datetime(2026, 12, 23, 17, 0, tzinfo=timezone.utc)
 ANA = Shopper("myonlineretail", "s1", "CUS-0020", "LATAM", "pt-BR")
@@ -37,8 +37,8 @@ def test_a_live_order_has_the_seed_shape_and_what_the_status_trigger_needs():
 def test_a_funnel_step_carries_no_personal_text():
     event = event_document(EventType.VIEWED, ANA, COAT, NOW)
     assert set(event) == {
-        "tenantId", "type", "sessionId", "customerId", "region", "locale", "productId", "sku", "warehouse", "at",
-        "source",
+        "tenantId", "type", "sessionId", "customerId", "region", "locale", "productId", "sku", "warehouse",
+        "channel", "utmSource", "at", "source",
     }  # fmt: skip
 
 
@@ -93,3 +93,17 @@ def test_a_coupon_comes_off_before_shipping_and_tax():
 
     totals = order_totals([{"unitPrice": 100.0, "qty": 1}], "EUR", discount_rate=0.1)
     assert (totals["discount"], totals["shipping"], totals["tax"], totals["total"]) == (10.0, 6.95, 9.0, 105.95)
+
+
+def sessions_with(events: list[dict], event_type: str) -> set[str]:
+    return {event["sessionId"] for event in events if event["type"] == event_type}
+
+
+def test_synthetic_funnel_abandons_two_in_three_carts_and_every_session_has_a_channel():
+    events = seeded_funnel()
+    viewed, carted = sessions_with(events, EventType.VIEWED), sessions_with(events, EventType.ADDED_TO_CART)
+    checkout, bought = sessions_with(events, EventType.CHECKOUT_STARTED), sessions_with(events, EventType.PLACED)
+    assert bought <= checkout <= carted <= viewed
+    assert abs(len(carted) / len(viewed) - CART_RATE) < 0.01
+    assert 0.6 <= 1 - len(bought) / len(carted) <= 0.72
+    assert all(e["channel"] in CHANNELS and e["utmSource"] for e in events)
