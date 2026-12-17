@@ -1,2 +1,5 @@
 node_modules/
 dist/
+# tsc output: the app is TypeScript; `tsc -b` without --noEmit writes these next to the sources.
+src/**/*.js
+*.tsbuildinfo

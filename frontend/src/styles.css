@@ -68,7 +68,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .suggestions { display: flex; align-items: center; gap: 6px; padding: 6px var(--space-md) 0; overflow-x: auto; scrollbar-width: none; }
 .suggestions button { flex: none; min-height: var(--touch); padding: 0 var(--space-md); background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-pill); font-size: 13px; white-space: nowrap; cursor: pointer; }
 .suggestions .try { flex: none; color: var(--muted); font-size: var(--size-md); }
-.conversation .suggestions { padding: 14px var(--space-xxl) 0; }
+.conversation .suggestions { padding: 14px var(--space-xxl) 0; flex-wrap: wrap; overflow-x: visible; }
 .conversation .suggestions button { font-size: 15px; padding: 0 14px; background: transparent; }
 .counter { margin: 0; padding: var(--space-sm) var(--space-lg) 0; border-top: 1px solid var(--line); font-size: var(--size-xs); color: var(--muted); }
 .counter.warn { color: var(--write); }

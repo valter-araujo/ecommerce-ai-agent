@@ -19,36 +19,40 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 ## Visão geral
 
 Três peças e uma regra: o **navegador** só fala com a **API**, e só a API fala com o **Atlas**.
-Na VPS da Hostinger, um único `docker-compose.yml` (o mesmo que roda no notebook como reserva) sobe
-a API; o proxy HTTPS, a tela React e o coletor Grafana Alloy entram nos próximos sprints. Dentro da API,
-o grafo LangGraph decide cada passo em código; o LLM só redige a resposta, propõe fatos e desempata a
-rota, sem chamar ferramentas e sem acesso ao banco. No Atlas, cada capacidade tem as suas coleções e o
-seu usuário: busca vetorial, pedidos (só leitura), memória curta e memória longa com auditoria.
-Linhas e caixas cheias estão no código da `main` (16/12); tracejadas são planejadas.
+Na VPS da Hostinger, o mesmo `docker-compose.yml` que roda no notebook como reserva sobe a tela React
+(`web`) e a API (`api`); o `docker-compose.vps.yml` acrescenta o Caddy, única entrada pública (HTTPS 443).
+Dentro da API, o grafo LangGraph decide cada passo em código; o LLM só redige a resposta, propõe fatos e
+desempata a rota, sem chamar ferramentas e sem acesso ao banco. No Atlas (M10, replica set de 3 membros),
+cada capacidade tem as suas coleções e o seu usuário: busca vetorial, pedidos (só leitura), memória curta
+e memória longa com auditoria. Caixas e linhas cheias estão rodando em 17/12; tracejadas são planejadas e
+trazem o id da tarefa do [plano](tracking/plan.md). Cores e fontes vêm de [`brand/tokens.json`](brand/tokens.json):
+verde-água é leitura, âmbar é escrita.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="Arquitetura do Retail Operations Copilot em 16/12/2026; linhas cheias estão no código, tracejadas são planejadas. No alto, fora do servidor: Grafana Cloud (planejado), o celular do visitante ou o navegador do projetor (tela React planejada, aberta por QR Code com código de acesso), a API da OpenAI (gpt-4o-mini e text-embedding-3-small, a fronteira do LLM: ele não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin. À esquerda, a VPS Hostinger com Docker Compose: proxy HTTPS, contêiner React e Grafana Alloy planejados; o contêiner api (FastAPI + LangGraph) existe. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. À direita, o MongoDB Atlas M10 em sa-east-1, banco retail_demo, com as coleções por capacidade: knowledge_documents com o índice vetorial (lida por retrieve com $vectorSearch, filtro por tenantId e região, piso de score 0,72), as coleções de varejo (só leitura pelo usuário retail_ro), a memória curta (short_term_memory e checkpoint_writes, TTL de 7 dias, gravadas pelo checkpointer após cada nó) e a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo). Um segundo cluster M30 com 2 shards existe só em 22 e 23/12 para o passeio no Atlas. Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como no código ou planejado." src="docs/assets/architecture-light.svg">
+  <img alt="Arquitetura do Retail Operations Copilot em 17/12/2026; linhas cheias estão rodando, tracejadas são planejadas, com o id da tarefa. No alto, fora do servidor: o celular do visitante (modo cliente, aberto pelo QR Code), o projetor (modo atendente), o WhatsApp pelo Twilio Sandbox (planejado, DIF-07), o Grafana Cloud (planejado, DIF-02), a API da OpenAI (gpt-4o-mini, text-embedding-3-small e, planejado, Whisper para voz; o LLM não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin e publica na VPS. À esquerda, a VPS Hostinger com Docker Compose: Caddy é a única entrada pública (HTTPS 443), o contêiner web serve a tela React e encaminha /api para o contêiner api (FastAPI + LangGraph); segredos em arquivos montados em /run/secrets; Grafana Alloy planejado. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. Um agente, dois modos: o código de acesso define o papel. À direita, o MongoDB Atlas M10 em sa-east-1, replica set de 3 membros, banco retail_demo: knowledge_documents com o índice vetorial, as coleções de varejo (só leitura pelo retail_ro), a memória curta (checkpoints, TTL de 7 dias) e a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo). Planejados no Atlas: change streams, Atlas Triggers, Atlas Charts, Online Archive e a coleção agent_traces (um rastreio por turno, lido pelo painel «Atlas I/O»). Um segundo cluster M30 com 2 shards existe só em 22 e 23/12 para o passeio no Atlas (FIM-05). Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como feito ou planejado." src="docs/assets/architecture-light.svg">
 </picture>
 
 O desenho está em inglês porque também é entregável da banca. Para mudar, edite
 [`docs/tools/build_architecture.py`](docs/tools/build_architecture.py) e rode
 `python3 docs/tools/build_architecture.py` (gera as versões clara e escura).
 
-| Peça | Papel | Estado em 16/12 |
+| Peça | Papel | Estado em 17/12 |
 |---|---|---|
-| Proxy HTTPS | Única entrada pública (443): `/` vai para a tela, `/api` para a API | planejado (Sprint 2, PUB-02) |
-| Tela React | Conversa + painel «Atlas I/O»; celular e projetor; PT-BR, EN e ES; tema escuro, claro e sistema; nunca fala com o banco | prévia em revisão (UI-01); código no UI-02 |
-| QR Code | A banca testa no celular: código de acesso, sessão por visitante, limite de mensagens e de gasto no LLM | planejado (PUB-03) |
-| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **no código** |
-| Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **no código** |
-| Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **no código** |
-| Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **no código** |
-| Busca semântica | `$vectorSearch` em `knowledge_documents` com filtro de região e piso de score 0,72 | **no código**; piso ainda não calibrado no M10 |
-| Pedidos | Filtro montado em código, usuário `retail_ro` (só `find`), no máximo 5 | **no código** |
-| Guardrails | Recusa de escrita e de injeção antes do LLM; nada de PII na memória longa | **no código** |
-| Atlas M10 sa-east-1 | Três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | configuração do Valter, não verificada aqui |
-| Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (Sprint 3, DIF-02) |
+| Proxy HTTPS (Caddy) | Única entrada pública (443), certificado Let's Encrypt; `web` e `api` só em 127.0.0.1 | **rodando** na VPS (PUB-02) |
+| Tela React (`web`) | Conversa + painel «Atlas I/O»; PT-BR, EN e ES; tema escuro, claro e sistema; encaminha `/api`; nunca fala com o banco | **rodando** (UI-02) |
+| Dois modos e QR Code | Código de acesso define o papel: atendente no projetor, cliente no celular; limites por sessão e por minuto | **no código** (UI-03, PUB-03); celular lendo o QR ainda não verificado |
+| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/qr`, `/api/customers`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **rodando** |
+| Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **rodando** |
+| Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **rodando** |
+| Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **rodando** |
+| Busca semântica | `$vectorSearch` em `knowledge_documents` com filtro de região e idioma, piso de score 0,72 | **rodando**; `make smoke` 9/9 no M10 |
+| Pedidos | Filtro montado em código, usuário `retail_ro` (só `find`), no máximo 5 | **rodando** |
+| Guardrails | Recusa de escrita e de injeção antes do LLM; nada de PII na memória longa | **rodando** |
+| Atlas M10 sa-east-1 | Replica set de 3 membros; três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | **rodando** (`make check` 26/26) |
+| Recursos do Atlas na demo | Change streams (pedido ao vivo no projetor), Atlas Triggers (status do pedido anda), Atlas Charts, Online Archive | planejado (ainda sem id no plano) |
+| Rastreio do agente no Atlas | Coleção `agent_traces`: um documento por turno, lido pelo painel «Atlas I/O»; sem Langfuse nem LangSmith | planejado (decidido em 17/12) |
+| Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (DIF-02) |
 | M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
 | Falha ao vivo (DIF-04) | Eleição de primário no Atlas durante a conversa; `make failover-watch` mostra leitura e escrita por segundo; `/api/cluster` dá o primário ao painel; roteiro em [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) | **no código**; medido em replica set local, ensaio no M10 pendente |
 | Modo replay do LLM | A demo roda sem chamar a OpenAI, com as respostas gravadas no ensaio | **no código** (DIF-06); gravação real ainda não feita |
