@@ -141,7 +141,7 @@ def log_bars(title: str, description: str, target: dict, unit: str) -> dict:
     """Horizontal bars on a log scale: one slow node (the answer) must not flatten the others."""
     defaults = {
         "unit": unit,
-        "decimals": 0,
+        "decimals": 1,
         "color": fixed(TEAL),
         "custom": {"scaleDistribution": {"type": "log", "log": 10}, "fillOpacity": 90, "lineWidth": 0},
     }
@@ -154,6 +154,8 @@ def log_bars(title: str, description: str, target: dict, unit: str) -> dict:
     }
     bar_chart = panel("barchart", title, description, [target], defaults, options)
     bar_chart["transformations"] = [{"id": "sortBy", "options": {"sort": [{"field": "Value", "desc": True}]}}]
+    hide_value_axis = {"id": "custom.axisPlacement", "value": "hidden"}  # log ticks overlap; each bar shows its value
+    bar_chart["fieldConfig"]["overrides"] = [{"matcher": {"id": "byType", "options": "number"}, "properties": [hide_value_axis]}]
     return bar_chart
 
 
@@ -226,7 +228,7 @@ def business_row(layout: Layout) -> None:
         stat(
             "Compras · ao vivo (palco)",
             "Pedidos feitos no celular durante a demo (escrita no Atlas).",
-            [query(total("retail_orders_total", PROJECT + ',source="live"'))],
+            [query(total("retail_orders_total", PROJECT + ',source="live"') + " or vector(0)")],
             "none",
             AMBER,
             0,
@@ -290,7 +292,7 @@ def agent_row(layout: Layout) -> None:
             "Perguntas sem fonte acima do piso ou sem pedido, ÷ perguntas.",
             [
                 query(
-                    f"{total('retail_agent_turns_total', PROJECT + ',outcome="not_found"')} / "
+                    f"({total('retail_agent_turns_total', PROJECT + ',outcome="not_found"')} or vector(0)) / "
                     f"{total('retail_agent_turns_total', PROJECT)}"
                 )
             ],
@@ -320,7 +322,7 @@ def agent_row(layout: Layout) -> None:
         layout.add(item, 4, STAT_HEIGHT)
     node_time = (
         f"1000 * sum by (node) (increase(retail_agent_node_duration_seconds_sum{{{PROJECT}}}[$__range]))"
-        f" / sum by (node) (increase(retail_agent_node_duration_seconds_count{{{PROJECT}}}[$__range]))"
+        f" / (sum by (node) (increase(retail_agent_node_duration_seconds_count{{{PROJECT}}}[$__range])) > 0)"
     )
     layout.add(
         log_bars(
@@ -353,7 +355,7 @@ def memory_stat() -> dict:
         "Leituras e escritas em agent_memories no período.",
         [
             query(f"sum(increase({ops % 'read'}[$__range]))", "leituras"),
-            query(f"sum(increase({ops % 'write'}[$__range]))", "escritas", "B"),
+            query(f"sum(increase({ops % 'write'}[$__range])) or vector(0)", "escritas", "B"),
         ],
         "none",
         TEAL,
@@ -383,9 +385,10 @@ def atlas_row(layout: Layout) -> None:
     optime = f'mongodb_rs_members_optimeDate{{{PROJECT},member_state="%s"}}'
     stats = [
         stat(
-            "Atraso de replicação (máx)",
-            "optime do primário − o do secundário mais atrasado.",
-            [query(f"(max({optime % 'PRIMARY'}) - min({optime % 'SECONDARY'})) / 1000")],
+            "Atraso de replicação (3 min)",
+            "optime do primário − o do secundário mais atrasado, o menor dos últimos 3 min: "
+            "picos de 10 s de um só ponto vêm da escrita de controle do cluster parado, não de atraso.",
+            [query(f"min_over_time(((max({optime % 'PRIMARY'}) - min({optime % 'SECONDARY'})) / 1000)[3m:1m])")],
             "s",
         ),
         stat(
@@ -451,7 +454,7 @@ def atlas_row(layout: Layout) -> None:
 def member_states() -> dict:
     states = stat(
         "Nós e primário (agora)",
-        "Estado de cada nó do replica set (host do Atlas).",
+        "Estado de cada nó do replica set (nome curto do host do Atlas).",
         [query(f"max by (member_idx) (mongodb_rs_members_state{{{PROJECT}}})", "{{member_idx}}")],
         "none",
         TEXT,
@@ -469,6 +472,8 @@ def member_states() -> dict:
         }
     ]
     states["fieldConfig"]["defaults"]["color"] = {"mode": "fixed", "fixedColor": TEXT}
+    short_host = {"regex": r"atlas-[a-z0-9]+-(shard-\d+-\d+)\..*", "renamePattern": "$1"}
+    states["transformations"] = [{"id": "renameByRegex", "options": short_host}]
     states["options"] |= {
         "textMode": "value_and_name",
         "colorMode": "background",

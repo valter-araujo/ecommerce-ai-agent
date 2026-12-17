@@ -375,7 +375,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "sum(increase(retail_orders_total{project=\"retail-copilot\",source=\"live\"}[$__range]))",
+          "expr": "sum(increase(retail_orders_total{project=\"retail-copilot\",source=\"live\"}[$__range])) or vector(0)",
           "legendFormat": "",
           "refId": "A",
           "range": true
@@ -722,7 +722,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "sum(increase(retail_agent_turns_total{project=\"retail-copilot\",outcome=\"not_found\"}[$__range])) / sum(increase(retail_agent_turns_total{project=\"retail-copilot\"}[$__range]))",
+          "expr": "(sum(increase(retail_agent_turns_total{project=\"retail-copilot\",outcome=\"not_found\"}[$__range])) or vector(0)) / sum(increase(retail_agent_turns_total{project=\"retail-copilot\"}[$__range]))",
           "legendFormat": "",
           "refId": "A",
           "range": true
@@ -900,7 +900,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "sum(increase(retail_agent_memory_ops_total{project=\"retail-copilot\",op=\"write\"}[$__range]))",
+          "expr": "sum(increase(retail_agent_memory_ops_total{project=\"retail-copilot\",op=\"write\"}[$__range])) or vector(0)",
           "legendFormat": "escritas",
           "refId": "B",
           "range": true
@@ -972,7 +972,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "1000 * sum by (node) (increase(retail_agent_node_duration_seconds_sum{project=\"retail-copilot\"}[$__range])) / sum by (node) (increase(retail_agent_node_duration_seconds_count{project=\"retail-copilot\"}[$__range]))",
+          "expr": "1000 * sum by (node) (increase(retail_agent_node_duration_seconds_sum{project=\"retail-copilot\"}[$__range])) / (sum by (node) (increase(retail_agent_node_duration_seconds_count{project=\"retail-copilot\"}[$__range])) > 0)",
           "legendFormat": "{{node}}",
           "refId": "A",
           "range": false,
@@ -983,7 +983,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "ms",
-          "decimals": 0,
+          "decimals": 1,
           "color": {
             "mode": "fixed",
             "fixedColor": "#2DD4BF"
@@ -997,7 +997,20 @@
             "lineWidth": 0
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "number"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "hidden"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "orientation": "horizontal",
@@ -1105,7 +1118,7 @@
     {
       "type": "stat",
       "title": "Nós e primário (agora)",
-      "description": "Estado de cada nó do replica set (host do Atlas).",
+      "description": "Estado de cada nó do replica set (nome curto do host do Atlas).",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -1173,6 +1186,15 @@
         },
         "justifyMode": "center"
       },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "atlas-[a-z0-9]+-(shard-\\d+-\\d+)\\..*",
+            "renamePattern": "$1"
+          }
+        }
+      ],
       "id": 20,
       "gridPos": {
         "x": 0,
@@ -1239,8 +1261,8 @@
     },
     {
       "type": "stat",
-      "title": "Atraso de replicação (máx)",
-      "description": "optime do primário − o do secundário mais atrasado.",
+      "title": "Atraso de replicação (3 min)",
+      "description": "optime do primário − o do secundário mais atrasado, o menor dos últimos 3 min: picos de 10 s de um só ponto vêm da escrita de controle do cluster parado, não de atraso.",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -1251,7 +1273,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "(max(mongodb_rs_members_optimeDate{project=\"retail-copilot\",member_state=\"PRIMARY\"}) - min(mongodb_rs_members_optimeDate{project=\"retail-copilot\",member_state=\"SECONDARY\"})) / 1000",
+          "expr": "min_over_time(((max(mongodb_rs_members_optimeDate{project=\"retail-copilot\",member_state=\"PRIMARY\"}) - min(mongodb_rs_members_optimeDate{project=\"retail-copilot\",member_state=\"SECONDARY\"})) / 1000)[3m:1m])",
           "legendFormat": "",
           "refId": "A",
           "range": true
