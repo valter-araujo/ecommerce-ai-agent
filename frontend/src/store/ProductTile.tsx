@@ -1,0 +1,90 @@
+// One product in the grid: drawing, name, rating, price, installment, stock in the region and the add button.
+import type { ProductCard } from "../api";
+import type { Locale } from "../i18n";
+import { formatMoney } from "../liveFeed";
+import { PRODUCT_COLOR, ProductArt } from "./art";
+import { Icon } from "./Icon";
+import { installment, sizeLabel, stockLevel } from "./storeLogic";
+import type { StoreText } from "./storeText";
+
+export function Rating({ card, locale, s }: { card: ProductCard; locale: Locale; s: StoreText }) {
+  if (!card.rating.count || card.rating.average === null) return <span className="rating muted">{s.noReviews}</span>;
+  return (
+    <span className="rating">
+      <Icon name="star" size={14} className="filled" />
+      <b>{card.rating.average.toLocaleString(locale, { minimumFractionDigits: 1 })}</b>
+      <span className="muted">({card.rating.count})</span>
+    </span>
+  );
+}
+
+export function StockLine({ units, place, s }: { units: number; place: string; s: StoreText }) {
+  const level = stockLevel(units);
+  if (level === "out") return <span className="stock out">{s.soldOutIn(place)}</span>;
+  if (level === "low") {
+    return (
+      <span className="stock low">
+        <Icon name="circle-alert" size={14} />
+        {s.onlyLeft(units, place)}
+      </span>
+    );
+  }
+  return (
+    <span className="stock">
+      <Icon name="package" size={14} />
+      {s.inStockIn(place)}
+    </span>
+  );
+}
+
+interface TileProps {
+  card: ProductCard;
+  s: StoreText;
+  locale: Locale;
+  place: string;
+  onOpen: () => void;
+  /** The grid's add button; similar products have none. size null: the shopper chooses on the product page. */
+  add?: { size: string | null; onAdd: () => void };
+}
+
+export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) {
+  const color = card.colors[0];
+  return (
+    <article className="tile">
+      <button type="button" className="tile-open" onClick={onOpen} aria-label={card.name}>
+        <ProductArt image={card.image} color={color} />
+      </button>
+      <span className="tile-fav" aria-hidden="true">
+        <Icon name="heart" />
+      </span>
+      <div className="tile-info">
+        <button type="button" className="tile-name" onClick={onOpen}>
+          {card.name}
+        </button>
+        <span className="muted small">{s.materials[card.attributes.material ?? ""] ?? card.attributes.material}</span>
+        <Rating card={card} locale={locale} s={s} />
+        <div className="tile-price-row">
+          <span className="price">{formatMoney(card.price, card.currency, locale)}</span>
+          <span className="swatches" aria-hidden="true">
+            {card.colors.map((c) => (
+              <i key={c} className="swatch" style={{ background: PRODUCT_COLOR[c] }} />
+            ))}
+          </span>
+        </div>
+        <span className="muted small installments">{s.installments(formatMoney(installment(card.price), card.currency, locale))}</span>
+        <StockLine units={card.units} place={place} s={s} />
+        {add && (
+          <button
+            type="button"
+            className="tile-add"
+            disabled={card.units <= 0}
+            onClick={add.size === null ? onOpen : add.onAdd}
+          >
+            <Icon name={add.size === null ? "ruler" : "shopping-bag"} size={16} />
+            {add.size === null ? s.chooseSize : s.addSize(sizeLabel(add.size, s))}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}

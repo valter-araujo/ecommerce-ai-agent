@@ -74,6 +74,55 @@ export interface LiveEvent {
   low_stock?: boolean;
 }
 
+// The store window (backend/copilot/store.py). Prices are in the region's currency.
+export type SearchMode = "exact" | "smart" | "combined";
+export interface ProductCard {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  image: string;
+  attributes: { material?: string; waterproof?: boolean; sole?: string; fit?: string };
+  colors: string[];
+  sizes: string[];
+  price: number;
+  currency: string;
+  rating: { average: number | null; count: number };
+  units: number;
+  units_by_variant: Record<string, number>; // "color/size" -> units in the shopper's region
+  score: number | null;
+  low_stock: boolean;
+}
+export type Facets = Record<"category" | "color" | "size" | "material", Record<string, number>>;
+export interface StoreFilters {
+  category: string[];
+  color: string[];
+  size: string[];
+  material: string[];
+  waterproof: boolean | null;
+  in_stock: boolean;
+}
+export interface SearchResult {
+  products: ProductCard[];
+  facets: Facets;
+  atlas: { mode: SearchMode | null; pipeline: unknown[]; ms: number };
+}
+export interface ProductDetail {
+  product: ProductCard;
+  stock_by_region: Record<string, number>;
+}
+
+/** The query string of a store search: lists repeat the key (?color=navy&color=red), as FastAPI reads them. */
+export function searchQuery(sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters): string {
+  const params = new URLSearchParams({ session_id: sessionId, q: text, mode, locale });
+  for (const key of ["category", "color", "size", "material"] as const) {
+    for (const value of filters[key]) params.append(key, value);
+  }
+  if (filters.waterproof !== null) params.set("waterproof", String(filters.waterproof));
+  if (filters.in_stock) params.set("in_stock", "true");
+  return params.toString();
+}
+
 // What POST /api/reset removed and restored (backend/copilot/demo_reset.py).
 export interface ResetResult {
   purchases_removed: number;
@@ -119,4 +168,15 @@ export const api = {
   resetPreview: (sessionId: string) =>
     call<{ live_purchases: number }>(`/api/reset?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.live_purchases),
   resetDemo: (sessionId: string) => post<ResetResult>("/api/reset", { session_id: sessionId }),
+  search: (sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters) =>
+    call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters)}`),
+  product: (sessionId: string, productId: string, locale: Locale) =>
+    call<ProductDetail>(
+      `/api/store/products/${encodeURIComponent(productId)}?session_id=${encodeURIComponent(sessionId)}&locale=${locale}`,
+    ),
+  similar: (sessionId: string, productId: string, locale: Locale, size: string | null) =>
+    call<{ products: ProductCard[] }>(
+      `/api/store/products/${encodeURIComponent(productId)}/similar?` +
+        new URLSearchParams({ session_id: sessionId, locale, ...(size ? { size } : {}) }).toString(),
+    ).then((r) => r.products),
 };

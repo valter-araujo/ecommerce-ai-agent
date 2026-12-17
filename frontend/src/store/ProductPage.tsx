@@ -1,0 +1,229 @@
+// The product page: drawing per color, rating, price, color and size, stock in the region, trust, details, similar.
+import { useEffect, useState } from "react";
+import { api, type ProductCard, type ProductDetail, type Session } from "../api";
+import type { Locale } from "../i18n";
+import { formatMoney } from "../liveFeed";
+import { PRODUCT_COLOR, ProductArt } from "./art";
+import { Icon } from "./Icon";
+import { ProductTile } from "./ProductTile";
+import { installment, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
+import type { StoreText } from "./storeText";
+
+interface PageProps {
+  s: StoreText;
+  session: Session;
+  locale: Locale;
+  productId: string;
+  place: string;
+  preferredSize: string | null;
+  onOpen: (productId: string) => void;
+  onAdd: (card: ProductCard, size: string) => void;
+}
+
+export function ProductPage({ s, session, locale, productId, place, preferredSize, onOpen, onAdd }: PageProps) {
+  const [detail, setDetail] = useState<ProductDetail | null>(null);
+  const [similar, setSimilar] = useState<ProductCard[]>([]);
+  const [color, setColor] = useState<string | null>(null);
+  const [size, setSize] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [needSize, setNeedSize] = useState(false);
+  const trust = trustLines(s, session.customer.region, locale);
+
+  function askForSize() {
+    setNeedSize(true);
+    document.getElementById("size-pick")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  useEffect(() => {
+    setDetail(null);
+    setFailed(false);
+    api
+      .product(session.session_id, productId, locale)
+      .then((answer) => {
+        setDetail(answer);
+        const card = answer.product;
+        setColor(card.colors[0]);
+        setSize(preferredSize && card.sizes.includes(preferredSize) ? preferredSize : null);
+      })
+      .catch(() => setFailed(true));
+  }, [session.session_id, productId, locale, preferredSize]);
+
+  useEffect(() => {
+    api.similar(session.session_id, productId, locale, size).then(setSimilar).catch(() => setSimilar([]));
+  }, [session.session_id, productId, locale, size]);
+
+  if (failed) return <p className="store-note">{s.storeError}</p>;
+  if (!detail || !color) return <p className="store-note">{s.loading}</p>;
+  const card = detail.product;
+  const units = size ? unitsOfSize(card, size, color) : card.units;
+  const others = Object.entries(detail.stock_by_region).filter(([region]) => region !== session.customer.region);
+
+  return (
+    <>
+      <nav className="crumbs" aria-label="breadcrumb">
+        <span>{s.home}</span>
+        <Icon name="chevron-right" size={14} />
+        <span>{s.categories[card.category] ?? card.category}</span>
+        <Icon name="chevron-right" size={14} />
+        <span aria-current="page">{card.name}</span>
+      </nav>
+      <section className="pdp">
+        <div className="gallery">
+          <ProductArt image={card.image} color={color} className="big" />
+          <div className="thumbs">
+            {card.colors.map((c) => (
+              <button key={c} type="button" className={c === color ? "on" : ""} aria-label={s.colors[c] ?? c} onClick={() => setColor(c)}>
+                <ProductArt image={card.image} color={c} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="buy">
+          {card.rating.count > 0 && card.rating.average !== null ? (
+            <span className="rating big">
+              {stars(card.rating.average).map((kind, i) => (
+                <Icon key={i} name="star" size={16} className={kind === "empty" ? "" : kind === "full" ? "filled" : "half"} />
+              ))}
+              <b>{card.rating.average.toLocaleString(locale, { minimumFractionDigits: 1 })}</b>
+              <span className="muted">· {s.reviews(card.rating.count)}</span>
+            </span>
+          ) : (
+            <span className="muted small">{s.noReviews}</span>
+          )}
+          <h1>{card.name}</h1>
+          <div className="price-row">
+            <span className="price big">{formatMoney(card.price, card.currency, locale)}</span>
+            <span className="muted">{s.installments(formatMoney(installment(card.price), card.currency, locale))}</span>
+          </div>
+          <p className="muted">{card.description}</p>
+          <div className="pick">
+            <span className="label">
+              {s.color}: <b>{s.colors[color] ?? color}</b>
+            </span>
+            <div className="color-dots">
+              {card.colors.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  className={c === color ? "color-dot on" : "color-dot"}
+                  style={{ background: PRODUCT_COLOR[c] }}
+                  aria-pressed={c === color}
+                  aria-label={s.colors[c] ?? c}
+                  onClick={() => setColor(c)}
+                >
+                  {c === color && <Icon name="check" size={16} />}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={needSize ? "pick need" : "pick"} id="size-pick">
+            <span className="label">
+              {s.size}: {size ? <b>{sizeLabel(size, s)}</b> : <span className="muted">{s.pickSize}</span>}
+            </span>
+            <div className="size-row">
+              {[...card.sizes].sort((a, b) => sizeOrder(a) - sizeOrder(b)).map((value) => {
+                const none = unitsOfSize(card, value, color) <= 0;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    className={["size", value === size ? "on" : "", none ? "off" : ""].join(" ").trim()}
+                    aria-pressed={value === size}
+                    disabled={none}
+                    onClick={() => {
+                      setSize(value);
+                      setNeedSize(false);
+                    }}
+                  >
+                    {sizeLabel(value, s)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="stock-box">
+            <Icon name="map-pin" size={18} className="region-icon" />
+            <span>
+              {units <= 0 ? s.soldOutIn(place) : units <= 3 ? <b>{s.onlyLeft(units, place)}</b> : s.unitsIn(units, place)}
+            </span>
+            {others.length > 0 && (
+              <details>
+                <summary>{s.otherRegions}</summary>
+                <ul>
+                  {others.map(([region, n]) => (
+                    <li key={region}>
+                      {s.regions[region] ?? region}: {n}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+          <div className="buy-row">
+            <button type="button" className="primary" disabled={units <= 0} onClick={() => (size ? onAdd(card, size) : askForSize())}>
+              <Icon name="shopping-bag" />
+              {s.addToCart}
+            </button>
+            <button type="button" className="square" aria-label={s.favorite}>
+              <Icon name="heart" />
+            </button>
+            <button type="button" className="square" aria-label={s.share}>
+              <Icon name="share-2" />
+            </button>
+          </div>
+          <ul className="trust-list">
+            <li>
+              <Icon name="truck" />
+              {trust[0]}
+            </li>
+            <li>
+              <Icon name="refresh-ccw" />
+              {trust[1]}
+            </li>
+            <li>
+              <Icon name="credit-card" />
+              {trust[2]}
+            </li>
+          </ul>
+          <dl className="attrs">
+            <dt>
+              <Icon name="recycle" size={15} />
+              {s.material}
+            </dt>
+            <dd>{s.materials[card.attributes.material ?? ""] ?? card.attributes.material}</dd>
+            {card.attributes.waterproof !== undefined && (
+              <>
+                <dt>
+                  <Icon name="droplets" size={15} />
+                  {s.waterproof}
+                </dt>
+                <dd>{card.attributes.waterproof ? s.yes : s.no}</dd>
+              </>
+            )}
+            <dt>
+              <Icon name="truck" size={15} />
+              {s.delivery}
+            </dt>
+            <dd>{s.deliveryDays}</dd>
+            <dt>
+              <Icon name="refresh-ccw" size={15} />
+              {s.returns}
+            </dt>
+            <dd>{s.returnsFree}</dd>
+          </dl>
+        </div>
+      </section>
+      {similar.length > 0 && (
+        <section className="similar">
+          <h2>{s.similarTitle(place)}</h2>
+          <p className="muted">{s.similarSub}</p>
+          <div className="similar-grid">
+            {similar.map((other) => (
+              <ProductTile key={other.id} card={other} s={s} locale={locale} place={place} onOpen={() => onOpen(other.id)} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
