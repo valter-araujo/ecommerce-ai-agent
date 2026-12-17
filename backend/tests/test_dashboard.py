@@ -82,3 +82,10 @@ def test_panels_fit_the_grid_without_overlap():
         }
         assert not cells & taken, panel["title"]
         taken |= cells
+
+
+def test_legends_use_a_placement_grafana_draws():
+    """Grafana 13 draws no time series when the legend sits on top (measured 17/12)."""
+    for panel in generator().dashboard()["panels"]:
+        legend = panel.get("options", {}).get("legend", {})
+        assert legend.get("placement", "bottom") in {"bottom", "right"}, panel["title"]
