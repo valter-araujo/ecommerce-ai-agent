@@ -367,6 +367,44 @@ class MachineTests(unittest.TestCase):
             self.assertNotIn(word, VPS_COMMAND.replace("2>/dev/null", ""))
 
 
+class MachinesLikeReferenceTests(unittest.TestCase):
+    def test_runner_slot_comes_from_the_process_list(self):
+        from tracking.panel.machines import read_runner
+        ps = lambda out: (lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, out, ""))
+        self.assertEqual(read_runner(ps(""), exists=lambda p: False), "not installed")
+        self.assertEqual(read_runner(ps("/bin/zsh\n"), exists=lambda p: True), "stopped")
+        self.assertEqual(read_runner(ps("bash .github/scripts/mac-runner/loop.sh\n"), exists=lambda p: True), "free")
+        self.assertEqual(read_runner(ps("loop.sh\n/Users/ci-runner/bin/Runner.Worker spawnclient\n"), exists=lambda p: True), "busy")
+
+    def test_self_hosted_only_reads_every_runs_on(self):
+        from tracking.panel.machines import self_hosted_only
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(self_hosted_only(d))
+            os.makedirs(os.path.join(d, ".github", "workflows"))
+            with open(os.path.join(d, ".github", "workflows", "ci.yml"), "w") as fh:
+                fh.write("jobs:\n  a:\n    runs-on: [self-hosted, x]\n")
+            self.assertTrue(self_hosted_only(d))
+            with open(os.path.join(d, ".github", "workflows", "b.yml"), "w") as fh:
+                fh.write("jobs:\n  b:\n    runs-on: ubuntu-latest\n")
+            self.assertFalse(self_hosted_only(d))
+
+    def test_machine_line_has_slot_and_24h_charts(self):
+        from tracking.panel import render_html
+        from tracking.panel.machines import Machine
+        gib = render_html.GIB
+        m = Machine("Mac", True, read_at=NOW.isoformat(), cpus=10, cpu_pct=3, load=1.0, mem_total=16 * gib, mem_used=9 * gib,
+                    runner="not installed")
+        rows = [{"at": (NOW - timedelta(hours=k)).isoformat(), "mac_cpu": 10 * k, "mac_mem": (8 + k / 10) * gib} for k in (6, 3, 0)]
+        line = render_html._machine_line(m, rows, NOW - timedelta(hours=24), "mac")
+        self.assertIn("runner not installed", line)
+        self.assertEqual(line.count('<figure class="chart">'), 2)
+        self.assertIn("now 0% · lowest 0%", line)
+        self.assertIn("now 8.0 GiB", line)  # free = 16 - the last reading (8)
+        vps = Machine("VPS", True, read_at=NOW.isoformat(), cpus=4, cpu_pct=1, load=0, mem_total=16 * gib, mem_used=gib)
+        self.assertIn("no CI runner (by design)", render_html._machine_line(vps, [], NOW, "vps", runner="none"))
+        self.assertIn("no history yet", render_html._machine_line(vps, [], NOW, "vps", runner="none"))
+
+
 class BrandTests(unittest.TestCase):
     def test_logo_and_favicon_come_from_brand_folder(self):
         from tracking.panel import render_html

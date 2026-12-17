@@ -159,6 +159,7 @@ def once(offline: bool) -> str:
     _write_atomic(os.path.join(CACHE_DIR, "machines.json"),
                   json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
                               "mac": machines.to_json(mac)}))
+    gha.self_hosted_only = machines.self_hosted_only(REPO_ROOT)
     m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT),
                           machines.compose_projects(REPO_ROOT), machines.container_names(REPO_ROOT))
 
