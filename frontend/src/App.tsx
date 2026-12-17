@@ -7,11 +7,14 @@ import { PhoneChat } from "./screens/PhoneChat";
 import { Insights } from "./screens/Insights";
 import { Projector } from "./screens/Projector";
 import { Welcome } from "./screens/Welcome";
+import { Store } from "./store/Store";
 
 const STAGE_CUSTOMER = "CUS-0020"; // the projector opens serving Ana Souza (Brazil), the first card
 const params = new URLSearchParams(location.search);
 // /insights: the Atlas Charts dashboards in the brand frame, for the support agent only (same access code).
 const insightsPage = location.pathname.replace(/\/$/, "") === "/insights";
+// /loja: the store window, in customer mode (same code as the phone's QR Code).
+const storePage = location.pathname.replace(/\/$/, "") === "/loja";
 const agentMode = params.get("mode") === "agent" || insightsPage;
 const accessCode = takeAccessCode(params);
 
@@ -63,5 +66,6 @@ export function App() {
     const needsCode = error === "errorCode";
     return <Welcome t={t} prefs={prefs} onStart={(id) => void start(id)} needsCode={needsCode} error={error && !needsCode ? t[error] : null} />;
   }
+  if (storePage) return <Store t={t} prefs={prefs} session={session} />;
   return <PhoneChat t={t} prefs={prefs} session={session} onChangeCustomer={() => setSession(null)} />;
 }
