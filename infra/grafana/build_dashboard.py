@@ -163,7 +163,7 @@ def series(title: str, description: str, targets: list[dict], unit: str, colors:
         "min": 0,
         "custom": {"lineWidth": 2, "fillOpacity": 0, "axisPlacement": "left", "showPoints": "never"},
     }
-    options = {"legend": {"displayMode": "list", "placement": "top"}, "tooltip": {"mode": "multi"}}
+    options = {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
     time_series = panel("timeseries", title, description, targets, defaults, options)
     time_series["fieldConfig"]["overrides"] = [
         {"matcher": {"id": "byName", "options": name}, "properties": [{"id": "color", "value": fixed(color)}]}
