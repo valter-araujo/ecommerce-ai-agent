@@ -104,3 +104,10 @@ def test_a_failing_stream_backs_off_instead_of_spinning(monkeypatch):
     live.database = {"orders": collection}
     live.follow("orders", [], order_event)
     assert waits == [2, 4, 8] and live.connected["orders"] is False
+
+
+def test_a_cart_order_says_how_many_products_it_has():
+    items = [{"name": "Alder Wool Coat"}, {"name": "Glen Trail Runner"}, {"name": "Isle Wool Beanie"}]
+    cart = {**order(), "items": items}
+    event = order_event({"operationType": "insert", "fullDocument": cart})
+    assert (event["product"], event["lines"]) == ("Alder Wool Coat", 3)

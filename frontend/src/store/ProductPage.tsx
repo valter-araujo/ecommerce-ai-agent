@@ -17,7 +17,7 @@ interface PageProps {
   place: string;
   preferredSize: string | null;
   onOpen: (productId: string) => void;
-  onAdd: (card: ProductCard, size: string) => void;
+  onAdd: (card: ProductCard, size: string, color?: string) => void;
 }
 
 export function ProductPage({ s, session, locale, productId, place, preferredSize, onOpen, onAdd }: PageProps) {
@@ -160,7 +160,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
             )}
           </div>
           <div className="buy-row">
-            <button type="button" className="primary" disabled={units <= 0} onClick={() => (size ? onAdd(card, size) : askForSize())}>
+            <button type="button" className="primary" disabled={units <= 0} onClick={() => (size ? onAdd(card, size, color ?? undefined) : askForSize())}>
               <Icon name="shopping-bag" />
               {s.addToCart}
             </button>

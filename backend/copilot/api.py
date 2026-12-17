@@ -15,6 +15,7 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from urllib.parse import parse_qsl
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
@@ -28,7 +29,8 @@ from pymongo.errors import ConnectionFailure
 from copilot import db
 from copilot.agent import Agent
 from copilot.business_metrics import BusinessMetrics
-from copilot.checkout import Checkout, Shopper
+from copilot.cart import MAX_LINES, CartCheckout, CartLine, CartPurchase, valid_lines
+from copilot.checkout import Checkout, EventType, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
 from copilot.demo_reset import live_purchase_count, reset_demo
@@ -76,6 +78,25 @@ class ResetRequest(BaseModel):
 class PurchaseRequest(BaseModel):
     session_id: str
     locale: str = Field(default="en", pattern=SCREEN_LOCALES)
+
+
+class CartLineIn(BaseModel):
+    product_id: str = Field(max_length=40)
+    color: str = Field(max_length=40)
+    size: str = Field(max_length=10)
+    qty: int = Field(default=1, ge=1)
+
+    def line(self) -> CartLine:
+        return CartLine(self.product_id, self.color, self.size, self.qty)
+
+
+class CartRequest(PurchaseRequest):
+    lines: list[CartLineIn] = Field(max_length=MAX_LINES * 3)
+
+
+class CartStepRequest(PurchaseRequest):
+    step: str = Field(pattern=f"^({EventType.ADDED_TO_CART}|{EventType.CHECKOUT_STARTED})$")
+    line: CartLineIn
 
 
 class ChatRequest(BaseModel):
@@ -524,6 +545,7 @@ def session_view(session_id: str, session: Session) -> dict:
         "role": session.role,
         "customer": app.state.demo_customers[session.customer_id],
         "messages_left": session.messages_left(),
+        "purchases_left": session.purchases_left(),
     }
 
 
@@ -609,3 +631,48 @@ def store_similar(product_id: str, session_id: str, locale: str = "en", size: st
     """Products near this one in meaning ($vectorSearch), sold and in stock in the shopper's region."""
     cards = store_or_503().similar(product_id, session_region(session_id), locale, size)
     return {"products": [card.view() for card in cards]}
+
+
+@app.post("/api/store/cart/step")
+def store_cart_step(body: CartStepRequest) -> dict:
+    """A funnel step of the cart (added, checkout started) for Atlas Charts and Grafana."""
+    session = session_or_401(body.session_id)
+    shopper = shopper_for(body.session_id, session, body.locale)
+    CartCheckout(checkout_or_503()).record_step(body.step, shopper, body.line.line())
+    return {"recorded": body.step}
+
+
+@app.post("/api/store/checkout")
+def store_checkout(body: CartRequest) -> dict:
+    """The whole cart in one transaction. Sold out is an answer (200) that names the lines; nothing was written."""
+    session = session_or_401(body.session_id)
+    if session.purchases_left() <= 0:
+        raise HTTPException(429, "purchase limit of this session reached")
+    try:
+        lines = valid_lines([line.line() for line in body.lines])
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    shopper = shopper_for(body.session_id, session, body.locale)
+    started = time.perf_counter()
+    result = CartCheckout(checkout_or_503()).buy(shopper, lines)
+    if result.order is not None:
+        session.purchases += 1
+    return cart_answer(result, lines, round((time.perf_counter() - started) * 1000), session.purchases_left())
+
+
+def cart_answer(result: CartPurchase, lines: list[CartLine], ms: int, purchases_left: int) -> dict:
+    """What the store shows after Finish: the order or the sold-out lines, and the transaction that ran."""
+    return {
+        "status": "placed" if result.order else "sold_out",
+        "order_id": result.order_id,
+        "totals": result.order["totals"] if result.order else None,
+        "sold_out": [asdict(line) for line in result.sold_out],
+        "stock": [line.view() for line in result.lines],
+        "purchases_left": purchases_left,
+        "atlas": {
+            "ms": ms,
+            "transaction": [f"inventory.findOneAndUpdate × {len(lines)}", "orders.insertOne", "commitTransaction"]
+            if result.order
+            else ["abortTransaction: nothing written"],
+        },
+    }

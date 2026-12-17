@@ -14,6 +14,7 @@ export interface Session {
   role: Role;
   customer: CustomerCard;
   messages_left: number;
+  purchases_left: number;
 }
 export interface TraceEvent {
   node: string;
@@ -59,6 +60,7 @@ export interface LiveEvent {
   customer_name?: string | null;
   country?: string | null;
   product?: string;
+  lines?: number; // products in the order: a cart order shows "Coat + 2"
   color?: string;
   size?: string;
   total?: number;
@@ -179,4 +181,34 @@ export const api = {
       `/api/store/products/${encodeURIComponent(productId)}/similar?` +
         new URLSearchParams({ session_id: sessionId, locale, ...(size ? { size } : {}) }).toString(),
     ).then((r) => r.products),
+};
+
+// The cart's purchase (POST /api/store/checkout): every line and the order in one transaction, or nothing.
+export interface CheckoutLine {
+  product_id: string;
+  color: string;
+  size: string;
+  qty: number;
+}
+export interface StockAfter {
+  sku: string;
+  warehouse: string;
+  available: number;
+}
+export interface CheckoutResult {
+  status: "placed" | "sold_out";
+  order_id: string | null;
+  totals: { subtotal: number; shipping: number; tax: number; total: number; currency: string } | null;
+  sold_out: CheckoutLine[];
+  stock: StockAfter[];
+  purchases_left: number;
+  atlas: { ms: number; transaction: string[] };
+}
+export type CartStep = "add_to_cart" | "checkout_started";
+
+export const storeCart = {
+  checkout: (sessionId: string, locale: Locale, lines: CheckoutLine[]) =>
+    post<CheckoutResult>("/api/store/checkout", { session_id: sessionId, locale, lines }),
+  step: (sessionId: string, locale: Locale, step: CartStep, line: CheckoutLine) =>
+    post<{ recorded: string }>("/api/store/cart/step", { session_id: sessionId, locale, step, line }).catch(() => null),
 };

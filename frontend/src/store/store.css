@@ -82,6 +82,7 @@
 .stock { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
 .stock.low { color: var(--text); font-weight: 600; }
 .stock.low .icon { color: var(--danger); }
+.stock.out { color: var(--danger); font-weight: 600; }
 .tile-add { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--touch); margin-top: auto; background: none; border: 1px solid var(--inputLine); border-radius: 10px; font-weight: 600; font-size: var(--size-sm); }
 .tile-info > :nth-last-child(2) { margin-bottom: 8px; }
 .tile-add:hover:not(:disabled), .tile-add:focus-visible { border-color: var(--action); color: var(--action); }
@@ -172,3 +173,60 @@
   .mira-fab { width: 60px; min-height: 60px; padding: 0; justify-content: center; border-radius: 50%; }
   .sort { display: none; }
 }
+
+/* Cart drawer (F2): lines, totals, Finish order and the confirmation with the Atlas transaction. */
+.drawer-scrim { position: fixed; inset: 0; z-index: 8; background: rgb(0 0 0 / .45); }
+.cart-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 9; width: min(460px, 100vw); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgb(0 0 0 / .4); }
+.drawer-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--line); }
+.drawer-head h2 { margin: 0; font-size: 20px; }
+.drawer-head .ghost-x, .cart-right .ghost-x { width: var(--touch); min-height: var(--touch); border: 0; color: var(--muted); }
+.drawer-head .ghost-x { margin-left: auto; }
+.drawer-head .muted { margin-left: 4px; }
+.drawer-empty { padding: 32px 20px; text-align: center; }
+.cart-lines { flex: 1; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.cart-line { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: start; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.cart-line.gone { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.cart-pic { width: 76px; overflow: hidden; border-radius: 10px; }
+.cart-line.gone .cart-pic { opacity: .5; }
+.cart-line.gone .cart-right b { text-decoration: line-through; color: var(--muted); }
+.cart-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cart-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.qty { display: flex; align-items: center; width: max-content; margin-top: 6px; border: 1px solid var(--inputLine); border-radius: 10px; }
+.qty button { width: var(--touch); height: 42px; display: grid; place-items: center; background: none; border: 0; }
+.qty button:disabled { opacity: .35; cursor: not-allowed; }
+.qty span { width: 28px; text-align: center; font-weight: 600; }
+.cart-totals { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.cart-totals dt { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.cart-totals dd { margin: 0; text-align: right; }
+.cart-totals .grand { margin-top: 4px; font-size: 18px; font-weight: 700; color: var(--text); }
+.cart-totals .installments-total { grid-column: 1 / -1; }
+.drawer-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.drawer-foot .primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
+.drawer-foot .primary:disabled { opacity: .6; cursor: not-allowed; }
+.drawer-foot .primary[aria-busy="true"] { cursor: progress; }
+.drawer-problem { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--danger); font-weight: 600; }
+.link-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch); padding: 0 8px; background: none; border: 0; color: var(--action); font-weight: 600; }
+.confirmation { flex: 1; overflow-y: auto; padding: 20px; }
+.confirm-head { display: flex; gap: 14px; align-items: flex-start; }
+.confirm-head h3 { margin: 0 0 4px; font-size: 20px; }
+.confirm-head .muted { display: inline-flex; align-items: center; gap: 6px; }
+.confirm-total { display: flex; justify-content: space-between; margin: 18px 0 0; padding: 12px 0; border-block: 1px solid var(--line); }
+.confirm-total b { font-size: 18px; }
+.ok-badge { flex: none; width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: 50%; background: var(--userBubble); color: var(--action); }
+.track { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); margin: 20px 0 0; padding: 0; list-style: none; }
+.track::before { content: ""; position: absolute; top: 21px; left: 12%; right: 12%; height: 2px; background: var(--chip); }
+.track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.track-icon { width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: 50%; background: var(--chip); }
+.track .on { color: var(--text); font-weight: 600; }
+.track .on .track-icon { background: var(--userBubble); color: var(--action); }
+.tx-box { display: flex; flex-direction: column; gap: 4px; margin-top: 20px; padding: 12px 14px; border: 1px dashed var(--write); border-radius: 10px; font: 12px/1.6 var(--font-mono); overflow-x: auto; }
+.tx-box code { font: inherit; overflow-wrap: anywhere; }
+.tx-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.tx-row code:last-child { margin-left: auto; white-space: nowrap; }
+.tx-box .write { color: var(--write); }
+.tx-box.aborted { margin: 0 20px 14px; border-color: var(--inputLine); }
+.confirm-items { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.confirm-items li { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; font-size: var(--size-sm); }
+.confirm-pic { width: 40px; overflow: hidden; border-radius: 8px; }
+@media (max-width: 480px) { .tx-row { flex-direction: column; } .tx-row code:last-child { margin-left: 12px; } }
+.toast .link-button { min-height: 32px; margin-left: 4px; }

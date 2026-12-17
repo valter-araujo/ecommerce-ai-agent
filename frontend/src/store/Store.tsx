@@ -1,11 +1,13 @@
 // The store window (/loja): search in three modes, filters, product page, similar products and Mira.
-// The cart drawer and checkout come in phase 2; the add button counts items in the header for now.
+// The cart drawer places the order in one Atlas transaction (CartDrawer).
 import { useEffect, useRef, useState } from "react";
-import { api, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
+import { api, storeCart, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 import { Logo } from "../components/Logo";
+import { type CartItem, checkoutLines, colorToAdd, itemCount, itemOf, savedCart, saveCart, withItem } from "./cart";
+import { CartDrawer } from "./CartDrawer";
 import { FilterPanel } from "./FilterPanel";
 import { Icon } from "./Icon";
 import { Mira } from "./Mira";
@@ -23,12 +25,6 @@ const EMPTY_FACETS: Facets = { category: {}, color: {}, size: {}, material: {} }
 const TOAST_MS = 3500;
 const TYPE_PAUSE_MS = 350;
 
-interface CartLine {
-  productId: string;
-  name: string;
-  size: string;
-}
-
 export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; session: Session }) {
   const s = STORE_TEXT[prefs.locale];
   const place = REGION_PLACE[prefs.locale][session.customer.region] ?? session.customer.region;
@@ -39,8 +35,10 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
   const [result, setResult] = useState<SearchResult | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const [cart, setCart] = useState<CartLine[]>([]);
-  const [toast, setToast] = useState<CartLine | null>(null);
+  const [cart, setCart] = useState<CartItem[]>(() => savedCart(session.session_id));
+  const [cartOpen, setCartOpen] = useState(false);
+  const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
+  const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
   const conversation = useConversation(session, prefs.locale);
   const toastTimer = useRef<number>(undefined);
@@ -63,10 +61,13 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
     };
   }, [session.session_id, typed, mode, prefs.locale, filters]);
 
-  function add(card: ProductCard, size: string) {
-    const line = { productId: card.id, name: card.name, size };
-    setCart((lines) => [...lines, line]);
-    setToast(line);
+  useEffect(() => saveCart(session.session_id, cart), [session.session_id, cart]);
+
+  function add(card: ProductCard, size: string, color = colorToAdd(card, size)) {
+    const item = itemOf(card, color, size);
+    setCart((lines) => withItem(lines, item));
+    storeCart.step(session.session_id, prefs.locale, "add_to_cart", checkoutLines([item])[0]);
+    setToast(item);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS);
   }
@@ -138,10 +139,13 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
             </span>
           </span>
         </span>
-        <button type="button" className="cart-button" aria-label={s.cartCount(cart.length)}>
+        <button type="button" className="cart-button" aria-label={s.cartCount(itemCount(cart))} onClick={() => {
+            setToast(null);
+            setCartOpen(true);
+          }}>
           <Icon name="shopping-bag" size={20} />
           <span className="cart-word">{s.cart}</span>
-          {cart.length > 0 && <span className="badge">{cart.length}</span>}
+          {cart.length > 0 && <span className="badge">{itemCount(cart)}</span>}
         </button>
       </header>
       <nav className="catbar" aria-label={s.category}>
@@ -245,7 +249,33 @@ export function Store({ t, prefs, session }: { t: Messages; prefs: Preferences; 
         <div className="toast" role="status">
           <Icon name="check" />
           <span>{s.added(toast.name, sizeLabel(toast.size, s))}</span>
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              setToast(null);
+              setCartOpen(true);
+            }}
+          >
+            {s.viewCart}
+          </button>
         </div>
+      )}
+      {cartOpen && (
+        <CartDrawer
+          s={s}
+          session={session}
+          locale={prefs.locale}
+          place={place}
+          cart={cart}
+          purchasesLeft={purchasesLeft}
+          onCart={setCart}
+          onPlaced={(left) => {
+            setPurchasesLeft(left);
+            setCart([]);
+          }}
+          onClose={() => setCartOpen(false)}
+        />
       )}
       {miraOpen ? (
         <MiraPanel

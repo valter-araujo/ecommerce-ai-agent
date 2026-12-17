@@ -8,6 +8,7 @@ from pymongo import MongoClient
 from pymongo.errors import AutoReconnect
 
 from copilot import api
+from copilot.cart import CartPurchase
 from copilot.checkout import Offer, Purchase
 from copilot.config import Settings
 from copilot.demo_reset import ResetResult
@@ -226,6 +227,56 @@ def test_customer_purchases_are_limited_per_session(client):
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
     codes = [buy(client, session_id).status_code for _ in range(PURCHASES_PER_SESSION[Role.CUSTOMER] + 1)]
     assert codes[-1] == 429 and set(codes[:-1]) == {200}
+
+
+class FakeCart:
+    """Places every cart unless a line is the sold-out product; remembers the lines it was given."""
+
+    sold_out_product = "PRD-0009"
+    seen: list = []
+
+    def __init__(self, checkout):
+        pass
+
+    def buy(self, shopper, lines):
+        FakeCart.seen = lines
+        missing = [line for line in lines if line.product_id == self.sold_out_product]
+        if missing:
+            return CartPurchase(order=None, sold_out=missing)
+        return CartPurchase(order={"_id": "ORD-300000", "totals": {"total": 2.0, "currency": "BRL"}})
+
+
+def checkout_cart(client, session_id, *lines):
+    body = {"session_id": session_id, "lines": [{"product_id": p, "color": "navy", "size": "M"} for p in lines]}
+    return client.post("/api/store/checkout", json=body)
+
+
+def test_a_cart_merges_repeated_lines_and_answers_with_the_transaction(client, monkeypatch):
+    api.app.state.checkout = FakeCheckout(units=5)
+    monkeypatch.setattr(api, "CartCheckout", FakeCart)
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    answer = checkout_cart(client, session_id, "PRD-0001", "PRD-0001", "PRD-0002").json()
+    assert answer["status"] == "placed" and answer["order_id"] == "ORD-300000"
+    assert [(line.product_id, line.qty) for line in FakeCart.seen] == [("PRD-0001", 2), ("PRD-0002", 1)]
+    assert answer["atlas"]["transaction"][0] == "inventory.findOneAndUpdate × 2"
+
+
+def test_a_sold_out_cart_names_the_line_and_keeps_the_purchase(client, monkeypatch):
+    api.app.state.checkout = FakeCheckout(units=5)
+    monkeypatch.setattr(api, "CartCheckout", FakeCart)
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    answer = checkout_cart(client, session_id, "PRD-0001", "PRD-0009").json()
+    assert answer["status"] == "sold_out" and answer["order_id"] is None
+    assert [line["product_id"] for line in answer["sold_out"]] == ["PRD-0009"]
+    assert answer["purchases_left"] == PURCHASES_PER_SESSION[Role.CUSTOMER]
+
+
+def test_an_empty_or_oversized_cart_is_refused(client, monkeypatch):
+    api.app.state.checkout = FakeCheckout(units=5)
+    monkeypatch.setattr(api, "CartCheckout", FakeCart)
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert checkout_cart(client, session_id).status_code == 422
+    assert checkout_cart(client, session_id, *["PRD-0001"] * 4).status_code == 422
 
 
 def test_sold_out_is_an_answer_and_does_not_use_a_purchase(client):
