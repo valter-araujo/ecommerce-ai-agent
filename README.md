@@ -341,7 +341,7 @@ com datas em UTC. Em `shipped` o envio é criado. O agente lê com `retail_ro`, 
 
 - **Código:** [`atlas/triggers/`](atlas/triggers/), versionado aqui e colado no Atlas.
 - **Teste:** `make trigger-test` roda as duas Functions contra um MongoDB local (a de banco por change stream).
-- **Ensaio:** `make demo-order` põe o pedido `ORD-199001` da Ari de volta em `placed`.
+- **Ensaio:** o reset da demo (`make stock-reset`) põe o pedido `ORD-199001` da Ari de volta em `placed`, e os Triggers o levam a `delivered` em ~30 s.
 - **Privilégio:** as Functions rodam como usuário de sistema do Atlas e ignoram as roles. A proteção é o filtro `source: "live-demo"` (no match expression e no código); a gravação só acontece se o status ainda for o que a Function viu.
 - **Criar no Atlas:** passo a passo em [`atlas/triggers/README.md`](atlas/triggers/README.md).
 

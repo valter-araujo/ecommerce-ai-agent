@@ -65,7 +65,7 @@ orders and non-status updates do not fire it, and a duplicate event moves the or
 6. If the screen asks for a linked data source, choose the cluster `retail-demo`
    (the Function reaches it as `mongodb-atlas`).
 7. **Trigger Name**: `advanceOrderStatus` → **Save**.
-8. Check: `make demo-order`, wait 1 to 2 minutes, then **Triggers → Logs**: an `OK` entry with
+8. Check: `make stock-reset` (the demo reset puts ORD-199001 back at placed), wait 1 to 2 minutes, then **Triggers → Logs**: an `OK` entry with
    `advanceOrderStatus: 1 order(s) moved`.
 
 To stop it: **Triggers → advanceOrderStatus → Enabled off → Save**.
@@ -84,5 +84,5 @@ wait fails, the Logs show an `Error` and the Scheduled Trigger still moves the o
    (`cd ~/Developer/ecommerce-ai-agent && pbcopy < atlas/triggers/match_expression.json`).
 6. **Event Type** `Function` → **+ New Function** `advanceOnChange`; replace the sample with the Function.
 7. **Trigger Name** `advanceOnChange` → **Save**.
-8. Check: `make demo-order`; in about 30 s **Triggers → Logs** shows three `OK` entries
+8. Check: `make stock-reset`, then `make order-status WATCH=60`; in about 30 s **Triggers → Logs** shows three `OK` entries
    (`placed -> processing`, `processing -> shipped`, `shipped -> delivered`).
