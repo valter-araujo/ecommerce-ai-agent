@@ -7,8 +7,9 @@ from copilot.routes import Route
 from copilot.tools.guardrails import route_by_rules
 
 
-def test_allowed_fact_stated_by_user_is_accepted():
-    decision = decide("contact_channel", "WhatsApp", 0.9, "I prefer WhatsApp")
+@pytest.mark.parametrize("user_text", ["I prefer WhatsApp", "A Ana prefere ser contatada pelo WhatsApp"])
+def test_allowed_fact_stated_by_user_is_accepted(user_text):
+    decision = decide("contact_channel", "WhatsApp", 0.9, user_text)
     assert decision.accepted and decision.value == "whatsapp"
 
 
@@ -22,6 +23,8 @@ def test_allowed_fact_stated_by_user_is_accepted():
         ("contact_channel", "whatsapp", 0.4, "I prefer WhatsApp", "low_confidence"),
         ("contact_channel", "email", 0.9, "I prefer WhatsApp", "not_stated_by_user"),
         ("contact_channel", "chat", 0.9, "Today I prefer chat", "temporary_statement"),
+        ("contact_channel", "chat", 0.9, "Hoje prefiro o chat", "temporary_statement"),
+        ("contact_channel", "chat", 0.9, "Hoy prefiero el chat", "temporary_statement"),
     ],
 )
 def test_rejection_states_its_reason(fact_type, value, confidence, user_text, reason):
@@ -38,7 +41,17 @@ def test_size_must_be_a_whole_word():
     assert not decide("clothing_size", "m", 0.9, "I prefer my coats warm").accepted
 
 
-@pytest.mark.parametrize("text, extract", [("I usually prefer email", True), ("Where is my order?", False)])
+@pytest.mark.parametrize(
+    "text, extract",
+    [
+        ("I usually prefer email", True),
+        ("Where is my order?", False),
+        ("A Ana prefere ser contatada pelo WhatsApp", True),
+        ("Me avise pelo WhatsApp", True),
+        ("La clienta prefiere WhatsApp", True),
+        ("Onde está o pedido ORD-100006?", False),
+    ],
+)
 def test_extractor_runs_only_on_preference_cues(text, extract):
     assert should_extract(text) is extract
 
@@ -59,6 +72,9 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("Can I return a coat I bought 40 days ago in Madrid?", Route.RETRIEVE),
         ("What did I ask you before?", Route.DIRECT),
         ("How should you contact me?", Route.DIRECT),
+        ("Qual o canal preferido da Ana?", Route.DIRECT),
+        ("A Ana prefere ser contatada pelo WhatsApp", Route.DIRECT),
+        ("¿Cuál es el canal preferido de Ari?", Route.DIRECT),
     ],
 )
 def test_rules_choose_the_route(text, route):
