@@ -6,7 +6,7 @@
 //
 // Atlas runs Trigger Functions as a system user that ignores roles. The filter on
 // source "live-demo" is therefore the guard: the 300 seeded orders never change.
-// Every date is a BSON Date in UTC. Atlas passes no argument; tests pass `now`.
+// Every date is a BSON Date in UTC. Only tests pass a Date; whatever Atlas passes is ignored.
 
 const DATABASE = "retail_demo";
 const LIVE_DEMO = "live-demo";
@@ -20,7 +20,8 @@ const CARRIER_BY_REGION = { US: "ParcelJet", EU: "EuroDash", LATAM: "Andes Expre
 const MS_PER_SECOND = 1000;
 const MS_PER_DAY = 24 * 3600 * MS_PER_SECOND;
 
-exports = async function (now = new Date()) {
+exports = async function (testNow) {
+  const now = isDate(testNow) ? testNow : new Date();
   const database = clusterService().db(DATABASE);
   const orders = await ordersDueForNextStep(database.collection("orders"), now);
   const moved = [];
@@ -100,4 +101,9 @@ function clusterService() {
     if (service) return service;
   }
   throw new Error(`No linked data source named ${DATA_SOURCE_NAMES.join(" or ")}: link the cluster retail-demo (atlas/triggers/README.md)`);
+}
+
+// Not instanceof: a Date from another realm (the tests' vm sandbox) must count too.
+function isDate(value) {
+  return Object.prototype.toString.call(value) === "[object Date]";
 }
