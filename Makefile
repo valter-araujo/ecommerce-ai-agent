@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check test api smoke scene replay-record replay-check
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check explain test api smoke scene replay-record replay-check
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -39,6 +39,9 @@ indexes:            ## create regular, vector and text indexes; wait until query
 
 check:              ## check Atlas users, data, indexes and the LLM provider
 	cd backend && $(PY) -m scripts.check_env
+
+explain:            ## execution plan of the order tool's reads (as retail_ro, read-only): do they use an index?
+	cd backend && $(PY) -m scripts.explain_queries
 
 test:               ## unit tests (no Atlas, no LLM)
 	cd backend && $(PY) -m pytest -q
