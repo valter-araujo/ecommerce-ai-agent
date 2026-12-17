@@ -18,6 +18,7 @@ from copilot.checkout import LIVE_DEMO, SYNTHETIC
 from copilot.config import DATA_DIR, get_settings
 from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
 from copilot.knowledge import embedding_input, load_chunks
+from scripts.channel_daily import build_channel_daily
 from scripts.synthetic_checkout import synthetic_checkout_events
 
 SEED_DIR = DATA_DIR / "seed"
@@ -101,6 +102,10 @@ def main() -> None:
         report(name, load_collection(database[name], load_seed_documents(name), {"source": {"$ne": LIVE_DEMO}}))
     events = seeded_checkout_events()
     report(db.CHECKOUT_EVENTS, load_collection(database[db.CHECKOUT_EVENTS], events, {"source": SYNTHETIC}))
+    daily = build_channel_daily(
+        events, load_seed_documents(db.ORDERS), load_seed_documents(db.MARKETING_SPEND), settings.tenant_id
+    )
+    report(db.CHANNEL_DAILY, load_collection(database[db.CHANNEL_DAILY], daily, {"source": SYNTHETIC}))
     chunks = load_chunks(settings.tenant_id)
     from_cache, computed = attach_embeddings(settings, chunks)
     report(db.KNOWLEDGE, upsert_all(database[db.KNOWLEDGE], chunks))

@@ -16,6 +16,7 @@ from copilot.checkout import (
     placed_event_document,
 )
 from copilot.pricing import order_totals
+from scripts.channel_daily import build_channel_daily
 from scripts.seed import load_seed_documents
 from scripts.synthetic_checkout import CART_RATE, CHANNELS, CONVERSION, synthetic_checkout_events
 
@@ -113,3 +114,16 @@ def test_a_live_order_and_its_placed_step_carry_the_dollar_value():
     order = order_document("ORD-512345", ANA, COAT, NOW)
     assert order["totals"]["totalUsd"] == round(order["totals"]["total"] * 0.185, 2)
     assert placed_event_document(ANA, COAT, order)["valueUsd"] == order["totals"]["totalUsd"]
+
+
+def test_channel_daily_adds_up_to_the_funnel_orders_and_spend():
+    events = seeded_funnel()
+    orders = load_seed_documents("orders")
+    spend = load_seed_documents("marketing_spend")
+    rows = build_channel_daily(events, orders, spend, "myonlineretail")
+    assert sum(row["orders"] for row in rows) == len(orders)
+    assert sum(row["sessions"] for row in rows) == len(sessions_with(events, EventType.VIEWED))
+    assert abs(sum(row["spendUsd"] for row in rows) - sum(s["amountUsd"] for s in spend)) < 1
+    customers_who_bought = {order["customerId"] for order in orders}
+    assert sum(row["newCustomers"] for row in rows) == len(customers_who_bought)
+    assert len({row["_id"] for row in rows}) == len(rows)
