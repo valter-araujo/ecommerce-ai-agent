@@ -169,6 +169,8 @@ def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
         for region in product["regionAvailability"]:
             for warehouse in WAREHOUSES[region]:
                 for variant in product["variants"]:
+                    on_hand = rng.randint(0, 40)
+                    reserved = min(rng.randint(0, 3), on_hand)  # a warehouse cannot hold more than it has
                     rows.append(
                         {
                             "_id": f"{variant['sku']}@{warehouse}",
@@ -176,8 +178,8 @@ def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
                             "productId": product["_id"],
                             "warehouse": warehouse,
                             "region": region,
-                            "onHand": rng.randint(0, 40),
-                            "reserved": rng.randint(0, 3),
+                            "onHand": on_hand,
+                            "reserved": reserved,
                             "updatedAt": ANCHOR - timedelta(hours=rng.randint(1, 72)),
                         }
                     )

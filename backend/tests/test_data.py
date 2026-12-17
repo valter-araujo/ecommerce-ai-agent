@@ -56,3 +56,7 @@ def test_region_mix_follows_the_case():
 def test_every_shipped_order_has_a_shipment():
     shipped = {o["_id"] for o in load("orders") if o["status"] not in ("processing", "cancelled")}
     assert shipped == {s["orderId"] for s in load("shipments")}
+
+
+def test_no_warehouse_reserves_more_than_it_has():
+    assert all(row["reserved"] <= row["onHand"] for row in load("inventory"))
