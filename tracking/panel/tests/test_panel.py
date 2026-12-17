@@ -409,12 +409,14 @@ class UsageAndAgentsTests(unittest.TestCase):
         answers = {
             "branches": [{"name": "claude/a", "commit": {"sha": "w1"}}, {"name": "claude/b", "commit": {"sha": "w2"}},
                          {"name": "claude/c", "commit": {"sha": "w3"}}, {"name": "claude/d", "commit": {"sha": "w4"}},
-                         {"name": "main", "commit": {"sha": "w5"}}],
-            "pulls?state=open": [{"number": 9, "head": {"ref": "claude/b", "sha": "w2"}}],
+                         {"name": "main", "commit": {"sha": "w5"}}, {"name": "t/e-01", "commit": {"sha": "w6"}}],
+            "pulls?state=open": [{"number": 9, "head": {"ref": "claude/b", "sha": "w2"}},
+                                 {"number": 10, "head": {"ref": "t/e-01", "sha": "w6"}}],  # a task branch counts too
             "pulls?state=closed": [{"number": 8, "merged_at": "2026-12-16T16:20:00Z", "head": {"ref": "claude/c", "sha": "w3"}}],
             "commits/w1": {"commit": {"committer": {"date": "2026-12-16T16:25:00Z"}}},  # 5 min ago: working
             "commits/w2": {"commit": {"committer": {"date": "2026-12-16T10:00:00Z"}}},  # open PR: a wait
             "commits/w3": {"commit": {"committer": {"date": "2026-12-16T16:20:00Z"}}},  # merged: out
+            "commits/w6": {"commit": {"committer": {"date": "2026-12-16T11:00:00Z"}}},
             "commits/w4": {"commit": {"committer": {"date": "2026-12-16T12:00:00Z"}}},  # old: free slot, not listed
         }
 
@@ -423,10 +425,10 @@ class UsageAndAgentsTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
 
         a = read_agents(NOW, run=run)
-        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "PR open"})
+        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "PR open", "t/e-01": "PR open"})
         line = render_html._agents_line(a, 1)
         self.assertIn("1/10 working", line)
-        self.assertIn("open PRs 1", line)
+        self.assertIn("open PRs 2", line)
         self.assertIn("waiting on you", line)
         self.assertEqual(line.count("<i "), 10)
         self.assertNotIn("idle", line)

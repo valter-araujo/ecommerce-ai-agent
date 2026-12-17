@@ -38,7 +38,7 @@ No notebook, na pasta do projeto, ponha no `tracking/.panel-local.json` (junto c
 Sem `usage_file`, o próprio painel roda `claude -p "/usage"` em segundo plano a cada 15 min
 (`python3 -m tracking.panel.usage`). O CLI responde com o próprio login: não chama modelo e nenhum token passa pelo painel.
 
-**Agents**: lidos das branches `claude/*` no GitHub (push nos últimos 15 min = working; PR aberto = waits for review).
+**Agents**: lidos das branches `claude/*` e `t/*` no GitHub (push nos últimos 15 min = working; PR aberto = waits for review).
 A lista de threads do projeto não é legível do Mac. O consumo pago do GitHub Actions segue «not connected».
 
 | Arquivo | O que é |

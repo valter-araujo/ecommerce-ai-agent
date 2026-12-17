@@ -6,7 +6,7 @@ with its own login (no model call, no token here). The reading is a small JSON f
 The panel reads it from `usage_file` in tracking/.panel-local.json (for example the file another panel on this Mac
 already refreshes), else from tracking/.panel-cache/claude-usage.json, which `python3 -m tracking.panel.usage` writes.
 
-Agents: the threads' branches on GitHub (`claude/...`): a commit pushed in the last 15 minutes means the thread works,
+Agents: the threads' branches on GitHub (`claude/...` and task branches `t/...`): a commit pushed in the last 15 minutes means the thread works,
 an open pull request is a wait (counted, not an agent); any other branch is an empty slot. The list of the project's cloud threads is not readable from the Mac.
 """
 import json
@@ -21,6 +21,8 @@ USAGE_STALE_AFTER = timedelta(hours=1)
 USAGE_WHY = "no usage file yet: run python3 -m tracking.panel.usage, or set usage_file in tracking/.panel-local.json"
 WINDOWS = (("five", "5 h", timedelta(hours=5)), ("week", "Week", timedelta(days=7)), ("fable", "Fable", None))
 WORKING_WINDOW = timedelta(minutes=15)
+# threads push to claude/<name>; a task taken by its id pushes to t/<id> (see plan.md)
+AGENT_PREFIXES = ("claude/", "t/")
 ACTIVE_WINDOW = timedelta(hours=2)  # a thread with a push in this window, or an open PR, counts as an agent now
 AGENTS_SINCE = timedelta(hours=24)
 
@@ -69,7 +71,7 @@ def read_agents(now: datetime, run=subprocess.run) -> Optional:
         return json.loads(out.stdout)
 
     try:
-        branches = [b for b in gh(f"repos/{config.REPO}/branches?per_page=100") if b["name"].startswith("claude/")]
+        branches = [b for b in gh(f"repos/{config.REPO}/branches?per_page=100") if b["name"].startswith(AGENT_PREFIXES)]
         open_heads = {p["head"]["ref"]: p["number"] for p in gh(f"repos/{config.REPO}/pulls?state=open&per_page=100")}
         # a branch whose last commit already went into a merged PR is finished work, not an agent
         done_shas = {p["head"]["sha"] for p in gh(f"repos/{config.REPO}/pulls?state=closed&per_page=100") if p.get("merged_at")}
@@ -93,4 +95,4 @@ def read_agents(now: datetime, run=subprocess.run) -> Optional:
                           "pr": open_heads.get(name), "last_push": at.isoformat()})
     except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError) as exc:
         return Optional(False, why=f"GitHub branches not read ({type(exc).__name__})")
-    return Optional(True, read_at=now, items=items, source="GitHub branches claude/*")
+    return Optional(True, read_at=now, items=items, source="GitHub branches claude/* and t/*")
