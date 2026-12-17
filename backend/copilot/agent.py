@@ -16,6 +16,7 @@ from copilot.graph.nodes import Deps
 from copilot.knowledge import DEFAULT_LOCALE
 from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
+from copilot.metrics import AgentMetrics
 from copilot.replay import LLMMode, build_providers
 from copilot.roles import Role
 from copilot.trace_store import Build, LlmPrice, Outcome, SavedTrace, Source, TraceStore, Turn, trace_document
@@ -23,17 +24,21 @@ from copilot.tracing import elapsed_ms
 
 
 class Agent:
-    def __init__(self, deps: Deps, checkpointer: BaseCheckpointSaver):
+    def __init__(self, deps: Deps, checkpointer: BaseCheckpointSaver, metrics: AgentMetrics | None = None):
         self.graph = build_graph(deps, checkpointer)
         self.settings = deps.settings
         self.traces = TraceStore(deps.app_db[db.AGENT_TRACES])
+        self.metrics = metrics or AgentMetrics()
 
     @classmethod
-    def from_settings(cls, settings: Settings, app_client: MongoClient | None = None) -> "Agent":
+    def from_settings(
+        cls, settings: Settings, app_client: MongoClient | None = None, metrics: AgentMetrics | None = None
+    ) -> "Agent":
         """The real stack: one Atlas client per database user, the LLM and the embeddings provider
         (or their replay recording, when LLM_MODE=replay).
 
-        Pass the process's copilot_app client to share its connection pool instead of opening a second one.
+        Pass the process's copilot_app client to share its connection pool instead of opening a second one,
+        and the process's metrics so /metrics counts the answers.
         """
         app_client = app_client or db.connect(settings, settings.app_user)
         retail_client = db.connect(settings, settings.retail_user)
@@ -47,7 +52,7 @@ class Agent:
             retail_db=retail_client[settings.mongodb_db],
             memory=LongTermMemory(app_db),
         )
-        return cls(deps, build_checkpointer(app_client, settings))
+        return cls(deps, build_checkpointer(app_client, settings), metrics)
 
     def ask(
         self, customer_id: str, session_id: str, text: str, locale: str = DEFAULT_LOCALE, role: str = Role.CUSTOMER
@@ -75,9 +80,12 @@ class Agent:
         }
 
     def save_trace(self, turn: Turn, outcome: Outcome) -> SavedTrace:
-        """One document per question in agent_traces; the write's own time is shown as its Atlas I/O row."""
+        """One document per question in agent_traces, also counted in /metrics (the same numbers in both).
+        The write's own time is shown as its Atlas I/O row."""
+        document = trace_document(turn, outcome, self.build())
+        self.metrics.record_turn(document)
         started = time.perf_counter()
-        saved = self.traces.save(trace_document(turn, outcome, self.build()))
+        saved = self.traces.save(document)
         saved.step["ms"] = elapsed_ms(started)
         return saved
 
