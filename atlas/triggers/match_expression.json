@@ -1,8 +1,13 @@
 {
-  "fullDocument.source": "live-demo",
-  "fullDocument.status": { "$in": ["placed", "processing", "shipped"] },
   "$or": [
-    { "operationType": { "$in": ["insert", "replace"] } },
-    { "updateDescription.updatedFields.status": { "$exists": true } }
+    {
+      "operationType": { "$in": ["insert", "replace"] },
+      "fullDocument.source": "live-demo",
+      "fullDocument.status": { "$in": ["placed", "processing", "shipped"] }
+    },
+    {
+      "operationType": "update",
+      "updateDescription.updatedFields.status": { "$in": ["placed", "processing", "shipped"] }
+    }
   ]
 }

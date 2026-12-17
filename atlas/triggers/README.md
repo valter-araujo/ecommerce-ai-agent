@@ -50,8 +50,8 @@ LOCAL_ATLAS_URI="mongodb://localhost:27017/?directConnection=true" make trigger-
 The test loads the file exactly as Atlas does (a script that assigns `exports`, with a global
 `context`) and runs it against a local MongoDB with the Node driver. For the Scheduled one it covers the 60 s
 wait, the four steps, the shipment, the untouched seeded orders, and two runs in the same minute.
-For the Database one it opens a change stream with the Trigger's match expression (Full Document
-on) and hands each event to the Function, as Atlas does: an insert walks to `delivered`, seeded
+For the Database one it opens a change stream with the Trigger's match expression (Full Document off,
+as it was in Atlas) and hands each event to the Function, as Atlas does: an insert walks to `delivered`, seeded
 orders and non-status updates do not fire it, and a duplicate event moves the order once.
 
 ## Create it in Atlas (Project Owner, project `ecommerce-ai-agent`)
@@ -79,7 +79,7 @@ wait fails, the Logs show an `Error` and the Scheduled Trigger still moves the o
 1. Copy the Function: `cd ~/Developer/ecommerce-ai-agent && pbcopy < atlas/triggers/advance_on_change.js`
 2. **Atlas → project `ecommerce-ai-agent` → Streaming Data → Triggers → Add Trigger**.
 3. **Trigger Type** `Database`. Cluster `retail-demo`, database `retail_demo`, collection `orders`.
-4. **Operation Type**: `Insert`, `Update`, `Replace`. **Full Document**: on. **Event Ordering**: off.
+4. **Operation Type**: `Insert`, `Update`, `Replace`. **Full Document**: on (the code also works with it off: it reads the order by `_id`). **Event Ordering**: off.
 5. **Advanced → Match Expression**: paste [`match_expression.json`](match_expression.json)
    (`cd ~/Developer/ecommerce-ai-agent && pbcopy < atlas/triggers/match_expression.json`).
 6. **Event Type** `Function` → **+ New Function** `advanceOnChange`; replace the sample with the Function.

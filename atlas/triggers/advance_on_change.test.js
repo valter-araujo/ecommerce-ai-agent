@@ -56,7 +56,8 @@ describe("advanceOnChange", { skip: !URI && "LOCAL_ATLAS_URI not set" }, () => {
     await database.dropDatabase();
     await database.createCollection("orders");
     fired = [];
-    stream = database.collection("orders").watch([{ $match: MATCH }], { fullDocument: "updateLookup" });
+    // Full Document off, as it was in Atlas on Dec 17: update events carry no fullDocument.
+    stream = database.collection("orders").watch([{ $match: MATCH }]);
     stream.on("change", (event) => fired.push(advance(event, STEP_MS)));
     await sleep(200); // let the change stream open before the first write
   });
@@ -96,7 +97,7 @@ describe("advanceOnChange", { skip: !URI && "LOCAL_ATLAS_URI not set" }, () => {
   test("a duplicate event moves the order only once", async () => {
     await stream.close();
     await database.collection("orders").insertOne(liveOrder("ORD-199003"));
-    const event = { ns: { db: TEST_DATABASE, coll: "orders" }, fullDocument: await order("ORD-199003") };
+    const event = { ns: { db: TEST_DATABASE, coll: "orders" }, documentKey: { _id: "ORD-199003" } };
 
     const results = await Promise.all([advance(event, 0), advance(event, 0)]);
 

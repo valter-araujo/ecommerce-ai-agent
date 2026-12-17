@@ -5,8 +5,8 @@
 // that update fires the Trigger again, so the order walks
 // placed -> processing -> shipped -> delivered, about 10 s per step, without any polling.
 //
-// The Trigger's match expression only lets through live-demo orders whose status was just
-// set (see README). Atlas runs this Function as a system user that ignores roles, so the
+// The Trigger's match expression lets through live-demo inserts and replaces, and any update
+// that sets a status with a next step (see README). Atlas runs this Function as a system user that ignores roles, so the
 // code checks source "live-demo" again. The update is conditional on the status it saw,
 // so a duplicate event (Atlas delivers at least once) moves the order only once.
 // The scheduled Trigger (advance_order_status.js) can stay on as a safety net: it only
@@ -24,15 +24,22 @@ const MS_PER_DAY = 24 * 3600 * MS_PER_SECOND;
 
 // Atlas passes only the change event; tests pass a shorter step.
 exports = async function (changeEvent, stepMs = STEP_SECONDS * MS_PER_SECOND) {
-  const order = changeEvent.fullDocument;
-  if (!order || order.source !== LIVE_DEMO || !NEXT_STATUS[order.status]) return null;
-  await wait(stepMs);
   const { db: databaseName, coll } = changeEvent.ns;
   const database = clusterService().db(databaseName);
+  const order = await changedOrder(database.collection(coll), changeEvent);
+  if (!order || order.source !== LIVE_DEMO || !NEXT_STATUS[order.status]) return null;
+  await wait(stepMs);
   const moved = await advanceOrder(database, coll, order, new Date());
   console.log(`advanceOnChange: ${order._id} ${order.status} -> ${moved ? NEXT_STATUS[order.status] : "(already moved)"}`);
   return moved;
 };
+
+// Update events carry fullDocument only when the Trigger has Full Document on. On Dec 17 it
+// was off in Atlas: inserts moved, the Function's own updates did not. Reading the order by
+// its _id makes the chain work either way.
+function changedOrder(orders, changeEvent) {
+  return changeEvent.fullDocument || orders.findOne({ _id: changeEvent.documentKey._id });
+}
 
 // The Node "timers" module is listed as fully supported in Atlas Functions.
 function wait(ms) {
