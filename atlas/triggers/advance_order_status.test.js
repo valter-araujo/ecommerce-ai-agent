@@ -112,6 +112,11 @@ describe("advanceOrderStatus", { skip: !URI && "LOCAL_ATLAS_URI not set" }, () =
     await assert.rejects(loadFunction(client, "none")(minutesAfterT0(1)), /No linked data source .* link the cluster retail-demo/);
   });
 
+  test("ignores an argument that is not a Date (whatever Atlas passes)", async () => {
+    await database.collection("orders").updateOne({ _id: "ORD-199001" }, { $set: { updatedAt: new Date(0) } });
+    assert.equal((await advance({ some: "event" })).length, 1);
+  });
+
   test("two runs at the same minute move an order only once", async () => {
     const [first, second] = await Promise.all([advance(minutesAfterT0(1)), advance(minutesAfterT0(1))]);
     assert.equal(first.length + second.length, 1);
