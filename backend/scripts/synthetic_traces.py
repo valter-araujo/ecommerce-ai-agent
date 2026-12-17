@@ -54,7 +54,8 @@ class TurnFactory:
         return round(self.rng.uniform(low, high), 1)
 
     def state(self, customer: Customer, route: str) -> dict:
-        steps = self.common_steps(customer, route) + self.route_steps(route) + self.memory_steps()
+        # Graph order since PR 66: route -> memory_policy -> branch -> answer.
+        steps = self.common_steps(customer, route) + self.memory_steps(route) + self.route_steps(route)
         found = self.rng.random() >= NOT_FOUND_CHANCE
         orders = [{"_id": "ORD"}] if route == Route.ORDERS and self.rng.random() >= ORDER_MISSING_CHANCE else []
         if route == Route.RETRIEVE and not found:
@@ -106,7 +107,10 @@ class TurnFactory:
         detail = {"model": MODEL, "tokens": tokens, "llm_ms": llm_ms}
         return {**event("answer", "llm", None, detail), "ms": round(llm_ms + self.ms(1, 5), 1)}
 
-    def memory_steps(self) -> list[dict]:
+    def memory_steps(self, route: str) -> list[dict]:
+        if route in (Route.REFUSE, Route.FORGET):
+            skipped = event("memory_policy", "decide", None, {"extract": False, "reason": f"{route}_route"})
+            return [self.timed(skipped, 0.1, 1)]
         if self.rng.random() < FACT_WRITE_CHANCE:
             fact = {"type": self.rng.choice(sorted(ALLOWED)), "op": "create"}
             return [self.timed(event("memory_policy", "write", db.MEMORIES, fact), 300, 800)]
