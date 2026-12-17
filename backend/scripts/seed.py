@@ -26,6 +26,7 @@ from copilot.seed_data import (  # noqa: F401 (key_filter and upsert_all re-expo
     shifted_document,
     upsert_all,
 )
+from copilot.store import product_embedding_input
 from scripts.channel_daily import build_channel_daily
 from scripts.synthetic_checkout import synthetic_checkout_events
 
@@ -50,20 +51,21 @@ def load_collection(collection, docs: list[dict], seeded_only: dict) -> tuple[in
     return *upsert_all(collection, docs), removed
 
 
-def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
-    """Fill chunk['embedding'] from the cache; call the provider only for misses."""
+def attach_embeddings(settings, docs: list[dict], text_of=embedding_input) -> tuple[int, int]:
+    """Fill doc['embedding'] from the cache; call the provider only for misses. Returns (from cache, computed)."""
     cache = EmbeddingCache(settings.embeddings_cache_path)
-    keys = [cache_key(settings.embedding_model, settings.embedding_dimensions, embedding_input(c)) for c in chunks]
+    texts = [text_of(doc) for doc in docs]
+    keys = [cache_key(settings.embedding_model, settings.embedding_dimensions, text) for text in texts]
     missing = [i for i, k in enumerate(keys) if cache.get(k) is None]
     if missing:
-        vectors = embed_texts(settings, [embedding_input(chunks[i]) for i in missing])
+        vectors = embed_texts(settings, [texts[i] for i in missing])
         for i, vector in zip(missing, vectors):
             cache.put(keys[i], vector)
         cache.save()
-    for chunk, key in zip(chunks, keys):
-        chunk["embedding"] = cache.get(key)
-        chunk["embeddingModel"] = settings.embedding_model
-    return len(chunks) - len(missing), len(missing)
+    for doc, key in zip(docs, keys):
+        doc["embedding"] = cache.get(key)
+        doc["embeddingModel"] = settings.embedding_model
+    return len(docs) - len(missing), len(missing)
 
 
 def dated_seed_documents(collection: str, delta: timedelta) -> list[dict]:
@@ -89,8 +91,11 @@ def main() -> None:
     delta = days_to_today(datetime.now(UTC))
     print(f"dates moved by {delta.days} days: the history ends {SEED_ANCHOR + delta:%Y-%m-%d %H:%M} UTC")
     print(f"{'collection':<20} {'inserted':>8} {'changed':>8} {'same':>6} {'removed':>8}")
+    computed = 0
     for name in db.RETAIL_COLLECTIONS:
         docs = dated_seed_documents(name, delta)
+        if name == db.PRODUCTS:  # the store's semantic search ($vectorSearch on products)
+            computed += attach_embeddings(settings, docs, product_embedding_input)[1]
         report(name, load_collection(database[name], docs, {"source": {"$ne": LIVE_DEMO}}))
     events = seeded_checkout_events(delta)
     report(db.CHECKOUT_EVENTS, load_collection(database[db.CHECKOUT_EVENTS], events, {"source": SYNTHETIC}))
@@ -102,9 +107,10 @@ def main() -> None:
     )
     report(db.CHANNEL_DAILY, load_collection(database[db.CHANNEL_DAILY], daily, {"source": SYNTHETIC}))
     chunks = load_chunks(settings.tenant_id)
-    from_cache, computed = attach_embeddings(settings, chunks)
+    from_cache, computed_chunks = attach_embeddings(settings, chunks)
+    computed += computed_chunks
     report(db.KNOWLEDGE, upsert_all(database[db.KNOWLEDGE], chunks))
-    print(f"embeddings: {from_cache} from cache, {computed} computed by {settings.embedding_model}")
+    print(f"embeddings: {from_cache} chunks from cache, {computed} computed by {settings.embedding_model}")
     if computed:
         print(f"cache updated: {settings.embeddings_cache_path.name} (commit it so the next seed needs no provider)")
 

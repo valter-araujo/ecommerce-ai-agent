@@ -203,7 +203,7 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | User | Description | Senha (arquivo em `secrets/`) | Papel |
 |---|---|---|---|
 | `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_copilot_app_password` | custom `copilotAppRole` |
-| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments; follows orders and stock live (change streams) | `mongodb_retail_ro_password` | custom `retailReadRole` |
+| `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments; follows orders and stock live (change streams); reads the catalog for the store window | `mongodb_retail_ro_password` | custom `retailReadRole` |
 | `checkout_app` | Live purchase only (DIF-10): takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
 | `demo_reset` | Projector's Reset demo button only (TRG-08): removes live-demo orders, shipments and shopper steps, puts stock back to the seed, puts the rehearsal order back at placed | `mongodb_demo_reset_password` | custom `demoResetRole` |
 | `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
@@ -217,6 +217,7 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | | `memory_audit` | insert (trilha de auditoria não pode ser editada) |
 | | `agent_traces` | insert, find (rastreio de cada pergunta; a API não edita nem apaga, o TTL de 30 dias apaga) |
 | `retailReadRole` | `customers` | find |
+| | `products` | find (vitrine da loja: `$search`, `$vectorSearch`, `$rankFusion`) |
 | | `orders` | find, changeStream (projetor ao vivo) |
 | | `shipments` | find |
 | | `inventory` | find, changeStream (projetor ao vivo) |

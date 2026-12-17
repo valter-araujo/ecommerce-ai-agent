@@ -8,6 +8,7 @@ create their own key indexes (see scripts/create_indexes.py).
 from pymongo import ASCENDING, DESCENDING
 
 from copilot import db
+from copilot.store import ANALYZER, PRODUCTS_TEXT_INDEX, PRODUCTS_VECTOR_INDEX
 
 # (collection, keys, options, query it serves)
 REGULAR_INDEXES = [
@@ -21,6 +22,12 @@ REGULAR_INDEXES = [
         "one stock row per SKU and warehouse",
     ),
     (db.INVENTORY, [("region", ASCENDING), ("sku", ASCENDING)], {}, "stock of a SKU in a region"),
+    (
+        db.INVENTORY,
+        [("productId", ASCENDING), ("region", ASCENDING)],
+        {},
+        "store: stock of each search result in the shopper's region ($lookup)",
+    ),
     (db.ORDERS, [("customerId", ASCENDING), ("placedAt", DESCENDING)], {}, "a customer's latest orders (order tool)"),
     (
         db.ORDERS,
@@ -124,6 +131,71 @@ def search_indexes(dimensions: int) -> list[dict]:
                         "region": {"type": "token"},
                     },
                 }
+            },
+        },
+    ]
+
+
+def store_search_indexes(dimensions: int) -> list[dict]:
+    """Atlas Search and Vector Search definitions on products (the store window, copilot/store.py)."""
+    token = {"type": "token"}
+
+    def text(analyzer: str) -> dict:
+        return {"type": "string", "analyzer": analyzer}
+
+    def localized(analyzer: str) -> dict:
+        return {"type": "document", "fields": {"name": text(analyzer), "description": text(analyzer)}}
+
+    return [
+        {
+            "name": PRODUCTS_TEXT_INDEX,
+            "type": "search",
+            "definition": {
+                "mappings": {
+                    "dynamic": False,
+                    "fields": {
+                        "name": text(ANALYZER["en"]),
+                        "description": text(ANALYZER["en"]),
+                        "locales": {
+                            "type": "document",
+                            "fields": {"pt": localized(ANALYZER["pt"]), "es": localized(ANALYZER["es"])},
+                        },
+                        "tenantId": token,
+                        "regionAvailability": token,
+                        "category": token,
+                        "attributes": {
+                            "type": "document",
+                            "fields": {"material": token, "waterproof": {"type": "boolean"}},
+                        },
+                        "variants": {
+                            "type": "document",
+                            "fields": {"color": token, "size": token, "price": {"type": "number"}},
+                        },
+                    },
+                }
+            },
+        },
+        {
+            "name": PRODUCTS_VECTOR_INDEX,
+            "type": "vectorSearch",
+            "definition": {
+                "fields": [
+                    {"type": "vector", "path": "embedding", "numDimensions": dimensions, "similarity": "cosine"},
+                    *(
+                        {"type": "filter", "path": path}
+                        for path in [
+                            "_id",
+                            "tenantId",
+                            "regionAvailability",
+                            "category",
+                            "attributes.material",
+                            "attributes.waterproof",
+                            "variants.color",
+                            "variants.size",
+                            "variants.price",
+                        ]
+                    ),
+                ]
             },
         },
     ]

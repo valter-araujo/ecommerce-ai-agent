@@ -1,0 +1,428 @@
+"""The store window: product search in three modes, product page and similar products.
+
+Read-only, as retail_ro. One search box, three ways to search the same catalog:
+- exact     ($search): words and typos, with language analyzers (English, Portuguese, Spanish)
+- smart     ($vectorSearch): meaning, from the embedding of the product description
+- combined  ($rankFusion): both lists merged by rank
+Each result carries its stock in the shopper's region, read from inventory in the same pipeline.
+"""
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass, field, replace
+from enum import StrEnum
+from functools import lru_cache
+
+from pymongo.collection import Collection
+
+from copilot import db
+from copilot.pricing import REGION_CURRENCY
+
+log = logging.getLogger(__name__)
+
+PRODUCTS_TEXT_INDEX = "products_text"
+PRODUCTS_VECTOR_INDEX = "products_vector"
+CANDIDATES_PER_RESULT = 10  # the ANN search explores 10x the results it keeps
+DEFAULT_LIMIT = 24
+SIMILAR_LIMIT = 5
+LOW_STOCK = 3  # «only 2 left» from this many units down
+# Screen locale -> key of products[].locales; English reads the top-level name and description.
+TEXT_LOCALE = {"pt-BR": "pt", "es": "es"}
+ANALYZER = {"en": "lucene.english", "pt": "lucene.portuguese", "es": "lucene.spanish"}
+
+
+class Mode(StrEnum):
+    EXACT = "exact"
+    SMART = "smart"
+    COMBINED = "combined"
+
+
+def product_embedding_input(product: dict) -> str:
+    """What the vector of a product means: its name, what it is for, category and material."""
+    material = product.get("attributes", {}).get("material", "")
+    return f"{product['description']} Category: {product['category']}. Material: {material}."
+
+
+@dataclass(frozen=True)
+class Filters:
+    """What the shopper ticked. Empty means «any»."""
+
+    categories: tuple[str, ...] = ()
+    colors: tuple[str, ...] = ()
+    sizes: tuple[str, ...] = ()
+    materials: tuple[str, ...] = ()
+    waterproof: bool | None = None
+    max_price: float | None = None
+    in_stock: bool = False  # only products with units in the shopper's region
+
+
+@dataclass(frozen=True)
+class StoreQuery:
+    tenant_id: str
+    region: str
+    text: str
+    mode: Mode = Mode.COMBINED
+    locale: str = "en"
+    filters: Filters = field(default_factory=Filters)
+    limit: int = DEFAULT_LIMIT
+
+    @property
+    def text_locale(self) -> str:
+        return TEXT_LOCALE.get(self.locale, "en")
+
+
+def text_paths(text_locale: str) -> list[str]:
+    """Fields the words are looked for in: the shopper's language plus the English name (the brand word)."""
+    if text_locale == "en":
+        return ["name", "description"]
+    return [f"locales.{text_locale}.name", f"locales.{text_locale}.description", "name"]
+
+
+def search_filters(query: StoreQuery) -> list[dict]:
+    """The ticked filters as $search filter clauses (they narrow, they do not score)."""
+    f = query.filters
+    clauses = [
+        {"equals": {"path": "tenantId", "value": query.tenant_id}},
+        {"equals": {"path": "regionAvailability", "value": query.region}},
+    ]
+    for path, values in [
+        ("category", f.categories),
+        ("variants.color", f.colors),
+        ("variants.size", f.sizes),
+        ("attributes.material", f.materials),
+    ]:
+        if values:
+            clauses.append({"in": {"path": path, "value": list(values)}})
+    if f.waterproof is not None:
+        clauses.append({"equals": {"path": "attributes.waterproof", "value": f.waterproof}})
+    if f.max_price is not None:
+        clauses.append({"range": {"path": "variants.price", "lte": f.max_price}})
+    return clauses
+
+
+def vector_filter(query: StoreQuery) -> dict:
+    """The same filters for $vectorSearch: every field here is a filter field of products_vector."""
+    f = query.filters
+    conditions: list[dict] = [{"tenantId": query.tenant_id}, {"regionAvailability": query.region}]
+    for path, values in [
+        ("category", f.categories),
+        ("variants.color", f.colors),
+        ("variants.size", f.sizes),
+        ("attributes.material", f.materials),
+    ]:
+        if values:
+            conditions.append({path: {"$in": list(values)}})
+    if f.waterproof is not None:
+        conditions.append({"attributes.waterproof": f.waterproof})
+    if f.max_price is not None:
+        conditions.append({"variants.price": {"$lte": f.max_price}})
+    return {"$and": conditions}
+
+
+def text_stage(query: StoreQuery) -> dict:
+    words = {"query": query.text, "path": text_paths(query.text_locale), "fuzzy": {"maxEdits": 1}}
+    return {
+        "$search": {
+            "index": PRODUCTS_TEXT_INDEX,
+            "compound": {"must": [{"text": words}], "filter": search_filters(query)},
+        }
+    }
+
+
+def vector_stage(query: StoreQuery, vector: list[float], limit: int) -> dict:
+    return {
+        "$vectorSearch": {
+            "index": PRODUCTS_VECTOR_INDEX,
+            "path": "embedding",
+            "queryVector": vector,
+            "numCandidates": limit * CANDIDATES_PER_RESULT,
+            "limit": limit,
+            "filter": vector_filter(query),
+        }
+    }
+
+
+def search_stages(query: StoreQuery, vector: list[float] | None) -> list[dict]:
+    """The first stages of the pipeline, by mode, ending with a «score» field."""
+    if query.mode == Mode.EXACT:
+        return [text_stage(query), {"$limit": query.limit}, {"$set": {"score": {"$meta": "searchScore"}}}]
+    if vector is None:
+        raise ValueError(f"mode {query.mode} needs the query vector")
+    if query.mode == Mode.SMART:
+        return [vector_stage(query, vector, query.limit), {"$set": {"score": {"$meta": "vectorSearchScore"}}}]
+    fused = {
+        "$rankFusion": {
+            "input": {
+                "pipelines": {
+                    "words": [text_stage(query), {"$limit": query.limit}],
+                    "meaning": [vector_stage(query, vector, query.limit)],
+                }
+            }
+        }
+    }
+    return [fused, {"$limit": query.limit}, {"$set": {"score": {"$meta": "score"}}}]
+
+
+def stock_stages(region: str) -> list[dict]:
+    """Units available per SKU in the region, joined from inventory (index productId+region)."""
+    return [
+        {
+            "$lookup": {
+                "from": db.INVENTORY,
+                "localField": "_id",
+                "foreignField": "productId",
+                "pipeline": [
+                    {"$match": {"region": region}},
+                    {"$group": {"_id": "$sku", "units": {"$sum": {"$subtract": ["$onHand", "$reserved"]}}}},
+                ],
+                "as": "stock",
+            }
+        },
+    ]
+
+
+CARD_FIELDS = {
+    "_id": 1,
+    "name": 1,
+    "locales": 1,
+    "category": 1,
+    "image": 1,
+    "attributes": 1,
+    "variants": 1,
+    "rating": 1,
+    "regionAvailability": 1,
+    "score": 1,
+    "stock": 1,
+}
+
+
+def search_pipeline(query: StoreQuery, vector: list[float] | None) -> list[dict]:
+    return [*search_stages(query, vector), *stock_stages(query.region), {"$project": CARD_FIELDS}]
+
+
+@dataclass(frozen=True)
+class Card:
+    """One product as the store shows it, in the shopper's language and currency."""
+
+    id: str
+    name: str
+    description: str
+    category: str
+    image: str
+    attributes: dict
+    colors: list[str]
+    sizes: list[str]
+    price: float
+    currency: str
+    rating: dict
+    units: int  # in the shopper's region, all variants
+    units_by_variant: dict[str, int]  # "color/size" -> units in the region
+    score: float | None
+
+    @property
+    def low_stock(self) -> bool:
+        return 0 < self.units <= LOW_STOCK
+
+    def view(self) -> dict:
+        return {**self.__dict__, "low_stock": self.low_stock}
+
+
+def unique(values) -> list:
+    return list(dict.fromkeys(values))
+
+
+def card_from(doc: dict, region: str, locale: str) -> Card:
+    """A pipeline result -> Card. Prices are in the region's currency, as the orders (copilot/pricing.py)."""
+    text_locale = TEXT_LOCALE.get(locale)
+    localized = doc.get("locales", {}).get(text_locale, {}) if text_locale else {}
+    units_by_sku = {row["_id"]: max(row["units"], 0) for row in doc.get("stock", [])}
+    variants = doc["variants"]
+    return Card(
+        id=doc["_id"],
+        name=localized.get("name", doc["name"]),
+        description=localized.get("description", doc.get("description", "")),
+        category=doc["category"],
+        image=doc.get("image", ""),
+        attributes=doc.get("attributes", {}),
+        colors=unique(v["color"] for v in variants),
+        sizes=unique(v["size"] for v in variants),
+        price=min(v["price"] for v in variants),
+        currency=REGION_CURRENCY[region],
+        rating=doc.get("rating", {"average": None, "count": 0}),
+        units=sum(units_by_sku.values()),
+        units_by_variant={f"{v['color']}/{v['size']}": units_by_sku.get(v["sku"], 0) for v in variants},
+        score=doc.get("score"),
+    )
+
+
+def facet_counts(cards: list[Card]) -> dict[str, dict[str, int]]:
+    """How many results each filter value would keep, over the current results."""
+    counts: dict[str, dict[str, int]] = {"category": {}, "color": {}, "size": {}, "material": {}}
+
+    def bump(group: str, value) -> None:
+        if value is not None and value != "":
+            counts[group][str(value)] = counts[group].get(str(value), 0) + 1
+
+    for card in cards:
+        bump("category", card.category)
+        bump("material", card.attributes.get("material"))
+        for color in card.colors:
+            bump("color", color)
+        for size in card.sizes:
+            bump("size", size)
+    return counts
+
+
+def in_stock_for(card: Card, filters: Filters) -> bool:
+    """With «in stock in my region» on, a card stays if a variant matching the ticked colors and sizes has units."""
+    for key, units in card.units_by_variant.items():
+        color, size = key.split("/", 1)
+        wanted_color = not filters.colors or color in filters.colors
+        wanted_size = not filters.sizes or size in filters.sizes
+        if units > 0 and wanted_color and wanted_size:
+            return True
+    return False
+
+
+@dataclass
+class SearchAnswer:
+    cards: list[Card]
+    facets: dict[str, dict[str, int]]
+    pipeline: list[dict]  # shown on the Atlas I/O strip, with the query vector cut short
+    mode: Mode | None = None  # the mode that answered (exact when the meaning search was unavailable)
+
+
+def short_pipeline(pipeline: list[dict]) -> list[dict]:
+    """The pipeline as the screen shows it: the 1536 numbers of a vector become «[1536 floats]»."""
+
+    def cut(value):
+        if isinstance(value, dict):
+            return {k: (f"[{len(v)} floats]" if k == "queryVector" else cut(v)) for k, v in value.items()}
+        if isinstance(value, list):
+            return [cut(v) for v in value]
+        return value
+
+    return cut(pipeline)
+
+
+def search_products(products: Collection, query: StoreQuery, vector: list[float] | None) -> SearchAnswer:
+    pipeline = search_pipeline(query, vector)
+    cards = [card_from(doc, query.region, query.locale) for doc in products.aggregate(pipeline)]
+    if query.filters.in_stock:
+        cards = [card for card in cards if in_stock_for(card, query.filters)]
+    return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=short_pipeline(pipeline), mode=query.mode)
+
+
+@dataclass
+class ProductPage:
+    card: Card
+    stock_by_region: dict[str, int]  # region -> units, every region the product is sold in
+
+
+def product_page(products: Collection, inventory: Collection, product_id: str, region: str, locale: str):
+    """One product with its stock in the shopper's region, plus the other regions («Outras regiões»)."""
+    doc = products.find_one({"_id": product_id}, {"embedding": 0})
+    if doc is None:
+        return None
+    rows = inventory.aggregate(
+        [
+            {"$match": {"productId": product_id}},
+            {"$group": {"_id": "$region", "units": {"$sum": {"$subtract": ["$onHand", "$reserved"]}}}},
+        ]
+    )
+    by_region = {row["_id"]: max(row["units"], 0) for row in rows}
+    stock = list(inventory.aggregate([{"$match": {"productId": product_id, "region": region}}, *group_by_sku()]))
+    card = card_from({**doc, "stock": stock}, region, locale)
+    return ProductPage(card=card, stock_by_region=by_region)
+
+
+def group_by_sku() -> list[dict]:
+    return [{"$group": {"_id": "$sku", "units": {"$sum": {"$subtract": ["$onHand", "$reserved"]}}}}]
+
+
+def similar_pipeline(product: dict, region: str, size: str | None, limit: int = SIMILAR_LIMIT) -> list[dict]:
+    """Products near this one in meaning, sold in the region, never itself; optionally in the shopper's size."""
+    conditions: list[dict] = [
+        {"tenantId": product["tenantId"]},
+        {"regionAvailability": region},
+        {"_id": {"$ne": product["_id"]}},
+    ]
+    if size:
+        conditions.append({"variants.size": size})
+    return [
+        {
+            "$vectorSearch": {
+                "index": PRODUCTS_VECTOR_INDEX,
+                "path": "embedding",
+                "queryVector": product["embedding"],
+                "numCandidates": limit * 2 * CANDIDATES_PER_RESULT,
+                "limit": limit * 2,  # room for the ones without stock, dropped below
+                "filter": {"$and": conditions},
+            }
+        },
+        {"$set": {"score": {"$meta": "vectorSearchScore"}}},
+        *stock_stages(region),
+        {"$project": CARD_FIELDS},
+    ]
+
+
+def similar_products(products: Collection, product_id: str, region: str, locale: str, size: str | None = None):
+    """Similar products with units in the region (in the size, when given)."""
+    product = products.find_one({"_id": product_id}, {"embedding": 1, "tenantId": 1})
+    if product is None or "embedding" not in product:
+        return []
+    cards = [card_from(doc, region, locale) for doc in products.aggregate(similar_pipeline(product, region, size))]
+    wanted = Filters(sizes=(size,) if size else ())
+    return [card for card in cards if in_stock_for(card, wanted)][:SIMILAR_LIMIT]
+
+
+class StoreWindow:
+    """The store's reads, against the database of the retail_ro user, plus the query embedder."""
+
+    def __init__(self, database, embed_query: Callable[[str], list[float]] | None):
+        self.products = database[db.PRODUCTS]
+        self.inventory = database[db.INVENTORY]
+        self.embed = lru_cache(maxsize=256)(lambda text: tuple(embed_query(text))) if embed_query else None
+
+    def close(self) -> None:
+        self.products.database.client.close()
+
+    def search(self, query: StoreQuery) -> SearchAnswer:
+        if not query.text:  # an empty box lists the catalog: the words search needs words
+            return self.browse(query)
+        if query.mode == Mode.EXACT:
+            return search_products(self.products, query, None)
+        vector = self.query_vector(query.text)
+        if vector is None:  # meaning search unavailable on stage: answer with words, and say so
+            return search_products(self.products, replace(query, mode=Mode.EXACT), None)
+        return search_products(self.products, query, vector)
+
+    def query_vector(self, text: str) -> list[float] | None:
+        if self.embed is None:
+            return None
+        try:
+            return list(self.embed(text))
+        except Exception as error:  # provider down or slow: the words search still answers
+            log.warning("store: query embedding failed (%s); words only", type(error).__name__)
+            return None
+
+    def browse(self, query: StoreQuery) -> SearchAnswer:
+        """No words: the catalog of the region with the filters, best rated first."""
+        match = {**vector_filter(query)}
+        pipeline = [
+            {"$match": match},
+            {"$sort": {"rating.count": -1, "_id": 1}},
+            {"$limit": query.limit},
+            *stock_stages(query.region),
+            {"$project": CARD_FIELDS},
+        ]
+        cards = [card_from(doc, query.region, query.locale) for doc in self.products.aggregate(pipeline)]
+        if query.filters.in_stock:
+            cards = [card for card in cards if in_stock_for(card, query.filters)]
+        return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=pipeline, mode=None)
+
+    def page(self, product_id: str, region: str, locale: str) -> ProductPage | None:
+        return product_page(self.products, self.inventory, product_id, region, locale)
+
+    def similar(self, product_id: str, region: str, locale: str, size: str | None) -> list[Card]:
+        return similar_products(self.products, product_id, region, locale, size)

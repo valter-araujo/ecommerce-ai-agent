@@ -1,0 +1,192 @@
+"""The store window: catalog polish, the three search pipelines, cards, stock and the API contract."""
+
+import json
+
+from fastapi.testclient import TestClient
+
+from copilot import api
+from copilot.config import DATA_DIR
+from copilot.store import (
+    PRODUCTS_TEXT_INDEX,
+    PRODUCTS_VECTOR_INDEX,
+    Card,
+    Filters,
+    Mode,
+    StoreQuery,
+    StoreWindow,
+    card_from,
+    facet_counts,
+    in_stock_for,
+    search_pipeline,
+    short_pipeline,
+    similar_pipeline,
+)
+from tests.test_api import CUSTOMER_CODE, settings_with_codes, start, unreachable_atlas
+
+PRODUCTS = json.loads((DATA_DIR / "seed" / "products.json").read_text())
+VECTOR = [0.1] * 4
+
+
+def query(mode: Mode, **filters) -> StoreQuery:
+    return StoreQuery("myonlineretail", "LATAM", "casaco para chuva", mode, "pt-BR", Filters(**filters))
+
+
+# Pipelines ---------------------------------------------------------------------------------------
+
+
+def test_exact_search_uses_the_portuguese_fields_and_never_needs_a_vector():
+    first = search_pipeline(query(Mode.EXACT), None)[0]["$search"]
+    assert first["index"] == PRODUCTS_TEXT_INDEX
+    assert first["compound"]["must"][0]["text"]["path"] == ["locales.pt.name", "locales.pt.description", "name"]
+
+
+def test_every_mode_keeps_to_the_region_and_the_ticked_filters():
+    q = query(Mode.COMBINED, colors=("navy",), waterproof=True)
+    fused = search_pipeline(q, VECTOR)[0]["$rankFusion"]["input"]["pipelines"]
+    words = fused["words"][0]["$search"]["compound"]["filter"]
+    meaning = fused["meaning"][0]["$vectorSearch"]
+    assert {"equals": {"path": "regionAvailability", "value": "LATAM"}} in words
+    assert {"in": {"path": "variants.color", "value": ["navy"]}} in words
+    assert meaning["index"] == PRODUCTS_VECTOR_INDEX
+    assert {"variants.color": {"$in": ["navy"]}} in meaning["filter"]["$and"]
+    assert {"attributes.waterproof": True} in meaning["filter"]["$and"]
+
+
+def test_smart_search_reads_the_vector_score_and_joins_the_regional_stock():
+    pipeline = search_pipeline(query(Mode.SMART), VECTOR)
+    assert pipeline[1] == {"$set": {"score": {"$meta": "vectorSearchScore"}}}
+    lookup = next(stage["$lookup"] for stage in pipeline if "$lookup" in stage)
+    assert lookup["from"] == "inventory" and lookup["pipeline"][0] == {"$match": {"region": "LATAM"}}
+
+
+def test_the_screen_sees_the_pipeline_without_the_1536_numbers():
+    shown = short_pipeline(search_pipeline(query(Mode.SMART), [0.0] * 1536))
+    assert shown[0]["$vectorSearch"]["queryVector"] == "[1536 floats]"
+
+
+def test_similar_products_never_return_the_product_itself():
+    product = {"_id": "PRD-0001", "tenantId": "myonlineretail", "embedding": VECTOR}
+    conditions = similar_pipeline(product, "LATAM", "M")[0]["$vectorSearch"]["filter"]["$and"]
+    assert {"_id": {"$ne": "PRD-0001"}} in conditions and {"variants.size": "M"} in conditions
+
+
+# Cards -------------------------------------------------------------------------------------------
+
+
+def doc_with_stock(units: dict[str, int]) -> dict:
+    product = PRODUCTS[0]
+    return {**product, "stock": [{"_id": sku, "units": n} for sku, n in units.items()], "score": 0.9}
+
+
+def test_a_card_speaks_the_shopper_language_and_currency():
+    card = card_from(doc_with_stock({}), "LATAM", "pt-BR")
+    assert card.name == PRODUCTS[0]["locales"]["pt"]["name"] and card.currency == "BRL"
+    assert card_from(doc_with_stock({}), "EU", "en").name == "Alder Wool Coat"
+
+
+def test_stock_counts_only_units_left_and_flags_the_last_ones():
+    sku = PRODUCTS[0]["variants"][0]["sku"]
+    card = card_from(doc_with_stock({sku: 2}), "LATAM", "en")
+    assert card.units == 2 and card.low_stock
+    assert card_from(doc_with_stock({sku: -1}), "LATAM", "en").units == 0
+
+
+def test_in_stock_filter_looks_at_the_ticked_size():
+    variant = PRODUCTS[0]["variants"][0]
+    card = card_from(doc_with_stock({variant["sku"]: 3}), "LATAM", "en")
+    assert in_stock_for(card, Filters(sizes=(variant["size"],)))
+    other = next(v["size"] for v in PRODUCTS[0]["variants"] if v["size"] != variant["size"])
+    assert not in_stock_for(card, Filters(sizes=(other,)))
+
+
+def test_facets_count_the_results_per_value():
+    cards = [card_from(doc_with_stock({}), "LATAM", "en"), card_from({**PRODUCTS[1], "stock": []}, "LATAM", "en")]
+    facets = facet_counts(cards)
+    assert sum(facets["category"].values()) == 2
+
+
+# StoreWindow -------------------------------------------------------------------------------------
+
+
+class FakeProducts:
+    """Answers every aggregate with the stage coat; remembers the pipeline."""
+
+    def __init__(self):
+        self.pipelines = []
+
+    def aggregate(self, pipeline):
+        self.pipelines.append(pipeline)
+        return [doc_with_stock({})]
+
+
+class FakeDatabase(dict):
+    def __init__(self):
+        super().__init__(products=FakeProducts(), inventory=None)
+
+
+def test_without_an_embedder_the_meaning_search_answers_with_words():
+    window = StoreWindow(FakeDatabase(), embed_query=None)
+    answer = window.search(query(Mode.COMBINED))
+    assert answer.mode == Mode.EXACT and "$search" in window.products.pipelines[0][0]
+
+
+def test_a_failing_embedder_does_not_fail_the_search():
+    def broken(text):
+        raise TimeoutError
+
+    answer = StoreWindow(FakeDatabase(), embed_query=broken).search(query(Mode.SMART))
+    assert answer.mode == Mode.EXACT and len(answer.cards) == 1
+
+
+def test_an_empty_box_lists_the_region_catalog():
+    window = StoreWindow(FakeDatabase(), embed_query=None)
+    window.search(StoreQuery("myonlineretail", "LATAM", "", Mode.COMBINED))
+    assert "$match" in window.products.pipelines[0][0]
+
+
+# API ---------------------------------------------------------------------------------------------
+
+
+class FakeStore:
+    def __init__(self):
+        self.queries = []
+
+    def search(self, store_query):
+        from copilot.store import SearchAnswer
+
+        self.queries.append(store_query)
+        card = card_from(doc_with_stock({}), store_query.region, store_query.locale)
+        return SearchAnswer([card], facet_counts([card]), [], store_query.mode)
+
+    def close(self):
+        pass
+
+
+def test_store_search_reads_the_region_from_the_session(monkeypatch):
+    monkeypatch.setattr(api.db, "connect", unreachable_atlas)
+    monkeypatch.setattr(api, "get_settings", settings_with_codes)
+    with TestClient(api.app) as client:
+        store = FakeStore()
+        api.app.state.store = store
+        session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+        params = {"session_id": session_id, "q": "rain", "mode": "smart", "color": ["navy", "red"], "in_stock": True}
+        answer = client.get("/api/store/search", params=params).json()
+        assert client.get("/api/store/search", params={"session_id": "nope"}).status_code == 401
+    sent = store.queries[0]
+    assert sent.region == api.app.state.demo_customers["CUS-0001"]["region"]
+    assert sent.filters.colors == ("navy", "red") and sent.filters.in_stock and sent.mode == Mode.SMART
+    assert answer["products"][0]["id"] == "PRD-0001" and "low_stock" in answer["products"][0]
+
+
+def test_store_is_503_without_the_retail_user(monkeypatch):
+    monkeypatch.setattr(api.db, "connect", unreachable_atlas)
+    monkeypatch.setattr(api, "get_settings", settings_with_codes)
+    with TestClient(api.app) as client:
+        api.app.state.store = None
+        session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+        assert client.get("/api/store/search", params={"session_id": session_id}).status_code == 503
+
+
+def test_card_view_is_plain_json():
+    card = card_from(doc_with_stock({}), "LATAM", "en")
+    assert isinstance(card, Card) and json.dumps(card.view())

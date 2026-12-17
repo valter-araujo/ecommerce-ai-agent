@@ -16,7 +16,14 @@ from pymongo.errors import OperationFailure
 from copilot import access, db
 from copilot.checkout import LIVE_DEMO
 from copilot.config import SECRET_NAMES, DbUser, get_settings
-from copilot.indexes import KNOWLEDGE_TEXT_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes, trace_indexes
+from copilot.indexes import (
+    KNOWLEDGE_TEXT_INDEX,
+    REGULAR_INDEXES,
+    memory_indexes,
+    search_indexes,
+    store_search_indexes,
+    trace_indexes,
+)
 from copilot.replay import LLMMode, Recording, Section
 from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from scripts.explain_queries import agent_reads_without_index, demo_customer, explain_all, order_tool_reads
@@ -170,6 +177,10 @@ def check_data(database) -> None:
         report("PASS" if actual == expected else "FAIL", f"data {name}", f"{actual} of {expected} documents")
     with_vectors = database[db.KNOWLEDGE].count_documents({"embedding": {"$exists": True}})
     report("PASS" if with_vectors else "FAIL", f"data {db.KNOWLEDGE}", f"{with_vectors} chunks with embedding")
+    products = len(load_seed_documents(db.PRODUCTS))
+    embedded = database[db.PRODUCTS].count_documents({"embedding": {"$exists": True}})
+    detail = f"{embedded} of {products} with embedding"
+    report("PASS" if embedded == products else "FAIL", "data products (store)", detail)
 
 
 def check_indexes(database, settings) -> None:
@@ -180,6 +191,7 @@ def check_indexes(database, settings) -> None:
         + trace_indexes(settings.trace_ttl_days),
     )
     check_search_indexes(database[db.KNOWLEDGE], search_indexes(settings.embedding_dimensions))
+    check_search_indexes(database[db.PRODUCTS], store_search_indexes(settings.embedding_dimensions))
 
 
 def check_regular_indexes(database, wanted: list) -> None:
@@ -192,8 +204,8 @@ def check_regular_indexes(database, wanted: list) -> None:
     report("FAIL" if missing else "PASS", "regular indexes", detail)
 
 
-def check_search_indexes(knowledge, wanted: list[dict]) -> None:
-    on_server = {index["name"]: index for index in knowledge.list_search_indexes()}
+def check_search_indexes(collection, wanted: list[dict]) -> None:
+    on_server = {index["name"]: index for index in collection.list_search_indexes()}
     for spec in wanted:
         index = on_server.get(spec["name"])
         queryable = bool(index and index.get("queryable"))
