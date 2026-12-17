@@ -1,0 +1,8 @@
+{
+  "name": "retail-demo-atlas-triggers",
+  "private": true,
+  "description": "Tests of the Atlas Trigger Functions against a local MongoDB (LOCAL_ATLAS_URI)",
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "mongodb": "7.10.0" }
+}

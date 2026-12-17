@@ -23,7 +23,7 @@ from copilot.pricing import REGION_CURRENCY, order_totals
 
 log = logging.getLogger("copilot.checkout")
 
-LIVE_DEMO = "live-demo"  # marks what the audience bought; make stock-reset removes it
+LIVE_DEMO = db.LIVE_DEMO  # marks what the audience bought; make stock-reset removes it
 SYNTHETIC = "synthetic"  # fabricated history for Atlas Charts (scripts/synthetic_checkout.py)
 LOW_STOCK_AT = 3  # available units at or below this: the projector shows the low-stock alert
 # The one product on offer, and the warehouse that ships it in each region. Navy M of the

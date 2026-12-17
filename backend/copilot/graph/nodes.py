@@ -288,6 +288,18 @@ def memory_event(decision: policy.Decision, operation: str) -> dict:
     return event("memory_policy", kind, collection, detail)
 
 
+def last_status_change(order: dict) -> str:
+    """When the order last moved on its own (the Atlas Trigger signs its steps with "by").
+
+    Seeded orders carry no "by", so their context, and the replay keys built from it, stay the same.
+    """
+    history = order.get("statusHistory") or []
+    step = history[-1] if history else {}
+    if not step.get("by"):
+        return ""
+    return f", status_changed={step['at']:%Y-%m-%d %H:%M} UTC by {step['by']}"
+
+
 def context_block(state) -> str:
     """What the LLM sees besides the conversation: facts, numbered sources, orders."""
     customer = state["customer"]
@@ -303,6 +315,7 @@ def context_block(state) -> str:
         lines.append(
             f"Order {order['_id']}: status={order['status']}, placed={order['placedAt']:%Y-%m-%d}, "
             f"items={[item['name'] for item in order['items']]}, shipment={order.get('shipment')}"
+            f"{last_status_change(order)}"
         )
     if state["route"] == Route.ORDERS and not state.get("orders"):
         lines.append("No order found for this customer with that reference.")

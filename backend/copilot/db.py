@@ -17,6 +17,8 @@ REVIEWS = "reviews"
 MARKETING_SPEND = "marketing_spend"
 FX_RATES = "fx_rates"
 RETAIL_COLLECTIONS = [CUSTOMERS, PRODUCTS, INVENTORY, ORDERS, SHIPMENTS, REVIEWS, MARKETING_SPEND, FX_RATES]
+# Orders created during the demo carry this source; only they move on their own (TRG-01 Trigger).
+LIVE_DEMO = "live-demo"
 # Knowledge base for Atlas Vector Search.
 KNOWLEDGE = "knowledge_documents"
 # Agent memory (written by the API with the copilot_app user).

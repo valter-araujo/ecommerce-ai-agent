@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch demo-order trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -60,6 +60,12 @@ test:               ## unit tests (no Atlas, no LLM)
 
 api:                ## run the API locally on http://localhost:8000
 	cd backend && ../.venv/bin/uvicorn copilot.api:app --port 8000
+
+demo-order:         ## put the live-demo order ORD-199001 (Ari) back at "placed"; the Atlas Trigger moves it each minute
+	cd backend && $(PY) -m scripts.demo_order
+
+trigger-test:       ## run the Atlas Trigger Function against a local MongoDB (needs LOCAL_ATLAS_URI)
+	cd atlas && npm install --no-audit --no-fund && npm test
 
 smoke:              ## the demo scenarios end to end against Atlas + LLM (writes only memory)
 	cd backend && $(PY) -m scripts.smoke
