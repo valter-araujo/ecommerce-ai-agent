@@ -21,6 +21,7 @@ export interface TraceEvent {
   collection: string | null;
   detail: Record<string, unknown>;
   ms: number;
+  node_ms?: number; // time of the whole node; repeated on each event of that node
 }
 export interface Turn {
   reply: string;
