@@ -31,10 +31,12 @@ COPILOT_APP = {
 }
 
 # retail_ro: resolves the session's customer and looks up orders and shipments; follows
-# orders and inventory with change streams for the projector (DIF-10). Read-only.
+# orders and inventory with change streams for the projector (DIF-10); reads the catalog for the
+# store window ($search, $vectorSearch, $rankFusion on products, stock from inventory). Read-only.
 RETAIL_RO = {
     "needs": {
         db.CUSTOMERS: {"find"},
+        db.PRODUCTS: {"find"},
         db.ORDERS: {"find", "changeStream"},
         db.SHIPMENTS: {"find"},
         db.INVENTORY: {"find", "changeStream"},

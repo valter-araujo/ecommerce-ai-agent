@@ -12,7 +12,7 @@ from pymongo.operations import SearchIndexModel
 
 from copilot import db
 from copilot.config import get_settings
-from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes, trace_indexes
+from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes, store_search_indexes, trace_indexes
 from copilot.memory.checkpointer import build_checkpointer
 
 WAIT_SECONDS = 300
@@ -79,11 +79,15 @@ def main() -> None:
     print("index  checkpointer and store key indexes ensured")
     create_regular(database, memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days))
     create_regular(database, trace_indexes(settings.trace_ttl_days))
-    knowledge = database[db.KNOWLEDGE]
-    wanted = search_indexes(settings.embedding_dimensions)
-    create_search(knowledge, wanted)
-    if not wait_queryable(knowledge, [spec["name"] for spec in wanted]):
-        raise SystemExit(1)
+    searched = [
+        (database[db.KNOWLEDGE], search_indexes(settings.embedding_dimensions)),
+        (database[db.PRODUCTS], store_search_indexes(settings.embedding_dimensions)),
+    ]
+    for collection, wanted in searched:
+        create_search(collection, wanted)
+    for collection, wanted in searched:
+        if not wait_queryable(collection, [spec["name"] for spec in wanted]):
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

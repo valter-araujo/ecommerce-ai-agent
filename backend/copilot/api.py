@@ -36,8 +36,10 @@ from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
 from copilot.metrics import AgentMetrics, serve
+from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
+from copilot.store import Filters, Mode, StoreQuery, StoreWindow
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
 from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
 
@@ -94,6 +96,7 @@ async def lifespan(app: FastAPI):
     app.state.checkout = open_checkout(settings, app.state.business)
     app.state.live = open_live_feed(settings)
     app.state.demo_reset = open_demo_reset(settings)
+    app.state.store = open_store(settings)
     app.state.last_reset = None  # monotonic time of the last reset
     try:
         app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo, metrics=app.state.metrics)
@@ -108,6 +111,8 @@ async def lifespan(app: FastAPI):
         app.state.checkout.close()
     if app.state.demo_reset is not None:
         app.state.demo_reset.client.close()
+    if app.state.store is not None:
+        app.state.store.close()
     if app.state.live is not None:
         app.state.live.stop()
         app.state.live.database.client.close()
@@ -142,6 +147,21 @@ def open_demo_reset(settings) -> Database | None:
         log.warning("reset demo off: %s", error)
         return None
     return client[settings.mongodb_db]
+
+
+def open_store(settings) -> StoreWindow | None:
+    """The store window reads the catalog as retail_ro; the words and meaning searches need the embedder."""
+    try:
+        client = db.connect(settings, settings.retail_user)
+    except RuntimeError as error:
+        log.warning("store off: %s", error)
+        return None
+    try:
+        _, embed_query = build_providers(settings)
+    except RuntimeError as error:  # no OpenAI key: the words search still works
+        log.warning("store: meaning search off, words only: %s", error)
+        embed_query = None
+    return StoreWindow(client[settings.mongodb_db], embed_query)
 
 
 def open_live_feed(settings) -> LiveFeed | None:
@@ -520,3 +540,72 @@ def graph() -> dict:
     if app.state.agent is None:
         raise HTTPException(503, "agent not available")
     return {"mermaid": app.state.agent.mermaid()}
+
+
+def store_or_503() -> StoreWindow:
+    if app.state.store is None:
+        raise HTTPException(503, "store off: no retail_ro password")
+    return app.state.store
+
+
+def session_region(session_id: str) -> str:
+    session = session_or_401(session_id)
+    return app.state.demo_customers[session.customer_id]["region"]
+
+
+def listed(values: list[str] | None) -> tuple[str, ...]:
+    return tuple(value for value in values or [] if value)
+
+
+@app.get("/api/store/search")
+def store_search(
+    session_id: str,
+    q: str = Query("", max_length=MAX_MESSAGE_CHARS),
+    mode: Mode = Mode.COMBINED,
+    locale: str = "en",
+    category: list[str] | None = Query(None),
+    color: list[str] | None = Query(None),
+    size: list[str] | None = Query(None),
+    material: list[str] | None = Query(None),
+    waterproof: bool | None = None,
+    max_price: float | None = None,
+    in_stock: bool = False,
+) -> dict:
+    """The store window: products of the shopper's region by words, meaning or both, with stock and facets."""
+    filters = Filters(
+        categories=listed(category),
+        colors=listed(color),
+        sizes=listed(size),
+        materials=listed(material),
+        waterproof=waterproof,
+        max_price=max_price,
+        in_stock=in_stock,
+    )
+    query = StoreQuery(app.state.settings.tenant_id, session_region(session_id), q.strip(), mode, locale, filters)
+    started = time.perf_counter()
+    answer = store_or_503().search(query)
+    return {
+        "products": [card.view() for card in answer.cards],
+        "facets": answer.facets,
+        "atlas": {
+            "mode": answer.mode,
+            "pipeline": answer.pipeline,
+            "ms": round((time.perf_counter() - started) * 1000),
+        },
+    }
+
+
+@app.get("/api/store/products/{product_id}")
+def store_product(product_id: str, session_id: str, locale: str = "en") -> dict:
+    """One product with its stock in the shopper's region and in the other regions."""
+    page = store_or_503().page(product_id, session_region(session_id), locale)
+    if page is None:
+        raise HTTPException(404, "no such product")
+    return {"product": page.card.view(), "stock_by_region": page.stock_by_region}
+
+
+@app.get("/api/store/products/{product_id}/similar")
+def store_similar(product_id: str, session_id: str, locale: str = "en", size: str | None = None) -> dict:
+    """Products near this one in meaning ($vectorSearch), sold and in stock in the shopper's region."""
+    cards = store_or_503().similar(product_id, session_region(session_id), locale, size)
+    return {"products": [card.view() for card in cards]}
