@@ -16,6 +16,7 @@ from copilot.indexes import REGULAR_INDEXES
 from copilot.tools.orders_lookup import find_orders
 from scripts.create_indexes import create_regular
 from scripts.demo_order import DEMO_ORDER_ID, demo_order, reset_demo_order, shipment_id
+from scripts.order_status import status_lines
 from scripts.seed import load_seed_documents, upsert_all
 
 URI = os.environ.get("LOCAL_ATLAS_URI")
@@ -97,3 +98,18 @@ def test_the_trigger_query_uses_its_partial_index(database):
     plan = database[db.ORDERS].find(query).explain()["queryPlanner"]["winningPlan"]
 
     assert "source_1_status_1_updatedAt_1" in str(plan)
+
+
+@local
+def test_status_lines_show_who_moved_the_order(database):
+    reset_demo_order(database, NOW)
+    step = {"status": "processing", "at": MOVED, "by": "atlas-trigger"}
+    database[db.ORDERS].update_one(
+        {"_id": DEMO_ORDER_ID}, {"$set": {"status": "processing"}, "$push": {"statusHistory": step}}
+    )
+
+    lines = status_lines(database, DEMO_ORDER_ID)
+
+    assert lines[0] == f"{DEMO_ORDER_ID}: processing"
+    assert lines[2].split() == ["00:52:00", "UTC", "processing", "atlas-trigger"]
+    assert status_lines(database, "ORD-999999") == ["ORD-999999: not found"]
