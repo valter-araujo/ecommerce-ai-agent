@@ -32,6 +32,18 @@ DAYS_LATE = (0.5, 4.0)
 DAYS_TO_ASK_FOR_A_RETURN = (2.0, 12.0)
 
 
+# Why apparel comes back, with plausible weights (not measured).
+RETURN_REASONS = {
+    "size_too_small": 24,
+    "size_too_large": 22,
+    "changed_mind": 18,
+    "not_as_described": 14,
+    "damaged": 10,
+    "quality": 8,
+    "arrived_late": 4,
+}
+
+
 @dataclass(frozen=True)
 class Coupon:
     """Coupon code, discount on the subtotal, and the chance an eligible order uses it (invented)."""
@@ -155,3 +167,21 @@ def pick_coupon(rng: random.Random, order: dict, first_order: bool, tier: str) -
         if rng.random() < coupon.uptake:
             return coupon
     return None
+
+
+def describe_returns(rng: random.Random, orders: list[dict]) -> None:
+    """order.return = {reason, refundAmount, at} on every order with a return request.
+
+    The refund is what the customer paid for the goods: the total without shipping.
+    """
+    for order in orders:
+        if order["status"] != "return_requested":
+            continue
+        requested_at = next(step["at"] for step in order["statusHistory"] if step["status"] == "return_requested")
+        totals = order["totals"]
+        order["return"] = {
+            "reason": rng.choices(list(RETURN_REASONS), weights=list(RETURN_REASONS.values()))[0],
+            "refundAmount": round(totals["total"] - totals["shipping"], 2),
+            "currency": totals["currency"],
+            "at": requested_at,
+        }

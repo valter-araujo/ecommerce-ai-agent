@@ -117,3 +117,14 @@ def test_coupon_orders_carry_the_discount_in_their_totals():
         totals = order["totals"]
         expected = totals["subtotal"] - totals["discount"] + totals["shipping"] + totals["tax"]
         assert abs(totals["total"] - expected) < 0.011, order["_id"]
+
+
+def test_every_return_request_says_why_how_much_and_when():
+    orders = load("orders")
+    returned = [order for order in orders if order["status"] == "return_requested"]
+    assert returned and all("return" in order for order in returned)
+    assert not any("return" in order for order in orders if order["status"] != "return_requested")
+    for order in returned:
+        refund = order["return"]
+        assert refund["reason"] and 0 < refund["refundAmount"] <= order["totals"]["total"]
+        assert refund["at"] == order["statusHistory"][-1]["at"]

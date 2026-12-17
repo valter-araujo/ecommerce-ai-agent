@@ -331,7 +331,15 @@
      "$date": "2026-10-12T20:56:13.863Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "damaged",
+   "refundAmount": 96.06,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-10-12T20:56:13.863Z"
+   }
+  }
  },
  {
   "_id": "ORD-100006",
@@ -1385,7 +1393,15 @@
      "$date": "2026-11-18T16:18:04.012Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_large",
+   "refundAmount": 254.75,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-11-18T16:18:04.012Z"
+   }
+  }
  },
  {
   "_id": "ORD-100022",
@@ -1563,7 +1579,15 @@
      "$date": "2026-11-03T07:11:37.413Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "quality",
+   "refundAmount": 315.94,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-11-03T07:11:37.413Z"
+   }
+  }
  },
  {
   "_id": "ORD-100025",
@@ -3673,7 +3697,15 @@
      "$date": "2026-10-20T14:08:55.284Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "damaged",
+   "refundAmount": 309.99,
+   "currency": "BRL",
+   "at": {
+    "$date": "2026-10-20T14:08:55.284Z"
+   }
+  }
  },
  {
   "_id": "ORD-100056",
@@ -4644,7 +4676,15 @@
      "$date": "2026-11-27T08:43:33.306Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_small",
+   "refundAmount": 262.88,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-11-27T08:43:33.306Z"
+   }
+  }
  },
  {
   "_id": "ORD-100070",
@@ -6151,7 +6191,15 @@
      "$date": "2026-11-04T17:49:15.134Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "quality",
+   "refundAmount": 182.02,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-11-04T17:49:15.134Z"
+   }
+  }
  },
  {
   "_id": "ORD-100091",
@@ -10744,7 +10792,15 @@
      "$date": "2026-10-19T06:14:00.499Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "not_as_described",
+   "refundAmount": 210.43,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-10-19T06:14:00.499Z"
+   }
+  }
  },
  {
   "_id": "ORD-100156",
@@ -14105,7 +14161,15 @@
      "$date": "2026-12-06T07:57:12.057Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_small",
+   "refundAmount": 127.07,
+   "currency": "SGD",
+   "at": {
+    "$date": "2026-12-06T07:57:12.057Z"
+   }
+  }
  },
  {
   "_id": "ORD-100205",
@@ -15176,7 +15240,15 @@
      "$date": "2026-12-02T18:32:42.186Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_large",
+   "refundAmount": 45.71,
+   "currency": "BRL",
+   "at": {
+    "$date": "2026-12-02T18:32:42.186Z"
+   }
+  }
  },
  {
   "_id": "ORD-100221",
@@ -15240,7 +15312,15 @@
      "$date": "2026-12-17T23:48:06.271Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "damaged",
+   "refundAmount": 114.37,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-12-17T23:48:06.271Z"
+   }
+  }
  },
  {
   "_id": "ORD-100222",
@@ -16751,7 +16831,15 @@
      "$date": "2026-10-30T11:22:00Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_small",
+   "refundAmount": 537.88,
+   "currency": "USD",
+   "at": {
+    "$date": "2026-10-30T11:22:00Z"
+   }
+  }
  },
  {
   "_id": "ORD-100244",
@@ -18887,7 +18975,15 @@
      "$date": "2026-11-24T15:05:40.727Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_small",
+   "refundAmount": 412.29,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-11-24T15:05:40.727Z"
+   }
+  }
  },
  {
   "_id": "ORD-100275",
@@ -20131,7 +20227,15 @@
      "$date": "2026-10-31T16:08:31.601Z"
     }
    }
-  ]
+  ],
+  "return": {
+   "reason": "size_too_large",
+   "refundAmount": 303.03,
+   "currency": "EUR",
+   "at": {
+    "$date": "2026-10-31T16:08:31.601Z"
+   }
+  }
  },
  {
   "_id": "ORD-100292",

@@ -18,6 +18,7 @@ from scripts.order_history import (
     PROMISED_TRANSIT_DAYS,
     apply_coupons,
     assign_buyers,
+    describe_returns,
     is_stage_order,
     retime_orders,
 )
@@ -120,6 +121,7 @@ TIMING_SEED = SEED + 4
 SHIPPING_SEED = SEED + 5
 NAMES_SEED = SEED + 6
 COUPONS_SEED = SEED + 7
+RETURNS_SEED = SEED + 8
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
@@ -388,6 +390,7 @@ def main() -> None:
     assign_buyers(random.Random(BUYERS_SEED), orders, customers)
     retime_orders(random.Random(TIMING_SEED), orders, now=ANCHOR)
     apply_coupons(random.Random(COUPONS_SEED), orders, customers)
+    describe_returns(random.Random(RETURNS_SEED), orders)
     shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)
     for name, docs in [
         ("customers", customers),
