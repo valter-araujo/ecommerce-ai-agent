@@ -1,8 +1,9 @@
 // The store window (/loja): search in three modes, filters, product page, similar products and Mira.
 // The cart drawer places the order in one Atlas transaction (CartDrawer).
 import { useEffect, useRef, useState } from "react";
-import { api, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
+import { api, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
+import { countryName } from "../screens/Welcome";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 import { Logo } from "../components/Logo";
@@ -33,9 +34,10 @@ interface StoreProps {
   prefs: Preferences;
   session: Session;
   onSwitch: (customerId: string) => void; // another demo customer: a new session in their region
+  onSignIn: (customerId: string) => void; // the visitor says who they are: same session, cart kept
 }
 
-export function Store({ t, prefs, session, onSwitch }: StoreProps) {
+export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const s = STORE_TEXT[prefs.locale];
   const place = REGION_PLACE[prefs.locale][session.customer.region] ?? session.customer.region;
   const [text, setText] = useState("");
@@ -50,6 +52,10 @@ export function Store({ t, prefs, session, onSwitch }: StoreProps) {
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
+  const [shopperOpen, setShopperOpen] = useState(false);
+  const guest = session.customer.id === GUEST_ID;
+  /** Buying and talking to Mira need a customer: a visitor is sent to the sign-in list first. */
+  const signedInOr = (action: () => void) => (guest ? setShopperOpen(true) : action());
   const [hintShown, setHintShown] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profile, setProfile] = useState<ShopperProfile>(NO_PROFILE);
@@ -124,6 +130,13 @@ export function Store({ t, prefs, session, onSwitch }: StoreProps) {
         <button type="button" className="logo-button" aria-label={s.home} onClick={() => setOpen(null)}>
           <Logo theme={prefs.theme} height={26} />
         </button>
+        <span className="deliver">
+          <Icon name="map-pin" size={18} />
+          <span className="header-two">
+            <span className="small muted">{s.deliverTo}</span>
+            <b>{countryName(session.customer.country, prefs.locale) ?? place}</b>
+          </span>
+        </span>
         <form className="store-search" role="search" onSubmit={(event) => event.preventDefault()}>
           <Icon name="search" className="muted" />
           <label htmlFor="store-q" className="visually-hidden">
@@ -156,7 +169,20 @@ export function Store({ t, prefs, session, onSwitch }: StoreProps) {
             ))}
           </span>
         </form>
-        <ShopperSwitch s={s} session={session} locale={prefs.locale} onSwitch={onSwitch} />
+        <ShopperSwitch
+          s={s}
+          me={guest ? null : session.customer}
+          locale={prefs.locale}
+          open={shopperOpen}
+          onOpen={setShopperOpen}
+          onPick={guest ? onSignIn : onSwitch}
+        />
+        <button type="button" className="header-link" onClick={() => signedInOr(() => setMiraOpen(true))}>
+          <span className="header-two">
+            <span className="small muted">{s.returnsOrders[0]}</span>
+            <b>{s.returnsOrders[1]}</b>
+          </span>
+        </button>
         <button type="button" className="cart-button" aria-label={s.cartCount(itemCount(cart))} onClick={() => {
             setToast(null);
             setCartOpen(true);
@@ -307,6 +333,14 @@ export function Store({ t, prefs, session, onSwitch }: StoreProps) {
             setCart([]);
           }}
           onClose={() => setCartOpen(false)}
+          onSignIn={
+            guest
+              ? () => {
+                  setCartOpen(false);
+                  setShopperOpen(true);
+                }
+              : undefined
+          }
         />
       )}
       {miraOpen ? (
@@ -322,7 +356,7 @@ export function Store({ t, prefs, session, onSwitch }: StoreProps) {
       ) : (
         <div className="mira-fab-wrap">
           {hintShown && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
-          <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => setMiraOpen(true)}>
+          <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => signedInOr(() => setMiraOpen(true))}>
             <Mira size={34} onAction />
             <span className="mira-fab-text">{s.askMira}</span>
           </button>
