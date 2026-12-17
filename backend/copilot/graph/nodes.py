@@ -219,10 +219,16 @@ class CopilotNodes:
             return {"saved_now": {}, "trace": state["trace"] + [skipped]}
         facts = dict(state.get("facts", {}))
         started = time.perf_counter()
-        candidates = self.deps.llm.extract_facts(text)
-        proposal = {"model": self.model_label(), "candidates": len(candidates)}
-        saved_now, events = {}, [{**event("memory_policy", "llm", None, proposal), "ms": elapsed_ms(started)}]
-        for candidate in candidates:
+        proposal = self.deps.llm.extract_facts(text)
+        llm_ms = elapsed_ms(started)
+        detail = {
+            "model": self.model_label(),
+            "candidates": len(proposal.facts),
+            "tokens": proposal.tokens,
+            "llm_ms": llm_ms,
+        }
+        saved_now, events = {}, [{**event("memory_policy", "llm", None, detail), "ms": llm_ms}]
+        for candidate in proposal.facts:
             started = time.perf_counter()
             decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
             operation = self.apply_decision(decision, state["customer"], thread_of(config))

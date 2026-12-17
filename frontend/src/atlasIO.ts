@@ -7,7 +7,6 @@ export interface Step {
   target: string; // collection, "code" or the model provider
   detail: string;
   ms: number;
-  nodeMs?: number; // time of the whole node, when the API sends it
 }
 
 const TARGET_WITHOUT_COLLECTION: Record<string, string> = { decide: "code", llm: "OpenAI" };
@@ -19,15 +18,12 @@ export function toSteps(trace: TraceEvent[]): Step[] {
     target: event.collection ?? TARGET_WITHOUT_COLLECTION[event.op] ?? "",
     detail: describe(event),
     ms: Math.round(event.ms ?? 0),
-    nodeMs: event.node_ms === undefined ? undefined : Math.round(event.node_ms),
   }));
 }
 
-/** A node with two events (load_memory, forget) repeats its own time on both, so count each node once. */
+/** The sum of the rows, so the audience can check it: each event carries its own time (PR 70). */
 export function totalMs(steps: Step[]): number {
-  if (steps.some((step) => step.nodeMs === undefined)) return steps.reduce((sum, step) => sum + step.ms, 0);
-  const perNode = new Map(steps.map((step) => [step.node, step.nodeMs ?? 0]));
-  return [...perNode.values()].reduce((sum, ms) => sum + ms, 0);
+  return steps.reduce((sum, step) => sum + step.ms, 0);
 }
 
 function describe(event: TraceEvent): string {

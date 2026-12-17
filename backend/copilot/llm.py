@@ -79,12 +79,18 @@ class LLMAnswer:
     replayed: bool = False  # True when it came from the replay recording, not from the provider
 
 
+@dataclass
+class FactProposal:
+    facts: list["FactCandidate"]
+    tokens: dict  # token usage of the extraction call; empty in replay
+
+
 class LanguageModel(Protocol):
     """What the graph asks of a language model: the real one, the replay one (copilot.replay) or a test fake."""
 
     def answer(self, context_block: str, history: list[AnyMessage], style: AnswerStyle) -> LLMAnswer: ...
 
-    def extract_facts(self, user_text: str) -> list["FactCandidate"]: ...
+    def extract_facts(self, user_text: str) -> FactProposal: ...
 
     def classify_route(self, user_text: str) -> str: ...
 
@@ -107,9 +113,11 @@ class CopilotLLM:
         result = self.chat.invoke(prompt)
         return LLMAnswer(text=str(result.content), tokens=result.usage_metadata or {})
 
-    def extract_facts(self, user_text: str) -> list[FactCandidate]:
-        extractor = self.chat.with_structured_output(FactCandidates)
-        return extractor.invoke(FACT_PROMPT.format(message=user_text)).facts
+    def extract_facts(self, user_text: str) -> FactProposal:
+        extractor = self.chat.with_structured_output(FactCandidates, include_raw=True)
+        result = extractor.invoke(FACT_PROMPT.format(message=user_text))
+        parsed = result["parsed"] or FactCandidates()
+        return FactProposal(facts=parsed.facts, tokens=result["raw"].usage_metadata or {})
 
     def classify_route(self, user_text: str) -> str:
         chooser = self.chat.with_structured_output(RouteChoice)
