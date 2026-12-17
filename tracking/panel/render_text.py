@@ -1,7 +1,9 @@
 """Classic terminal board: 100 columns, local time, no colour when NO_COLOR is set."""
 import textwrap
 
-from . import config
+from datetime import datetime, timezone
+
+from . import activity, config
 from .links import IN_PROGRESS, MERGED, WAITING
 from .state import State
 from .view import FLOW, day_text, now_rows, ready_tasks, short_id, today_rows
@@ -12,6 +14,24 @@ RULE = "─" * WIDTH
 
 def _fit(line: str) -> list[str]:
     return textwrap.wrap(line, WIDTH, subsequent_indent="          ") or [""]
+
+
+def ci_text(ci) -> str:
+    reminder = activity.ci_reminder(ci, datetime.now(timezone.utc))
+    return (f"CI runner (Mac): {activity.ci_word(ci)} · " + " · ".join(activity.ci_parts(ci)) + f" · {activity.last_run(ci)}"
+            + (f" · {reminder}" if reminder else ""))
+
+
+def agents_text(agents, sessions) -> list[str]:
+    if not agents.connected:
+        lines = [f" GitHub: not read ({agents.why})"]
+    else:
+        lines = [" " + activity.agent_line(x) for x in activity.agent_rows(agents.items)] or [" nobody pushed in the last 2 h"]
+    if sessions.connected:
+        lines += [f" Mac session: {s['name']} · {s['state']}" for s in sessions.items] or [" Mac sessions in this folder: none"]
+    else:
+        lines.append(f" Mac sessions: not read ({sessions.why})")
+    return lines
 
 
 def render(st: State, plan, prs, ext=None) -> str:
@@ -75,10 +95,12 @@ def render(st: State, plan, prs, ext=None) -> str:
             mem = f" · {(x.mem_total - x.mem_used) / 1024 ** 3:.1f} GiB free" if x.mem_total and x.mem_used is not None else ""
             return f"{x.name}: CPU {x.cpu_pct}% · load {x.load}{mem}" + (f" · OLD ({x.error})" if x.error else "")
         gha = "GitHub: no answer" if m.github.error else f"GitHub: {m.github.running} running · {m.github.queued} queued"
-        out += [RULE, "MACHINES", " " + gha, " " + mline(m.mac), " " + mline(m.vps),
+        out += [RULE, "MACHINES", " " + gha, " " + ci_text(ext.ci), " " + mline(m.mac), " " + mline(m.vps),
                 " Agents: " + ("not connected" if not ext.agents.connected else
                                 f"{sum(1 for x in ext.agents.items if x['state'] == 'working')}/10 working")
                 + " · Usage: " + ("not connected" if not ext.usage.connected else "read")]
+    if ext:
+        out += [RULE, "AGENTS"] + agents_text(ext.agents, ext.sessions)
     gh = "never read" if st.github_read_at is None else \
         f"{st.github_read_at.astimezone(config.TIMEZONE):%H:%M:%S}" + (" STALE" if st.github_stale else "")
     out.append(f"Sources: GitHub {gh} · plan, notes and checklist {st.now_local:%H:%M:%S}")

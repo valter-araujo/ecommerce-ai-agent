@@ -398,13 +398,47 @@ class MachineTests(unittest.TestCase):
 
 
 class MachinesLikeReferenceTests(unittest.TestCase):
-    def test_runner_slot_comes_from_the_process_list(self):
-        from tracking.panel.machines import read_runner
-        ps = lambda out: (lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, out, ""))
-        self.assertEqual(read_runner(ps(""), exists=lambda p: False), "not installed")
-        self.assertEqual(read_runner(ps("/bin/zsh\n"), exists=lambda p: True), "stopped")
-        self.assertEqual(read_runner(ps("bash .github/scripts/mac-runner/loop.sh\n"), exists=lambda p: True), "free")
-        self.assertEqual(read_runner(ps("loop.sh\n/Users/ci-runner/bin/Runner.Worker spawnclient\n"), exists=lambda p: True), "busy")
+    def test_ci_runner_is_on_only_when_vm_loop_and_variable_are_on(self):
+        from tracking.panel import ci_runner
+
+        def mac(vm_list, tmux_ok, variable, runners=(), runs=()):
+            def run(cmd, **k):
+                if cmd[0] == "limactl":
+                    return subprocess.CompletedProcess(cmd, 0, vm_list, "")
+                if cmd[0] == "tmux":
+                    return subprocess.CompletedProcess(cmd, 0 if tmux_ok else 1, "", "")
+                if cmd[-1].endswith("variables/CI_RUNNER"):
+                    return (subprocess.CompletedProcess(cmd, 0, json.dumps({"value": variable}), "") if variable
+                            else subprocess.CompletedProcess(cmd, 1, "", "gh: Not Found (HTTP 404)"))
+                if "runners" in cmd[-1]:
+                    return subprocess.CompletedProcess(cmd, 0, json.dumps({"runners": list(runners)}), "")
+                return subprocess.CompletedProcess(cmd, 0, json.dumps({"workflow_runs": list(runs)}), "")
+            return ci_runner.read(run=run, which=lambda name: "/usr/bin/" + name)
+
+        busy = [{"busy": True, "labels": [{"name": "self-hosted"}, {"name": "retail-ci"}]}]
+        run = [{"run_number": 7, "head_branch": "main", "status": "completed", "conclusion": "success",
+                "updated_at": "2026-12-17T16:20:00Z", "html_url": "https://github.com/x/actions/runs/1"}]
+        on = mac("retail-ci\tRunning\nravis-ci\tRunning\n", True, "retail-ci", busy, run)
+        self.assertEqual((on.state, on.slot), ("on", "busy"))
+        self.assertEqual(on.last_run["number"], 7)
+        off = mac("retail-ci\tStopped\n", False, "")
+        self.assertEqual((off.state, off.slot, off.variable), ("off", "stopped", ""))
+        partly = mac("retail-ci\tRunning\n", False, "retail-ci")
+        self.assertEqual((partly.state, partly.slot), ("partly on", "stopped"))
+        self.assertEqual(mac("ravis-ci\tRunning\n", False, "").slot, "not installed")
+        self.assertIsNone(ci_runner.read(run=None, which=lambda name: None, offline=True).vm)
+
+    def test_ci_line_reminds_to_turn_off_until_it_is_off(self):
+        from tracking.panel import render_html
+        from tracking.panel.ci_runner import CiRunner
+        on = CiRunner(read_at=NOW.isoformat(), vm="Running", loop=True, variable="retail-ci", busy=False)
+        line = render_html._ci_line(on, NOW)
+        self.assertIn("turn off by Dec 18 08:00", line)
+        self.assertIn("gh variable delete CI_RUNNER", line)
+        off = CiRunner(read_at=NOW.isoformat(), vm="Stopped", loop=False, variable="", busy=False)
+        self.assertNotIn("turn off by", render_html._ci_line(off, NOW))
+        late = render_html._ci_line(on, datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc))
+        self.assertIn("LATE", late)
 
     def test_self_hosted_only_reads_every_runs_on(self):
         from tracking.panel.machines import self_hosted_only
@@ -477,15 +511,19 @@ class UsageAndAgentsTests(unittest.TestCase):
         answers = {
             "branches": [{"name": "claude/a", "commit": {"sha": "w1"}}, {"name": "claude/b", "commit": {"sha": "w2"}},
                          {"name": "claude/c", "commit": {"sha": "w3"}}, {"name": "claude/d", "commit": {"sha": "w4"}},
-                         {"name": "main", "commit": {"sha": "w5"}}, {"name": "t/e-01", "commit": {"sha": "w6"}}],
-            "pulls?state=open": [{"number": 9, "head": {"ref": "claude/b", "sha": "w2"}},
-                                 {"number": 10, "head": {"ref": "t/e-01", "sha": "w6"}}],  # a task branch counts too
+                         {"name": "main", "commit": {"sha": "w5"}}, {"name": "t/e-01", "commit": {"sha": "w6"}},
+                         {"name": "claude/f", "commit": {"sha": "w7"}}],
+            "pulls?state=open": [{"number": 9, "title": "Price each region (STORE-05)", "head": {"ref": "claude/b", "sha": "w2"}},
+                                 {"number": 10, "title": "E", "head": {"ref": "t/e-01", "sha": "w6"}}],  # a task branch counts too
             "pulls?state=closed": [{"number": 8, "merged_at": "2026-12-16T16:20:00Z", "head": {"ref": "claude/c", "sha": "w3"}}],
-            "commits/w1": {"commit": {"committer": {"date": "2026-12-16T16:25:00Z"}}},  # 5 min ago: working
+            "actions/runs": {"workflow_runs": [{"head_branch": "claude/a", "status": "in_progress", "conclusion": None},
+                                               {"head_branch": "claude/a", "status": "completed", "conclusion": "failure"}]},
+            "commits/w1": {"commit": {"committer": {"date": "2026-12-16T16:25:00Z"}, "message": "Add the cart\n\nbody"}},  # 5 min ago: working
             "commits/w2": {"commit": {"committer": {"date": "2026-12-16T10:00:00Z"}}},  # open PR: a wait
             "commits/w3": {"commit": {"committer": {"date": "2026-12-16T16:20:00Z"}}},  # merged: out
             "commits/w6": {"commit": {"committer": {"date": "2026-12-16T11:00:00Z"}}},
             "commits/w4": {"commit": {"committer": {"date": "2026-12-16T12:00:00Z"}}},  # old: free slot, not listed
+            "commits/w7": {"commit": {"committer": {"date": "2026-12-16T15:30:00Z"}, "message": "Draft the pitch"}},  # 1 h: recent
         }
 
         def run(cmd, **k):
@@ -493,16 +531,34 @@ class UsageAndAgentsTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
 
         a = read_agents(NOW, run=run)
-        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "PR open", "t/e-01": "PR open"})
+        self.assertEqual({x["name"]: x["state"] for x in a.items},
+                         {"a": "working", "b": "PR open", "t/e-01": "PR open", "f": "recent"})
+        doing = {x["name"]: (x["doing"], x["ci"]) for x in a.items}
+        self.assertEqual(doing["a"], ("Add the cart", "running"))  # last commit, newest run of the branch
+        self.assertEqual(doing["b"][0], "Price each region (STORE-05)")  # an open PR says it with its title
         line = render_html._agents_line(a, 1)
         self.assertIn("1/10 working", line)
         self.assertIn("open PRs 2", line)
         self.assertIn("waiting on you", line)
         self.assertEqual(line.count("<i "), 10)
         self.assertNotIn("idle", line)
+        self.assertIn("Add the cart", line)
+        self.assertIn("Draft the pitch", line)
         # starts shut, and its button tells what a click does (Show while shut, Hide while open)
         self.assertIn('<details class="more" id="agents-details"><summary>Show details', line)
         self.assertIn("'Hide ' : 'Show '", render_html.JS)
+
+    def test_mac_sessions_are_only_this_folders(self):
+        from tracking.panel.sources import read_local_sessions
+        listing = [{"cwd": "/Users/v/Developer/ecommerce-ai-agent", "name": "Keep folder updated", "status": "busy"},
+                   {"cwd": "/Users/v/Developer/ravis", "name": "Other project", "status": "idle"}]
+        run = lambda cmd, **k: subprocess.CompletedProcess(cmd, 0, json.dumps(listing), "")
+        got = read_local_sessions("/Users/v/Developer/ecommerce-ai-agent", NOW, run=run)
+        self.assertEqual([(x["name"], x["state"]) for x in got.items], [("Keep folder updated", "busy")])
+
+        def missing(*a, **k):
+            raise FileNotFoundError("claude")
+        self.assertFalse(read_local_sessions("/x", NOW, run=missing).connected)
 
 
 if __name__ == "__main__":

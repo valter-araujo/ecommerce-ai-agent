@@ -52,7 +52,7 @@ class Machine:
     oom_1h: int | None = None
     containers: list[Container] | None = None
     error: str = ""
-    runner: str | None = None  # CI slot on this computer: not installed, stopped, free, busy; None = not read
+    runner: str | None = None  # CI slot on this computer (ci_runner.CiRunner.slot); None = not read
 
 
 @dataclass
@@ -189,22 +189,6 @@ def _mac_memory(run) -> tuple[int | None, int | None]:
         return None, None
 
 
-# the CI runner on the Mac (docs/ci-runner-mac.md): one slot, one job at a time
-RUNNER_BIN = "/usr/local/libexec/retail-ci-run-one-job"
-RUNNER_LOOP = "mac-runner/loop.sh"
-RUNNER_JOB = "Runner.Worker"  # the GitHub runner starts this process only while it runs a job
-
-
-def read_runner(run=subprocess.run, exists=os.path.exists) -> str:
-    """The state of the CI slot, read from the process list; nothing is started or changed."""
-    if not exists(RUNNER_BIN):
-        return "not installed"
-    procs = run(["ps", "-A", "-o", "command="], capture_output=True, text=True, timeout=3).stdout
-    if RUNNER_JOB in procs:
-        return "busy"
-    return "free" if RUNNER_LOOP in procs else "stopped"
-
-
 def read_local(run=subprocess.run) -> Machine:
     name = "Mac" if os.uname().sysname == "Darwin" else "This computer"
     m = Machine(name, True, read_at=_now_iso())
@@ -217,7 +201,6 @@ def read_local(run=subprocess.run) -> Machine:
         m.mem_total, m.mem_used = _mac_memory(run)
         du = shutil.disk_usage("/")
         m.disk_pct = round(100 * du.used / du.total)
-        m.runner = read_runner(run)
         if shutil.which("docker"):
             out = run(["docker", "ps", "-a", "--format",
                        '{{.Names}}\t{{.State}}\t{{.Status}}\t{{.Label "com.myonlineretail.commit"}}'],

@@ -38,8 +38,15 @@ No notebook, na pasta do projeto, ponha no `tracking/.panel-local.json` (junto c
 Sem `usage_file`, o próprio painel roda `claude -p "/usage"` em segundo plano a cada 15 min
 (`python3 -m tracking.panel.usage`). O CLI responde com o próprio login: não chama modelo e nenhum token passa pelo painel.
 
-**Agents**: lidos das branches `claude/*` e `t/*` no GitHub (push nos últimos 15 min = working; PR aberto = waits for review).
-A lista de threads do projeto não é legível do Mac. O consumo pago do GitHub Actions segue «not connected».
+**Agents**: lidos das branches `claude/*` e `t/*` no GitHub. working = push nos últimos 15 min; waits for review = PR aberto;
+quiet = push nas últimas 2 h, nada depois. Para cada thread o painel mostra o que está fazendo (título do PR, senão o último commit),
+o CI da última execução da branch e a hora do push. As threads que estão trabalhando aparecem já na linha; a tabela completa fica em
+«Show details». Sessões do Claude neste Mac nesta pasta vêm de `claude agents --json`. A lista de threads do projeto na nuvem não é
+legível do Mac: uma thread que pensa sem fazer push não aparece. O consumo pago do GitHub Actions segue «not connected».
+
+**CI runner** (Machines): a VM Lima `retail-ci`, a sessão tmux `retail-ci` e a variável `CI_RUNNER` do GitHub, lidas só para leitura
+(`limactl list`, `tmux has-session`, `gh api`). «on» só com as três ligadas. Mostra a última execução e, enquanto ligado, o lembrete
+de desligar até 18/12 08:00 BRT (antes do dry run) com o comando para desligar.
 
 | Arquivo | O que é |
 |---|---|
