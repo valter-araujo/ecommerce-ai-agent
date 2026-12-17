@@ -25,9 +25,10 @@ def traced(node):
         started = time.perf_counter()
         update = node(self, state, *args, **kwargs)
         elapsed = elapsed_ms(started)
-        new_events = [item for item in update.get("trace", []) if "ms" not in item]
+        new_events = [item for item in update.get("trace", []) if "node_ms" not in item]
         for item in new_events:
-            item["ms"] = elapsed
+            item.setdefault("ms", elapsed)  # a node that times each read keeps its own ms per row
+            item["node_ms"] = elapsed  # wall time of the whole node, the same on all its rows
         log.info(json.dumps({"node": node.__name__, "ms": elapsed, "events": new_events}, default=str))
         return update
 

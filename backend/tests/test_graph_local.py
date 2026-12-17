@@ -206,6 +206,9 @@ def test_each_question_leaves_one_trace_in_atlas(stack):
     assert trace["route"] == turn["route"] and trace["region"] == "EU"
     assert question not in str(trace) and turn["reply"] not in str(trace)
     assert turn["trace"][-1]["collection"] == db.AGENT_TRACES
+    node_names = [node["node"] for node in trace["nodes"]]
+    assert len(node_names) == len(set(node_names))
+    assert sum(node["ms"] for node in trace["nodes"]) <= trace["totalMs"]
 
 
 def test_ttl_index_expires_traces(stack):

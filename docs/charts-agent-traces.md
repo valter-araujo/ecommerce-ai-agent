@@ -16,7 +16,8 @@ Os nomes dos menus vêm da documentação do Atlas Charts (lida em 17/12/2026), 
 | `outcome` | texto | `answered`, `not_found`, `refused`, `forgotten`, `error` (o Charts agrupa texto, não sim/não) |
 | `notFound` | sim/não | o mesmo que `outcome = not_found`, para filtros |
 | `totalMs` | número | tempo total da pergunta, em ms |
-| `steps` | vetor | um item por passo do agente: `node`, `op`, `collection`, `ms` |
+| `steps` | vetor | uma linha por leitura ou gravação do agente (`node`, `op`, `collection`, `ms`); um nó com duas leituras aparece duas vezes |
+| `nodes` | vetor | um item por nó executado: `node`, `ms` (tempo do nó inteiro). Use este para latência por nó |
 | `llm.inputTokens`, `llm.outputTokens` | número | tokens da resposta |
 | `llm.ms` | número | tempo só do LLM |
 | `llm.costUsd` | número | custo estimado da resposta (preço configurado × tokens) |
@@ -48,7 +49,7 @@ Para cada gráfico abaixo: no dashboard, **Add Chart**, fonte `agent_traces`, es
 | # | Gráfico | Tipo | Canais | Pergunta que responde |
 |---|---|---|---|---|
 | 1 | Perguntas por hora do dia | Line | X: `at`, Binning **Hour**, **Periodic** ligado · Y: `_id`, **count** · Series: `locale` | Quando a loja mais usa o agente |
-| 2 | Latência por nó | Bar (horizontal) | Y: `steps.node` (em `steps`, escolha **Unwind array**) · X: `steps.ms`, **median**; segundo X: `steps.ms`, **max** | Qual passo pesa no tempo de resposta |
+| 2 | Latência por nó | Bar (horizontal) | Y: `nodes.node` (em `nodes`, escolha **Unwind array**) · X: `nodes.ms`, **median**; segundo X: `nodes.ms`, **max** | Qual passo pesa no tempo de resposta |
 | 3 | Rota por idioma | Stacked Column | X: `locale` · Y: `_id`, **count** · Series: `route` | O que cada idioma pergunta |
 | 4 | «Não encontrei» por idioma | 100% Stacked Column | X: `locale` · Y: `_id`, **count** · Series: `outcome` | Onde a base de conhecimento falha |
 | 5 | Custo por dia | Column | X: `at`, Binning **Date of the Month**, **Periodic** desligado · Y: `llm.costUsd`, **sum** | Quanto o LLM custa |
@@ -57,7 +58,7 @@ Para cada gráfico abaixo: no dashboard, **Add Chart**, fonte `agent_traces`, es
 Observações:
 
 - Percentil 95 não existe nas opções de agregação do Charts (documentação lida em 17/12). Por isso o gráfico 2 usa mediana e máximo. A mediana do Charts é aproximada e exige MongoDB 7.0 ou mais novo; o cluster é 9.0.
-- No gráfico 2, `Unwind array` transforma cada passo numa linha. Isso foi inferido da documentação, que não traz esse exemplo exato.
+- No gráfico 2, use `nodes`, não `steps`: em `steps`, um nó com duas leituras (`load_memory`, `forget`) aparece duas vezes com o mesmo tempo e seria contado em dobro. `Unwind array` transforma cada nó numa linha. Isso foi inferido da documentação, que não traz esse exemplo exato.
 - Fuso: `at` está em UTC. Não conferi se o Charts permite mostrar no horário de Brasília. Se não permitir, as horas do gráfico 1 ficam 3 horas à frente.
 
 ## Números esperados com os dados fabricados
@@ -66,7 +67,7 @@ Medido em 17/12/2026 num Atlas local (`mongodb-atlas-local:8`) com os 1.500 docu
 
 | Medida | Valor |
 |---|---|
-| `outcome` | answered 1.295 · not_found 85 · refused 99 · forgotten 21 |
-| Mediana de `steps.ms` | answer 1.339 · retrieve 98 · resolve_scope 12 · orders_lookup 11 · load_memory 7 |
-| Tamanho médio do documento | 1,2 KB |
+| `outcome` | answered 1.319 · not_found 58 · refused 93 · forgotten 30 |
+| Mediana de `nodes.ms` | answer 1.348 · retrieve 101 · orders_lookup 24 · load_memory 15 · resolve_scope 12 |
+| Tamanho médio do documento | 1,5 KB |
 | Custo somado | US$ 0,28 |
