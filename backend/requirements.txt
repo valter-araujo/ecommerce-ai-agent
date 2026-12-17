@@ -10,3 +10,4 @@ langgraph-checkpoint-mongodb==0.5.1
 langgraph-store-mongodb==0.4.1
 langchain-openai==1.8.10
 twilio==9.14.1  # WhatsApp channel (DIF-07): webhook signature and outbound messages
+prometheus-client==0.27.0
