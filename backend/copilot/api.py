@@ -17,9 +17,11 @@ from dataclasses import dataclass, field
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from pymongo.errors import ConnectionFailure
 
 from copilot import db
 from copilot.agent import Agent
+from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
 from copilot.graph.nodes import UnknownCustomer
 from copilot.memory.long_term import AuditEntry
@@ -34,6 +36,8 @@ DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, M
 MAX_MESSAGE_CHARS = 500
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 SECONDS_PER_MINUTE = 60
+# A turn that still fails after the driver's retry: the screen asks to send again after this.
+RETRY_AFTER_SECONDS = 5
 
 
 class SessionRequest(BaseModel):
@@ -72,7 +76,8 @@ class ChatRequest(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    app.state.mongo = db.connect(settings, settings.app_user)
+    app.state.primary_watch = PrimaryWatch()
+    app.state.mongo = db.connect(settings, settings.app_user, listeners=[app.state.primary_watch])
     app.state.settings = settings
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
     app.state.demo_customers = load_demo_customers(settings)
@@ -145,6 +150,17 @@ app = FastAPI(title="Retail Operations Copilot API", lifespan=lifespan)
 @app.exception_handler(UnknownCustomer)
 def unknown_customer(request, error: UnknownCustomer) -> JSONResponse:
     return JSONResponse({"detail": f"customer {error} is not in the demo data; run make seed"}, status_code=404)
+
+
+@app.exception_handler(ConnectionFailure)
+def atlas_unavailable(request, error: ConnectionFailure) -> JSONResponse:
+    """Atlas without a primary for longer than the driver's retry (e.g. a slow election): ask to send again."""
+    log.warning("atlas unavailable during a request: %s", type(error).__name__)
+    return JSONResponse(
+        {"detail": "the database is switching to a new primary; send the message again in a few seconds"},
+        status_code=503,
+        headers={"Retry-After": str(RETRY_AFTER_SECONDS)},
+    )
 
 
 @app.get("/api/health")
@@ -224,7 +240,11 @@ def chat(body: ChatRequest) -> dict:
     if session.over_minute_limit(now):
         raise HTTPException(429, "too many messages per minute; wait a moment")
     session.sent.append(now)
-    turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
+    try:
+        turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
+    except ConnectionFailure:
+        session.sent.pop()  # not answered, so it does not count against the visitor's limit
+        raise
     return {**turn, "messages_left": session.messages_left()}
 
 
@@ -235,6 +255,14 @@ def session_view(session_id: str, session: Session) -> dict:
         "customer": app.state.demo_customers[session.customer_id],
         "messages_left": session.messages_left(),
     }
+
+
+@app.get("/api/cluster")
+def cluster(session_id: str) -> dict:
+    """Support agent only: the replica set's primary now and its last changes (live failover scene)."""
+    if session_or_401(session_id).role != Role.AGENT:
+        raise HTTPException(403, "only the support agent can see the cluster")
+    return app.state.primary_watch.snapshot()
 
 
 @app.get("/api/graph")

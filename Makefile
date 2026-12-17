@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check explain test api smoke scene replay-record replay-check
+.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes check explain test api smoke scene replay-record replay-check failover-watch
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -60,6 +60,9 @@ replay-record:      ## run the smoke scenarios with OpenAI and save every LLM re
 
 replay-check:       ## run the smoke scenarios WITHOUT OpenAI, from the recording (fallback test)
 	cd backend && LLM_MODE=replay $(PY) -m scripts.smoke
+
+failover-watch:     ## live failover scene: one read + one write per second, shows the primary and the election (WATCH=180)
+	cd backend && $(PY) -m scripts.failover_watch --seconds $(or $(WATCH),180)
 
 web:                ## the React screen on http://localhost:5173 (needs make api running in another terminal)
 	cd frontend && npm install --no-audit --no-fund && npx vite
