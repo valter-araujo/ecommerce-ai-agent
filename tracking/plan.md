@@ -8,6 +8,7 @@
 > Dec 16: DIF-09 added (Valter, 21:36 BRT, "colocar o trace no Atlas e construir o Atlas I/O aí para mostrar").
 > Dec 16: DIF-10 added (Valter, 22:59 BRT, design card "Aprovo como proposto"; screen preview approved 23:03 BRT, "Vamos fazer a primeira versão, MVP").
 > Dec 16: TRG-01 added (Valter, 21:37 BRT, "pode abrir as 3"; design approved 23:07 BRT).
+> Dec 17: TRG-02 added (Valter, 00:42 BRT, decision card "Trocar para Database Trigger").
 
 ## Sprints
 
