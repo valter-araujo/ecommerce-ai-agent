@@ -15,6 +15,7 @@ from copilot.checkout import (
     order_document,
     placed_event_document,
 )
+from copilot.pricing import order_totals
 from scripts.seed import load_seed_documents
 from scripts.synthetic_checkout import CONVERSION, synthetic_checkout_events
 
@@ -86,3 +87,9 @@ def test_a_live_order_keeps_the_category_and_cost_like_a_seeded_one():
     stock = {"sku": "PRD-0001-NVY-M", "warehouse": "WH-LATAM-SAO", "onHand": 2, "reserved": 0}
     item = order_document("ORD-512345", ANA, offer_from(product, stock, "BRL"), NOW)["items"][0]
     assert item["category"] == "outerwear" and 0 < item["unitCost"] < item["unitPrice"]
+
+
+def test_a_coupon_comes_off_before_shipping_and_tax():
+
+    totals = order_totals([{"unitPrice": 100.0, "qty": 1}], "EUR", discount_rate=0.1)
+    assert (totals["discount"], totals["shipping"], totals["tax"], totals["total"]) == (10.0, 6.95, 9.0, 105.95)

@@ -23,11 +23,13 @@
   ],
   "totals": {
    "subtotal": 212.19,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 21.22,
    "total": 233.41,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -79,11 +81,13 @@
   ],
   "totals": {
    "subtotal": 70.99,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.1,
    "total": 85.04,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -151,11 +155,13 @@
   ],
   "totals": {
    "subtotal": 367.81,
+   "discount": 55.17,
    "shipping": 0.0,
-   "tax": 36.78,
-   "total": 404.59,
+   "tax": 31.26,
+   "total": 343.9,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -218,11 +224,13 @@
   ],
   "totals": {
    "subtotal": 242.4,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.24,
    "total": 266.64,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -285,11 +293,13 @@
   ],
   "totals": {
    "subtotal": 109.16,
-   "shipping": 0.0,
-   "tax": 10.92,
-   "total": 120.08,
+   "discount": 21.83,
+   "shipping": 6.95,
+   "tax": 8.73,
+   "total": 103.01,
    "currency": "EUR"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -347,11 +357,13 @@
   ],
   "totals": {
    "subtotal": 283.14,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 28.31,
    "total": 311.45,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -408,11 +420,13 @@
   ],
   "totals": {
    "subtotal": 552.16,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 55.22,
    "total": 607.38,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -475,11 +489,13 @@
   ],
   "totals": {
    "subtotal": 163.04,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 16.3,
    "total": 179.34,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -531,11 +547,13 @@
   ],
   "totals": {
    "subtotal": 34.47,
+   "discount": 3.45,
    "shipping": 6.95,
-   "tax": 3.45,
-   "total": 44.87,
+   "tax": 3.1,
+   "total": 41.07,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -609,11 +627,13 @@
   ],
   "totals": {
    "subtotal": 448.23,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 44.82,
    "total": 493.05,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -687,11 +707,13 @@
   ],
   "totals": {
    "subtotal": 310.61,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 31.06,
    "total": 341.67,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -754,11 +776,13 @@
   ],
   "totals": {
    "subtotal": 359.21,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 35.92,
    "total": 395.13,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -810,11 +834,13 @@
   ],
   "totals": {
    "subtotal": 443.26,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 44.33,
    "total": 487.59,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -877,11 +903,13 @@
   ],
   "totals": {
    "subtotal": 242.23,
+   "discount": 24.22,
    "shipping": 0.0,
-   "tax": 24.22,
-   "total": 266.45,
+   "tax": 21.8,
+   "total": 239.81,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -944,11 +972,13 @@
   ],
   "totals": {
    "subtotal": 242.99,
+   "discount": 24.3,
    "shipping": 0.0,
-   "tax": 24.3,
-   "total": 267.29,
+   "tax": 21.87,
+   "total": 240.56,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -1000,11 +1030,13 @@
   ],
   "totals": {
    "subtotal": 41.55,
+   "discount": 4.16,
    "shipping": 6.95,
-   "tax": 4.16,
-   "total": 52.66,
+   "tax": 3.74,
+   "total": 48.08,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -1078,11 +1110,13 @@
   ],
   "totals": {
    "subtotal": 552.73,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 55.27,
    "total": 608.0,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1134,11 +1168,13 @@
   ],
   "totals": {
    "subtotal": 443.26,
+   "discount": 44.33,
    "shipping": 0.0,
-   "tax": 44.33,
-   "total": 487.59,
+   "tax": 39.89,
+   "total": 438.82,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -1195,11 +1231,13 @@
   ],
   "totals": {
    "subtotal": 118.92,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.89,
    "total": 130.81,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1251,11 +1289,13 @@
   ],
   "totals": {
    "subtotal": 75.49,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.55,
    "total": 89.99,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1307,11 +1347,13 @@
   ],
   "totals": {
    "subtotal": 257.32,
+   "discount": 25.73,
    "shipping": 0.0,
-   "tax": 25.73,
-   "total": 283.05,
+   "tax": 23.16,
+   "total": 254.75,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -1369,11 +1411,13 @@
   ],
   "totals": {
    "subtotal": 57.52,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 5.75,
    "total": 70.22,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1424,11 +1468,13 @@
   ],
   "totals": {
    "subtotal": 350.21,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 35.02,
    "total": 385.23,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1479,11 +1525,13 @@
   ],
   "totals": {
    "subtotal": 287.22,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 28.72,
    "total": 315.94,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1563,11 +1611,13 @@
   ],
   "totals": {
    "subtotal": 434.62,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 43.46,
    "total": 478.08,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1619,11 +1669,13 @@
   ],
   "totals": {
    "subtotal": 200.68,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 20.07,
    "total": 220.75,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1686,11 +1738,13 @@
   ],
   "totals": {
    "subtotal": 528.1,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 52.81,
    "total": 580.91,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1742,11 +1796,13 @@
   ],
   "totals": {
    "subtotal": 75.49,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.55,
    "total": 89.99,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1797,11 +1853,13 @@
   ],
   "totals": {
    "subtotal": 304.0,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 30.4,
    "total": 334.4,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1864,11 +1922,13 @@
   ],
   "totals": {
    "subtotal": 243.28,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.33,
    "total": 267.61,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1920,11 +1980,13 @@
   ],
   "totals": {
    "subtotal": 92.06,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 9.21,
    "total": 108.22,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -1975,11 +2037,13 @@
   ],
   "totals": {
    "subtotal": 536.02,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 53.6,
    "total": 589.62,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2031,11 +2095,13 @@
   ],
   "totals": {
    "subtotal": 41.55,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 4.16,
    "total": 52.66,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2109,11 +2175,13 @@
   ],
   "totals": {
    "subtotal": 494.29,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 49.43,
    "total": 543.72,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2165,11 +2233,13 @@
   ],
   "totals": {
    "subtotal": 262.36,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 26.24,
    "total": 288.6,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2221,11 +2291,13 @@
   ],
   "totals": {
    "subtotal": 162.18,
+   "discount": 16.22,
    "shipping": 0.0,
-   "tax": 16.22,
-   "total": 178.4,
+   "tax": 14.6,
+   "total": 160.56,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -2288,11 +2360,13 @@
   ],
   "totals": {
    "subtotal": 171.75,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.18,
    "total": 188.93,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2344,11 +2418,13 @@
   ],
   "totals": {
    "subtotal": 321.12,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 32.11,
    "total": 353.23,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2422,11 +2498,13 @@
   ],
   "totals": {
    "subtotal": 301.63,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 30.16,
    "total": 331.79,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2489,11 +2567,13 @@
   ],
   "totals": {
    "subtotal": 191.3,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 19.13,
    "total": 210.43,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2556,11 +2636,13 @@
   ],
   "totals": {
    "subtotal": 132.83,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 13.28,
    "total": 146.11,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2623,11 +2705,13 @@
   ],
   "totals": {
    "subtotal": 322.16,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 32.22,
    "total": 354.38,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2679,11 +2763,13 @@
   ],
   "totals": {
    "subtotal": 119.44,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.94,
    "total": 131.38,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2746,11 +2832,13 @@
   ],
   "totals": {
    "subtotal": 268.31,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 26.83,
    "total": 295.14,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2813,11 +2901,13 @@
   ],
   "totals": {
    "subtotal": 390.59,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 39.06,
    "total": 429.65,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -2869,11 +2959,13 @@
   ],
   "totals": {
    "subtotal": 88.16,
+   "discount": 17.63,
    "shipping": 6.95,
-   "tax": 8.82,
-   "total": 103.93,
+   "tax": 7.05,
+   "total": 84.53,
    "currency": "EUR"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -2925,11 +3017,13 @@
   ],
   "totals": {
    "subtotal": 180.03,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 18.0,
    "total": 198.03,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3003,11 +3097,13 @@
   ],
   "totals": {
    "subtotal": 225.58,
+   "discount": 22.56,
    "shipping": 0.0,
-   "tax": 22.56,
-   "total": 248.14,
+   "tax": 20.3,
+   "total": 223.32,
    "currency": "BRL"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -3081,11 +3177,13 @@
   ],
   "totals": {
    "subtotal": 263.85,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 26.39,
    "total": 290.24,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3159,11 +3257,13 @@
   ],
   "totals": {
    "subtotal": 220.27,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 22.03,
    "total": 242.3,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3237,11 +3337,13 @@
   ],
   "totals": {
    "subtotal": 494.87,
+   "discount": 49.49,
    "shipping": 0.0,
-   "tax": 49.49,
-   "total": 544.36,
+   "tax": 44.54,
+   "total": 489.92,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -3315,11 +3417,13 @@
   ],
   "totals": {
    "subtotal": 625.51,
+   "discount": 62.55,
    "shipping": 0.0,
-   "tax": 62.55,
-   "total": 688.06,
+   "tax": 56.3,
+   "total": 619.26,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -3371,11 +3475,13 @@
   ],
   "totals": {
    "subtotal": 141.75,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 14.18,
    "total": 155.93,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3449,11 +3555,13 @@
   ],
   "totals": {
    "subtotal": 477.87,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 47.79,
    "total": 525.66,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3527,11 +3635,13 @@
   ],
   "totals": {
    "subtotal": 352.26,
+   "discount": 70.45,
    "shipping": 0.0,
-   "tax": 35.23,
-   "total": 387.49,
+   "tax": 28.18,
+   "total": 309.99,
    "currency": "BRL"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -3600,11 +3710,13 @@
   ],
   "totals": {
    "subtotal": 258.19,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 25.82,
    "total": 284.01,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3678,11 +3790,13 @@
   ],
   "totals": {
    "subtotal": 561.04,
+   "discount": 56.1,
    "shipping": 0.0,
-   "tax": 56.1,
-   "total": 617.14,
+   "tax": 50.49,
+   "total": 555.43,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -3734,11 +3848,13 @@
   ],
   "totals": {
    "subtotal": 60.08,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 6.01,
    "total": 73.04,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3801,11 +3917,13 @@
   ],
   "totals": {
    "subtotal": 240.77,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.08,
    "total": 264.85,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -3879,11 +3997,13 @@
   ],
   "totals": {
    "subtotal": 485.96,
+   "discount": 48.6,
    "shipping": 0.0,
-   "tax": 48.6,
-   "total": 534.56,
+   "tax": 43.74,
+   "total": 481.1,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -3929,11 +4049,13 @@
   ],
   "totals": {
    "subtotal": 115.52,
-   "shipping": 0.0,
-   "tax": 11.55,
-   "total": 127.07,
+   "discount": 23.1,
+   "shipping": 6.95,
+   "tax": 9.24,
+   "total": 108.61,
    "currency": "EUR"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -4007,11 +4129,13 @@
   ],
   "totals": {
    "subtotal": 331.75,
+   "discount": 33.18,
    "shipping": 0.0,
-   "tax": 33.18,
-   "total": 364.93,
+   "tax": 29.86,
+   "total": 328.43,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -4085,11 +4209,13 @@
   ],
   "totals": {
    "subtotal": 537.36,
+   "discount": 80.6,
    "shipping": 0.0,
-   "tax": 53.74,
-   "total": 591.1,
+   "tax": 45.68,
+   "total": 502.44,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -4141,11 +4267,13 @@
   ],
   "totals": {
    "subtotal": 178.06,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.81,
    "total": 195.87,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4219,11 +4347,13 @@
   ],
   "totals": {
    "subtotal": 268.1,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 26.81,
    "total": 294.91,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4269,11 +4399,13 @@
   ],
   "totals": {
    "subtotal": 212.19,
+   "discount": 21.22,
    "shipping": 0.0,
-   "tax": 21.22,
-   "total": 233.41,
+   "tax": 19.1,
+   "total": 210.07,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -4336,11 +4468,13 @@
   ],
   "totals": {
    "subtotal": 333.35,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 33.34,
    "total": 366.69,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4403,11 +4537,13 @@
   ],
   "totals": {
    "subtotal": 316.18,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 31.62,
    "total": 347.8,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4470,11 +4606,13 @@
   ],
   "totals": {
    "subtotal": 238.98,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 23.9,
    "total": 262.88,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4543,11 +4681,13 @@
   ],
   "totals": {
    "subtotal": 522.0,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 52.2,
    "total": 574.2,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4621,11 +4761,13 @@
   ],
   "totals": {
    "subtotal": 296.32,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 29.63,
    "total": 325.95,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4688,11 +4830,13 @@
   ],
   "totals": {
    "subtotal": 171.34,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.13,
    "total": 188.47,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4766,11 +4910,13 @@
   ],
   "totals": {
    "subtotal": 212.09,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 21.21,
    "total": 233.3,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4844,11 +4990,13 @@
   ],
   "totals": {
    "subtotal": 409.17,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 40.92,
    "total": 450.09,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4911,11 +5059,13 @@
   ],
   "totals": {
    "subtotal": 161.69,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 16.17,
    "total": 177.86,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -4967,11 +5117,13 @@
   ],
   "totals": {
    "subtotal": 106.58,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 10.66,
    "total": 117.24,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5023,11 +5175,13 @@
   ],
   "totals": {
    "subtotal": 34.47,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 3.45,
    "total": 44.87,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5101,11 +5255,13 @@
   ],
   "totals": {
    "subtotal": 431.04,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 43.1,
    "total": 474.14,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5179,11 +5335,13 @@
   ],
   "totals": {
    "subtotal": 212.82,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 21.28,
    "total": 234.1,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5234,11 +5392,13 @@
   ],
   "totals": {
    "subtotal": 235.7,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 23.57,
    "total": 259.27,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5290,11 +5450,13 @@
   ],
   "totals": {
    "subtotal": 36.64,
+   "discount": 3.66,
    "shipping": 6.95,
-   "tax": 3.66,
-   "total": 47.25,
+   "tax": 3.3,
+   "total": 43.23,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -5368,11 +5530,13 @@
   ],
   "totals": {
    "subtotal": 795.34,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 79.53,
    "total": 874.87,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5446,11 +5610,13 @@
   ],
   "totals": {
    "subtotal": 288.72,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 28.87,
    "total": 317.59,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5524,11 +5690,13 @@
   ],
   "totals": {
    "subtotal": 772.22,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 77.22,
    "total": 849.44,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5591,11 +5759,13 @@
   ],
   "totals": {
    "subtotal": 227.3,
+   "discount": 34.09,
    "shipping": 0.0,
-   "tax": 22.73,
-   "total": 250.03,
+   "tax": 19.32,
+   "total": 212.53,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -5669,11 +5839,13 @@
   ],
   "totals": {
    "subtotal": 590.64,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 59.06,
    "total": 649.7,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5747,11 +5919,13 @@
   ],
   "totals": {
    "subtotal": 460.64,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 46.06,
    "total": 506.7,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5825,11 +5999,13 @@
   ],
   "totals": {
    "subtotal": 340.98,
+   "discount": 34.1,
    "shipping": 0.0,
-   "tax": 34.1,
-   "total": 375.08,
+   "tax": 30.69,
+   "total": 337.57,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -5880,11 +6056,13 @@
   ],
   "totals": {
    "subtotal": 304.0,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 30.4,
    "total": 334.4,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -5935,11 +6113,13 @@
   ],
   "totals": {
    "subtotal": 165.47,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 16.55,
    "total": 182.02,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6008,11 +6188,13 @@
   ],
   "totals": {
    "subtotal": 176.22,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.62,
    "total": 193.84,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6064,11 +6246,13 @@
   ],
   "totals": {
    "subtotal": 119.44,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.94,
    "total": 131.38,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6142,11 +6326,13 @@
   ],
   "totals": {
    "subtotal": 469.36,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 46.94,
    "total": 516.3,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6209,11 +6395,13 @@
   ],
   "totals": {
    "subtotal": 334.36,
+   "discount": 66.87,
    "shipping": 0.0,
-   "tax": 33.44,
-   "total": 367.8,
+   "tax": 26.75,
+   "total": 294.24,
    "currency": "EUR"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -6276,11 +6464,13 @@
   ],
   "totals": {
    "subtotal": 325.05,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 32.51,
    "total": 357.56,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6354,11 +6544,13 @@
   ],
   "totals": {
    "subtotal": 355.66,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 35.57,
    "total": 391.23,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6432,11 +6624,13 @@
   ],
   "totals": {
    "subtotal": 702.8,
+   "discount": 70.28,
    "shipping": 0.0,
-   "tax": 70.28,
-   "total": 773.08,
+   "tax": 63.25,
+   "total": 695.77,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -6510,11 +6704,13 @@
   ],
   "totals": {
    "subtotal": 360.64,
+   "discount": 36.06,
    "shipping": 0.0,
-   "tax": 36.06,
-   "total": 396.7,
+   "tax": 32.46,
+   "total": 357.04,
    "currency": "BRL"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -6577,11 +6773,13 @@
   ],
   "totals": {
    "subtotal": 88.05,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 8.8,
    "total": 103.8,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6633,11 +6831,13 @@
   ],
   "totals": {
    "subtotal": 70.43,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.04,
    "total": 84.42,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6700,11 +6900,13 @@
   ],
   "totals": {
    "subtotal": 315.79,
+   "discount": 31.58,
    "shipping": 0.0,
-   "tax": 31.58,
-   "total": 347.37,
+   "tax": 28.42,
+   "total": 312.63,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -6778,11 +6980,13 @@
   ],
   "totals": {
    "subtotal": 456.41,
+   "discount": 68.46,
    "shipping": 0.0,
-   "tax": 45.64,
-   "total": 502.05,
+   "tax": 38.8,
+   "total": 426.75,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -6856,11 +7060,13 @@
   ],
   "totals": {
    "subtotal": 285.61,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 28.56,
    "total": 314.17,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -6923,11 +7129,13 @@
   ],
   "totals": {
    "subtotal": 305.06,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 30.51,
    "total": 335.57,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7001,11 +7209,13 @@
   ],
   "totals": {
    "subtotal": 425.36,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 42.54,
    "total": 467.9,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7079,11 +7289,13 @@
   ],
   "totals": {
    "subtotal": 481.97,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 48.2,
    "total": 530.17,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7135,11 +7347,13 @@
   ],
   "totals": {
    "subtotal": 424.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 42.44,
    "total": 466.82,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7202,11 +7416,13 @@
   ],
   "totals": {
    "subtotal": 193.3,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 19.33,
    "total": 212.63,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7258,11 +7474,13 @@
   ],
   "totals": {
    "subtotal": 202.48,
+   "discount": 30.37,
    "shipping": 0.0,
-   "tax": 20.25,
-   "total": 222.73,
+   "tax": 17.21,
+   "total": 189.32,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -7336,11 +7554,13 @@
   ],
   "totals": {
    "subtotal": 230.12,
+   "discount": 23.01,
    "shipping": 0.0,
-   "tax": 23.01,
-   "total": 253.13,
+   "tax": 20.71,
+   "total": 227.82,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -7403,11 +7623,13 @@
   ],
   "totals": {
    "subtotal": 344.98,
+   "discount": 34.5,
    "shipping": 0.0,
-   "tax": 34.5,
-   "total": 379.48,
+   "tax": 31.05,
+   "total": 341.53,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -7464,11 +7686,13 @@
   ],
   "totals": {
    "subtotal": 192.72,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 19.27,
    "total": 211.99,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7531,11 +7755,13 @@
   ],
   "totals": {
    "subtotal": 410.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 41.04,
    "total": 451.42,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7598,11 +7824,13 @@
   ],
   "totals": {
    "subtotal": 283.78,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 28.38,
    "total": 312.16,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7665,11 +7893,13 @@
   ],
   "totals": {
    "subtotal": 202.61,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 20.26,
    "total": 222.87,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -7732,11 +7962,13 @@
   ],
   "totals": {
    "subtotal": 258.32,
+   "discount": 38.75,
    "shipping": 0.0,
-   "tax": 25.83,
-   "total": 284.15,
+   "tax": 21.96,
+   "total": 241.53,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -7810,11 +8042,13 @@
   ],
   "totals": {
    "subtotal": 509.44,
+   "discount": 76.42,
    "shipping": 0.0,
-   "tax": 50.94,
-   "total": 560.38,
+   "tax": 43.3,
+   "total": 476.32,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -7876,11 +8110,13 @@
   ],
   "totals": {
    "subtotal": 223.85,
+   "discount": 33.58,
    "shipping": 0.0,
-   "tax": 22.39,
-   "total": 246.24,
+   "tax": 19.03,
+   "total": 209.3,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -7943,11 +8179,13 @@
   ],
   "totals": {
    "subtotal": 169.39,
+   "discount": 16.94,
    "shipping": 0.0,
-   "tax": 16.94,
-   "total": 186.33,
+   "tax": 15.24,
+   "total": 167.69,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -8021,11 +8259,13 @@
   ],
   "totals": {
    "subtotal": 243.07,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.31,
    "total": 267.38,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8099,11 +8339,13 @@
   ],
   "totals": {
    "subtotal": 319.34,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 31.93,
    "total": 351.27,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8155,11 +8397,13 @@
   ],
   "totals": {
    "subtotal": 30.53,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 3.05,
    "total": 40.53,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8233,11 +8477,13 @@
   ],
   "totals": {
    "subtotal": 485.95,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 48.59,
    "total": 534.54,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8300,11 +8546,13 @@
   ],
   "totals": {
    "subtotal": 210.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 21.04,
    "total": 231.42,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8378,11 +8626,13 @@
   ],
   "totals": {
    "subtotal": 507.59,
+   "discount": 50.76,
    "shipping": 0.0,
-   "tax": 50.76,
-   "total": 558.35,
+   "tax": 45.68,
+   "total": 502.51,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -8456,11 +8706,13 @@
   ],
   "totals": {
    "subtotal": 486.62,
+   "discount": 48.66,
    "shipping": 0.0,
-   "tax": 48.66,
-   "total": 535.28,
+   "tax": 43.8,
+   "total": 481.76,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -8523,11 +8775,13 @@
   ],
   "totals": {
    "subtotal": 275.42,
+   "discount": 27.54,
    "shipping": 0.0,
-   "tax": 27.54,
-   "total": 302.96,
+   "tax": 24.79,
+   "total": 272.67,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -8601,11 +8855,13 @@
   ],
   "totals": {
    "subtotal": 452.33,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 45.23,
    "total": 497.56,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8657,11 +8913,13 @@
   ],
   "totals": {
    "subtotal": 116.3,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.63,
    "total": 127.93,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8724,11 +8982,13 @@
   ],
   "totals": {
    "subtotal": 124.43,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 12.44,
    "total": 136.87,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8780,11 +9040,13 @@
   ],
   "totals": {
    "subtotal": 424.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 42.44,
    "total": 466.82,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8847,11 +9109,13 @@
   ],
   "totals": {
    "subtotal": 243.58,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.36,
    "total": 267.94,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -8914,11 +9178,13 @@
   ],
   "totals": {
    "subtotal": 409.28,
+   "discount": 61.39,
    "shipping": 0.0,
-   "tax": 40.93,
-   "total": 450.21,
+   "tax": 34.79,
+   "total": 382.68,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -8981,11 +9247,13 @@
   ],
   "totals": {
    "subtotal": 115.9,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.59,
    "total": 127.49,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9059,11 +9327,13 @@
   ],
   "totals": {
    "subtotal": 524.49,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 52.45,
    "total": 576.94,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9126,11 +9396,13 @@
   ],
   "totals": {
    "subtotal": 513.69,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 51.37,
    "total": 565.06,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9193,11 +9465,13 @@
   ],
   "totals": {
    "subtotal": 221.17,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 22.12,
    "total": 243.29,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9260,11 +9534,13 @@
   ],
   "totals": {
    "subtotal": 524.74,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 52.47,
    "total": 577.21,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9327,11 +9603,13 @@
   ],
   "totals": {
    "subtotal": 204.46,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 20.45,
    "total": 224.91,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9405,11 +9683,13 @@
   ],
   "totals": {
    "subtotal": 616.34,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 61.63,
    "total": 677.97,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9461,11 +9741,13 @@
   ],
   "totals": {
    "subtotal": 197.26,
+   "discount": 19.73,
    "shipping": 0.0,
-   "tax": 19.73,
-   "total": 216.99,
+   "tax": 17.75,
+   "total": 195.28,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -9517,11 +9799,13 @@
   ],
   "totals": {
    "subtotal": 61.06,
+   "discount": 6.11,
    "shipping": 6.95,
-   "tax": 6.11,
-   "total": 74.12,
+   "tax": 5.5,
+   "total": 67.4,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -9584,11 +9868,13 @@
   ],
   "totals": {
    "subtotal": 210.51,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 21.05,
    "total": 231.56,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9640,11 +9926,13 @@
   ],
   "totals": {
    "subtotal": 61.74,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 6.17,
    "total": 74.86,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9718,11 +10006,13 @@
   ],
   "totals": {
    "subtotal": 455.89,
+   "discount": 45.59,
    "shipping": 0.0,
-   "tax": 45.59,
-   "total": 501.48,
+   "tax": 41.03,
+   "total": 451.33,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -9796,11 +10086,13 @@
   ],
   "totals": {
    "subtotal": 547.49,
+   "discount": 54.75,
    "shipping": 0.0,
-   "tax": 54.75,
-   "total": 602.24,
+   "tax": 49.27,
+   "total": 542.01,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -9852,11 +10144,13 @@
   ],
   "totals": {
    "subtotal": 78.16,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.82,
    "total": 92.93,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -9930,11 +10224,13 @@
   ],
   "totals": {
    "subtotal": 625.83,
+   "discount": 93.87,
    "shipping": 0.0,
-   "tax": 62.58,
-   "total": 688.41,
+   "tax": 53.2,
+   "total": 585.16,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -9985,11 +10281,13 @@
   ],
   "totals": {
    "subtotal": 463.1,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 46.31,
    "total": 509.41,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10063,11 +10361,13 @@
   ],
   "totals": {
    "subtotal": 368.5,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 36.85,
    "total": 405.35,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10130,11 +10430,13 @@
   ],
   "totals": {
    "subtotal": 479.52,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 47.95,
    "total": 527.47,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10197,11 +10499,13 @@
   ],
   "totals": {
    "subtotal": 304.16,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 30.42,
    "total": 334.58,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10253,11 +10557,13 @@
   ],
   "totals": {
    "subtotal": 72.52,
+   "discount": 7.25,
    "shipping": 6.95,
-   "tax": 7.25,
-   "total": 86.72,
+   "tax": 6.53,
+   "total": 78.75,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -10331,11 +10637,13 @@
   ],
   "totals": {
    "subtotal": 467.25,
+   "discount": 46.73,
    "shipping": 0.0,
-   "tax": 46.73,
-   "total": 513.98,
+   "tax": 42.05,
+   "total": 462.57,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -10398,11 +10706,13 @@
   ],
   "totals": {
    "subtotal": 212.56,
+   "discount": 21.26,
    "shipping": 0.0,
-   "tax": 21.26,
-   "total": 233.82,
+   "tax": 19.13,
+   "total": 210.43,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -10460,11 +10770,13 @@
   ],
   "totals": {
    "subtotal": 111.64,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.16,
    "total": 122.8,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10516,11 +10828,13 @@
   ],
   "totals": {
    "subtotal": 119.44,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.94,
    "total": 131.38,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10583,11 +10897,13 @@
   ],
   "totals": {
    "subtotal": 316.71,
+   "discount": 63.34,
    "shipping": 0.0,
-   "tax": 31.67,
-   "total": 348.38,
+   "tax": 25.34,
+   "total": 278.71,
    "currency": "USD"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -10661,11 +10977,13 @@
   ],
   "totals": {
    "subtotal": 572.05,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 57.2,
    "total": 629.25,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10722,11 +11040,13 @@
   ],
   "totals": {
    "subtotal": 241.34,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.13,
    "total": 265.47,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10789,11 +11109,13 @@
   ],
   "totals": {
    "subtotal": 258.63,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 25.86,
    "total": 284.49,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -10833,11 +11155,13 @@
   ],
   "totals": {
    "subtotal": 289.4,
+   "discount": 57.88,
    "shipping": 0.0,
-   "tax": 28.94,
-   "total": 318.34,
+   "tax": 23.15,
+   "total": 254.67,
    "currency": "USD"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -10911,11 +11235,13 @@
   ],
   "totals": {
    "subtotal": 368.3,
+   "discount": 36.83,
    "shipping": 0.0,
-   "tax": 36.83,
-   "total": 405.13,
+   "tax": 33.15,
+   "total": 364.62,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -10967,11 +11293,13 @@
   ],
   "totals": {
    "subtotal": 49.73,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 4.97,
    "total": 61.65,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11045,11 +11373,13 @@
   ],
   "totals": {
    "subtotal": 232.14,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 23.21,
    "total": 255.35,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11123,11 +11453,13 @@
   ],
   "totals": {
    "subtotal": 438.96,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 43.9,
    "total": 482.86,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11201,11 +11533,13 @@
   ],
   "totals": {
    "subtotal": 632.23,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 63.22,
    "total": 695.45,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11268,11 +11602,13 @@
   ],
   "totals": {
    "subtotal": 173.62,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.36,
    "total": 190.98,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11335,11 +11671,13 @@
   ],
   "totals": {
    "subtotal": 74.2,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.42,
    "total": 88.57,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11402,11 +11740,13 @@
   ],
   "totals": {
    "subtotal": 518.1,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 51.81,
    "total": 569.91,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11458,11 +11798,13 @@
   ],
   "totals": {
    "subtotal": 75.49,
+   "discount": 11.32,
    "shipping": 6.95,
-   "tax": 7.55,
-   "total": 89.99,
+   "tax": 6.42,
+   "total": 77.54,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -11536,11 +11878,13 @@
   ],
   "totals": {
    "subtotal": 258.05,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 25.81,
    "total": 283.86,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11603,11 +11947,13 @@
   ],
   "totals": {
    "subtotal": 191.96,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 19.2,
    "total": 211.16,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11681,11 +12027,13 @@
   ],
   "totals": {
    "subtotal": 328.76,
+   "discount": 49.31,
    "shipping": 0.0,
-   "tax": 32.88,
-   "total": 361.64,
+   "tax": 27.95,
+   "total": 307.4,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -11748,11 +12096,13 @@
   ],
   "totals": {
    "subtotal": 257.87,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 25.79,
    "total": 283.66,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11808,11 +12158,13 @@
   ],
   "totals": {
    "subtotal": 545.3,
+   "discount": 54.53,
    "shipping": 0.0,
-   "tax": 54.53,
-   "total": 599.83,
+   "tax": 49.08,
+   "total": 539.85,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -11875,11 +12227,13 @@
   ],
   "totals": {
    "subtotal": 133.61,
+   "discount": 20.04,
    "shipping": 0.0,
-   "tax": 13.36,
-   "total": 146.97,
+   "tax": 11.36,
+   "total": 124.93,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -11931,11 +12285,13 @@
   ],
   "totals": {
    "subtotal": 30.87,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 3.09,
    "total": 40.91,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -11987,11 +12343,13 @@
   ],
   "totals": {
    "subtotal": 30.04,
+   "discount": 3.0,
    "shipping": 6.95,
-   "tax": 3.0,
-   "total": 39.99,
+   "tax": 2.7,
+   "total": 36.69,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -12065,11 +12423,13 @@
   ],
   "totals": {
    "subtotal": 260.43,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 26.04,
    "total": 286.47,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12143,11 +12503,13 @@
   ],
   "totals": {
    "subtotal": 590.96,
+   "discount": 59.1,
    "shipping": 0.0,
-   "tax": 59.1,
-   "total": 650.06,
+   "tax": 53.19,
+   "total": 585.05,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -12210,11 +12572,13 @@
   ],
   "totals": {
    "subtotal": 260.54,
+   "discount": 26.05,
    "shipping": 0.0,
-   "tax": 26.05,
-   "total": 286.59,
+   "tax": 23.45,
+   "total": 257.94,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -12277,11 +12641,13 @@
   ],
   "totals": {
    "subtotal": 231.52,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 23.15,
    "total": 254.67,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12344,11 +12710,13 @@
   ],
   "totals": {
    "subtotal": 221.37,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 22.14,
    "total": 243.51,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12422,11 +12790,13 @@
   ],
   "totals": {
    "subtotal": 695.74,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 69.57,
    "total": 765.31,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12478,11 +12848,13 @@
   ],
   "totals": {
    "subtotal": 57.52,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 5.75,
    "total": 70.22,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12545,11 +12917,13 @@
   ],
   "totals": {
    "subtotal": 104.15,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 10.42,
    "total": 114.57,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12601,11 +12975,13 @@
   ],
   "totals": {
    "subtotal": 83.1,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 8.31,
    "total": 98.36,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12679,11 +13055,13 @@
   ],
   "totals": {
    "subtotal": 314.75,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 31.48,
    "total": 346.23,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12735,11 +13113,13 @@
   ],
   "totals": {
    "subtotal": 70.99,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.1,
    "total": 85.04,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12791,11 +13171,13 @@
   ],
   "totals": {
    "subtotal": 75.49,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 7.55,
    "total": 89.99,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -12869,11 +13251,13 @@
   ],
   "totals": {
    "subtotal": 278.98,
+   "discount": 27.9,
    "shipping": 0.0,
-   "tax": 27.9,
-   "total": 306.88,
+   "tax": 25.11,
+   "total": 276.19,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -12947,11 +13331,13 @@
   ],
   "totals": {
    "subtotal": 448.84,
+   "discount": 44.88,
    "shipping": 0.0,
-   "tax": 44.88,
-   "total": 493.72,
+   "tax": 40.4,
+   "total": 444.36,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -13003,11 +13389,13 @@
   ],
   "totals": {
    "subtotal": 93.9,
+   "discount": 18.78,
    "shipping": 6.95,
-   "tax": 9.39,
-   "total": 110.24,
+   "tax": 7.51,
+   "total": 89.58,
    "currency": "USD"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -13081,11 +13469,13 @@
   ],
   "totals": {
    "subtotal": 487.87,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 48.79,
    "total": 536.66,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13148,11 +13538,13 @@
   ],
   "totals": {
    "subtotal": 355.66,
+   "discount": 35.57,
    "shipping": 0.0,
-   "tax": 35.57,
-   "total": 391.23,
+   "tax": 32.01,
+   "total": 352.1,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -13215,11 +13607,13 @@
   ],
   "totals": {
    "subtotal": 244.75,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 24.48,
    "total": 269.23,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13282,11 +13676,13 @@
   ],
   "totals": {
    "subtotal": 205.67,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 20.57,
    "total": 226.24,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13360,11 +13756,13 @@
   ],
   "totals": {
    "subtotal": 148.97,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 14.9,
    "total": 163.87,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13416,11 +13814,13 @@
   ],
   "totals": {
    "subtotal": 87.57,
+   "discount": 8.76,
    "shipping": 6.95,
-   "tax": 8.76,
-   "total": 103.28,
+   "tax": 7.88,
+   "total": 93.64,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -13483,11 +13883,13 @@
   ],
   "totals": {
    "subtotal": 171.33,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.13,
    "total": 188.46,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13550,11 +13952,13 @@
   ],
   "totals": {
    "subtotal": 163.4,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 16.34,
    "total": 179.74,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13605,11 +14009,13 @@
   ],
   "totals": {
    "subtotal": 287.5,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 28.75,
    "total": 316.25,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13661,11 +14067,13 @@
   ],
   "totals": {
    "subtotal": 115.52,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.55,
    "total": 127.07,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13745,11 +14153,13 @@
   ],
   "totals": {
    "subtotal": 317.18,
+   "discount": 31.72,
    "shipping": 0.0,
-   "tax": 31.72,
-   "total": 348.9,
+   "tax": 28.55,
+   "total": 314.01,
    "currency": "BRL"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -13801,11 +14211,13 @@
   ],
   "totals": {
    "subtotal": 103.32,
-   "shipping": 0.0,
-   "tax": 10.33,
-   "total": 113.65,
+   "discount": 15.5,
+   "shipping": 6.95,
+   "tax": 8.78,
+   "total": 103.55,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -13851,11 +14263,13 @@
   ],
   "totals": {
    "subtotal": 180.03,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 18.0,
    "total": 198.03,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -13918,11 +14332,13 @@
   ],
   "totals": {
    "subtotal": 262.52,
+   "discount": 39.38,
    "shipping": 0.0,
-   "tax": 26.25,
-   "total": 288.77,
+   "tax": 22.31,
+   "total": 245.45,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -13974,11 +14390,13 @@
   ],
   "totals": {
    "subtotal": 83.1,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 8.31,
    "total": 98.36,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14041,11 +14459,13 @@
   ],
   "totals": {
    "subtotal": 198.38,
+   "discount": 19.84,
    "shipping": 0.0,
-   "tax": 19.84,
-   "total": 218.22,
+   "tax": 17.85,
+   "total": 196.39,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -14119,11 +14539,13 @@
   ],
   "totals": {
    "subtotal": 328.2,
+   "discount": 32.82,
    "shipping": 0.0,
-   "tax": 32.82,
-   "total": 361.02,
+   "tax": 29.54,
+   "total": 324.92,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -14197,11 +14619,13 @@
   ],
   "totals": {
    "subtotal": 401.99,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 40.2,
    "total": 442.19,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14253,11 +14677,13 @@
   ],
   "totals": {
    "subtotal": 156.32,
+   "discount": 15.63,
    "shipping": 0.0,
-   "tax": 15.63,
-   "total": 171.95,
+   "tax": 14.07,
+   "total": 154.76,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -14309,11 +14735,13 @@
   ],
   "totals": {
    "subtotal": 180.03,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 18.0,
    "total": 198.03,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14376,11 +14804,13 @@
   ],
   "totals": {
    "subtotal": 378.8,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 37.88,
    "total": 416.68,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14432,11 +14862,13 @@
   ],
   "totals": {
    "subtotal": 93.9,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 9.39,
    "total": 110.24,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14510,11 +14942,13 @@
   ],
   "totals": {
    "subtotal": 645.66,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 64.57,
    "total": 710.23,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14566,11 +15000,13 @@
   ],
   "totals": {
    "subtotal": 61.06,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 6.11,
    "total": 74.12,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14644,11 +15080,13 @@
   ],
   "totals": {
    "subtotal": 203.37,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 20.34,
    "total": 223.71,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14700,11 +15138,13 @@
   ],
   "totals": {
    "subtotal": 41.55,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 4.16,
    "total": 52.66,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14762,11 +15202,13 @@
   ],
   "totals": {
    "subtotal": 115.52,
+   "discount": 11.55,
    "shipping": 0.0,
-   "tax": 11.55,
-   "total": 127.07,
+   "tax": 10.4,
+   "total": 114.37,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -14835,11 +15277,13 @@
   ],
   "totals": {
    "subtotal": 196.65,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 19.67,
    "total": 216.32,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14902,11 +15346,13 @@
   ],
   "totals": {
    "subtotal": 189.76,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 18.98,
    "total": 208.74,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -14969,11 +15415,13 @@
   ],
   "totals": {
    "subtotal": 264.98,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 26.5,
    "total": 291.48,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15025,11 +15473,13 @@
   ],
   "totals": {
    "subtotal": 115.52,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 11.55,
    "total": 127.07,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15081,11 +15531,13 @@
   ],
   "totals": {
    "subtotal": 61.06,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 6.11,
    "total": 74.12,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15153,11 +15605,13 @@
   ],
   "totals": {
    "subtotal": 378.55,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 37.86,
    "total": 416.41,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15220,11 +15674,13 @@
   ],
   "totals": {
    "subtotal": 292.4,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 29.24,
    "total": 321.64,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15275,11 +15731,13 @@
   ],
   "totals": {
    "subtotal": 279.16,
+   "discount": 27.92,
    "shipping": 0.0,
-   "tax": 27.92,
-   "total": 307.08,
+   "tax": 25.12,
+   "total": 276.36,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -15342,11 +15800,13 @@
   ],
   "totals": {
    "subtotal": 221.97,
+   "discount": 22.2,
    "shipping": 0.0,
-   "tax": 22.2,
-   "total": 244.17,
+   "tax": 19.98,
+   "total": 219.75,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -15398,11 +15858,13 @@
   ],
   "totals": {
    "subtotal": 82.68,
+   "discount": 16.54,
    "shipping": 6.95,
-   "tax": 8.27,
-   "total": 97.9,
+   "tax": 6.61,
+   "total": 79.7,
    "currency": "USD"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -15454,11 +15916,13 @@
   ],
   "totals": {
    "subtotal": 34.47,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 3.45,
    "total": 44.87,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15521,11 +15985,13 @@
   ],
   "totals": {
    "subtotal": 179.83,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.98,
    "total": 197.81,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15571,11 +16037,13 @@
   ],
   "totals": {
    "subtotal": 324.36,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 32.44,
    "total": 356.8,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15638,11 +16106,13 @@
   ],
   "totals": {
    "subtotal": 565.95,
+   "discount": 56.6,
    "shipping": 0.0,
-   "tax": 56.6,
-   "total": 622.55,
+   "tax": 50.94,
+   "total": 560.29,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -15716,11 +16186,13 @@
   ],
   "totals": {
    "subtotal": 299.99,
+   "discount": 30.0,
    "shipping": 0.0,
-   "tax": 30.0,
-   "total": 329.99,
+   "tax": 27.0,
+   "total": 296.99,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -15794,11 +16266,13 @@
   ],
   "totals": {
    "subtotal": 429.6,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 42.96,
    "total": 472.56,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15872,11 +16346,13 @@
   ],
   "totals": {
    "subtotal": 513.73,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 51.37,
    "total": 565.1,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -15950,11 +16426,13 @@
   ],
   "totals": {
    "subtotal": 330.07,
+   "discount": 49.51,
    "shipping": 0.0,
-   "tax": 33.01,
-   "total": 363.08,
+   "tax": 28.06,
+   "total": 308.62,
    "currency": "EUR"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -16028,11 +16506,13 @@
   ],
   "totals": {
    "subtotal": 343.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 34.34,
    "total": 377.72,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16084,11 +16564,13 @@
   ],
   "totals": {
    "subtotal": 46.03,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 4.6,
    "total": 57.58,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16151,11 +16633,13 @@
   ],
   "totals": {
    "subtotal": 518.28,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 51.83,
    "total": 570.11,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16229,11 +16713,13 @@
   ],
   "totals": {
    "subtotal": 543.31,
+   "discount": 54.33,
    "shipping": 0.0,
-   "tax": 54.33,
-   "total": 597.64,
+   "tax": 48.9,
+   "total": 537.88,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -16313,11 +16799,13 @@
   ],
   "totals": {
    "subtotal": 445.16,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 44.52,
    "total": 489.68,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16391,11 +16879,13 @@
   ],
   "totals": {
    "subtotal": 500.05,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 50.01,
    "total": 550.06,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16458,11 +16948,13 @@
   ],
   "totals": {
    "subtotal": 628.65,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 62.87,
    "total": 691.52,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16536,11 +17028,13 @@
   ],
   "totals": {
    "subtotal": 301.8,
+   "discount": 30.18,
    "shipping": 0.0,
-   "tax": 30.18,
-   "total": 331.98,
+   "tax": 27.16,
+   "total": 298.78,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -16592,11 +17086,13 @@
   ],
   "totals": {
    "subtotal": 41.55,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 4.16,
    "total": 52.66,
    "currency": "BRL"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16659,11 +17155,13 @@
   ],
   "totals": {
    "subtotal": 776.52,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 77.65,
    "total": 854.17,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16737,11 +17235,13 @@
   ],
   "totals": {
    "subtotal": 377.28,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 37.73,
    "total": 415.01,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16815,11 +17315,13 @@
   ],
   "totals": {
    "subtotal": 370.54,
+   "discount": 74.11,
    "shipping": 0.0,
-   "tax": 37.05,
-   "total": 407.59,
+   "tax": 29.64,
+   "total": 326.07,
    "currency": "BRL"
   },
+  "coupon": "PLUS20",
   "statusHistory": [
    {
     "status": "placed",
@@ -16893,11 +17395,13 @@
   ],
   "totals": {
    "subtotal": 663.35,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 66.34,
    "total": 729.69,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -16960,11 +17464,13 @@
   ],
   "totals": {
    "subtotal": 476.18,
+   "discount": 47.62,
    "shipping": 0.0,
-   "tax": 47.62,
-   "total": 523.8,
+   "tax": 42.86,
+   "total": 471.42,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -17027,11 +17533,13 @@
   ],
   "totals": {
    "subtotal": 147.27,
+   "discount": 22.09,
    "shipping": 0.0,
-   "tax": 14.73,
-   "total": 162.0,
+   "tax": 12.52,
+   "total": 137.7,
    "currency": "USD"
   },
+  "coupon": "XMAS15",
   "statusHistory": [
    {
     "status": "placed",
@@ -17105,11 +17613,13 @@
   ],
   "totals": {
    "subtotal": 474.96,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 47.5,
    "total": 522.46,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17160,11 +17670,13 @@
   ],
   "totals": {
    "subtotal": 143.48,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 14.35,
    "total": 157.83,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17227,11 +17739,13 @@
   ],
   "totals": {
    "subtotal": 335.3,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 33.53,
    "total": 368.83,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17305,11 +17819,13 @@
   ],
   "totals": {
    "subtotal": 382.1,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 38.21,
    "total": 420.31,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17372,11 +17888,13 @@
   ],
   "totals": {
    "subtotal": 319.76,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 31.98,
    "total": 351.74,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17450,11 +17968,13 @@
   ],
   "totals": {
    "subtotal": 519.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 51.94,
    "total": 571.32,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17506,11 +18026,13 @@
   ],
   "totals": {
    "subtotal": 324.36,
+   "discount": 32.44,
    "shipping": 0.0,
-   "tax": 32.44,
-   "total": 356.8,
+   "tax": 29.19,
+   "total": 321.11,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -17573,11 +18095,13 @@
   ],
   "totals": {
    "subtotal": 461.98,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 46.2,
    "total": 508.18,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17629,11 +18153,13 @@
   ],
   "totals": {
    "subtotal": 46.03,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 4.6,
    "total": 57.58,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17696,11 +18222,13 @@
   ],
   "totals": {
    "subtotal": 288.98,
+   "discount": 28.9,
    "shipping": 0.0,
-   "tax": 28.9,
-   "total": 317.88,
+   "tax": 26.01,
+   "total": 286.09,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -17763,11 +18291,13 @@
   ],
   "totals": {
    "subtotal": 173.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.34,
    "total": 190.72,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17830,11 +18360,13 @@
   ],
   "totals": {
    "subtotal": 326.04,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 32.6,
    "total": 358.64,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -17880,11 +18412,13 @@
   ],
   "totals": {
    "subtotal": 197.26,
+   "discount": 19.73,
    "shipping": 0.0,
-   "tax": 19.73,
-   "total": 216.99,
+   "tax": 17.75,
+   "total": 195.28,
    "currency": "BRL"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -17947,11 +18481,13 @@
   ],
   "totals": {
    "subtotal": 102.56,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 10.26,
    "total": 112.82,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18002,11 +18538,13 @@
   ],
   "totals": {
    "subtotal": 201.83,
+   "discount": 20.18,
    "shipping": 0.0,
-   "tax": 20.18,
-   "total": 222.01,
+   "tax": 18.17,
+   "total": 199.82,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -18058,11 +18596,13 @@
   ],
   "totals": {
    "subtotal": 176.32,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 17.63,
    "total": 193.95,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18102,11 +18642,13 @@
   ],
   "totals": {
    "subtotal": 202.48,
+   "discount": 20.25,
    "shipping": 0.0,
-   "tax": 20.25,
-   "total": 222.73,
+   "tax": 18.22,
+   "total": 200.45,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -18180,11 +18722,13 @@
   ],
   "totals": {
    "subtotal": 540.44,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 54.04,
    "total": 594.48,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18247,11 +18791,13 @@
   ],
   "totals": {
    "subtotal": 238.81,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 23.88,
    "total": 262.69,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18303,11 +18849,13 @@
   ],
   "totals": {
    "subtotal": 416.46,
+   "discount": 41.65,
    "shipping": 0.0,
-   "tax": 41.65,
-   "total": 458.11,
+   "tax": 37.48,
+   "total": 412.29,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -18387,11 +18935,13 @@
   ],
   "totals": {
    "subtotal": 125.28,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 12.53,
    "total": 137.81,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18465,11 +19015,13 @@
   ],
   "totals": {
    "subtotal": 452.21,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 45.22,
    "total": 497.43,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18543,11 +19095,13 @@
   ],
   "totals": {
    "subtotal": 619.2,
+   "discount": 61.92,
    "shipping": 0.0,
-   "tax": 61.92,
-   "total": 681.12,
+   "tax": 55.73,
+   "total": 613.01,
    "currency": "SGD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -18599,11 +19153,13 @@
   ],
   "totals": {
    "subtotal": 160.56,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 16.06,
    "total": 176.62,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18677,11 +19233,13 @@
   ],
   "totals": {
    "subtotal": 559.67,
+   "discount": 55.97,
    "shipping": 0.0,
-   "tax": 55.97,
-   "total": 615.64,
+   "tax": 50.37,
+   "total": 554.07,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -18755,11 +19313,13 @@
   ],
   "totals": {
    "subtotal": 594.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 59.44,
    "total": 653.82,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18811,11 +19371,13 @@
   ],
   "totals": {
    "subtotal": 141.98,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 14.2,
    "total": 156.18,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18877,11 +19439,13 @@
   ],
   "totals": {
    "subtotal": 460.1,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 46.01,
    "total": 506.11,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -18944,11 +19508,13 @@
   ],
   "totals": {
    "subtotal": 393.3,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 39.33,
    "total": 432.63,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19011,11 +19577,13 @@
   ],
   "totals": {
    "subtotal": 279.49,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 27.95,
    "total": 307.44,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19078,11 +19646,13 @@
   ],
   "totals": {
    "subtotal": 218.08,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 21.81,
    "total": 239.89,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19156,11 +19726,13 @@
   ],
   "totals": {
    "subtotal": 382.82,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 38.28,
    "total": 421.1,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19212,11 +19784,13 @@
   ],
   "totals": {
    "subtotal": 200.68,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 20.07,
    "total": 220.75,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19290,11 +19864,13 @@
   ],
   "totals": {
    "subtotal": 448.38,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 44.84,
    "total": 493.22,
    "currency": "SGD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19368,11 +19944,13 @@
   ],
   "totals": {
    "subtotal": 429.78,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 42.98,
    "total": 472.76,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19446,11 +20024,13 @@
   ],
   "totals": {
    "subtotal": 784.21,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 78.42,
    "total": 862.63,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19513,11 +20093,13 @@
   ],
   "totals": {
    "subtotal": 306.09,
+   "discount": 30.61,
    "shipping": 0.0,
-   "tax": 30.61,
-   "total": 336.7,
+   "tax": 27.55,
+   "total": 303.03,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -19597,11 +20179,13 @@
   ],
   "totals": {
    "subtotal": 499.81,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 49.98,
    "total": 549.79,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19653,11 +20237,13 @@
   ],
   "totals": {
    "subtotal": 60.08,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 6.01,
    "total": 73.04,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19709,11 +20295,13 @@
   ],
   "totals": {
    "subtotal": 443.26,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 44.33,
    "total": 487.59,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19764,11 +20352,13 @@
   ],
   "totals": {
    "subtotal": 84.77,
+   "discount": 8.48,
    "shipping": 6.95,
-   "tax": 8.48,
-   "total": 100.2,
+   "tax": 7.63,
+   "total": 90.87,
    "currency": "EUR"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -19820,11 +20410,13 @@
   ],
   "totals": {
    "subtotal": 30.87,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 3.09,
    "total": 40.91,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -19898,11 +20490,13 @@
   ],
   "totals": {
    "subtotal": 743.43,
+   "discount": 74.34,
    "shipping": 0.0,
-   "tax": 74.34,
-   "total": 817.77,
+   "tax": 66.91,
+   "total": 736.0,
    "currency": "USD"
   },
+  "coupon": "WELCOME10",
   "statusHistory": [
    {
     "status": "placed",
@@ -19965,11 +20559,13 @@
   ],
   "totals": {
    "subtotal": 259.19,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 25.92,
    "total": 285.11,
    "currency": "EUR"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -20021,11 +20617,13 @@
   ],
   "totals": {
    "subtotal": 50.18,
+   "discount": 0.0,
    "shipping": 6.95,
    "tax": 5.02,
    "total": 62.15,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",
@@ -20088,11 +20686,13 @@
   ],
   "totals": {
    "subtotal": 840.84,
+   "discount": 0.0,
    "shipping": 0.0,
    "tax": 84.08,
    "total": 924.92,
    "currency": "USD"
   },
+  "coupon": null,
   "statusHistory": [
    {
     "status": "placed",

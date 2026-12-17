@@ -8,7 +8,10 @@ suggested questions on screen depend on their exact ids, dates, items and status
 
 import random
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import datetime, timedelta
+
+from copilot.pricing import order_totals
 
 # Customers named by scripts/smoke.py, scripts/scene.py and frontend/src/demoStories.ts.
 STAGE_CUSTOMERS = frozenset({"CUS-0001", "CUS-0002", "CUS-0003", "CUS-0004", "CUS-0020"})
@@ -27,6 +30,20 @@ ON_TIME_SHARE_OF_PROMISE = (0.5, 1.0)  # an on-time parcel takes 50-100% of the 
 LATE_SHARE = 0.12
 DAYS_LATE = (0.5, 4.0)
 DAYS_TO_ASK_FOR_A_RETURN = (2.0, 12.0)
+
+
+@dataclass(frozen=True)
+class Coupon:
+    """Coupon code, discount on the subtotal, and the chance an eligible order uses it (invented)."""
+
+    code: str
+    rate: float
+    uptake: float
+
+
+WELCOME = Coupon("WELCOME10", 0.10, 0.35)  # the customer's first order
+PLUS = Coupon("PLUS20", 0.20, 0.25)  # customers on the plus tier
+HOLIDAY = Coupon("XMAS15", 0.15, 0.30)  # orders placed in December
 
 
 def is_stage_order(order: dict) -> bool:
@@ -109,3 +126,32 @@ def order_timeline(rng: random.Random, order: dict) -> dict[str, datetime]:
 def days(rng: random.Random, span: tuple[float, float]) -> timedelta:
     """A random duration, rounded to the minute so the dates read naturally."""
     return timedelta(minutes=round(rng.uniform(*span) * 24 * 60))
+
+
+def apply_coupons(rng: random.Random, orders: list[dict], customers: list[dict]) -> None:
+    """Some non-stage orders use one coupon; their totals are worked out again with the discount."""
+    tier = {customer["_id"]: customer["tier"] for customer in customers}
+    seen_customers = set()
+    for order in sorted(orders, key=lambda o: o["placedAt"]):
+        first_order = order["customerId"] not in seen_customers
+        seen_customers.add(order["customerId"])
+        if is_stage_order(order):
+            continue
+        coupon = pick_coupon(rng, order, first_order, tier[order["customerId"]])
+        if coupon:
+            order["coupon"] = coupon.code
+            order["totals"] = order_totals(order["items"], order["totals"]["currency"], coupon.rate)
+
+
+def pick_coupon(rng: random.Random, order: dict, first_order: bool, tier: str) -> Coupon | None:
+    eligible = []
+    if first_order:
+        eligible.append(WELCOME)
+    if tier == "plus":
+        eligible.append(PLUS)
+    if order["placedAt"].month == 12:
+        eligible.append(HOLIDAY)
+    for coupon in eligible:
+        if rng.random() < coupon.uptake:
+            return coupon
+    return None

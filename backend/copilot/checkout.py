@@ -136,6 +136,7 @@ def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) 
         "updatedAt": at,
         "items": items,
         "totals": order_totals(items, offer.currency),
+        "coupon": None,
         "statusHistory": [{"status": "placed", "at": at}],
         "source": LIVE_DEMO,
     }

@@ -105,3 +105,15 @@ def test_names_sound_like_the_customer_country_and_never_repeat():
     for customer in customers:
         first_names, _ = NAMES_BY_COUNTRY[customer["country"]]
         assert any(customer["displayName"].startswith(first) for first in first_names), customer["_id"]
+
+
+def test_coupon_orders_carry_the_discount_in_their_totals():
+    orders = load("orders")
+    with_coupon = [order for order in orders if order["coupon"]]
+    assert 0.15 <= len(with_coupon) / len(orders) <= 0.45
+    assert all(order["totals"]["discount"] > 0 for order in with_coupon)
+    assert all(order["totals"]["discount"] == 0 for order in orders if not order["coupon"])
+    for order in orders:
+        totals = order["totals"]
+        expected = totals["subtotal"] - totals["discount"] + totals["shipping"] + totals["tax"]
+        assert abs(totals["total"] - expected) < 0.011, order["_id"]

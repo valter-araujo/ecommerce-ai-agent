@@ -14,7 +14,13 @@ from bson import json_util
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
 from scripts.customer_names import name_customers
-from scripts.order_history import PROMISED_TRANSIT_DAYS, assign_buyers, is_stage_order, retime_orders
+from scripts.order_history import (
+    PROMISED_TRANSIT_DAYS,
+    apply_coupons,
+    assign_buyers,
+    is_stage_order,
+    retime_orders,
+)
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
@@ -113,6 +119,7 @@ BUYERS_SEED = SEED + 3
 TIMING_SEED = SEED + 4
 SHIPPING_SEED = SEED + 5
 NAMES_SEED = SEED + 6
+COUPONS_SEED = SEED + 7
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
@@ -292,6 +299,7 @@ def build_order(number, customer, items, placed, status) -> dict:
         "placedAt": placed,
         "items": items,
         "totals": order_totals(items, REGIONS[customer["region"]]["currency"]),
+        "coupon": None,
         "statusHistory": history_for(status, placed),
     }
 
@@ -379,6 +387,7 @@ def main() -> None:
     name_customers(random.Random(NAMES_SEED), customers)
     assign_buyers(random.Random(BUYERS_SEED), orders, customers)
     retime_orders(random.Random(TIMING_SEED), orders, now=ANCHOR)
+    apply_coupons(random.Random(COUPONS_SEED), orders, customers)
     shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)
     for name, docs in [
         ("customers", customers),
