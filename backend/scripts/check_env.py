@@ -306,6 +306,7 @@ def main() -> int:
     run("Atlas connection (app)", lambda: check_user(settings, settings.app_user, access.COPILOT_APP))
     run("Atlas connection (retail_ro)", lambda: check_user(settings, settings.retail_user, access.RETAIL_RO))
     run("Atlas connection (checkout)", lambda: check_user(settings, settings.checkout_user, access.CHECKOUT_APP))
+    run("Atlas connection (reset)", lambda: check_user(settings, settings.demo_reset_user, access.DEMO_RESET))
     if settings.admin_user.password is None:
         report("SKIP", "data and indexes", "no seed_admin password")
     else:

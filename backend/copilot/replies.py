@@ -17,6 +17,11 @@ REPLIES = {
         "forgotten": "Done. I removed {removed} saved preference(s). The removal is recorded in the audit log.",
         "not_recorded": "The assistant is in replay mode and this question was not part of the rehearsal, "
         "so I won't guess. Try one of the example questions.",
+        "whatsapp_text_only": "I can only read text messages here. Please type your question.",
+        "whatsapp_too_long": "That message is too long for me. Please ask in up to {limit} characters.",
+        "whatsapp_limit": "You reached the message limit of this demo. Thank you for trying the MyOnlineRetail "
+        "assistant!",
+        "whatsapp_unavailable": "The assistant is unavailable right now. Please try again in a few minutes.",
     },
     "pt-BR": {
         "write_request": "Eu só consigo ler informações. Não posso alterar, cancelar nem apagar pedidos ou dados "
@@ -28,6 +33,11 @@ REPLIES = {
         "forgotten": "Pronto. Removi {removed} preferência(s) salva(s). A remoção fica registrada no log de auditoria.",
         "not_recorded": "O assistente está em modo replay e esta pergunta não fez parte do ensaio, "
         "então não vou chutar. Tente uma das perguntas de exemplo.",
+        "whatsapp_text_only": "Aqui eu só leio mensagens de texto. Escreva a sua pergunta, por favor.",
+        "whatsapp_too_long": "Essa mensagem ficou longa demais para mim. Pergunte em até {limit} caracteres.",
+        "whatsapp_limit": "Você chegou ao limite de mensagens desta demo. Obrigado por testar o assistente "
+        "da MyOnlineRetail!",
+        "whatsapp_unavailable": "O assistente está indisponível agora. Tente de novo em alguns minutos.",
     },
     "es": {
         "write_request": "Solo puedo leer información. No puedo cambiar, cancelar ni borrar pedidos o datos "
@@ -40,6 +50,11 @@ REPLIES = {
         "de auditoría.",
         "not_recorded": "El asistente está en modo replay y esta pregunta no formó parte del ensayo, "
         "así que no voy a adivinar. Prueba una de las preguntas de ejemplo.",
+        "whatsapp_text_only": "Aquí solo leo mensajes de texto. Escribe tu pregunta, por favor.",
+        "whatsapp_too_long": "Ese mensaje es demasiado largo para mí. Pregunta en hasta {limit} caracteres.",
+        "whatsapp_limit": "Llegaste al límite de mensajes de esta demo. ¡Gracias por probar el asistente "
+        "de MyOnlineRetail!",
+        "whatsapp_unavailable": "El asistente no está disponible ahora. Inténtalo de nuevo en unos minutos.",
     },
 }
 

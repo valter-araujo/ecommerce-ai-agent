@@ -26,10 +26,12 @@ SECRET_NAMES = (
     "mongodb_copilot_app_password",  # user copilot_app (API runtime)
     "mongodb_retail_ro_password",  # user retail_ro (read-only: customers, orders, shipments)
     "mongodb_checkout_app_password",  # user checkout_app (live purchase: stock, orders, checkout_events)
+    "mongodb_demo_reset_password",  # user demo_reset (the projector's Reset demo button)
     "mongodb_seed_admin_password",  # user seed_admin (scripts on the laptop only)
     "openai_api_key",  # LLM and embeddings
     "access_code_agent",  # opens the support-agent mode (projector)
     "access_code_customer",  # opens the customer mode (phone, inside the QR Code)
+    "twilio_auth_token",  # WhatsApp channel: checks Twilio's signature and sends the replies
 )
 # Read by the metrics collector on the VPS only (DIF-02), never by the API. Optional: without them the demo runs,
 # only Grafana Cloud stays empty.
@@ -73,16 +75,25 @@ class Settings(BaseSettings):
     mongodb_retail_user: str = "retail_ro"
     mongodb_admin_user: str = "seed_admin"
     mongodb_checkout_user: str = "checkout_app"
+    mongodb_demo_reset_user: str = "demo_reset"
 
     mongodb_copilot_app_password: SecretStr | None = None
     mongodb_retail_ro_password: SecretStr | None = None
     mongodb_checkout_app_password: SecretStr | None = None
+    mongodb_demo_reset_password: SecretStr | None = None
     mongodb_seed_admin_password: SecretStr | None = None
     openai_api_key: SecretStr | None = None
     access_code_agent: SecretStr | None = None
     access_code_customer: SecretStr | None = None
+    twilio_auth_token: SecretStr | None = None
     # Public address of the screen; the QR Code points here.
     public_url: str = "http://localhost:5173"
+    # WhatsApp channel (DIF-07), off until both the Account SID and the Auth Token exist.
+    # The Account SID identifies the account (not a secret); the sandbox number is shared by Twilio.
+    twilio_account_sid: str | None = None
+    twilio_whatsapp_from: str = "whatsapp:+14155238886"
+    # Replies the API may send per process: the trial gives 100 free messages in all.
+    whatsapp_reply_budget: int = 60
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     # Voice input (DIF-08). OpenAI's recommended model for recorded speech, USD 0.0045 per minute
@@ -131,6 +142,12 @@ class Settings(BaseSettings):
             self.mongodb_checkout_user,
             "mongodb_checkout_app_password",
             self.mongodb_checkout_app_password,
+        )
+
+    @property
+    def demo_reset_user(self) -> "DbUser":
+        return DbUser(
+            "reset", self.mongodb_demo_reset_user, "mongodb_demo_reset_password", self.mongodb_demo_reset_password
         )
 
     @property

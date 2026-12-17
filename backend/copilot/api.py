@@ -5,7 +5,7 @@ session id. The code decides the role (support agent or customer); the server ke
 role and customer, so neither the client nor the LLM can change them in a message.
 POST /api/chat sends a message within the role's limits; POST /api/voice turns a short
 recording into text the person edits before sending it. Only the agent role can
-switch customer (audited) and read the QR Code address for the phones.
+switch customer (audited), read the QR Code address for the phones and reset the demo.
 """
 
 import asyncio
@@ -15,12 +15,13 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from urllib.parse import parse_qsl
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
+from pymongo.database import Database
 from pymongo.errors import ConnectionFailure
 
 from copilot import db
@@ -28,20 +29,15 @@ from copilot.agent import Agent
 from copilot.checkout import Checkout, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
+from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
 from copilot.metrics import AgentMetrics, serve
-from copilot.roles import (
-    ACCESS_CODE_SECRET,
-    MESSAGES_PER_MINUTE,
-    MESSAGES_PER_SESSION,
-    PURCHASES_PER_SESSION,
-    TRANSCRIPTIONS_PER_MINUTE,
-    TRANSCRIPTIONS_PER_SESSION,
-    Role,
-)
+from copilot.roles import ACCESS_CODE_SECRET, Role
+from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
+from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -49,14 +45,14 @@ log = logging.getLogger("copilot.api")
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
-MAX_MESSAGE_CHARS = 500
 SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
-SECONDS_PER_MINUTE = 60
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
 RETRY_AFTER_SECONDS = 5
 # Server-Sent Events: a comment line this often keeps proxies from closing a quiet stream.
 LIVE_HEARTBEAT_SECONDS = 15
+# Reset demo: a double click or two projectors cannot run it twice in a row.
+RESET_COOLDOWN_SECONDS = 30
 
 
 class SessionRequest(BaseModel):
@@ -69,36 +65,8 @@ class SwitchCustomerRequest(BaseModel):
     customer_id: str
 
 
-@dataclass
-class Session:
-    """Server-side state of one visitor or of the projector. Lives in memory (one process)."""
-
-    role: str
-    customer_id: str
-    channel: str = "web"
-    sent: list[float] = field(default_factory=list)  # monotonic time of each message
-    transcribed: list[float] = field(default_factory=list)  # monotonic time of each voice recording
-    purchases: int = 0
-    viewed_offer: bool = False  # product_viewed is recorded once per session
-
-    def purchases_left(self) -> int:
-        return PURCHASES_PER_SESSION[self.role] - self.purchases
-
-    def messages_left(self) -> int:
-        return MESSAGES_PER_SESSION[self.role] - len(self.sent)
-
-    def over_minute_limit(self, now: float) -> bool:
-        return count_last_minute(self.sent, now) >= MESSAGES_PER_MINUTE[self.role]
-
-    def transcriptions_left(self) -> int:
-        return TRANSCRIPTIONS_PER_SESSION[self.role] - len(self.transcribed)
-
-    def over_transcription_minute_limit(self, now: float) -> bool:
-        return count_last_minute(self.transcribed, now) >= TRANSCRIPTIONS_PER_MINUTE[self.role]
-
-
-def count_last_minute(times: list[float], now: float) -> int:
-    return sum(1 for moment in times if now - moment < SECONDS_PER_MINUTE)
+class ResetRequest(BaseModel):
+    session_id: str
 
 
 class PurchaseRequest(BaseModel):
@@ -123,16 +91,21 @@ async def lifespan(app: FastAPI):
     app.state.checkout = open_checkout(settings)
     app.state.live = open_live_feed(settings)
     app.state.metrics = open_metrics(settings)
+    app.state.demo_reset = open_demo_reset(settings)
+    app.state.last_reset = None  # monotonic time of the last reset
     try:
         app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo, metrics=app.state.metrics)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
     app.state.transcriber = Transcriber.from_settings(settings)
+    app.state.whatsapp = open_whatsapp(settings, app.state.agent, app.state.sessions, app.state.demo_customers)
     yield
     app.state.mongo.close()
     if app.state.checkout is not None:
         app.state.checkout.close()
+    if app.state.demo_reset is not None:
+        app.state.demo_reset.client.close()
     if app.state.live is not None:
         app.state.live.stop()
         app.state.live.database.client.close()
@@ -156,6 +129,16 @@ def open_checkout(settings) -> Checkout | None:
     return Checkout(client[settings.mongodb_db])
 
 
+def open_demo_reset(settings) -> Database | None:
+    """The Reset demo button runs as demo_reset; without its password the button answers 503."""
+    try:
+        client = db.connect(settings, settings.demo_reset_user)
+    except RuntimeError as error:
+        log.warning("reset demo off: %s", error)
+        return None
+    return client[settings.mongodb_db]
+
+
 def open_live_feed(settings) -> LiveFeed | None:
     """Change streams on orders and inventory, read as retail_ro. Off without its password."""
     try:
@@ -166,6 +149,19 @@ def open_live_feed(settings) -> LiveFeed | None:
     feed = LiveFeed(client[settings.mongodb_db])
     feed.start()
     return feed
+
+
+def open_whatsapp(settings, agent, sessions: dict, customers: dict) -> WhatsAppChannel | None:
+    """The WhatsApp channel (Twilio Sandbox). Off without the Account SID or the Auth Token."""
+    if not (settings.twilio_account_sid and settings.twilio_auth_token):
+        log.info("whatsapp off: set TWILIO_ACCOUNT_SID in .env and make secret NAME=twilio_auth_token")
+        return None
+    from twilio.rest import Client  # imported only when the channel is on
+
+    token = settings.twilio_auth_token.get_secret_value()
+    messages = Client(settings.twilio_account_sid, token).messages
+    sender = PacedSender(messages, settings.twilio_whatsapp_from, settings.whatsapp_reply_budget)
+    return WhatsAppChannel(agent, sender, token, sessions, customers, fallback=next(iter(STAGE_CUSTOMER)))
 
 
 def load_demo_customers(settings) -> dict[str, dict]:
@@ -328,6 +324,22 @@ def chat(body: ChatRequest) -> dict:
     return {**turn, "messages_left": session.messages_left()}
 
 
+@app.post(WEBHOOK_PATH)
+async def whatsapp_webhook(request: Request, background: BackgroundTasks) -> Response:
+    """Twilio calls this for each WhatsApp message. Answers at once; the agent replies in the background."""
+    channel: WhatsAppChannel | None = app.state.whatsapp
+    if channel is None:
+        raise HTTPException(503, "WhatsApp channel is off")
+    form = dict(parse_qsl((await request.body()).decode(), keep_blank_values=True))  # Twilio signs empty fields too
+    url = app.state.settings.public_url + WEBHOOK_PATH  # the exact address configured in Twilio
+    if not channel.is_signed(url, form, request.headers.get("X-Twilio-Signature")):
+        raise HTTPException(403, "invalid Twilio signature")
+    message = InboundMessage.from_form(form)
+    if channel.first_time(message):
+        background.add_task(channel.answer, message)
+    return Response(EMPTY_TWIML, media_type="text/xml")
+
+
 @app.post("/api/voice")
 async def voice(request: Request, session_id: str, locale: str = Query(default="en", pattern=SCREEN_LOCALES)) -> dict:
     """Body = the recorded audio (Content-Type audio/webm or audio/mp4). Returns the text, never sends it."""
@@ -361,6 +373,33 @@ async def audio_body(request: Request) -> bytes:
     if not audio:
         raise HTTPException(422, "empty recording")
     return bytes(audio)
+
+
+def demo_reset_for_agent(session_id: str) -> Database:
+    if session_or_401(session_id).role != Role.AGENT:
+        raise HTTPException(403, "only the support agent can reset the demo")
+    if app.state.demo_reset is None:
+        raise HTTPException(503, "reset demo is off: create user demo_reset and run make secret")
+    return app.state.demo_reset
+
+
+@app.get("/api/reset")
+def reset_preview(session_id: str) -> dict:
+    """What the confirmation dialog announces before the reset."""
+    return {"live_purchases": live_purchase_count(demo_reset_for_agent(session_id))}
+
+
+@app.post("/api/reset")
+def reset(body: ResetRequest) -> dict:
+    """Removes the live purchases, puts the stock back to the seed and ORD-199001 back at placed."""
+    database = demo_reset_for_agent(body.session_id)
+    now = time.monotonic()
+    if app.state.last_reset is not None and now - app.state.last_reset < RESET_COOLDOWN_SECONDS:
+        raise HTTPException(429, "the demo was just reset; wait a moment")
+    app.state.last_reset = now
+    result = reset_demo(database)
+    log.info("demo reset: %s", result.view())
+    return result.view()
 
 
 def checkout_or_503() -> Checkout:
