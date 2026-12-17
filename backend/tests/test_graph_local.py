@@ -18,7 +18,7 @@ from copilot import db
 from copilot.agent import Agent
 from copilot.config import Settings
 from copilot.graph.nodes import Deps
-from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes, trace_indexes
 from copilot.knowledge import embedding_input, load_chunks
 from copilot.memory.checkpointer import build_checkpointer
 from copilot.memory.long_term import LongTermMemory
@@ -51,6 +51,7 @@ def stack():
     build_checkpointer(client, settings)
     MongoDBStore(collection=database[db.MEMORIES])
     create_regular(database, memory_indexes(settings.short_term_ttl_days, settings.long_term_ttl_days))
+    create_regular(database, trace_indexes(settings.trace_ttl_days))
     create_search(database[db.KNOWLEDGE], search_indexes(1536))
     assert wait_queryable(database[db.KNOWLEDGE], ["knowledge_vector", "knowledge_text"])
     time.sleep(2)  # let mongot catch up with the inserted vectors
@@ -188,3 +189,21 @@ def test_europe_latin_america_scene_offline(stack):
     results = run_scene(agent, chunk_regions("myonlineretail"))
     failures = [(name, detail) for name, ok, detail in results if not ok and not name.startswith(QUALITY_PREFIX)]
     assert failures == []
+
+
+def test_each_question_leaves_one_trace_in_atlas(stack):
+    agent, database = stack
+    question = "Can I return a jacket bought in Europe?"
+    turn = agent.ask("CUS-0001", "trace-session", question)
+    trace = database[db.AGENT_TRACES].find_one({"sessionId": "trace-session"})
+    assert str(trace["_id"]) == turn["trace_id"]
+    assert trace["totalMs"] > 0 and all(step["ms"] >= 0 for step in trace["steps"])
+    assert trace["route"] == turn["route"] and trace["region"] == "EU"
+    assert question not in str(trace) and turn["reply"] not in str(trace)
+    assert turn["trace"][-1]["collection"] == db.AGENT_TRACES
+
+
+def test_ttl_index_expires_traces(stack):
+    _, database = stack
+    ttl = [index for index in database[db.AGENT_TRACES].list_indexes() if "expireAfterSeconds" in index]
+    assert [index["key"] for index in ttl] == [{"at": 1}]

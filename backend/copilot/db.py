@@ -20,6 +20,8 @@ CHECKPOINTS = "short_term_memory"  # LangGraph MongoDBSaver: one document per ch
 CHECKPOINT_WRITES = "checkpoint_writes"  # MongoDBSaver: pending writes of each step
 MEMORIES = "agent_memories"  # LangGraph MongoDBStore: one document per fact
 MEMORY_AUDIT = "memory_audit"  # append-only log of every memory decision
+# Observability (DIF-09): one document per question, written by the API (insert only).
+AGENT_TRACES = "agent_traces"
 
 # How long an operation waits for a usable member. A planned failover (Atlas "Test Resilience")
 # elects in about 5 s; a crashed primary is noticed only after the 10 s election timeout of the

@@ -86,6 +86,13 @@ class Settings(BaseSettings):
     # Retention: short-term checkpoints and long-term facts (days).
     short_term_ttl_days: int = 7
     long_term_ttl_days: int = 180
+    trace_ttl_days: int = 30  # agent_traces: covers the dry run, the demo and some slack (Valter, Dec 17)
+    # Estimated cost in each trace: USD per million tokens of llm_model. Price announced by OpenAI
+    # for gpt-4o-mini; check the current pricing page before quoting it.
+    llm_price_input_usd_per_million: float = 0.15
+    llm_price_output_usd_per_million: float = 0.60
+    # Short commit of the running code, set by deploy (images are tagged with it); "dev" elsewhere.
+    app_version: str = "dev"
     embeddings_cache_path: Path = DATA_DIR / "embeddings.cache.json"
     # live = call OpenAI; record = call it and save each result; replay = answer from the saved
     # results, without OpenAI (fallback when the network or the LLM fails). See copilot/replay.py.

@@ -212,6 +212,7 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | | `checkpoint_writes` | find, insert, update, remove, listIndexes, createIndex |
 | | `agent_memories` | find, insert, update, remove, listIndexes |
 | | `memory_audit` | insert (trilha de auditoria não pode ser editada) |
+| | `agent_traces` | insert, find (rastreio de cada pergunta; a API não edita nem apaga, o TTL de 30 dias apaga) |
 | `retailReadRole` | `customers` | find |
 | | `orders` | find |
 | | `shipments` | find |

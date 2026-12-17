@@ -38,6 +38,7 @@ services:
       com.myonlineretail.service: api
     env_file: .env          # plain settings only (MONGODB_HOST, models...); no secrets
     environment:            # the code receives only the path of each secret
+      APP_VERSION: ${APP_VERSION:-dev}   # not a secret: the commit stamped on each agent trace
       MONGODB_COPILOT_APP_PASSWORD_FILE: /run/secrets/mongodb_copilot_app_password
       MONGODB_RETAIL_RO_PASSWORD_FILE: /run/secrets/mongodb_retail_ro_password
       OPENAI_API_KEY_FILE: /run/secrets/openai_api_key

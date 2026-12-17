@@ -60,6 +60,25 @@ def memory_indexes(short_term_ttl_days: int, long_term_ttl_days: int) -> list:
     ]
 
 
+def trace_indexes(ttl_days: int) -> list:
+    """agent_traces: the TTL index also serves "latest traces" and time windows in Atlas Charts."""
+    return [
+        (
+            db.AGENT_TRACES,
+            [("at", ASCENDING)],
+            {"expireAfterSeconds": ttl_days * SECONDS_PER_DAY},
+            f"a trace expires after {ttl_days} days",
+        ),
+        (
+            db.AGENT_TRACES,
+            [("sessionId", ASCENDING), ("at", DESCENDING)],
+            {},
+            "Atlas I/O: latest questions of a session",
+        ),
+        (db.AGENT_TRACES, [("customerId", ASCENDING), ("at", DESCENDING)], {}, "support agent: a customer's history"),
+    ]
+
+
 KNOWLEDGE_VECTOR_INDEX = "knowledge_vector"
 KNOWLEDGE_TEXT_INDEX = "knowledge_text"
 
