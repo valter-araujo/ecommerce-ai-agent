@@ -8,6 +8,8 @@ for instance) is removed, so make check counts match. What the audience bought l
 Run: python -m scripts.seed   (as seed_admin)
 """
 
+from collections import defaultdict
+
 from bson import json_util
 from pymongo import ReplaceOne
 
@@ -44,14 +46,23 @@ def upsert_all(collection, docs: list[dict]) -> tuple[int, int, int]:
 
 
 def remove_stale(collection, docs: list[dict], seeded_only: dict) -> int:
-    """Delete the documents matching seeded_only whose _id the seed no longer has; returns how many."""
-    kept = [doc["_id"] for doc in docs]
-    return collection.delete_many({**seeded_only, "_id": {"$nin": kept}}).deleted_count
+    """Delete the documents matching seeded_only that the seed no longer has under the same key; returns how many.
+
+    The key is _id plus region (see key_filter): a document whose region changed (an order event of a
+    customer who moved to another region in the generator) is removed here and inserted again by the
+    upsert. Without this, the upsert would look for {_id, new region}, find nothing and hit the old _id.
+    """
+    ids_by_region = defaultdict(list)
+    for doc in docs:
+        ids_by_region[doc.get("region")].append(doc["_id"])
+    same_key = [{"region": region, "_id": {"$in": ids}} for region, ids in ids_by_region.items()]
+    return collection.delete_many({**seeded_only, "$nor": same_key}).deleted_count
 
 
 def load_collection(collection, docs: list[dict], seeded_only: dict) -> tuple[int, int, int, int]:
-    """Upsert the seed documents and remove the stale ones: (inserted, changed, unchanged, removed)."""
-    return *upsert_all(collection, docs), remove_stale(collection, docs, seeded_only)
+    """Remove the stale documents, then upsert the seed: (inserted, changed, unchanged, removed)."""
+    removed = remove_stale(collection, docs, seeded_only)
+    return *upsert_all(collection, docs), removed
 
 
 def attach_embeddings(settings, chunks: list[dict]) -> tuple[int, int]:
