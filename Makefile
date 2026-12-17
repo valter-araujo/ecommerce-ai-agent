@@ -1,7 +1,8 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
+STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link store-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -30,6 +31,9 @@ agent-link:         ## copy the projector address (support-agent mode) to the cl
 
 customer-link:      ## copy the phone address (customer mode, same as the QR) to the clipboard, without showing it
 	cd backend && $(PY) -m scripts.manage_secrets customer-link | pbcopy && echo "customer address copied; paste it in the browser"
+
+store-link:         ## copy the public store address (/loja, customer code) to the clipboard, without showing it
+	cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | pbcopy && echo "store address copied; paste it in the browser"
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data
