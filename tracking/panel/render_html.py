@@ -112,7 +112,7 @@ ul.ck li.head { font-weight:600; color:var(--soft); margin-top:6px }
 .meter .stop { position:absolute; top:-4px; bottom:-4px; width:2px; margin-left:-1px; background:var(--ink) }
 .meter .clock { position:absolute; top:-7px; width:0; height:0; margin-left:-4px; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid var(--soft) }
 .num.warn { color:var(--warn) } .num.bad { color:var(--bad) }
-.cells.dots i { border-radius:50% } .cells.slots i { width:18px; height:9px; border-radius:5px }
+.cells.dots i, .lines .cells.dots i { width:10px; height:10px; flex:none; border-radius:50% } .cells.slots i { width:18px; height:9px; border-radius:5px }
 .cells i.bad { background:var(--bad); border-color:var(--bad) } .cells i.off { border-style:dashed }
 .cells.flow i { width:14px; height:10px; border-radius:2px } .flow-key { margin:0 0 6px } td.nowrap { white-space:nowrap }
 .nc { color:var(--soft); font-size:var(--t-sm) } .nc b { color:var(--warn); font-weight:600 }
