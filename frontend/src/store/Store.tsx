@@ -1,7 +1,7 @@
 // The store window (/loja): search in three modes, filters, product page, similar products and Mira.
 // The cart drawer places the order in one Atlas transaction (CartDrawer).
 import { useEffect, useRef, useState } from "react";
-import { api, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
+import { api, type AppVersion, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
 import { countryName } from "../screens/Welcome";
 import type { Messages } from "../i18n";
@@ -343,6 +343,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           }
         />
       )}
+      <StoreFooter s={s} locale={prefs.locale} />
       {miraOpen ? (
         <MiraPanel
           t={t}
@@ -391,4 +392,19 @@ function chipLabel(key: string, value: string, s: (typeof STORE_TEXT)["en"]): st
   if (key === "material") return s.materials[value] ?? value;
   if (key === "waterproof") return `${s.waterproof}: ${value === "true" ? s.yes : s.no}`;
   return sizeLabel(value, s);
+}
+
+/** Which release is on screen: a quiet line at the bottom, so a bug report can name it. */
+function StoreFooter({ s, locale }: { s: StoreText; locale: string }) {
+  const [release, setRelease] = useState<AppVersion | null>(null);
+  useEffect(() => {
+    api.version().then(setRelease).catch(() => setRelease(null));
+  }, []);
+  const when = release && new Date(release.started_at).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
+  return (
+    <footer className="store-foot">
+      MyOnlineRetail · {s.syntheticDemo}
+      {release && when && ` · ${s.release(release.version, when)}`}
+    </footer>
+  );
 }
