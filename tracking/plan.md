@@ -5,6 +5,7 @@
 > (0 to 4, D = dry run, X = demo); dates as dd/mm (BRT); owner = `agent`, `Valter` or `agent + Valter`.
 > To drop a task, delete its row (writing "moved" inside the row does not drop it).
 > Dec 16: UI-03 added (Valter, 17:41 BRT, "one agent, two modes") and DIF-07 added (Valter, 18:03 BRT, "Twilio Sandbox in Sprint 3"); DIF-08 added (Valter, 18:19 BRT, "voz: Whisper na nuvem via OpenAI").
+> Dec 16: DIF-09 added (Valter, 21:36 BRT, "colocar o trace no Atlas e construir o Atlas I/O aí para mostrar").
 
 ## Sprints
 
@@ -51,6 +52,7 @@
 | 3 | **DIF-06** LLM replay mode | demo runs without calling the LLM | AGT-06 | agent | 20/12 |
 | 3 | **DIF-07** WhatsApp channel through the Twilio Sandbox (research: `pesquisa/whatsapp-canal.md` in the project files) | a WhatsApp message gets the agent's answer | PUB-02 | agent + Valter | 20/12 |
 | 3 | **DIF-08** voice input with cloud Whisper (OpenAI); microphone button only after its preview is approved | a spoken question gets the agent's answer | PUB-02, UI-01 | agent | 20/12 |
+| 3 | **DIF-09** agent trace stored in Atlas (`agent_traces`, one document per question) and shown in Atlas I/O; schema and screen preview approved first | each answer has its trace document in Atlas | AGT-06, UI-01 | agent | 20/12 |
 | 4 | **FIM-01** architecture diagram | diagram in the repository | AGT-06 | agent | 21/12 |
 | 4 | **FIM-02** line-by-line README | README reviewed by Valter | AGT-06 | agent | 21/12 |
 | 4 | **FIM-03** objection handling sheet | short file in the repository | — | agent | 21/12 |
