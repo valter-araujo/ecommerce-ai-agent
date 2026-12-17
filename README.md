@@ -205,6 +205,7 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 |---|---|---|---|
 | `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_copilot_app_password` | custom `copilotAppRole` |
 | `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments | `mongodb_retail_ro_password` | custom `retailReadRole` |
+| `checkout_app` | Live purchase only (DIF-10): takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
 | `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
 | Papel | Coleção | Ações |
@@ -218,6 +219,10 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | `retailReadRole` | `customers` | find |
 | | `orders` | find |
 | | `shipments` | find |
+| `checkoutAppRole` | `products` | find |
+| | `inventory` | find, update (só baixa 1 unidade quando há saldo) |
+| | `orders` | insert (não lê, não altera nem apaga pedidos) |
+| | `checkout_events` | insert (funil de compra; não lê nem apaga) |
 
 A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
@@ -231,6 +236,7 @@ make install                  # cria .venv com Python 3.12 e instala versões fi
 # transferência, grava secrets/<nome> (modo 400) e limpa a área de transferência.
 make secret NAME=mongodb_copilot_app_password
 make secret NAME=mongodb_retail_ro_password
+make secret NAME=mongodb_checkout_app_password   # compra ao vivo (DIF-10)
 make secret NAME=mongodb_seed_admin_password
 make secret NAME=openai_api_key
 make secrets-status           # cada um "ok"; nenhum valor aparece na tela
