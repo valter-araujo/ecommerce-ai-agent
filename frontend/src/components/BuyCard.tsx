@@ -63,7 +63,7 @@ export function BuyCard({ t, session, locale }: { t: Messages; session: Session;
 }
 
 function note(t: Messages, outcome: Outcome | null, soldOut: boolean, left: number): string {
-  if (outcome?.kind === "placed") return `${t.orderPlaced(outcome.orderId)} ${t.purchasesLeft(left)}`;
+  if (outcome?.kind === "placed") return t.orderPlaced(outcome.orderId);
   if (outcome?.kind === "limit" || left <= 0) return t.purchaseLimit;
   if (outcome?.kind === "error") return t.errorGeneric;
   if (outcome?.kind === "sold_out" || soldOut) return t.soldOutNote;

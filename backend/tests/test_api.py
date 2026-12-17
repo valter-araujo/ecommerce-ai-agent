@@ -223,7 +223,7 @@ def test_purchase_is_503_without_the_checkout_user(client):
 
 
 def test_customer_purchases_are_limited_per_session(client):
-    api.app.state.checkout = FakeCheckout(units=50)
+    api.app.state.checkout = FakeCheckout(units=PURCHASES_PER_SESSION[Role.CUSTOMER] + 10)
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
     codes = [buy(client, session_id).status_code for _ in range(PURCHASES_PER_SESSION[Role.CUSTOMER] + 1)]
     assert codes[-1] == 429 and set(codes[:-1]) == {200}
