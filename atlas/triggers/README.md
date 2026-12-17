@@ -10,6 +10,18 @@ Two Triggers, same writes, both limited to `source: "live-demo"`:
 Both update only `WHERE status = <the status they saw>`, so the two never move an order twice
 (Atlas delivers events «at least once»).
 
+## First: link the cluster to the Triggers app
+
+Both Functions reach the cluster through a **linked data source** of the app Atlas creates for
+Triggers (shown as «Linked App Service: Triggers»). A Scheduled Trigger does not create one: on
+Dec 17 the first `advanceOrderStatus` was suspended with «Cannot access member 'db' of undefined»
+and an empty **Source** column. The code looks for `mongodb-atlas`, then `retail-demo`, and
+otherwise fails with a message that points here.
+
+1. **Triggers** page → link **Linked App Service: Triggers** (top right).
+2. Sidebar **Linked Data Sources** → **Link a Data Source** → Atlas Cluster `retail-demo`,
+   service name `mongodb-atlas` → **Save** (and **Deploy**, if a «Review Draft & Deploy» bar shows).
+
 ## Scheduled Trigger (TRG-01)
 
 A **Scheduled Trigger** runs [`advance_order_status.js`](advance_order_status.js) every minute.

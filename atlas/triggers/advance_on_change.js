@@ -28,7 +28,7 @@ exports = async function (changeEvent, stepMs = STEP_SECONDS * MS_PER_SECOND) {
   if (!order || order.source !== LIVE_DEMO || !NEXT_STATUS[order.status]) return null;
   await wait(stepMs);
   const { db: databaseName, coll } = changeEvent.ns;
-  const database = context.services.get("mongodb-atlas").db(databaseName);
+  const database = clusterService().db(databaseName);
   const moved = await advanceOrder(database, coll, order, new Date());
   console.log(`advanceOnChange: ${order._id} ${order.status} -> ${moved ? NEXT_STATUS[order.status] : "(already moved)"}`);
   return moved;
@@ -81,4 +81,17 @@ function closeShipment(shipments, orderId, now) {
     { _id: shipmentId(orderId), source: LIVE_DEMO },
     { $set: { status: "delivered" }, $push: { events: { status: "delivered", at: now, by: UPDATED_BY } } },
   );
+}
+
+// The cluster as a linked data source of the Triggers app. Atlas names it "mongodb-atlas" by
+// default; some screens name it after the cluster. Without any, Atlas suspends the Trigger with
+// "Cannot access member 'db' of undefined", so say what to do instead.
+const DATA_SOURCE_NAMES = ["mongodb-atlas", "retail-demo"];
+
+function clusterService() {
+  for (const name of DATA_SOURCE_NAMES) {
+    const service = context.services.get(name);
+    if (service) return service;
+  }
+  throw new Error(`No linked data source named ${DATA_SOURCE_NAMES.join(" or ")}: link the cluster retail-demo (atlas/triggers/README.md)`);
 }
