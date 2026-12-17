@@ -445,16 +445,22 @@ def _usage_line(u, now) -> str:
 
 
 def _agents_line(a, you_count: int) -> str:
+    """Agents now = thread branches with a push in the last 2 h or an open PR. Older branches are history."""
     if not a.connected:
         return f'<div class="line"><strong>Agents</strong>{_not_connected(a.why)}</div>'
-    working = [x for x in a.items if x["state"] == "working"]
-    review = [x for x in a.items if x["state"] == "waits for review"]
-    marks = [MERGED if x["state"] == "working" else IN_PROGRESS if x["state"] == "waits for review" else WAITING
-             for x in a.items]
-    names = " · ".join(f'{x["name"]} {x["state"]}' + (f' #{x["pr"]}' if x.get("pr") else "") for x in a.items)
-    return (f'<div class="line"><strong>Agents</strong>{_cells(marks, kind="dots")}<span>{len(working)}/{len(a.items)} working</span>'
-            f'<span class="sub small">· {len(review)} wait review · wait {you_count} you · cloud threads, from their GitHub branches</span>'
-            f'<details class="more" id="more-agents"><summary>Show details</summary><p class="sub">{h(names) or "no thread branch in the last 24 h"}</p>'
+    now_items = [x for x in a.items if x["state"] != "history"]
+    past = [x for x in a.items if x["state"] == "history"]
+    working = [x for x in now_items if x["state"] == "working"]
+    marks = [MERGED if x["state"] == "working" else IN_PROGRESS for x in now_items]
+
+    def names(xs):
+        return " · ".join(f'{x["name"]} {x["state"]}, last push {_local(x["last_push"])}' + (f' #{x["pr"]}' if x.get("pr") else "")
+                          for x in xs)
+    return (f'<div class="line"><strong>Agents</strong>{_cells(marks, kind="dots")}<span>{len(now_items)} active · {len(working)} pushing now</span>'
+            f'<span class="sub small">· active = a push in the last 2 h or an open PR · wait {you_count} you · {len(past)} older branches in history</span>'
+            f'<details class="more" id="more-agents"><summary>Show history</summary>'
+            f'<p class="sub"><b>Active:</b> {h(names(now_items)) or "none"}</p>'
+            f'<p class="sub"><b>History (last 24 h, no push in 2 h, no open PR):</b> {h(names(past)) or "none"}</p>'
             f'<p class="sub">Not read: the list of this project\'s threads (a thread with no push shows here only through its branch).</p></details>'
             f'<span class="read">read {_local(a.read_at)}</span></div>')
 

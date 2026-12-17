@@ -394,4 +394,21 @@ class UsageAndAgentsTests(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
 
         a = read_agents(NOW, run=run)
-        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "waits for review"})
+        self.assertEqual({x["name"]: x["state"] for x in a.items}, {"a": "working", "b": "PR open"})
+
+    def test_old_branches_are_history_not_agents(self):
+        from tracking.panel.sources import read_agents
+        answers = {
+            "branches": [{"name": f"claude/t{i}", "commit": {"sha": f"old{i}"}} for i in range(3)],
+            "pulls?state=open": [],
+            "commits/old0": {"commit": {"committer": {"date": "2026-12-16T15:00:00Z"}}},   # 1.5 h ago
+            "commits/old1": {"commit": {"committer": {"date": "2026-12-16T12:00:00Z"}}},   # 4.5 h ago
+            "commits/old2": {"commit": {"committer": {"date": "2026-12-16T08:00:00Z"}}},
+        }
+
+        def run(cmd, **k):
+            key = next(k for k in answers if k in cmd[-1])
+            return subprocess.CompletedProcess(cmd, 0, json.dumps(answers[key]), "")
+
+        a = read_agents(NOW, run=run)
+        self.assertEqual([x["state"] for x in a.items], ["active", "history", "history"])
