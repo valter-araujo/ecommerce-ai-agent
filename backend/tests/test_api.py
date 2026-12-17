@@ -371,3 +371,8 @@ def test_only_a_guest_signs_in_and_only_as_a_demo_customer(client):
 
 def test_the_agent_never_works_as_guest(client):
     assert start(client, AGENT_CODE, api.GUEST_ID).status_code == 404
+
+
+def test_the_version_names_the_release_and_when_it_started(client):
+    answer = client.get("/api/version").json()
+    assert answer["version"] == "dev" and answer["started_at"].endswith("+00:00")
