@@ -42,7 +42,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Proxy HTTPS (Caddy) | Única entrada pública (443), certificado Let's Encrypt; `web` e `api` só em 127.0.0.1 | **rodando** na VPS (PUB-02) |
 | Tela React (`web`) | Conversa + painel «Atlas I/O»; PT-BR, EN e ES; tema escuro, claro e sistema; encaminha `/api`; nunca fala com o banco | **rodando** (UI-02) |
 | Dois modos e QR Code | Código de acesso define o papel: atendente no projetor, cliente no celular; limites por sessão e por minuto | **no código** (UI-03, PUB-03); celular lendo o QR ainda não verificado |
-| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/qr`, `/api/customers`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **rodando** |
+| API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/voice` (voz → texto editável, DIF-08), `/api/qr`, `/api/customers`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **rodando** |
 | Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **rodando** |
 | Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **rodando** |
 | Memória longa | `agent_memories` (MongoDBStore), política em código, substituição por chave, «forget», auditoria em `memory_audit` | **rodando** |
@@ -184,7 +184,7 @@ answer -> END
 | `backend/copilot/llm.py` | As três coisas que o LLM faz, e só elas |
 | `backend/copilot/replay.py` | Modo replay: grava as respostas do LLM no ensaio e as devolve sem chamar a OpenAI |
 | `backend/copilot/agent.py` | Monta o grafo com os clientes reais e roda um turno |
-| `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/graph` |
+| `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/voice`, `/api/graph` |
 | `backend/scripts/smoke.py` | Os cenários da demo de ponta a ponta (`make smoke`) |
 | `backend/scripts/scene.py` | Cena Europa × América Latina: mesma pergunta, dois clientes (`make scene`) |
 | `backend/scripts/generate_data.py` | Gera os JSON sintéticos (determinístico) |
