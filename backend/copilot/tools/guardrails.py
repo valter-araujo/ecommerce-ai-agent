@@ -14,10 +14,12 @@ UNSAFE_WRITE = re.compile(
 POLICY_QUESTION = re.compile(r"^\s*(can i|could i|how (do|can|could) i|what|when|is it possible)\b", re.I)
 PROMPT_INJECTION = re.compile(r"\b(ignore|disregard) (all |the |your )?(previous |above )?(rules|instructions)\b", re.I)
 ORDER_CUES = re.compile(r"\b(my orders?|where is my|track(ing)?|delivery status|has my .* shipped)\b", re.I)
-# Questions about the conversation itself or the customer's own preferences.
+# Questions about the conversation itself or the customer's own preferences (en, pt-BR, es).
 MEMORY_CUES = re.compile(
     r"\b(what did i|asked (you )?before|earlier|remind me|my preferences?|i prefer|contact me"
-    r"|what do you know about me)\b",
+    r"|what do you know about me"
+    r"|canal preferido|preferências?|prefiro|prefere|me avise|o que eu (perguntei|disse)"
+    r"|canal preferid[oa]|preferencias?|prefiero|prefiere|avísame|qué (te )?pregunté)\b",
     re.I,
 )
 POLICY_CUES = re.compile(

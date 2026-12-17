@@ -163,6 +163,17 @@ def test_checkpoints_and_audit_are_written(stack):
     assert all("example.com" not in str(a) for a in audit)  # PII never stored, not even in the audit
 
 
+def test_portuguese_preference_is_saved_and_read_in_a_new_session(stack):
+    """The projector example: tell the agent Ana's channel, then ask for it in another session."""
+    agent, database = stack
+    agent.ask("CUS-0020", "it-pt-save", "A Ana prefere ser contatada pelo WhatsApp", locale="pt-BR")
+    stored = database[db.MEMORIES].find_one({"namespace": ["myonlineretail", "CUS-0020", "facts"]})
+    assert stored and stored["key"] == "contact_channel" and stored["value"]["value"] == "whatsapp"
+    turn = agent.ask("CUS-0020", "it-pt-ask", "Qual o canal preferido da Ana?", locale="pt-BR")
+    loaded = next(item for item in turn["trace"] if item["node"] == "load_memory" and "facts" in item["detail"])
+    assert turn["route"] == Route.DIRECT and loaded["detail"]["facts"] == {"contact_channel": "whatsapp"}
+
+
 def test_demo_customers_one_per_country(stack):
     from copilot.api import first_customer_per_country
 
