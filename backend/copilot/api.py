@@ -14,10 +14,10 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from urllib.parse import parse_qsl
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from pymongo.errors import ConnectionFailure
 
@@ -29,7 +29,9 @@ from copilot.config import get_settings
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
-from copilot.roles import ACCESS_CODE_SECRET, MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
+from copilot.roles import ACCESS_CODE_SECRET, Role
+from copilot.sessions import MAX_MESSAGE_CHARS, Session
+from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -37,9 +39,7 @@ log = logging.getLogger("copilot.api")
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
-MAX_MESSAGE_CHARS = 500
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
-SECONDS_PER_MINUTE = 60
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
 RETRY_AFTER_SECONDS = 5
 # Server-Sent Events: a comment line this often keeps proxies from closing a quiet stream.
@@ -54,28 +54,6 @@ class SessionRequest(BaseModel):
 class SwitchCustomerRequest(BaseModel):
     session_id: str
     customer_id: str
-
-
-@dataclass
-class Session:
-    """Server-side state of one visitor or of the projector. Lives in memory (one process)."""
-
-    role: str
-    customer_id: str
-    channel: str = "web"
-    sent: list[float] = field(default_factory=list)  # monotonic time of each message
-    purchases: int = 0
-    viewed_offer: bool = False  # product_viewed is recorded once per session
-
-    def purchases_left(self) -> int:
-        return PURCHASES_PER_SESSION[self.role] - self.purchases
-
-    def messages_left(self) -> int:
-        return MESSAGES_PER_SESSION[self.role] - len(self.sent)
-
-    def over_minute_limit(self, now: float) -> bool:
-        recent = [t for t in self.sent if now - t < SECONDS_PER_MINUTE]
-        return len(recent) >= MESSAGES_PER_MINUTE[self.role]
 
 
 class PurchaseRequest(BaseModel):
@@ -104,6 +82,7 @@ async def lifespan(app: FastAPI):
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
         log.error("agent not available: %s", type(exc).__name__)
         app.state.agent = None
+    app.state.whatsapp = open_whatsapp(settings, app.state.agent, app.state.sessions, app.state.demo_customers)
     yield
     app.state.mongo.close()
     if app.state.checkout is not None:
@@ -133,6 +112,19 @@ def open_live_feed(settings) -> LiveFeed | None:
     feed = LiveFeed(client[settings.mongodb_db])
     feed.start()
     return feed
+
+
+def open_whatsapp(settings, agent, sessions: dict, customers: dict) -> WhatsAppChannel | None:
+    """The WhatsApp channel (Twilio Sandbox). Off without the Account SID or the Auth Token."""
+    if not (settings.twilio_account_sid and settings.twilio_auth_token):
+        log.info("whatsapp off: set TWILIO_ACCOUNT_SID in .env and make secret NAME=twilio_auth_token")
+        return None
+    from twilio.rest import Client  # imported only when the channel is on
+
+    token = settings.twilio_auth_token.get_secret_value()
+    messages = Client(settings.twilio_account_sid, token).messages
+    sender = PacedSender(messages, settings.twilio_whatsapp_from, settings.whatsapp_reply_budget)
+    return WhatsAppChannel(agent, sender, token, sessions, customers, fallback=next(iter(STAGE_CUSTOMER)))
 
 
 def load_demo_customers(settings) -> dict[str, dict]:
@@ -292,6 +284,22 @@ def chat(body: ChatRequest) -> dict:
         session.sent.pop()  # not answered, so it does not count against the visitor's limit
         raise
     return {**turn, "messages_left": session.messages_left()}
+
+
+@app.post(WEBHOOK_PATH)
+async def whatsapp_webhook(request: Request, background: BackgroundTasks) -> Response:
+    """Twilio calls this for each WhatsApp message. Answers at once; the agent replies in the background."""
+    channel: WhatsAppChannel | None = app.state.whatsapp
+    if channel is None:
+        raise HTTPException(503, "WhatsApp channel is off")
+    form = dict(parse_qsl((await request.body()).decode(), keep_blank_values=True))  # Twilio signs empty fields too
+    url = app.state.settings.public_url + WEBHOOK_PATH  # the exact address configured in Twilio
+    if not channel.is_signed(url, form, request.headers.get("X-Twilio-Signature")):
+        raise HTTPException(403, "invalid Twilio signature")
+    message = InboundMessage.from_form(form)
+    if channel.first_time(message):
+        background.add_task(channel.answer, message)
+    return Response(EMPTY_TWIML, media_type="text/xml")
 
 
 def checkout_or_503() -> Checkout:
