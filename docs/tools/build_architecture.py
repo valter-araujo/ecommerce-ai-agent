@@ -2,9 +2,10 @@
 
 Run from the repository root:  python3 docs/tools/build_architecture.py
 
-Solid lines and boxes = running on main and on the VPS. Dashed = planned, with its task id
-from tracking/plan.md. Colors and fonts come from brand/tokens.json (no color outside it):
-teal = read, amber = write. The logo is the file in brand/, embedded as is.
+Solid lines and boxes = running on main and on the VPS. Dashed = planned. The diagram is shown
+to the audience: no task ids and no cluster that will not run (the demo is always one M10).
+Colors and fonts come from brand/tokens.json (no color outside it): teal = read, amber = write.
+The logo is the file in brand/, embedded as is.
 Edit the coordinates here, never the SVG files.
 """
 
@@ -24,24 +25,29 @@ FONT = TOKENS["font"]
 
 DESC = (
     f"Architecture of the Retail Operations Copilot for MyOnlineRetail.com on {AS_OF}. Solid = running; "
-    "dashed = planned, with its task id. Top band, outside the server: the visitor's phone (customer mode, "
-    "opened by the QR code), the projector (support-agent mode), WhatsApp through the Twilio Sandbox "
-    "(planned), Grafana Cloud (planned), the OpenAI API (gpt-4o-mini, text-embedding-3-small and, planned, "
-    "Whisper for voice input; the LLM never calls tools and never touches the database) and Valter's laptop, "
-    "which runs the seed and index scripts with the seed_admin user and the same Compose file as a fallback. "
-    "Left: the Hostinger VPS running Docker Compose: Caddy is the only public entry (HTTPS 443), the web "
-    "container serves the React screen and forwards /api to the api container (FastAPI + LangGraph); Grafana "
-    "Alloy is planned. Inside the api, the LangGraph graph: START, resolve_scope (customer from the server "
-    "session), load_memory, route (rules first, the LLM only breaks ties), then a conditional edge to "
+    "dashed = planned. Top band, outside the server: the visitor's phone (customer mode, opened by the QR "
+    "code, with a Buy card for a live purchase), the projector (support-agent mode, with the «Atlas I/O» and "
+    "«Live» tabs and the Reset demo button), WhatsApp through the Twilio Sandbox (planned), Grafana Cloud "
+    "(business, agent and Atlas platform dashboards), the OpenAI API (gpt-4o-mini, text-embedding-3-small and, "
+    "planned, Whisper for voice input; the LLM never calls tools and never touches the database) and Valter's "
+    "laptop, which runs the seed and index scripts with the seed_admin user and the same Compose file as a "
+    "fallback. Left: the Hostinger VPS running Docker Compose: Caddy is the only public entry (HTTPS 443), the "
+    "web container serves the React screen and forwards /api to the api container (FastAPI + LangGraph); "
+    "Grafana Alloy scrapes the api metrics and the Atlas replica set and writes to Grafana Cloud. "
+    "Inside the api, the LangGraph graph: START, resolve_scope (customer from the server session), "
+    "load_memory, route (rules first, the LLM only breaks ties), then a conditional edge to "
     "retrieve, orders_lookup, refuse, forget or straight to answer; retrieve and orders_lookup go to answer; "
     "answer goes to memory_policy (the LLM proposes facts, code decides); refuse, forget and memory_policy end "
-    "the turn. One agent, two modes: the access code sets the role. Right: MongoDB Atlas M10, a three-node "
-    "replica set, database retail_demo, with collections by capability: knowledge_documents with the vector "
-    "index, the retail collections (read only by retail_ro), short-term memory (checkpoints, TTL 7 days) and "
-    "long-term memory (agent_memories, TTL 180 days, and the append-only memory_audit). Planned Atlas "
-    "features: change streams, Atlas Triggers, Atlas Charts, Online Archive, and agent_traces (one trace "
-    "document per turn, read by the «Atlas I/O» panel). Bottom: the security, observability and "
-    "failure-handling boundaries, each item marked as done or planned."
+    "the turn. One agent, two modes: the access code sets the role. Right: MongoDB Atlas M10 (the only "
+    "cluster: sharding is explained in the pitch, not run), a three-node replica set, database retail_demo, "
+    "with collections by capability: knowledge_documents with the vector index, the retail collections (read "
+    "only by retail_ro; the live purchase writes one order in a transaction with checkout_app), short-term "
+    "memory (checkpoints, TTL 7 days), long-term memory (agent_memories, TTL 180 days, and the append-only "
+    "memory_audit), one least-privilege user per job, and the Atlas features running on the demo: change "
+    "streams feed the «Live» tab, Atlas Triggers move the order status, Atlas Charts read the store and the "
+    "agent_traces collection (one trace document per turn). "
+    "Planned, as future scale: Online Archive and sharding by region. "
+    "Bottom: the security, observability and failure-handling boundaries, each item marked as done or planned."
 )
 
 
@@ -95,8 +101,8 @@ class Svg:
                  f'stroke="{self.t["text"]}" stroke-width="0.8"/>')
         self.text(x - bw / 2, y + 12, label, "bd", self.t["text"])
 
-    def node(self, x, y, w, h, title, subs, dashed=False, badge=None, stroke=None, fill=None, task=None, sw=1.2):
-        """A box with a bold title and grey sub-lines, centered. task = planned task id, shown as a chip."""
+    def node(self, x, y, w, h, title, subs, dashed=False, badge=None, stroke=None, fill=None, sw=1.2):
+        """A box with a bold title and grey sub-lines, centered; badge = chip in the top-right corner."""
         self.rect(x, y, w, h, fill=fill, stroke=stroke, dashed=dashed, sw=sw)
         cx = x + w / 2
         self.text(cx, y + 20, title, "nt", self.t["text"])
@@ -104,8 +110,6 @@ class Svg:
             self.text(cx, y + 37 + i * 15, s)
         if badge:
             self.badge(x + w - 6, y + 6, badge)
-        if task:
-            self.badge(x + w - 6, y + h - 22, task)
 
     def pill(self, x, y, w, label):
         self.add(f'<rect x="{x}" y="{y}" width="{w}" height="24" rx="12" fill="{self.t["band"]}" '
@@ -141,8 +145,8 @@ def draw(t) -> str:
     # ---------- Header ----------
     s.add(logo(t["logo"], 24, 18, 30))
     s.text(260, 42, "Retail Operations Copilot · architecture", "hd", t["text"], "start")
-    s.text(1576, 36, f"as of {AS_OF} · main 041ca33", "lg", t["sub"], "end")
-    s.text(1576, 54, "solid = running · dashed = planned (task id)", "lg", t["sub"], "end")
+    s.text(1576, 36, f"as of {AS_OF} · main 76ca50b", "lg", t["sub"], "end")
+    s.text(1576, 54, "solid = running · dashed = planned", "lg", t["sub"], "end")
 
     # ---------- Top band: outside the server ----------
     top = 74
@@ -150,18 +154,18 @@ def draw(t) -> str:
     s.text(24, top + 22, "Internet", "ct", t["text"], "start")
     by = top + 34
     s.node(24, by, 190, 80, "Phone · customer", ["QR code with the customer code", "mobile first · PT-BR / EN / ES",
-                                                   "one demo customer per visitor"])
-    s.node(226, by, 190, 80, "Projector · support agent", ["agent access code", "chat + «Atlas I/O» panel",
-                                                           "dark / light / system"])
-    s.node(428, by, 170, 80, "WhatsApp", ["Twilio Sandbox webhook", "same agent, customer mode"], dashed=True,
-           task="DIF-07")
-    s.node(610, by, 170, 80, "Grafana Cloud", ["business (synthetic)", "agent · Atlas platform"], dashed=True,
-           task="DIF-02")
+                                                   "Buy card → live purchase"])
+    s.node(226, by, 190, 80, "Projector · support agent", ["agent access code", "chat · «Atlas I/O» · «Live»",
+                                                           "Reset demo button"])
+    s.node(428, by, 170, 80, "WhatsApp · planned", ["Twilio Sandbox webhook", "same agent, customer mode"],
+           dashed=True)
+    s.node(610, by, 170, 80, "Grafana Cloud", ["business (synthetic traffic)", "agent · Atlas platform",
+                                               "dashboard as code"])
     s.node(800, by - 4, 400, 88, "OpenAI API  ·  LLM boundary",
            ["gpt-4o-mini: write answer · propose facts · break route ties",
             "text-embedding-3-small: 1536 dims, cosine",
             "no tool-calling: the graph calls the tools, not the LLM",
-            "whisper: voice input, text stays editable (DIF-08, planned)"], stroke=t["text"], sw=1.6)
+            "whisper: voice input, text stays editable (planned)"], stroke=t["text"], sw=1.6)
     s.node(1220, by, 356, 80, "Valter's laptop",
            ["make seed · indexes · check · smoke (user seed_admin)",
             "make vps-deploy · images tagged with the commit",
@@ -181,8 +185,8 @@ def draw(t) -> str:
                                           "api gets *_FILE paths only", "seed_admin never mounted"])
     s.node(36, 720, 210, 80, "Rollback", ["containers retail-copilot-*", "label = deployed commit",
                                            "previous image kept"])
-    s.node(36, 1050, 210, 100, "Grafana Alloy", ["scrapes api /metrics", "and Atlas Prometheus (M10)",
-                                                 "remote write to Grafana"], dashed=True, task="DIF-02")
+    s.node(36, 1050, 210, 100, "Grafana Alloy", ["scrapes api /metrics (internal)", "mongodb exporter (metrics_ro)",
+                                                 "remote write to Grafana Cloud", "synthetic traffic, labeled"])
 
     # visitors -> proxy (bus under the top band)
     bus = 236
@@ -195,13 +199,13 @@ def draw(t) -> str:
     s.text(150, 414, "/", "el", t["sub"], "start")
     s.line([(246, 478), (270, 478)])
     # alloy -> grafana (left edge), api -> alloy
-    s.line([(36, 1100), (16, 1100), (16, 66), (695, 66), (695, by)], color=t["sub"], dashed=True)
-    s.line([(270, 1110), (246, 1110)], color=t["sub"], dashed=True)
+    s.line([(36, 1100), (16, 1100), (16, 66), (695, 66), (695, by)], color=t["sub"])
+    s.line([(270, 1110), (246, 1110)], color=t["sub"])
 
     # ---------- api container ----------
     s.rect(270, 300, 664, 870, fill=t["box"], stroke=t["border"], r=10, sw=1.5)
     s.text(286, 322, "api · FastAPI + LangGraph", "zt", t["text"], "start")
-    s.text(286, 340, "POST /api/session · POST /api/chat · GET /api/qr · /api/customers · /api/graph · /api/health",
+    s.text(286, 340, "/api/session · /api/chat · /api/purchase · /api/live · /api/reset · /api/qr · /api/health",
            "mo", t["sub"], "start")
     # api <-> OpenAI (dotted = LLM / embeddings call)
     s.line([(900, 300), (900, by + 84)], color=t["text"], dotted=True, back=True)
@@ -280,7 +284,8 @@ def draw(t) -> str:
     s.rect(ax, 296, aw, 58, fill=t["box"])
     s.text(ax + 12, 316, "Replica set · 3 members", "zt", t["text"], "start")
     s.text(ax + 12, 334, "writes go to the primary; the driver follows an election", "lg", t["sub"], "start")
-    s.text(ax + 12, 348, "live election on stage: DIF-04 (planned)", "lg", t["sub"], "start")
+    s.text(ax + 12, 348, "live election on stage, watched by make failover-watch (planned)", "lg", t["sub"],
+           "start")
     for i, label in enumerate(("P", "S", "S")):
         cx = ax + 400 + i * 40
         fill = t["text"] if label == "P" else t["box"]
@@ -292,33 +297,38 @@ def draw(t) -> str:
            "knowledge_vector: 1536 dims, cosine · numCandidates 40 · limit 4",
            "pre-filter: tenantId + region ∈ [customer region, GLOBAL] + locale",
            "knowledge_text ($search): only the $rankFusion scene"], t["read"])
-    group(480, 96, "Retail domain · synthetic", "retail_ro · find only",
-          ["customers · orders · shipments · products · inventory",
+    group(480, 112, "Retail domain · synthetic", "retail_ro · find only",
+          ["customers · orders · shipments · inventory · checkout_events",
            "orders filter: tenantId + customerId from the session",
-           "index {customerId, placedAt}; another customer's order = none"], t["read"])
-    group(588, 96, "Short-term memory · MongoDBSaver", "copilot_app · read/write",
+           "index {customerId, placedAt}; another customer's order = none",
+           "live purchase: checkout_app, one transaction (stock − 1, order)"], t["read"])
+    group(602, 96, "Short-term memory · MongoDBSaver", "copilot_app · read/write",
           ["short_term_memory (checkpoints) · checkpoint_writes",
            "one thread per customer:session · TTL 7 days",
            "read by load_memory · written after every node"], t["write"])
-    group(696, 128, "Long-term memory · MongoDBStore", "copilot_app · read/write",
+    group(708, 128, "Long-term memory · MongoDBStore", "copilot_app · read/write",
           ["agent_memories: namespace tenant/customer/facts",
            "key = fact type → a new value supersedes the old one",
            "TTL 180 days on updated_at (not confirmed = expires)",
            "memory_audit: append-only, every create / supersede / delete",
            "read by load_memory · written by memory_policy, forget"], t["write"])
-    group(836, 82, "Least-privilege users (Atlas custom roles)", "",
-          ["copilot_app: api; memory read/write, knowledge read",
-           "retail_ro: order tool; find on customers, orders, shipments",
+    group(846, 118, "Least-privilege users (Atlas custom roles)", "",
+          ["copilot_app: api; memory read/write, knowledge read, traces insert",
+           "retail_ro: order tool and change streams; find only",
+           "checkout_app: live purchase; demo_reset: the Reset demo button",
+           "metrics_ro: Alloy only; replica set status and oplog",
            "seed_admin: laptop scripts only; never in the api container"], t["border"])
-    group(930, 132, "Atlas features on the live demo", "planned · M10",
-          ["change streams: an order on a phone shows up on the projector",
-           "Atlas Triggers: order status moves paid → packed → shipped",
-           "Atlas Charts: sales by region, stock, average ticket",
-           "Online Archive: orders older than 30 days to cheap storage",
-           "the agent's «where is my order» reads the real status"], t["border"], dashed=True)
-    group(1074, 70, "Agent traces · planned", "copilot_app · insert",
+    group(974, 104, "Atlas features on the live demo", "M10",
+          ["change streams: a purchase on a phone shows up on the projector",
+           "Atlas Triggers: order status moves placed → processing → shipped",
+           "Atlas Charts: store and agent dashboards on the same data",
+           "the agent's «where is my order» reads the real status"], t["border"])
+    group(1088, 70, "Agent traces", "copilot_app · insert",
           ["agent_traces: one document per turn {node, op, collection, ms}",
-           "read back by the «Atlas I/O» panel · no Langfuse, no LangSmith"], t["write"], dashed=True)
+           "TTL 30 days · read by Atlas Charts · no Langfuse, no LangSmith"], t["write"])
+    group(1168, 76, "Future scale · planned", "",
+          ["Online Archive: orders older than 30 days to cheap storage",
+           "sharding by region: explained in the pitch, not on this cluster"], t["border"], dashed=True)
 
     # api <-> Atlas
     s.line([(R + nw, 400), (ax, 400)], color=t["read"])
@@ -329,20 +339,22 @@ def draw(t) -> str:
     s.text(1000, 486, "find (retail_ro)", "el", t["read"])
     s.line([(ax, 516), (R + nw, 516)], color=t["read"])
     s.text(1000, 530, "≤ 5 orders", "el", t["read"])
-    s.line([(934, 636), (ax, 636)], color=t["write"], back=True)
-    s.text(997, 630, "checkpoints", "el", t["write"])
-    s.text(997, 652, "read + write", "el", t["write"])
-    s.line([(R + nw, 899), (968, 899), (968, 760), (ax, 760)], color=t["write"], back=True)
-    s.text(997, 754, "facts", "el", t["write"])
-    s.text(997, 776, "+ audit", "el", t["write"])
-    # change stream -> api (planned)
-    s.line([(ax, 990), (934, 990)], color=t["read"], dashed=True)
-    s.text(997, 984, "change stream", "el", t["read"])
+    s.line([(934, 572), (ax, 572)], color=t["write"])
+    s.text(997, 566, "purchase", "el", t["write"])
+    s.line([(934, 648), (ax, 648)], color=t["write"], back=True)
+    s.text(997, 642, "checkpoints", "el", t["write"])
+    s.text(997, 664, "read + write", "el", t["write"])
+    s.line([(R + nw, 899), (968, 899), (968, 772), (ax, 772)], color=t["write"], back=True)
+    s.text(997, 766, "facts", "el", t["write"])
+    s.text(997, 788, "+ audit", "el", t["write"])
+    # change stream -> api
+    s.line([(ax, 1014), (934, 1014)], color=t["read"])
+    s.text(997, 1008, "change stream", "el", t["read"])
+    # api -> agent_traces
+    s.line([(934, 1123), (ax, 1123)], color=t["write"])
+    s.text(997, 1117, "trace per turn", "el", t["write"])
 
     # ---------- Boundaries ----------
-    # api -> agent_traces (planned)
-    s.line([(934, 1109), (ax, 1109)], color=t["write"], dashed=True)
-    s.text(997, 1103, "trace per turn", "el", t["write"])
 
     y0 = 1268
     s.rect(10, y0, 1580, 280, fill=t["band"], r=10)
@@ -350,7 +362,7 @@ def draw(t) -> str:
         ("Security boundary", [
             ("✓", "customer comes from the server session, never from the text or the LLM"),
             ("✓", "write requests and prompt injection refused by rules, before any LLM call"),
-            ("✓", "three Atlas users with least privilege; the api never gets seed_admin"),
+            ("✓", "one Atlas user per job, least privilege; the api never gets seed_admin"),
             ("✓", "no PII and no fact outside the allow-list goes to long-term memory"),
             ("✓", "HTTPS only through Caddy; api and web bound to 127.0.0.1"),
             ("✓", "access code per mode; limits per session and per minute"),
@@ -362,10 +374,10 @@ def draw(t) -> str:
             ("✓", "«Atlas I/O» trace: what each node read, wrote or decided"),
             ("✓", "GET /api/health pings Atlas and reports the agent"),
             ("✓", "GET /api/graph returns the compiled graph (Mermaid)"),
-            ("○", "Alloy → Grafana Cloud (DIF-02): business (synthetic traffic),"),
+            ("✓", "Alloy → Grafana Cloud: business (synthetic traffic),"),
             ("", "agent (latency per node, «not found», route, tokens, memory),"),
             ("", "Atlas platform (replication lag, oplog, elections, ops)"),
-            ("○", "agent_traces in Atlas, shown in «Atlas I/O» (planned)"),
+            ("✓", "agent_traces in Atlas, charted in Atlas Charts"),
         ]),
         ("Failure handling", [
             ("✓", "score below the floor → «not found», never a guess"),
@@ -373,9 +385,9 @@ def draw(t) -> str:
             ("✓", "health 503 and chat 503 when Atlas or the agent is down"),
             ("✓", "TTL indexes expire memory, no cleanup job"),
             ("✓", "same Compose file on the laptop; rollback to the previous image"),
-            ("○", "live primary election: the app keeps answering (DIF-04)"),
-            ("○", "LLM replay mode: demo runs without calling OpenAI (DIF-06)"),
-            ("○", "plan B video and screenshots (FIM-04)"),
+            ("✓", "LLM replay mode: rehearsed answers, no OpenAI call"),
+            ("○", "live primary election: the app keeps answering"),
+            ("○", "plan B video and screenshots"),
         ]),
     ]
     cw = 506
@@ -394,8 +406,8 @@ def draw(t) -> str:
     s.text(lx + 42, ly + 4, "running", "lg", t["sub"], "start")
     lx += 120
     s.line([(lx, ly), (lx + 34, ly)], arrow=False, dashed=True, sw=1.8)
-    s.text(lx + 42, ly + 4, "planned (task id)", "lg", t["sub"], "start")
-    lx += 170
+    s.text(lx + 42, ly + 4, "planned", "lg", t["sub"], "start")
+    lx += 110
     for label, color, dotted in (("read", t["read"], False), ("write", t["write"], False),
                                  ("LLM / embeddings call", t["text"], True)):
         s.line([(lx, ly), (lx + 34, ly)], color=color, dotted=dotted, sw=2.2)
