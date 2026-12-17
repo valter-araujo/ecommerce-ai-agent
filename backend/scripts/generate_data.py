@@ -13,7 +13,7 @@ from bson import json_util
 
 from copilot.config import DATA_DIR, DEFAULT_TENANT_ID
 from copilot.pricing import REGION_CURRENCY, order_totals
-from scripts.order_history import assign_buyers
+from scripts.order_history import PROMISED_TRANSIT_DAYS, assign_buyers, is_stage_order, retime_orders
 
 SEED = 20261223
 ANCHOR = datetime(2026, 12, 22, 12, 0, tzinfo=timezone.utc)  # "today" in the data
@@ -107,12 +107,16 @@ MORE_CUSTOMERS = 200
 COST_SEED = SEED + 1
 CUSTOMERS_SEED = SEED + 2
 BUYERS_SEED = SEED + 3
+TIMING_SEED = SEED + 4
+SHIPPING_SEED = SEED + 5
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
 RETURN_AFTER_DAYS = 10
-# Days after placement of each status step: placed, processing, shipped, delivered, return_requested.
+# Days after placement of each status step of the base orders: placed, processing, shipped, delivered,
+# return_requested. Only the stage orders keep them; scripts/order_history.py varies the others.
 STEP_OFFSETS_DAYS = [0, 0.5, 1.5, 5, 12]
+STAGE_PROMISED_DAYS = 4  # eta of the stage shipments: shipped + 4 days
 
 
 def pick_region(rng: random.Random) -> str:
@@ -314,14 +318,28 @@ def apply_stage_fixtures(orders, customers, products) -> None:
     )
 
 
-def build_shipment(rng: random.Random, order: dict) -> dict | None:
-    if order["status"] in ("processing", "cancelled"):
+def ship_orders(rng: random.Random, orders: list[dict], stage_shipments: list[dict]) -> list[dict]:
+    """Stage orders keep the shipment drawn with the base data; the others get one for their new dates."""
+    kept = {shipment["orderId"]: shipment for shipment in stage_shipments}
+    shipments = []
+    for order in orders:
+        if is_stage_order(order):
+            shipment = kept.get(order["_id"])
+        else:
+            shipment = build_shipment(rng, order, PROMISED_TRANSIT_DAYS[order["region"]])
+        if shipment:
+            shipments.append(shipment)
+    return shipments
+
+
+def build_shipment(rng: random.Random, order: dict, promised_days: float = STAGE_PROMISED_DAYS) -> dict | None:
+    shipped_at = next((h["at"] for h in order["statusHistory"] if h["status"] == "shipped"), None)
+    if shipped_at is None:  # not shipped yet, or cancelled
         return None
-    shipped_at = next(h["at"] for h in order["statusHistory"] if h["status"] == "shipped")
-    delivered = order["status"] in ("delivered", "return_requested")
+    eta = shipped_at + timedelta(days=promised_days)
+    delivered_at = next((h["at"] for h in order["statusHistory"] if h["status"] == "delivered"), None)
     events = [{"status": "picked_up", "at": shipped_at}, {"status": "in_transit", "at": shipped_at + timedelta(days=1)}]
-    if delivered:
-        delivered_at = next(h["at"] for h in order["statusHistory"] if h["status"] == "delivered")
+    if delivered_at:
         events.append({"status": "delivered", "at": delivered_at})
     number = order["_id"].split("-")[1]
     return {
@@ -331,8 +349,10 @@ def build_shipment(rng: random.Random, order: dict) -> dict | None:
         "region": order["region"],
         "carrier": rng.choice(REGIONS[order["region"]]["carriers"]),
         "trackingNumber": f"TRK{number}{rng.randint(1000, 9999)}",
-        "status": "delivered" if delivered else "in_transit",
-        "eta": shipped_at + timedelta(days=4),
+        "status": "delivered" if delivered_at else "in_transit",
+        "eta": eta,
+        "deliveredAt": delivered_at,
+        "onTime": delivered_at <= eta if delivered_at else None,  # None: still on the way
         "events": events,
     }
 
@@ -350,9 +370,11 @@ def main() -> None:
     products = make_products(rng)
     add_unit_costs(random.Random(COST_SEED), products)
     inventory = make_inventory(rng, products)
-    orders, shipments = make_orders(rng, customers, products)
+    orders, base_shipments = make_orders(rng, customers, products)
     customers += make_more_customers(random.Random(CUSTOMERS_SEED), first_number=len(customers) + 1)
     assign_buyers(random.Random(BUYERS_SEED), orders, customers)
+    retime_orders(random.Random(TIMING_SEED), orders, now=ANCHOR)
+    shipments = ship_orders(random.Random(SHIPPING_SEED), orders, base_shipments)
     for name, docs in [
         ("customers", customers),
         ("products", products),

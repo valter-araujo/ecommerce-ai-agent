@@ -54,7 +54,7 @@ def test_region_mix_follows_the_case():
 
 
 def test_every_shipped_order_has_a_shipment():
-    shipped = {o["_id"] for o in load("orders") if o["status"] not in ("processing", "cancelled")}
+    shipped = {o["_id"] for o in load("orders") if o["status"] not in ("placed", "processing", "cancelled")}
     assert shipped == {s["orderId"] for s in load("shipments")}
 
 
@@ -79,3 +79,20 @@ def test_about_a_third_of_the_buyers_come_back():
 def test_orders_go_to_customers_of_their_own_region():
     region_of = {customer["_id"]: customer["region"] for customer in load("customers")}
     assert all(region_of[order["customerId"]] == order["region"] for order in load("orders"))
+
+
+def test_delivery_times_vary_and_some_parcels_arrive_late():
+    shipments = load("shipments")
+    delivered = [shipment for shipment in shipments if shipment["deliveredAt"]]
+    late_share = sum(1 for shipment in delivered if not shipment["onTime"]) / len(delivered)
+    assert 0.05 <= late_share <= 0.2
+    placed_at = {order["_id"]: order["placedAt"] for order in load("orders")}
+    door_to_door = {(s["deliveredAt"] - placed_at[s["orderId"]]).days for s in delivered}
+    assert len(door_to_door) >= 5
+
+
+def test_status_history_is_in_order_and_ends_with_the_status():
+    for order in load("orders"):
+        times = [step["at"] for step in order["statusHistory"]]
+        assert times == sorted(times) and times[-1] <= generate_data.ANCHOR, order["_id"]
+        assert order["statusHistory"][-1]["status"] == order["status"], order["_id"]

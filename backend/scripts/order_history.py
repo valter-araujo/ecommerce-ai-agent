@@ -8,6 +8,7 @@ suggested questions on screen depend on their exact ids, dates, items and status
 
 import random
 from collections import defaultdict
+from datetime import datetime, timedelta
 
 # Customers named by scripts/smoke.py, scripts/scene.py and frontend/src/demoStories.ts.
 STAGE_CUSTOMERS = frozenset({"CUS-0001", "CUS-0002", "CUS-0003", "CUS-0004", "CUS-0020"})
@@ -15,6 +16,17 @@ STAGE_CUSTOMERS = frozenset({"CUS-0001", "CUS-0002", "CUS-0003", "CUS-0004", "CU
 # buyers end up with more than one order (tests/test_data.py), inside the 25-35% of a real apparel store.
 REPEAT_BUYER_SHARE = 0.40
 ORDERS_OF_A_REPEAT_BUYER = (2, 4)
+
+
+# Days the store promises from shipping to the door, per region; the shipment's eta.
+PROMISED_TRANSIT_DAYS = {"US": 4, "EU": 4, "LATAM": 7, "APAC": 6}
+# Plausible ranges, not measured: hours to start picking, days in the warehouse, and late deliveries.
+DAYS_TO_PROCESSING = (0.05, 0.8)
+DAYS_IN_WAREHOUSE = (0.4, 2.5)
+ON_TIME_SHARE_OF_PROMISE = (0.5, 1.0)  # an on-time parcel takes 50-100% of the promised days
+LATE_SHARE = 0.12
+DAYS_LATE = (0.5, 4.0)
+DAYS_TO_ASK_FOR_A_RETURN = (2.0, 12.0)
 
 
 def is_stage_order(order: dict) -> bool:
@@ -55,3 +67,45 @@ def buyer_slots(rng: random.Random, pool: list[dict], orders: int) -> list[dict]
         slots.append(extra[len(slots) % len(extra)])
     rng.shuffle(slots)
     return slots
+
+
+def retime_orders(rng: random.Random, orders: list[dict], now: datetime) -> None:
+    """Varied processing, shipping and delivery times, with some deliveries later than promised.
+
+    Cancelled orders and stage orders keep their history. The status of the others is the last
+    step that already happened by `now`; an order drawn as a return stays delivered until the
+    customer's request date has come.
+    """
+    for order in orders:
+        if is_stage_order(order) or order["status"] == "cancelled":
+            continue
+        steps = order_timeline(rng, order)
+        if order["status"] != "return_requested":
+            steps.pop("return_requested")
+        happened = [{"status": status, "at": at} for status, at in steps.items() if at <= now]
+        order["statusHistory"] = happened
+        order["status"] = happened[-1]["status"]
+
+
+def order_timeline(rng: random.Random, order: dict) -> dict[str, datetime]:
+    placed = order["placedAt"]
+    processing = placed + days(rng, DAYS_TO_PROCESSING)
+    shipped = processing + days(rng, DAYS_IN_WAREHOUSE)
+    promise = PROMISED_TRANSIT_DAYS[order["region"]]
+    if rng.random() < LATE_SHARE:
+        transit = timedelta(days=promise) + days(rng, DAYS_LATE)
+    else:
+        transit = timedelta(days=promise * rng.uniform(*ON_TIME_SHARE_OF_PROMISE))
+    delivered = shipped + transit
+    return {
+        "placed": placed,
+        "processing": processing,
+        "shipped": shipped,
+        "delivered": delivered,
+        "return_requested": delivered + days(rng, DAYS_TO_ASK_FOR_A_RETURN),
+    }
+
+
+def days(rng: random.Random, span: tuple[float, float]) -> timedelta:
+    """A random duration, rounded to the minute so the dates read naturally."""
+    return timedelta(minutes=round(rng.uniform(*span) * 24 * 60))
