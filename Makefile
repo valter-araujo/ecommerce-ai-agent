@@ -86,8 +86,8 @@ replay-record:      ## run the smoke scenarios with OpenAI and save every LLM re
 replay-check:       ## run the smoke scenarios WITHOUT OpenAI, from the recording (fallback test)
 	cd backend && LLM_MODE=replay $(PY) -m scripts.smoke
 
-failover-watch:     ## live failover scene: one read + one write per second, shows the primary and the election (WATCH=180)
-	cd backend && $(PY) -m scripts.failover_watch --seconds $(or $(WATCH),180)
+failover-watch:     ## live failover scene: one read + one write per second, shows the primary and the election (WATCH=300)
+	cd backend && $(PY) -m scripts.failover_watch --seconds $(or $(WATCH),300)
 
 web:                ## the React screen on http://localhost:5173 (needs make api running in another terminal)
 	cd frontend && npm install --no-audit --no-fund && npx vite
