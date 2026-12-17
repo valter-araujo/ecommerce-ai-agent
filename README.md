@@ -53,7 +53,6 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Recursos do Atlas na demo | Change streams (pedido ao vivo no projetor), Atlas Triggers (status do pedido anda), Atlas Charts, Online Archive | planejado (ainda sem id no plano) |
 | Rastreio do agente no Atlas | Coleção `agent_traces`: um documento por turno, lido pelo painel «Atlas I/O»; sem Langfuse nem LangSmith | planejado (decidido em 17/12) |
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (DIF-02) |
-| M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
 | Falha ao vivo (DIF-04) | Eleição de primário no Atlas durante a conversa; `make failover-watch` mostra leitura e escrita por segundo; `/api/cluster` dá o primário ao painel; roteiro em [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) | **no código**; medido em replica set local, ensaio no M10 pendente |
 | Modo replay do LLM | A demo roda sem chamar a OpenAI, com as respostas gravadas no ensaio | **no código** (DIF-06); gravação real ainda não feita |
 
@@ -364,10 +363,11 @@ pergunta vêm do arquivo `backend/data/replay.json`. A escolha é a variável `L
 
 ## Sharding
 
-Decisão de 16/12 (opção A): o app roda no **M10** a semana toda; um segundo cluster
-**M30 com 2 shards** existe só em 22 e 23/12 para o passeio no Atlas. O agente não depende dele.
-O `seed` grava com filtro `_id` + `region`, então o mesmo script carrega também o cluster
-com shards (região é a candidata a prefixo da chave de shard).
+Decisão de 17/12: a demo roda sempre no **M10**; não haverá cluster com shards
+(substitui a opção A de 16/12, que previa um M30 com 2 shards em 22 e 23/12).
+Sharding entra só como explicação no pitch: chave começando pela região, cada shard um
+replica set. O `seed` já grava com filtro `_id` + `region`, então o mesmo script carregaria
+um cluster com shards (região é a candidata a prefixo da chave de shard).
 
 ## Inspirado em
 

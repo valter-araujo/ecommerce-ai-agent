@@ -40,8 +40,7 @@ DESC = (
     "index, the retail collections (read only by retail_ro), short-term memory (checkpoints, TTL 7 days) and "
     "long-term memory (agent_memories, TTL 180 days, and the append-only memory_audit). Planned Atlas "
     "features: change streams, Atlas Triggers, Atlas Charts, Online Archive, and agent_traces (one trace "
-    "document per turn, read by the «Atlas I/O» panel). A second M30 cluster with "
-    "2 shards exists only on December 22 and 23 for the Atlas tour. Bottom: the security, observability and "
+    "document per turn, read by the «Atlas I/O» panel). Bottom: the security, observability and "
     "failure-handling boundaries, each item marked as done or planned."
 )
 
@@ -320,10 +319,6 @@ def draw(t) -> str:
     group(1074, 70, "Agent traces · planned", "copilot_app · insert",
           ["agent_traces: one document per turn {node, op, collection, ms}",
            "read back by the «Atlas I/O» panel · no Langfuse, no LangSmith"], t["write"], dashed=True)
-    group(1156, 98, "Second cluster: M30 · 2 shards · Dec 22–23 only", "FIM-05",
-          ["Atlas tour: shards, metrics, explain (DIF-05)",
-           "seed writes with _id + region: region = shard key prefix",
-           "EU data stays in the EU zone · deleted after the demo"], t["border"], dashed=True)
 
     # api <-> Atlas
     s.line([(R + nw, 400), (ax, 400)], color=t["read"])
