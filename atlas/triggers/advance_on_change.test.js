@@ -18,7 +18,7 @@ const MATCH = JSON.parse(read("./match_expression.json"));
 
 function loadFunction(client) {
   // Atlas hands the event's own database name (ns.db) to the Function; the test checks it is used.
-  const context = { services: { get: () => ({ db: (name) => client.db(name) }) } };
+  const context = { services: { get: (service) => (service === "mongodb-atlas" ? { db: (name) => client.db(name) } : undefined) } };
   const sandbox = { context, console: { log() {} }, require: createRequire(import.meta.url), exports: undefined };
   vm.runInNewContext(read("./advance_on_change.js"), sandbox);
   return sandbox.exports;

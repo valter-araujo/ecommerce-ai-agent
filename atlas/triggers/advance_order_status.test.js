@@ -15,8 +15,8 @@ const T0 = new Date("2026-12-18T00:50:00Z");
 const minutesAfterT0 = (minutes) => new Date(T0.getTime() + minutes * 60_000);
 
 // The Function names "retail_demo"; the test points every database name at its own database.
-function loadFunction(client) {
-  const context = { services: { get: () => ({ db: () => client.db(TEST_DATABASE) }) } };
+function loadFunction(client, linkedName = "mongodb-atlas") {
+  const context = { services: { get: (service) => (service === linkedName ? { db: () => client.db(TEST_DATABASE) } : undefined) } };
   const sandbox = { context, console: { log() {} }, exports: undefined };
   vm.runInNewContext(readFileSync(FUNCTION_FILE, "utf8"), sandbox);
   return sandbox.exports;
@@ -101,6 +101,15 @@ describe("advanceOrderStatus", { skip: !URI && "LOCAL_ATLAS_URI not set" }, () =
     assert.equal(seeded.status, "shipped");
     assert.equal(seeded.statusHistory.length, 1);
     assert.equal(await shipment("SHP-100002"), null);
+  });
+
+  test("finds the cluster when the data source is named after it", async () => {
+    await loadFunction(client, "retail-demo")(minutesAfterT0(1));
+    assert.equal((await order("ORD-199001")).status, "processing");
+  });
+
+  test("without a linked data source it says how to fix it", async () => {
+    await assert.rejects(loadFunction(client, "none")(minutesAfterT0(1)), /No linked data source .* link the cluster retail-demo/);
   });
 
   test("two runs at the same minute move an order only once", async () => {
