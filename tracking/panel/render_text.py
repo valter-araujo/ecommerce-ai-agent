@@ -77,7 +77,7 @@ def render(st: State, plan, prs, ext=None) -> str:
         gha = "GitHub: no answer" if m.github.error else f"GitHub: {m.github.running} running · {m.github.queued} queued"
         out += [RULE, "MACHINES", " " + gha, " " + mline(m.mac), " " + mline(m.vps),
                 " Agents: " + ("not connected" if not ext.agents.connected else
-                                f"{sum(1 for x in ext.agents.items if x['state'] != 'history')} active")
+                                f"{sum(1 for x in ext.agents.items if x['state'] == 'working')}/10 working")
                 + " · Usage: " + ("not connected" if not ext.usage.connected else "read")]
     gh = "never read" if st.github_read_at is None else \
         f"{st.github_read_at.astimezone(config.TIMEZONE):%H:%M:%S}" + (" STALE" if st.github_stale else "")
