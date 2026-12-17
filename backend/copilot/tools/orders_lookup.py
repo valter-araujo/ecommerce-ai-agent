@@ -20,21 +20,36 @@ PROJECTION = {
     "totals.currency": 1,
 }
 
+SHIPMENT_PROJECTION = {"_id": 0, "orderId": 1, "carrier": 1, "status": 1, "eta": 1, "trackingNumber": 1}
+NEWEST_FIRST = {"placedAt": -1}
 
-def lookup_orders(database: Database, customer: dict, text: str) -> tuple[list[dict], dict]:
-    """Returns (orders with their shipment, the filter used)."""
+
+def orders_filter(customer: dict, text: str) -> dict:
+    """The session's customer, plus the order ids named in the text, if any."""
     query = {"tenantId": customer["tenantId"], "customerId": customer["_id"]}
     order_ids = sorted({m.upper() for m in ORDER_ID.findall(text)})
     if order_ids:
         query["_id"] = {"$in": order_ids}
-    orders = list(database[db.ORDERS].find(query, PROJECTION).sort("placedAt", -1).limit(MAX_ORDERS))
+    return query
+
+
+def find_orders(database: Database, customer: dict, text: str) -> tuple[list[dict], dict]:
+    """The customer's orders (the ones named in the text, if any), newest first, and the filter used."""
+    query = orders_filter(customer, text)
+    orders = database[db.ORDERS].find(query, PROJECTION).sort(list(NEWEST_FIRST.items())).limit(MAX_ORDERS)
+    return list(orders), query
+
+
+def shipments_filter(order_ids: list[str]) -> dict:
+    return {"orderId": {"$in": order_ids}}
+
+
+def attach_shipments(database: Database, orders: list[dict]) -> list[str]:
+    """Adds each order's shipment (or None); returns the ids of the orders that have one."""
     shipments = {
         s["orderId"]: s
-        for s in database[db.SHIPMENTS].find(
-            {"orderId": {"$in": [o["_id"] for o in orders]}},
-            {"_id": 0, "orderId": 1, "carrier": 1, "status": 1, "eta": 1, "trackingNumber": 1},
-        )
+        for s in database[db.SHIPMENTS].find(shipments_filter([o["_id"] for o in orders]), SHIPMENT_PROJECTION)
     }
     for order in orders:
         order["shipment"] = shipments.get(order["_id"])
-    return orders, query
+    return sorted(shipments)

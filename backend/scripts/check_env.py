@@ -1,7 +1,7 @@
 """Pre-flight check for rehearsals and demo day. Read-only: it writes nothing.
 
 Checks the secrets, the three Atlas users and their rights, seeded data, indexes,
-one vector query, $rankFusion/$scoreFusion support and the LLM provider.
+one vector query, the execution plans of the order tool, $rankFusion/$scoreFusion support and the LLM provider.
 Never prints secrets. Exit code 1 if any check FAILs.
 Run: python -m scripts.check_env
 """
@@ -16,7 +16,9 @@ from pymongo.errors import OperationFailure
 from copilot import access, db
 from copilot.config import SECRET_NAMES, DbUser, get_settings
 from copilot.indexes import KNOWLEDGE_TEXT_INDEX, REGULAR_INDEXES, memory_indexes, search_indexes
+from copilot.replay import LLMMode, Recording, Section
 from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
+from scripts.explain_queries import agent_reads_without_index, demo_customer, explain_all, order_tool_reads
 from scripts.manage_secrets import legacy_secrets_left, secret_status
 from scripts.seed import load_seed_documents
 
@@ -208,6 +210,17 @@ def check_vector_query(settings) -> None:
     report("PASS" if found_itself else "FAIL", "$vectorSearch query", detail)
 
 
+def check_order_plans(settings) -> None:
+    """DIF-05: every read of the order tool, explained as retail_ro, uses an index (no COLLSCAN)."""
+    with db.connect(settings, settings.retail_user) as client:
+        database = client[settings.mongodb_db]
+        plans = explain_all(order_tool_reads(database, demo_customer(database, settings.tenant_id)))
+    missing = agent_reads_without_index(plans)
+    used = sorted({plan.index for read, plan in plans if read.made_by_agent and plan.index})
+    detail = "no index: " + ", ".join(missing) if missing else "indexes " + ", ".join(used)
+    report("FAIL" if missing else "PASS", "order tool uses indexes", detail)
+
+
 def check_fusion(database) -> None:
     """Checklist item 11: does this cluster run $rankFusion and $scoreFusion?"""
     text = {"$search": {"index": KNOWLEDGE_TEXT_INDEX, "text": {"query": "return window", "path": "text"}}}
@@ -244,6 +257,21 @@ def check_llm(settings) -> None:
     run("embedding dimensions", lambda: check_dimensions(settings, client))
 
 
+def check_replay(settings) -> None:
+    """The fallback for a failed network or LLM: how much of the rehearsal is recorded."""
+    recording = Recording(settings.replay_path)
+    answers = recording.count(Section.ANSWER_BY_QUESTION)
+    detail = f"LLM_MODE={settings.llm_mode}; {answers} questions recorded"
+    if answers:
+        report("PASS", "LLM replay recording", detail)
+    else:
+        report(
+            "FAIL" if settings.llm_mode == LLMMode.REPLAY else "WARN",
+            "LLM replay recording",
+            detail + "; run make replay-record",
+        )
+
+
 def check_model(client, model: str) -> None:
     client.models.retrieve(model)  # raises if the key cannot use this model
     report("PASS", f"model {model}", "available")
@@ -274,6 +302,7 @@ def main() -> int:
     else:
         run("data and indexes", lambda: check_cluster_contents(settings))
     run("LLM provider", lambda: check_llm(settings))
+    run("LLM replay recording", lambda: check_replay(settings))
     return print_summary()
 
 
@@ -285,6 +314,7 @@ def check_cluster_contents(settings) -> None:
         run("indexes", lambda: check_indexes(database, settings))
         run("$vectorSearch query", lambda: check_vector_query(settings))
         run("fusion stages", lambda: check_fusion(database))
+    run("order tool uses indexes", lambda: check_order_plans(settings))
 
 
 def print_summary() -> int:

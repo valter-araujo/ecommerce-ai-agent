@@ -11,6 +11,7 @@ import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -86,6 +87,10 @@ class Settings(BaseSettings):
     short_term_ttl_days: int = 7
     long_term_ttl_days: int = 180
     embeddings_cache_path: Path = DATA_DIR / "embeddings.cache.json"
+    # live = call OpenAI; record = call it and save each result; replay = answer from the saved
+    # results, without OpenAI (fallback when the network or the LLM fails). See copilot/replay.py.
+    llm_mode: Literal["live", "record", "replay"] = "live"
+    replay_path: Path = DATA_DIR / "replay.json"
 
     @property
     def app_user(self) -> "DbUser":

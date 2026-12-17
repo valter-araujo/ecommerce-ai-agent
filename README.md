@@ -14,7 +14,7 @@ de leitura, para o varejista fictício **MyOnlineRetail**. Todos os dados são s
 
 ## Sumário
 
-[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Sharding](#sharding)
+[Visão geral](#visão-geral) · [Fluxo de uma pergunta](#fluxo-de-uma-pergunta) · [O grafo](#o-grafo) · [Estrutura](#estrutura) · [Usuários do Atlas](#usuários-do-atlas-menor-privilégio) · [Subir do zero](#subir-do-zero-notebook-macos) · [Dois modos](#dois-modos-atendente-e-cliente) · [Modo replay](#modo-replay-reserva-sem-llm) · [Sharding](#sharding)
 
 ## Visão geral
 
@@ -51,7 +51,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (Sprint 3, DIF-02) |
 | M30 com 2 shards | Só em 22 e 23/12, para o passeio no Atlas; o agente não depende dele | planejado (FIM-05) |
 | Falha ao vivo (DIF-04) | Eleição de primário no Atlas durante a conversa; `make failover-watch` mostra leitura e escrita por segundo; `/api/cluster` dá o primário ao painel; roteiro em [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) | **no código**; medido em replica set local, ensaio no M10 pendente |
-| Modo replay do LLM | A demo roda sem chamar a OpenAI | planejado (DIF-06) |
+| Modo replay do LLM | A demo roda sem chamar a OpenAI, com as respostas gravadas no ensaio | **no código** (DIF-06); gravação real ainda não feita |
 
 - **O LLM não decide o que acessar.** Ele recebe texto e devolve texto ou JSON validado (Pydantic). Quem chama a busca, os pedidos e a memória é o grafo, com filtros escritos em código ([`llm.py`](backend/copilot/llm.py)).
 - **O cliente vem da sessão.** `POST /api/session` escolhe um cliente fictício e devolve um `session_id`; em `/api/chat` o servidor troca o `session_id` pelo cliente. Nem a mensagem nem o LLM escolhem o cliente, então um cliente não lê pedido de outro (cenário 4b do `make smoke`).
@@ -177,13 +177,16 @@ answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam 
 | `backend/copilot/memory/` | Checkpointer (curta), store + auditoria (longa), política de memória |
 | `backend/copilot/tools/` | Busca vetorial, pedidos só leitura, regras de rota e recusa |
 | `backend/copilot/llm.py` | As três coisas que o LLM faz, e só elas |
+| `backend/copilot/replay.py` | Modo replay: grava as respostas do LLM no ensaio e as devolve sem chamar a OpenAI |
 | `backend/copilot/agent.py` | Monta o grafo com os clientes reais e roda um turno |
 | `backend/copilot/api.py` | FastAPI: `/api/health`, `/api/customers`, `/api/session`, `/api/chat`, `/api/graph` |
 | `backend/scripts/smoke.py` | Os cenários da demo de ponta a ponta (`make smoke`) |
+| `backend/scripts/scene.py` | Cena Europa × América Latina: mesma pergunta, dois clientes (`make scene`) |
 | `backend/scripts/generate_data.py` | Gera os JSON sintéticos (determinístico) |
 | `backend/scripts/seed.py` | Carrega dados e conhecimento no Atlas (idempotente, nunca apaga) |
 | `backend/scripts/create_indexes.py` | Índices comuns, vetorial e de texto; espera ficarem consultáveis |
 | `backend/scripts/check_env.py` | Checagem antes de ensaio e no dia; só leitura |
+| `backend/copilot/explain.py` + `backend/scripts/explain_queries.py` | Plano de execução (`explain`) das leituras da ferramenta de pedidos (`make explain`); só leitura |
 | `backend/data/seed/*.json` | 60 clientes, 50 produtos, 1.612 linhas de estoque, 300 pedidos, 283 entregas |
 | `backend/data/knowledge/*.md` | 70 trechos de política e guia de produto (inventados), em inglês; `pt-BR/` tem a tradução de cada um (140 no total) |
 | `docker-compose.yml` | Sobe a API (o mesmo arquivo na VPS e no notebook) |
@@ -229,7 +232,18 @@ make seed                     # na 1ª vez calcula 140 embeddings e grava o cach
 make indexes                  # cria índices e espera "queryable"
 make check                    # tudo PASS = pronto para ensaiar
 make smoke                    # 9 checagens dos cenários da demo contra Atlas + LLM
+make scene                    # 11 checagens da cena Europa × América Latina
+make explain                  # plano de execução das leituras de pedidos: todas usam índice?
 ```
+
+**Cena Europa × América Latina (`make scene`).** Ari (Madri, EU) e Ana (São Paulo, LATAM)
+fazem a mesma pergunta, no mesmo idioma: «Can I return an item 10 days after delivery?».
+Só muda a região que vem da sessão; o pré-filtro do `$vectorSearch` passa a ser
+`EU + GLOBAL` ou `LATAM + GLOBAL`, e cada um recebe a regra da sua região (UE: 14 dias de
+arrependimento por lei e 30 dias na loja; Brasil: 7 dias de arrependimento com frete grátis, depois a janela padrão de 30 dias).
+Depois cada um consulta o próprio pedido e a Ana tenta ler o pedido do Ari (não encontra).
+As checagens com «Q» no nome dependem do significado dos embeddings: só passam com o
+provedor real, por isso o teste local com a imagem `mongodb-atlas-local` não as cobra.
 
 Depois do primeiro `make seed`, faça commit de `backend/data/embeddings.cache.json`
 (vetores de texto sintético, sem segredo): assim o próximo seed não depende do provedor.
@@ -276,6 +290,46 @@ Um agente só, com dois modos. O que muda é o papel guardado na sessão do serv
 | Igual nos dois | Grafo, ferramentas só de leitura, coleções e memória por cliente | idem |
 
 Códigos: `make access-codes` cria os dois em `secrets/` (aleatórios, modo 400). `make agent-link` copia o endereço do projetor para a área de transferência sem mostrar o código. O QR Code do celular vem de `GET /api/qr`, que só o atendente pode chamar.
+
+## Plano de execução (explain)
+
+Pergunta de DBA: «essa consulta usa índice?». `make explain` responde com o mesmo usuário do
+agente (`retail_ro`, só leitura): pega um cliente e roda `explain` (`executionStats`) em cada
+leitura da ferramenta de pedidos, montada pelas mesmas funções do código
+([`orders_lookup.py`](backend/copilot/tools/orders_lookup.py)). Para contraste, roda também a
+mesma consulta com o índice proibido (`hint {$natural: 1}`). Cada linha traz o filtro, para colar
+na aba **Explain Plan** do Data Explorer do Atlas e mostrar o mesmo resultado na tela do Atlas.
+O `make check` repete a verificação (linha «order tool uses indexes»).
+
+Medido em 17/12 no Atlas local (`mongodb-atlas-local:8`, MongoDB 8.3.18, 300 pedidos), cliente `CUS-0001`:
+
+| Leitura | Plano | Chaves lidas | Documentos lidos | Devolvidos |
+|---|---|---|---|---|
+| Últimos pedidos do cliente | `IXSCAN customerId_1_placedAt_-1` | 5 | 5 | 5 |
+| A mesma, índice proibido | `COLLSCAN` | 0 | 300 | 5 |
+| Um pedido citado no texto | `IXSCAN _id_` | 1 | 1 | 1 |
+| Entregas desses pedidos | `IXSCAN orderId_1` | 9 | 5 | 5 |
+
+O índice composto `customerId + placedAt` já devolve os pedidos na ordem pedida, então não há
+etapa de ordenação em memória (`SORT`) e o servidor lê só os 5 documentos que devolve.
+Não medido ainda no M10 (MongoDB 9.0.9).
+
+## Modo replay (reserva sem LLM)
+
+Se a OpenAI ou a rede até ela falhar na banca, a API responde com o que foi gravado no ensaio.
+O Atlas continua sendo usado de verdade (busca vetorial, pedidos, memória); só o LLM e o vetor da
+pergunta vêm do arquivo `backend/data/replay.json`. A escolha é a variável `LLM_MODE` no `.env`:
+
+| `LLM_MODE` | O que faz |
+|---|---|
+| `live` (padrão) | Chama a OpenAI |
+| `record` | Chama a OpenAI e grava cada resultado (resposta, rota, fatos, vetor da pergunta) |
+| `replay` | Não chama a OpenAI nem precisa da chave; o painel «Atlas I/O» mostra `gpt-4o-mini (replay)` |
+
+- **Gravar:** `make replay-record` roda os cenários do `make smoke` gravando. Para gravar as perguntas da tela, suba a API com `LLM_MODE=record` e faça o ensaio pela tela; tudo o que for perguntado fica gravado.
+- **Conferir:** `make replay-check` roda os mesmos cenários sem a OpenAI; `make check` diz quantas perguntas estão gravadas.
+- **Pergunta não gravada:** resposta fixa no idioma da tela («esta pergunta não fez parte do ensaio»), nunca um chute. A mesma pergunta com contexto diferente usa a resposta gravada para ela.
+- **Limite:** sem rede nenhuma o Atlas também cai; para isso a reserva é o vídeo do FIM-04.
 
 ## Sharding
 
