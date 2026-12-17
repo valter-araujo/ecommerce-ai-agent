@@ -122,9 +122,9 @@ sequenceDiagram
   participant O as OpenAI
   participant DB as Atlas
 
+  A->>A: memory_policy: sem palavra de preferência → não extrai fatos (sem LLM)
   A->>O: gpt-4o-mini: regras + CONTEXT<br/>(região, preferência, trechos numerados) + últimas 10 mensagens
   O-->>A: resposta citando [1]
-  A->>A: memory_policy: sem palavra de preferência → não extrai fatos (sem LLM)
   A->>DB: checkpoint com a pergunta e a resposta (short_term_memory, checkpoint_writes)
   A-->>W: {reply, route, route_reason, facts, trace, thread_id}
   W-->>W: mostra a resposta e o painel «Atlas I/O» com o trace
@@ -148,14 +148,16 @@ Os outros caminhos usam as mesmas peças:
 ## O grafo
 
 ```
-START -> resolve_scope -> load_memory -> route
-route -> retrieve -> answer        pergunta de política ou produto ($vectorSearch + piso de score)
-route -> orders_lookup -> answer   pedidos do próprio cliente (usuário retail_ro, só leitura)
-route -> answer                    conversa ou preferência
-route -> refuse -> END             pedido de escrita ou injeção de prompt
-route -> forget -> END             «forget my preferences»: apaga fatos + auditoria
-answer -> memory_policy -> END     LLM propõe fatos; regras em código aceitam ou rejeitam
+START -> resolve_scope -> load_memory -> route -> memory_policy
+memory_policy -> retrieve -> answer        pergunta de política ou produto ($vectorSearch + piso de score)
+memory_policy -> orders_lookup -> answer   pedidos do próprio cliente (usuário retail_ro, só leitura)
+memory_policy -> answer                    conversa ou preferência
+memory_policy -> refuse -> END             pedido de escrita ou injeção de prompt (não extrai fatos)
+memory_policy -> forget -> END             «forget my preferences»: apaga fatos + auditoria (não extrai fatos)
+answer -> END
 ```
+
+`memory_policy` roda antes da resposta (LLM propõe fatos; regras em código aceitam ou rejeitam), para a resposta poder confirmar a preferência salva no mesmo turno.
 
 | Determinístico (código) | Delegado ao LLM |
 |---|---|

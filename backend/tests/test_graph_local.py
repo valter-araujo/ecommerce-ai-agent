@@ -166,7 +166,10 @@ def test_checkpoints_and_audit_are_written(stack):
 def test_portuguese_preference_is_saved_and_read_in_a_new_session(stack):
     """The projector example: tell the agent Ana's channel, then ask for it in another session."""
     agent, database = stack
-    agent.ask("CUS-0020", "it-pt-save", "A Ana prefere ser contatada pelo WhatsApp", locale="pt-BR")
+    saved = agent.ask("CUS-0020", "it-pt-save", "A Ana prefere ser contatada pelo WhatsApp", locale="pt-BR")
+    nodes = [item["node"] for item in saved["trace"]]
+    assert nodes.index("memory_policy") < nodes.index("answer")  # the answer knows what was just saved
+    assert "Saved in this turn: contact_channel=whatsapp" in saved["reply"]  # FakeLLM echoes the last context line
     stored = database[db.MEMORIES].find_one({"namespace": ["myonlineretail", "CUS-0020", "facts"]})
     assert stored and stored["key"] == "contact_channel" and stored["value"]["value"] == "whatsapp"
     turn = agent.ask("CUS-0020", "it-pt-ask", "Qual o canal preferido da Ana?", locale="pt-BR")

@@ -1,12 +1,15 @@
 """Graph wiring: nodes, edges and the conditional edge after `route`.
 
-START -> resolve_scope -> load_memory -> route
-route -> retrieve -> answer        (policy / product question)
-route -> orders_lookup -> answer   (the customer's orders, read-only)
-route -> answer                    (conversation or preference)
-route -> refuse -> END             (write request or prompt injection)
-route -> forget -> END             ("forget my preferences")
-answer -> memory_policy -> END
+START -> resolve_scope -> load_memory -> route -> memory_policy
+memory_policy -> retrieve -> answer        (policy / product question)
+memory_policy -> orders_lookup -> answer   (the customer's orders, read-only)
+memory_policy -> answer                    (conversation or preference)
+memory_policy -> refuse -> END             (write request or prompt injection)
+memory_policy -> forget -> END             ("forget my preferences")
+answer -> END
+
+memory_policy runs before the answer so the answer can confirm a preference
+saved in the same turn; it extracts nothing on the refuse and forget routes.
 """
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -32,11 +35,11 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver):
     graph.add_edge(START, "resolve_scope")
     graph.add_edge("resolve_scope", "load_memory")
     graph.add_edge("load_memory", "route")
-    graph.add_conditional_edges("route", next_node_after_route, list(NEXT_NODE_AFTER_ROUTE.values()))
+    graph.add_edge("route", "memory_policy")
+    graph.add_conditional_edges("memory_policy", next_node_after_route, list(NEXT_NODE_AFTER_ROUTE.values()))
     graph.add_edge("retrieve", "answer")
     graph.add_edge("orders_lookup", "answer")
-    graph.add_edge("answer", "memory_policy")
-    graph.add_edge("memory_policy", END)
+    graph.add_edge("answer", END)
     graph.add_edge("refuse", END)
     graph.add_edge("forget", END)
     return graph.compile(checkpointer=checkpointer)
