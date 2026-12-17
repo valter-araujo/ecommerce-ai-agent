@@ -60,3 +60,10 @@ def test_every_shipped_order_has_a_shipment():
 
 def test_no_warehouse_reserves_more_than_it_has():
     assert all(row["reserved"] <= row["onHand"] for row in load("inventory"))
+
+
+def test_every_variant_has_a_cost_below_its_price_and_orders_keep_a_snapshot():
+    variants = [variant for product in load("products") for variant in product["variants"]]
+    assert all(0 < variant["unitCost"] < variant["price"] for variant in variants)
+    items = [item for order in load("orders") for item in order["items"]]
+    assert all(item["category"] and 0 < item["unitCost"] < item["unitPrice"] for item in items)

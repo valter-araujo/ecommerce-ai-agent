@@ -11,6 +11,7 @@ from copilot.checkout import (
     Offer,
     Shopper,
     event_document,
+    offer_from,
     order_document,
     placed_event_document,
 )
@@ -78,3 +79,10 @@ def test_synthetic_funnel_is_marked_ordered_and_repeatable():
     for event in events:
         by_session.setdefault(event["sessionId"], []).append(event["at"])
     assert all(times == sorted(times) for times in by_session.values())
+
+
+def test_a_live_order_keeps_the_category_and_cost_like_a_seeded_one():
+    product = next(p for p in load_seed_documents("products") if p["_id"] == "PRD-0001")
+    stock = {"sku": "PRD-0001-NVY-M", "warehouse": "WH-LATAM-SAO", "onHand": 2, "reserved": 0}
+    item = order_document("ORD-512345", ANA, offer_from(product, stock, "BRL"), NOW)["items"][0]
+    assert item["category"] == "outerwear" and 0 < item["unitCost"] < item["unitPrice"]

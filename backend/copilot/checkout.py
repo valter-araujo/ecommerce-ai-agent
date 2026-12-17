@@ -63,6 +63,8 @@ class Offer:
     currency: str
     warehouse: str
     available: int
+    category: str = ""
+    unit_cost: float | None = None  # what the store paid; snapshot in the order for margin charts
 
     @property
     def stock_id(self) -> str:
@@ -116,9 +118,11 @@ def order_document(order_id: str, shopper: Shopper, offer: Offer, at: datetime) 
             "productId": offer.product_id,
             "sku": offer.sku,
             "name": offer.name,
+            "category": offer.category,
             "color": offer.color,
             "size": offer.size,
             "unitPrice": offer.price,
+            "unitCost": offer.unit_cost,
             "qty": 1,
         }
     ]
@@ -251,6 +255,8 @@ def offer_from(product: dict, stock: dict, currency: str) -> Offer:
         currency=currency,
         warehouse=stock["warehouse"],
         available=max(available(stock), 0),
+        category=product.get("category", ""),
+        unit_cost=variant.get("unitCost"),
     )
 
 

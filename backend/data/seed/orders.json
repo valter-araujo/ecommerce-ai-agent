@@ -13,9 +13,11 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-M",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    }
   ],
@@ -67,9 +69,11 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-S",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "S",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    }
   ],
@@ -115,27 +119,33 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-XL",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -187,18 +197,22 @@
     "productId": "PRD-0045",
     "sku": "PRD-0045-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 63.44,
+    "unitCost": 19.36,
     "qty": 2
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-34",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "34",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    }
   ],
@@ -250,18 +264,22 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-L",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    }
   ],
@@ -319,9 +337,11 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-S",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "S",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    }
   ],
@@ -367,18 +387,22 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "28",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 2
    }
   ],
@@ -430,18 +454,22 @@
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-44",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    },
    {
     "productId": "PRD-0007",
     "sku": "PRD-0007-RED-40",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    }
   ],
@@ -493,9 +521,11 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-XL",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "XL",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    }
   ],
@@ -547,27 +577,33 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0034",
     "sku": "PRD-0034-RED-34",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 2
    }
   ],
@@ -619,27 +655,33 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-L",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0008",
     "sku": "PRD-0008-SND-L",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 1
    }
   ],
@@ -691,18 +733,22 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-28",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "28",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-S",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "S",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 1
    }
   ],
@@ -754,9 +800,11 @@
     "productId": "PRD-0016",
     "sku": "PRD-0016-BLK-L",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "L",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    }
   ],
@@ -808,18 +856,22 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -871,18 +923,22 @@
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    },
    {
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 1
    }
   ],
@@ -934,9 +990,11 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -988,27 +1046,33 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-L",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-XL",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "XL",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    },
    {
     "productId": "PRD-0045",
     "sku": "PRD-0045-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 63.44,
+    "unitCost": 19.36,
     "qty": 1
    }
   ],
@@ -1060,9 +1124,11 @@
     "productId": "PRD-0016",
     "sku": "PRD-0016-BLK-S",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "S",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    }
   ],
@@ -1108,18 +1174,22 @@
     "productId": "PRD-0047",
     "sku": "PRD-0047-OLV-38",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "olive",
     "size": "38",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-SND-M",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    }
   ],
@@ -1171,9 +1241,11 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-34",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "34",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    }
   ],
@@ -1225,9 +1297,11 @@
     "productId": "PRD-0036",
     "sku": "PRD-0036-SND-M",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "sand",
     "size": "M",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 2
    }
   ],
@@ -1285,9 +1359,11 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-OLV-28",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "28",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 1
    }
   ],
@@ -1327,18 +1403,22 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-S",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "S",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-NVY-L",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 1
    }
   ],
@@ -1378,18 +1458,22 @@
     "productId": "PRD-0042",
     "sku": "PRD-0042-NVY-38",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "38",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 2
    },
    {
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-38",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 2
    }
   ],
@@ -1447,27 +1531,33 @@
     "productId": "PRD-0002",
     "sku": "PRD-0002-SND-42",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 1
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-XL",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "XL",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 1
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-28",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    }
   ],
@@ -1519,9 +1609,11 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    }
   ],
@@ -1573,18 +1665,22 @@
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-M",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "M",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-S",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "S",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 2
    }
   ],
@@ -1636,9 +1732,11 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-28",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "28",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    }
   ],
@@ -1678,18 +1776,22 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-38",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-40",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "40",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    }
   ],
@@ -1741,18 +1843,22 @@
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-42",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    }
   ],
@@ -1804,9 +1910,11 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-BLK-S",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 2
    }
   ],
@@ -1846,18 +1954,22 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-SND-S",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "sand",
     "size": "S",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    }
   ],
@@ -1909,9 +2021,11 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -1963,27 +2077,33 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-NVY-L",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    },
    {
     "productId": "PRD-0034",
     "sku": "PRD-0034-RED-28",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 2
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -2035,9 +2155,11 @@
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-42",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 2
    }
   ],
@@ -2089,9 +2211,11 @@
     "productId": "PRD-0037",
     "sku": "PRD-0037-BLK-42",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "black",
     "size": "42",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -2143,18 +2267,22 @@
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-42",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 1
    },
    {
     "productId": "PRD-0024",
     "sku": "PRD-0024-SND-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 40.57,
+    "unitCost": 16.87,
     "qty": 1
    }
   ],
@@ -2206,9 +2334,11 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-S",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    }
   ],
@@ -2260,27 +2390,33 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-38",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-L",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "L",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    },
    {
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    }
   ],
@@ -2332,18 +2468,22 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-M",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    },
    {
     "productId": "PRD-0030",
     "sku": "PRD-0030-OLV-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    }
   ],
@@ -2395,18 +2535,22 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 2
    }
   ],
@@ -2458,18 +2602,22 @@
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-38",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "38",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    }
   ],
@@ -2521,9 +2669,11 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    }
   ],
@@ -2575,18 +2725,22 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-OLV-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 2
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-NVY-S",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 1
    }
   ],
@@ -2638,18 +2792,22 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 2
    },
    {
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    }
   ],
@@ -2701,9 +2859,11 @@
     "productId": "PRD-0034",
     "sku": "PRD-0034-NVY-30",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "navy",
     "size": "30",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 1
    }
   ],
@@ -2755,9 +2915,11 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -2809,27 +2971,33 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-28",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    },
    {
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    },
    {
     "productId": "PRD-0005",
     "sku": "PRD-0005-NVY-ONE",
     "name": "Cedar Canvas Tote",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 50.18,
+    "unitCost": 15.91,
     "qty": 2
    }
   ],
@@ -2881,27 +3049,33 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-RED-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-38",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "38",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 2
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-BLK-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 1
    }
   ],
@@ -2953,27 +3127,33 @@
     "productId": "PRD-0015",
     "sku": "PRD-0015-BLK-ONE",
     "name": "Fjord Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 41.34,
+    "unitCost": 14.09,
     "qty": 1
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-NVY-42",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    }
   ],
@@ -3025,27 +3205,33 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-NVY-L",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 2
    }
   ],
@@ -3097,27 +3283,33 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-S",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-M",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    },
    {
     "productId": "PRD-0024",
     "sku": "PRD-0024-SND-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 40.57,
+    "unitCost": 16.87,
     "qty": 1
    }
   ],
@@ -3169,9 +3361,11 @@
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-L",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    }
   ],
@@ -3223,27 +3417,33 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-NVY-40",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "40",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-34",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "34",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 1
    }
   ],
@@ -3295,27 +3495,33 @@
     "productId": "PRD-0006",
     "sku": "PRD-0006-OLV-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "olive",
     "size": "M",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 2
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-S",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "S",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    },
    {
     "productId": "PRD-0050",
     "sku": "PRD-0050-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 55.46,
+    "unitCost": 15.42,
     "qty": 2
    }
   ],
@@ -3373,18 +3579,22 @@
     "productId": "PRD-0049",
     "sku": "PRD-0049-NVY-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-XL",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "XL",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -3436,27 +3646,33 @@
     "productId": "PRD-0024",
     "sku": "PRD-0024-NVY-32",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 40.57,
+    "unitCost": 16.87,
     "qty": 2
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-M",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "M",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    }
   ],
@@ -3508,9 +3724,11 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-OLV-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 2
    }
   ],
@@ -3562,18 +3780,22 @@
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-42",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "42",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-42",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -3625,27 +3847,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    },
    {
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-L",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 1
    }
   ],
@@ -3691,9 +3919,11 @@
     "productId": "PRD-0004",
     "sku": "PRD-0004-RED-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    }
   ],
@@ -3745,27 +3975,33 @@
     "productId": "PRD-0019",
     "sku": "PRD-0019-SND-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-44",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-M",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    }
   ],
@@ -3817,27 +4053,33 @@
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-40",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 2
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-38",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "38",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    }
   ],
@@ -3889,9 +4131,11 @@
     "productId": "PRD-0033",
     "sku": "PRD-0033-NVY-S",
     "name": "Isle Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "S",
     "unitPrice": 89.03,
+    "unitCost": 30.81,
     "qty": 2
    }
   ],
@@ -3943,27 +4187,33 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-SND-L",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    },
    {
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    },
    {
     "productId": "PRD-0034",
     "sku": "PRD-0034-RED-28",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 2
    }
   ],
@@ -4009,9 +4259,11 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    }
   ],
@@ -4063,18 +4315,22 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-XL",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-44",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "44",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 2
    }
   ],
@@ -4126,18 +4382,22 @@
     "productId": "PRD-0014",
     "sku": "PRD-0014-BLK-32",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "black",
     "size": "32",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 2
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-34",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    }
   ],
@@ -4189,18 +4449,22 @@
     "productId": "PRD-0013",
     "sku": "PRD-0013-SND-S",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "sand",
     "size": "S",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 2
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-SND-42",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 1
    }
   ],
@@ -4258,18 +4522,22 @@
     "productId": "PRD-0017",
     "sku": "PRD-0017-SND-40",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "40",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 2
    },
    {
     "productId": "PRD-0039",
     "sku": "PRD-0039-NVY-30",
     "name": "Birch Chino Trousers",
+    "category": "bottoms",
     "color": "navy",
     "size": "30",
     "unitPrice": 116.3,
+    "unitCost": 50.23,
     "qty": 2
    }
   ],
@@ -4321,27 +4589,33 @@
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-32",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    },
    {
     "productId": "PRD-0006",
     "sku": "PRD-0006-RED-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 1
    },
    {
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-S",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    }
   ],
@@ -4393,18 +4667,22 @@
     "productId": "PRD-0043",
     "sku": "PRD-0043-SND-S",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "sand",
     "size": "S",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 1
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-RED-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    }
   ],
@@ -4456,27 +4734,33 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-32",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-RED-L",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "red",
     "size": "L",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 1
    }
   ],
@@ -4528,27 +4812,33 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-SND-XL",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-38",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    },
    {
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    }
   ],
@@ -4600,18 +4890,22 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 2
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-42",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "42",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    }
   ],
@@ -4663,9 +4957,11 @@
     "productId": "PRD-0012",
     "sku": "PRD-0012-SND-38",
     "name": "Glen Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "38",
     "unitPrice": 106.58,
+    "unitCost": 48.84,
     "qty": 1
    }
   ],
@@ -4717,9 +5013,11 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-S",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    }
   ],
@@ -4771,27 +5069,33 @@
     "productId": "PRD-0023",
     "sku": "PRD-0023-RED-S",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "red",
     "size": "S",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 1
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-L",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-M",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    }
   ],
@@ -4843,27 +5147,33 @@
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-38",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-S",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "S",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -4903,18 +5213,22 @@
     "productId": "PRD-0006",
     "sku": "PRD-0006-OLV-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "olive",
     "size": "L",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 1
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-OLV-M",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "M",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    }
   ],
@@ -4966,9 +5280,11 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    }
   ],
@@ -5020,27 +5336,33 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-S",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "S",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    },
    {
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-L",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 2
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-BLK-M",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    }
   ],
@@ -5092,27 +5414,33 @@
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0018",
     "sku": "PRD-0018-SND-XL",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    }
   ],
@@ -5164,27 +5492,33 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 2
    },
    {
     "productId": "PRD-0036",
     "sku": "PRD-0036-SND-M",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "sand",
     "size": "M",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 1
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-M",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -5236,18 +5570,22 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-L",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    },
    {
     "productId": "PRD-0010",
     "sku": "PRD-0010-OLV-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    }
   ],
@@ -5299,27 +5637,33 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 1
    },
    {
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-38",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 1
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -5371,27 +5715,33 @@
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-32",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-XL",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    }
   ],
@@ -5443,27 +5793,33 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-44",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "44",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    }
   ],
@@ -5503,18 +5859,22 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-44",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "44",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    }
   ],
@@ -5554,18 +5914,22 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-40",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "40",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    },
    {
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-M",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "M",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    }
   ],
@@ -5623,18 +5987,22 @@
     "productId": "PRD-0050",
     "sku": "PRD-0050-RED-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 55.46,
+    "unitCost": 15.42,
     "qty": 2
    },
    {
     "productId": "PRD-0025",
     "sku": "PRD-0025-BLK-ONE",
     "name": "Isle Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 32.65,
+    "unitCost": 10.11,
     "qty": 2
    }
   ],
@@ -5686,9 +6054,11 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    }
   ],
@@ -5740,27 +6110,33 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-34",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    },
    {
     "productId": "PRD-0036",
     "sku": "PRD-0036-OLV-M",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "olive",
     "size": "M",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 2
    },
    {
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    }
   ],
@@ -5812,18 +6188,22 @@
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-42",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "28",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 2
    }
   ],
@@ -5875,18 +6255,22 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-XL",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "XL",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -5938,27 +6322,33 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-M",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "M",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "30",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 2
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-NVY-44",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "44",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    }
   ],
@@ -6010,27 +6400,33 @@
     "productId": "PRD-0005",
     "sku": "PRD-0005-NVY-ONE",
     "name": "Cedar Canvas Tote",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 50.18,
+    "unitCost": 15.91,
     "qty": 2
    },
    {
     "productId": "PRD-0033",
     "sku": "PRD-0033-NVY-M",
     "name": "Isle Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "M",
     "unitPrice": 89.03,
+    "unitCost": 30.81,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -6082,27 +6478,33 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0039",
     "sku": "PRD-0039-SND-28",
     "name": "Birch Chino Trousers",
+    "category": "bottoms",
     "color": "sand",
     "size": "28",
     "unitPrice": 116.3,
+    "unitCost": 50.23,
     "qty": 1
    },
    {
     "productId": "PRD-0002",
     "sku": "PRD-0002-SND-38",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "38",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 2
    }
   ],
@@ -6154,18 +6556,22 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-OLV-28",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "28",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 1
    },
    {
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    }
   ],
@@ -6217,9 +6623,11 @@
     "productId": "PRD-0019",
     "sku": "PRD-0019-SND-28",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "28",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 1
    }
   ],
@@ -6271,18 +6679,22 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-XL",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    },
    {
     "productId": "PRD-0025",
     "sku": "PRD-0025-NVY-ONE",
     "name": "Isle Wool Beanie",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 32.65,
+    "unitCost": 10.11,
     "qty": 1
    }
   ],
@@ -6334,27 +6746,33 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-38",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 2
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-OLV-M",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "M",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    }
   ],
@@ -6406,27 +6824,33 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-NVY-M",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "navy",
     "size": "M",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -6478,18 +6902,22 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-L",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-SND-XL",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 2
    }
   ],
@@ -6541,27 +6969,33 @@
     "productId": "PRD-0038",
     "sku": "PRD-0038-RED-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "red",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-30",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "30",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-BLK-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -6613,27 +7047,33 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 2
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-XL",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "XL",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0011",
     "sku": "PRD-0011-BLK-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "L",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 2
    }
   ],
@@ -6685,9 +7125,11 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -6739,18 +7181,22 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 1
    },
    {
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-S",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 2
    }
   ],
@@ -6802,9 +7248,11 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-BLK-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 2
    }
   ],
@@ -6856,27 +7304,33 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-S",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-SND-M",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-L",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    }
   ],
@@ -6928,18 +7382,22 @@
     "productId": "PRD-0014",
     "sku": "PRD-0014-OLV-34",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "olive",
     "size": "34",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 1
    },
    {
     "productId": "PRD-0036",
     "sku": "PRD-0036-OLV-L",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "olive",
     "size": "L",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 2
    }
   ],
@@ -6985,18 +7443,22 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0007",
     "sku": "PRD-0007-RED-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    }
   ],
@@ -7048,18 +7510,22 @@
     "productId": "PRD-0045",
     "sku": "PRD-0045-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 63.44,
+    "unitCost": 19.36,
     "qty": 2
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -7111,18 +7577,22 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 2
    }
   ],
@@ -7174,18 +7644,22 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-SND-34",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "34",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 2
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-RED-XL",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "red",
     "size": "XL",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    }
   ],
@@ -7237,18 +7711,22 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-L",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    },
    {
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    }
   ],
@@ -7300,27 +7778,33 @@
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-38",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 2
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-42",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-L",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    }
   ],
@@ -7360,27 +7844,33 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-S",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 1
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-30",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    },
    {
     "productId": "PRD-0030",
     "sku": "PRD-0030-OLV-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    }
   ],
@@ -7432,18 +7922,22 @@
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-34",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    }
   ],
@@ -7495,27 +7989,33 @@
     "productId": "PRD-0006",
     "sku": "PRD-0006-RED-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-34",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "34",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-L",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 2
    }
   ],
@@ -7567,27 +8067,33 @@
     "productId": "PRD-0002",
     "sku": "PRD-0002-SND-40",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "40",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 2
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-SND-M",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    }
   ],
@@ -7639,9 +8145,11 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    }
   ],
@@ -7687,27 +8195,33 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-M",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-L",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    }
   ],
@@ -7759,18 +8273,22 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 2
    },
    {
     "productId": "PRD-0050",
     "sku": "PRD-0050-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 55.46,
+    "unitCost": 15.42,
     "qty": 2
    }
   ],
@@ -7822,27 +8340,33 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0045",
     "sku": "PRD-0045-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 63.44,
+    "unitCost": 19.36,
     "qty": 2
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -7894,27 +8418,33 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-32",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "32",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-42",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    }
   ],
@@ -7966,18 +8496,22 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-S",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-NVY-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 1
    }
   ],
@@ -8029,27 +8563,33 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-M",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    }
   ],
@@ -8101,9 +8641,11 @@
     "productId": "PRD-0039",
     "sku": "PRD-0039-NVY-32",
     "name": "Birch Chino Trousers",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 116.3,
+    "unitCost": 50.23,
     "qty": 1
    }
   ],
@@ -8155,18 +8697,22 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-BLK-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -8218,9 +8764,11 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -8272,18 +8820,22 @@
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-XL",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    },
    {
     "productId": "PRD-0002",
     "sku": "PRD-0002-RED-40",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 2
    }
   ],
@@ -8335,18 +8887,22 @@
     "productId": "PRD-0034",
     "sku": "PRD-0034-RED-30",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    }
   ],
@@ -8398,18 +8954,22 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 2
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-XL",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "XL",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 1
    }
   ],
@@ -8461,27 +9021,33 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-S",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 2
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-L",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    }
   ],
@@ -8533,18 +9099,22 @@
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-34",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 1
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-BLK-M",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    }
   ],
@@ -8596,18 +9166,22 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-BLK-L",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-RED-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "red",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    }
   ],
@@ -8659,18 +9233,22 @@
     "productId": "PRD-0005",
     "sku": "PRD-0005-NVY-ONE",
     "name": "Cedar Canvas Tote",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 50.18,
+    "unitCost": 15.91,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -8722,18 +9300,22 @@
     "productId": "PRD-0034",
     "sku": "PRD-0034-NVY-32",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 1
    },
    {
     "productId": "PRD-0039",
     "sku": "PRD-0039-SND-32",
     "name": "Birch Chino Trousers",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 116.3,
+    "unitCost": 50.23,
     "qty": 1
    }
   ],
@@ -8785,27 +9367,33 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 2
    },
    {
     "productId": "PRD-0024",
     "sku": "PRD-0024-SND-28",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "28",
     "unitPrice": 40.57,
+    "unitCost": 16.87,
     "qty": 2
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-RED-L",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "red",
     "size": "L",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    }
   ],
@@ -8857,9 +9445,11 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-S",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    }
   ],
@@ -8911,9 +9501,11 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    }
   ],
@@ -8965,18 +9557,22 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-XL",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "XL",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 2
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-S",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "S",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    }
   ],
@@ -9028,9 +9624,11 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-SND-XL",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    }
   ],
@@ -9082,27 +9680,33 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    },
    {
     "productId": "PRD-0025",
     "sku": "PRD-0025-NVY-ONE",
     "name": "Isle Wool Beanie",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 32.65,
+    "unitCost": 10.11,
     "qty": 2
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 2
    }
   ],
@@ -9154,27 +9758,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0036",
     "sku": "PRD-0036-OLV-S",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "olive",
     "size": "S",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 1
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-44",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "44",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    }
   ],
@@ -9226,9 +9836,11 @@
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 1
    }
   ],
@@ -9280,27 +9892,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0036",
     "sku": "PRD-0036-SND-M",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "sand",
     "size": "M",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 2
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-NVY-28",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "28",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    }
   ],
@@ -9340,18 +9958,22 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-OLV-L",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    }
   ],
@@ -9403,27 +10025,33 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-OLV-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 2
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    }
   ],
@@ -9475,18 +10103,22 @@
     "productId": "PRD-0016",
     "sku": "PRD-0016-BLK-XL",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-RED-S",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "red",
     "size": "S",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 1
    }
   ],
@@ -9532,18 +10164,22 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-M",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-44",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -9595,9 +10231,11 @@
     "productId": "PRD-0023",
     "sku": "PRD-0023-RED-S",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "red",
     "size": "S",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    }
   ],
@@ -9649,27 +10287,33 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-40",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 2
    },
    {
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-44",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 2
    }
   ],
@@ -9721,18 +10365,22 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-L",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-L",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    }
   ],
@@ -9790,9 +10438,11 @@
     "productId": "PRD-0043",
     "sku": "PRD-0043-SND-L",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    }
   ],
@@ -9844,9 +10494,11 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-38",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "38",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    }
   ],
@@ -9898,18 +10550,22 @@
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-L",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    }
   ],
@@ -9961,27 +10617,33 @@
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-42",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "42",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-40",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "40",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-XL",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "XL",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 1
    }
   ],
@@ -10027,18 +10689,22 @@
     "productId": "PRD-0006",
     "sku": "PRD-0006-RED-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 2
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-S",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "S",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    }
   ],
@@ -10090,18 +10756,22 @@
     "productId": "PRD-0002",
     "sku": "PRD-0002-RED-44",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 2
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    }
   ],
@@ -10141,9 +10811,11 @@
     "productId": "PRD-0017",
     "sku": "PRD-0017-OLV-40",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 2
    }
   ],
@@ -10195,27 +10867,33 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-SND-L",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-30",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "30",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    }
   ],
@@ -10267,9 +10945,11 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    }
   ],
@@ -10321,27 +11001,33 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-SND-32",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    }
   ],
@@ -10393,27 +11079,33 @@
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-M",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    },
    {
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-L",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    },
    {
     "productId": "PRD-0006",
     "sku": "PRD-0006-RED-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 1
    }
   ],
@@ -10465,27 +11157,33 @@
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-BLK-XL",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    },
    {
     "productId": "PRD-0025",
     "sku": "PRD-0025-BLK-ONE",
     "name": "Isle Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 32.65,
+    "unitCost": 10.11,
     "qty": 1
    }
   ],
@@ -10537,18 +11235,22 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-42",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "42",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    }
   ],
@@ -10600,18 +11302,22 @@
     "productId": "PRD-0025",
     "sku": "PRD-0025-NVY-ONE",
     "name": "Isle Wool Beanie",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 32.65,
+    "unitCost": 10.11,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-34",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -10663,18 +11369,22 @@
     "productId": "PRD-0006",
     "sku": "PRD-0006-OLV-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "olive",
     "size": "M",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 1
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -10726,9 +11436,11 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-32",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "32",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    }
   ],
@@ -10780,27 +11492,33 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-OLV-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 2
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 2
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-34",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    }
   ],
@@ -10852,18 +11570,22 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-44",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "44",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-L",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    }
   ],
@@ -10915,27 +11637,33 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-RED-S",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    },
    {
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-L",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-NVY-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    }
   ],
@@ -10987,18 +11715,22 @@
     "productId": "PRD-0006",
     "sku": "PRD-0006-RED-S",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 93.72,
+    "unitCost": 39.65,
     "qty": 2
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 1
    }
   ],
@@ -11038,27 +11770,33 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-L",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -11110,18 +11848,22 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0048",
     "sku": "PRD-0048-BLK-L",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 2
    }
   ],
@@ -11173,9 +11915,11 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-M",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    }
   ],
@@ -11227,9 +11971,11 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    }
   ],
@@ -11281,27 +12027,33 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-32",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    },
    {
     "productId": "PRD-0007",
     "sku": "PRD-0007-RED-44",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    },
    {
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    }
   ],
@@ -11353,27 +12105,33 @@
     "productId": "PRD-0014",
     "sku": "PRD-0014-BLK-32",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "black",
     "size": "32",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 2
    },
    {
     "productId": "PRD-0011",
     "sku": "PRD-0011-BLK-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "L",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 2
    },
    {
     "productId": "PRD-0012",
     "sku": "PRD-0012-NVY-42",
     "name": "Glen Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 106.58,
+    "unitCost": 48.84,
     "qty": 2
    }
   ],
@@ -11425,18 +12183,22 @@
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-42",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-SND-M",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    }
   ],
@@ -11488,18 +12250,22 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-38",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "38",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 1
    }
   ],
@@ -11551,18 +12317,22 @@
     "productId": "PRD-0015",
     "sku": "PRD-0015-BLK-ONE",
     "name": "Fjord Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 41.34,
+    "unitCost": 14.09,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-L",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -11614,27 +12384,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-M",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "M",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 1
    },
    {
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 1
    }
   ],
@@ -11686,9 +12462,11 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-SND-34",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "34",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 1
    }
   ],
@@ -11740,18 +12518,22 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-M",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    }
   ],
@@ -11803,9 +12585,11 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 2
    }
   ],
@@ -11857,27 +12641,33 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-OLV-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-XL",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    }
   ],
@@ -11929,9 +12719,11 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-OLV-XL",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    }
   ],
@@ -11983,9 +12775,11 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-30",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "30",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    }
   ],
@@ -12037,27 +12831,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-RED-XL",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "red",
     "size": "XL",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 1
    }
   ],
@@ -12109,27 +12909,33 @@
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    },
    {
     "productId": "PRD-0048",
     "sku": "PRD-0048-BLK-L",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    }
   ],
@@ -12181,9 +12987,11 @@
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -12235,27 +13043,33 @@
     "productId": "PRD-0014",
     "sku": "PRD-0014-BLK-30",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "black",
     "size": "30",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 2
    },
    {
     "productId": "PRD-0005",
     "sku": "PRD-0005-NVY-ONE",
     "name": "Cedar Canvas Tote",
+    "category": "accessories",
     "color": "navy",
     "size": "ONE",
     "unitPrice": 50.18,
+    "unitCost": 15.91,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    }
   ],
@@ -12307,18 +13121,22 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-L",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "L",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-XL",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    }
   ],
@@ -12370,18 +13188,22 @@
     "productId": "PRD-0042",
     "sku": "PRD-0042-NVY-42",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 2
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-M",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    }
   ],
@@ -12433,18 +13255,22 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-RED-S",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "red",
     "size": "S",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    }
   ],
@@ -12496,27 +13322,33 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-S",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-RED-M",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "red",
     "size": "M",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    },
    {
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 1
    }
   ],
@@ -12568,9 +13400,11 @@
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-M",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    }
   ],
@@ -12622,18 +13456,22 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-OLV-S",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-40",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    }
   ],
@@ -12685,18 +13523,22 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-38",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    }
   ],
@@ -12736,18 +13578,22 @@
     "productId": "PRD-0022",
     "sku": "PRD-0022-SND-44",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "44",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 1
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    }
   ],
@@ -12799,9 +13645,11 @@
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "30",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    }
   ],
@@ -12859,27 +13707,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-S",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0045",
     "sku": "PRD-0045-OLV-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 63.44,
+    "unitCost": 19.36,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-34",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -12931,9 +13785,11 @@
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-40",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "40",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    }
   ],
@@ -12979,9 +13835,11 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-S",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -13033,18 +13891,22 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-42",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "42",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-42",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -13096,9 +13958,11 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 2
    }
   ],
@@ -13150,18 +14014,22 @@
     "productId": "PRD-0019",
     "sku": "PRD-0019-SND-34",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "34",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    },
    {
     "productId": "PRD-0009",
     "sku": "PRD-0009-OLV-30",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "30",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 1
    }
   ],
@@ -13213,27 +14081,33 @@
     "productId": "PRD-0047",
     "sku": "PRD-0047-OLV-38",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "olive",
     "size": "38",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-34",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "34",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-L",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "L",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 1
    }
   ],
@@ -13285,27 +14159,33 @@
     "productId": "PRD-0049",
     "sku": "PRD-0049-NVY-30",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "30",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 1
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-M",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "M",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    }
   ],
@@ -13357,9 +14237,11 @@
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-34",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "34",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    }
   ],
@@ -13411,9 +14293,11 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-S",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -13465,18 +14349,22 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-L",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 2
    },
    {
     "productId": "PRD-0034",
     "sku": "PRD-0034-RED-28",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "red",
     "size": "28",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 2
    }
   ],
@@ -13528,9 +14416,11 @@
     "productId": "PRD-0035",
     "sku": "PRD-0035-BLK-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -13582,27 +14472,33 @@
     "productId": "PRD-0017",
     "sku": "PRD-0017-OLV-44",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 2
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-42",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "42",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 2
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -13654,9 +14550,11 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    }
   ],
@@ -13708,27 +14606,33 @@
     "productId": "PRD-0005",
     "sku": "PRD-0005-BLK-ONE",
     "name": "Cedar Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 50.18,
+    "unitCost": 15.91,
     "qty": 1
    },
    {
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "28",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-L",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "L",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    }
   ],
@@ -13780,9 +14684,11 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -13840,9 +14746,11 @@
     "productId": "PRD-0004",
     "sku": "PRD-0004-RED-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    }
   ],
@@ -13900,18 +14808,22 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-M",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-40",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -13963,18 +14875,22 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-44",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "44",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    },
    {
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-42",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 2
    }
   ],
@@ -14026,18 +14942,22 @@
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-M",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "M",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 2
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-NVY-40",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "40",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 2
    }
   ],
@@ -14089,9 +15009,11 @@
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-28",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "28",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    }
   ],
@@ -14143,9 +15065,11 @@
     "productId": "PRD-0040",
     "sku": "PRD-0040-RED-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "red",
     "size": "ONE",
     "unitPrice": 30.53,
+    "unitCost": 11.47,
     "qty": 2
    }
   ],
@@ -14191,27 +15115,33 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0008",
     "sku": "PRD-0008-SND-L",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "L",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 1
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-38",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    }
   ],
@@ -14263,18 +15193,22 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-SND-40",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "40",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 2
    }
   ],
@@ -14314,18 +15248,22 @@
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-38",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-S",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    }
   ],
@@ -14377,18 +15315,22 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-BLK-30",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "black",
     "size": "30",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-M",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 1
    }
   ],
@@ -14440,9 +15382,11 @@
     "productId": "PRD-0015",
     "sku": "PRD-0015-SND-ONE",
     "name": "Fjord Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 41.34,
+    "unitCost": 14.09,
     "qty": 2
    }
   ],
@@ -14494,9 +15438,11 @@
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-S",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "S",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 1
    }
   ],
@@ -14548,18 +15494,22 @@
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-38",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "38",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    },
    {
     "productId": "PRD-0011",
     "sku": "PRD-0011-BLK-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 1
    }
   ],
@@ -14611,9 +15561,11 @@
     "productId": "PRD-0037",
     "sku": "PRD-0037-BLK-44",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "black",
     "size": "44",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 2
    }
   ],
@@ -14665,18 +15617,22 @@
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-S",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "S",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 1
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-M",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -14728,27 +15684,33 @@
     "productId": "PRD-0013",
     "sku": "PRD-0013-SND-M",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    },
    {
     "productId": "PRD-0002",
     "sku": "PRD-0002-SND-40",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "40",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    }
   ],
@@ -14800,27 +15762,33 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-L",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    }
   ],
@@ -14872,27 +15840,33 @@
     "productId": "PRD-0002",
     "sku": "PRD-0002-SND-38",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "sand",
     "size": "38",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 1
    },
    {
     "productId": "PRD-0017",
     "sku": "PRD-0017-OLV-44",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 1
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -14944,27 +15918,33 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-SND-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-S",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "S",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    }
   ],
@@ -15016,27 +15996,33 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-XL",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 2
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-38",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 1
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-30",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    }
   ],
@@ -15088,9 +16074,11 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-XL",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    }
   ],
@@ -15142,18 +16130,22 @@
     "productId": "PRD-0035",
     "sku": "PRD-0035-SND-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],
@@ -15205,27 +16197,33 @@
     "productId": "PRD-0017",
     "sku": "PRD-0017-OLV-40",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 2
    },
    {
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-44",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    },
    {
     "productId": "PRD-0014",
     "sku": "PRD-0014-OLV-30",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "olive",
     "size": "30",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 2
    }
   ],
@@ -15283,27 +16281,33 @@
     "productId": "PRD-0034",
     "sku": "PRD-0034-RED-34",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 1
    },
    {
     "productId": "PRD-0049",
     "sku": "PRD-0049-OLV-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "olive",
     "size": "32",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-38",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    }
   ],
@@ -15355,27 +16359,33 @@
     "productId": "PRD-0017",
     "sku": "PRD-0017-SND-44",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "44",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0014",
     "sku": "PRD-0014-BLK-30",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "black",
     "size": "30",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 2
    }
   ],
@@ -15427,18 +16437,22 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-M",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-S",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "S",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 2
    }
   ],
@@ -15490,27 +16504,33 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-SND-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    },
    {
     "productId": "PRD-0014",
     "sku": "PRD-0014-BLK-28",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "black",
     "size": "28",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 1
    }
   ],
@@ -15562,9 +16582,11 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    }
   ],
@@ -15616,18 +16638,22 @@
     "productId": "PRD-0031",
     "sku": "PRD-0031-NVY-M",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 2
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-NVY-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 2
    }
   ],
@@ -15679,27 +16705,33 @@
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    },
    {
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-NVY-38",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "navy",
     "size": "38",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 1
    }
   ],
@@ -15751,27 +16783,33 @@
     "productId": "PRD-0033",
     "sku": "PRD-0033-OLV-XL",
     "name": "Isle Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 89.03,
+    "unitCost": 30.81,
     "qty": 1
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-NVY-M",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 1
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 2
    }
   ],
@@ -15823,27 +16861,33 @@
     "productId": "PRD-0047",
     "sku": "PRD-0047-RED-40",
     "name": "Harbor Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 65.02,
+    "unitCost": 33.85,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    }
   ],
@@ -15895,18 +16939,22 @@
     "productId": "PRD-0007",
     "sku": "PRD-0007-RED-42",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "red",
     "size": "42",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    },
    {
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-S",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "S",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 2
    }
   ],
@@ -15958,18 +17006,22 @@
     "productId": "PRD-0002",
     "sku": "PRD-0002-RED-44",
     "name": "Ember Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 85.53,
+    "unitCost": 41.85,
     "qty": 1
    },
    {
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-M",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    }
   ],
@@ -16021,27 +17073,33 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-SND-XL",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-NVY-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 1
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-38",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -16081,18 +17139,22 @@
     "productId": "PRD-0014",
     "sku": "PRD-0014-BLK-28",
     "name": "Harbor Chino Trousers",
+    "category": "bottoms",
     "color": "black",
     "size": "28",
     "unitPrice": 87.66,
+    "unitCost": 37.01,
     "qty": 1
    },
    {
     "productId": "PRD-0043",
     "sku": "PRD-0043-NVY-XL",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "navy",
     "size": "XL",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 1
    }
   ],
@@ -16144,18 +17206,22 @@
     "productId": "PRD-0036",
     "sku": "PRD-0036-OLV-M",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "olive",
     "size": "M",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 1
    },
    {
     "productId": "PRD-0032",
     "sku": "PRD-0032-RED-40",
     "name": "Birch Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 103.32,
+    "unitCost": 52.65,
     "qty": 2
    }
   ],
@@ -16207,27 +17273,33 @@
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-40",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-32",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    },
    {
     "productId": "PRD-0028",
     "sku": "PRD-0028-NVY-S",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "navy",
     "size": "S",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 2
    }
   ],
@@ -16279,18 +17351,22 @@
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-L",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    },
    {
     "productId": "PRD-0023",
     "sku": "PRD-0023-RED-L",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "red",
     "size": "L",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 1
    }
   ],
@@ -16342,27 +17418,33 @@
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-M",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    },
    {
     "productId": "PRD-0035",
     "sku": "PRD-0035-BLK-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    },
    {
     "productId": "PRD-0003",
     "sku": "PRD-0003-SND-S",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "S",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    }
   ],
@@ -16414,9 +17496,11 @@
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-38",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "38",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 2
    }
   ],
@@ -16468,18 +17552,22 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-SND-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 2
    }
   ],
@@ -16531,9 +17619,11 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-L",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 1
    }
   ],
@@ -16585,18 +17675,22 @@
     "productId": "PRD-0033",
     "sku": "PRD-0033-OLV-S",
     "name": "Isle Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 89.03,
+    "unitCost": 30.81,
     "qty": 2
    },
    {
     "productId": "PRD-0050",
     "sku": "PRD-0050-BLK-ONE",
     "name": "Alder Wool Beanie",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 55.46,
+    "unitCost": 15.42,
     "qty": 2
    }
   ],
@@ -16648,18 +17742,22 @@
     "productId": "PRD-0043",
     "sku": "PRD-0043-SND-M",
     "name": "Fjord Cotton Tee",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 55.82,
+    "unitCost": 21.44,
     "qty": 2
    },
    {
     "productId": "PRD-0018",
     "sku": "PRD-0018-SND-XL",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "XL",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 2
    }
   ],
@@ -16711,18 +17809,22 @@
     "productId": "PRD-0017",
     "sku": "PRD-0017-SND-42",
     "name": "Drift Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "42",
     "unitPrice": 144.7,
+    "unitCost": 72.39,
     "qty": 2
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-SND-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    }
   ],
@@ -16768,9 +17870,11 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-S",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    }
   ],
@@ -16822,18 +17926,22 @@
     "productId": "PRD-0023",
     "sku": "PRD-0023-OLV-XL",
     "name": "Ember Cotton Tee",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 36.26,
+    "unitCost": 12.28,
     "qty": 2
    },
    {
     "productId": "PRD-0010",
     "sku": "PRD-0010-OLV-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "olive",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    }
   ],
@@ -16873,18 +17981,22 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 2
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-RED-M",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 1
    }
   ],
@@ -16936,9 +18048,11 @@
     "productId": "PRD-0034",
     "sku": "PRD-0034-NVY-32",
     "name": "Glen Chino Trousers",
+    "category": "bottoms",
     "color": "navy",
     "size": "32",
     "unitPrice": 88.16,
+    "unitCost": 32.66,
     "qty": 2
    }
   ],
@@ -16978,9 +18092,11 @@
     "productId": "PRD-0011",
     "sku": "PRD-0011-NVY-M",
     "name": "Cedar Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "M",
     "unitPrice": 101.24,
+    "unitCost": 42.52,
     "qty": 2
    }
   ],
@@ -17032,27 +18148,33 @@
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-32",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 1
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    },
    {
     "productId": "PRD-0024",
     "sku": "PRD-0024-SND-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "30",
     "unitPrice": 40.57,
+    "unitCost": 16.87,
     "qty": 1
    }
   ],
@@ -17104,18 +18226,22 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-RED-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0008",
     "sku": "PRD-0008-SND-M",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "sand",
     "size": "M",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 2
    }
   ],
@@ -17167,9 +18293,11 @@
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-L",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "L",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 2
    }
   ],
@@ -17227,27 +18355,33 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 1
    },
    {
     "productId": "PRD-0015",
     "sku": "PRD-0015-SND-ONE",
     "name": "Fjord Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 41.34,
+    "unitCost": 14.09,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-S",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "S",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    }
   ],
@@ -17299,27 +18433,33 @@
     "productId": "PRD-0044",
     "sku": "PRD-0044-SND-32",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 41.55,
+    "unitCost": 16.54,
     "qty": 1
    },
    {
     "productId": "PRD-0033",
     "sku": "PRD-0033-NVY-M",
     "name": "Isle Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "M",
     "unitPrice": 89.03,
+    "unitCost": 30.81,
     "qty": 2
    },
    {
     "productId": "PRD-0039",
     "sku": "PRD-0039-NVY-34",
     "name": "Birch Chino Trousers",
+    "category": "bottoms",
     "color": "navy",
     "size": "34",
     "unitPrice": 116.3,
+    "unitCost": 50.23,
     "qty": 2
    }
   ],
@@ -17371,27 +18511,33 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    },
    {
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-XL",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "XL",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 2
    },
    {
     "productId": "PRD-0021",
     "sku": "PRD-0021-NVY-XL",
     "name": "Isle Puffer Jacket",
+    "category": "outerwear",
     "color": "navy",
     "size": "XL",
     "unitPrice": 141.75,
+    "unitCost": 62.83,
     "qty": 2
    }
   ],
@@ -17443,9 +18589,11 @@
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-M",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    }
   ],
@@ -17497,27 +18645,33 @@
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-XL",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "XL",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    },
    {
     "productId": "PRD-0029",
     "sku": "PRD-0029-RED-34",
     "name": "Isle Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "34",
     "unitPrice": 75.49,
+    "unitCost": 30.48,
     "qty": 2
    }
   ],
@@ -17569,27 +18723,33 @@
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    },
    {
     "productId": "PRD-0015",
     "sku": "PRD-0015-SND-ONE",
     "name": "Fjord Leather Belt",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 41.34,
+    "unitCost": 14.09,
     "qty": 1
    },
    {
     "productId": "PRD-0036",
     "sku": "PRD-0036-SND-L",
     "name": "Drift Wool Coat",
+    "category": "outerwear",
     "color": "sand",
     "size": "L",
     "unitPrice": 128.66,
+    "unitCost": 55.2,
     "qty": 1
    }
   ],
@@ -17641,9 +18801,11 @@
     "productId": "PRD-0003",
     "sku": "PRD-0003-OLV-S",
     "name": "Cedar Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "S",
     "unitPrice": 70.99,
+    "unitCost": 29.69,
     "qty": 2
    }
   ],
@@ -17683,27 +18845,33 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-SND-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 1
    },
    {
     "productId": "PRD-0007",
     "sku": "PRD-0007-SND-38",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "sand",
     "size": "38",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 2
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-XL",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    }
   ],
@@ -17755,18 +18923,22 @@
     "productId": "PRD-0037",
     "sku": "PRD-0037-BLK-38",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "black",
     "size": "38",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 2
    },
    {
     "productId": "PRD-0028",
     "sku": "PRD-0028-BLK-M",
     "name": "Glen Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 34.47,
+    "unitCost": 11.65,
     "qty": 2
    }
   ],
@@ -17818,18 +18990,22 @@
     "productId": "PRD-0030",
     "sku": "PRD-0030-SND-ONE",
     "name": "Drift Canvas Tote",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 49.73,
+    "unitCost": 18.86,
     "qty": 2
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-S",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "S",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    }
   ],
@@ -17881,18 +19057,22 @@
     "productId": "PRD-0009",
     "sku": "PRD-0009-SND-32",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "sand",
     "size": "32",
     "unitPrice": 57.52,
+    "unitCost": 21.11,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-S",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "S",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    }
   ],
@@ -17944,27 +19124,33 @@
     "productId": "PRD-0048",
     "sku": "PRD-0048-OLV-L",
     "name": "Ember Linen Shirt",
+    "category": "tops",
     "color": "olive",
     "size": "L",
     "unitPrice": 46.03,
+    "unitCost": 15.06,
     "qty": 2
    },
    {
     "productId": "PRD-0004",
     "sku": "PRD-0004-RED-30",
     "name": "Juniper Denim Jeans",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 115.52,
+    "unitCost": 46.14,
     "qty": 2
    },
    {
     "productId": "PRD-0007",
     "sku": "PRD-0007-RED-44",
     "name": "Fjord Leather Boot",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 59.72,
+    "unitCost": 32.0,
     "qty": 1
    }
   ],
@@ -18016,9 +19202,11 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-RED-44",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "red",
     "size": "44",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    }
   ],
@@ -18070,27 +19258,33 @@
     "productId": "PRD-0049",
     "sku": "PRD-0049-NVY-34",
     "name": "Juniper Cargo Shorts",
+    "category": "bottoms",
     "color": "navy",
     "size": "34",
     "unitPrice": 78.16,
+    "unitCost": 33.17,
     "qty": 2
    },
    {
     "productId": "PRD-0019",
     "sku": "PRD-0019-RED-30",
     "name": "Fjord Cargo Shorts",
+    "category": "bottoms",
     "color": "red",
     "size": "30",
     "unitPrice": 70.43,
+    "unitCost": 29.15,
     "qty": 1
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-M",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "M",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 1
    }
   ],
@@ -18142,27 +19336,33 @@
     "productId": "PRD-0038",
     "sku": "PRD-0038-BLK-M",
     "name": "Harbor Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 87.57,
+    "unitCost": 35.0,
     "qty": 1
    },
    {
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0037",
     "sku": "PRD-0037-RED-40",
     "name": "Fjord Trail Runner",
+    "category": "footwear",
     "color": "red",
     "size": "40",
     "unitPrice": 162.18,
+    "unitCost": 73.54,
     "qty": 1
    }
   ],
@@ -18214,27 +19414,33 @@
     "productId": "PRD-0042",
     "sku": "PRD-0042-OLV-40",
     "name": "Harbor Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "40",
     "unitPrice": 78.59,
+    "unitCost": 40.63,
     "qty": 1
    },
    {
     "productId": "PRD-0022",
     "sku": "PRD-0022-NVY-44",
     "name": "Juniper Trail Runner",
+    "category": "footwear",
     "color": "navy",
     "size": "44",
     "unitPrice": 131.18,
+    "unitCost": 60.8,
     "qty": 2
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-L",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "L",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    }
   ],
@@ -18286,18 +19492,22 @@
     "productId": "PRD-0035",
     "sku": "PRD-0035-BLK-ONE",
     "name": "Cedar Leather Belt",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 46.95,
+    "unitCost": 16.7,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-RED-L",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "red",
     "size": "L",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 1
    }
   ],
@@ -18355,27 +19565,33 @@
     "productId": "PRD-0046",
     "sku": "PRD-0046-RED-M",
     "name": "Juniper Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "M",
     "unitPrice": 180.03,
+    "unitCost": 77.07,
     "qty": 1
    },
    {
     "productId": "PRD-0020",
     "sku": "PRD-0020-BLK-ONE",
     "name": "Ember Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 36.64,
+    "unitCost": 13.68,
     "qty": 1
    },
    {
     "productId": "PRD-0041",
     "sku": "PRD-0041-BLK-XL",
     "name": "Cedar Rain Jacket",
+    "category": "outerwear",
     "color": "black",
     "size": "XL",
     "unitPrice": 141.57,
+    "unitCost": 68.51,
     "qty": 2
    }
   ],
@@ -18427,9 +19643,11 @@
     "productId": "PRD-0010",
     "sku": "PRD-0010-SND-ONE",
     "name": "Fjord Wool Beanie",
+    "category": "accessories",
     "color": "sand",
     "size": "ONE",
     "unitPrice": 30.04,
+    "unitCost": 9.7,
     "qty": 2
    }
   ],
@@ -18481,9 +19699,11 @@
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-L",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "L",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 2
    }
   ],
@@ -18529,18 +19749,22 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-L",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "L",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    },
    {
     "productId": "PRD-0013",
     "sku": "PRD-0013-NVY-XL",
     "name": "Juniper Linen Shirt",
+    "category": "tops",
     "color": "navy",
     "size": "XL",
     "unitPrice": 53.9,
+    "unitCost": 22.48,
     "qty": 1
    }
   ],
@@ -18592,9 +19816,11 @@
     "productId": "PRD-0018",
     "sku": "PRD-0018-BLK-M",
     "name": "Isle Merino Sweater",
+    "category": "tops",
     "color": "black",
     "size": "M",
     "unitPrice": 30.87,
+    "unitCost": 12.85,
     "qty": 1
    }
   ],
@@ -18646,27 +19872,33 @@
     "productId": "PRD-0027",
     "sku": "PRD-0027-OLV-42",
     "name": "Ember Canvas Sneaker",
+    "category": "footwear",
     "color": "olive",
     "size": "42",
     "unitPrice": 100.34,
+    "unitCost": 45.52,
     "qty": 2
    },
    {
     "productId": "PRD-0016",
     "sku": "PRD-0016-SND-L",
     "name": "Glen Parka",
+    "category": "outerwear",
     "color": "sand",
     "size": "L",
     "unitPrice": 221.63,
+    "unitCost": 113.12,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-RED-XL",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "red",
     "size": "XL",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 2
    }
   ],
@@ -18718,18 +19950,22 @@
     "productId": "PRD-0008",
     "sku": "PRD-0008-OLV-XL",
     "name": "Juniper Merino Sweater",
+    "category": "tops",
     "color": "olive",
     "size": "XL",
     "unitPrice": 98.63,
+    "unitCost": 38.37,
     "qty": 1
    },
    {
     "productId": "PRD-0026",
     "sku": "PRD-0026-BLK-L",
     "name": "Birch Parka",
+    "category": "outerwear",
     "color": "black",
     "size": "L",
     "unitPrice": 160.56,
+    "unitCost": 75.8,
     "qty": 1
    }
   ],
@@ -18775,9 +20011,11 @@
     "productId": "PRD-0005",
     "sku": "PRD-0005-BLK-ONE",
     "name": "Cedar Canvas Tote",
+    "category": "accessories",
     "color": "black",
     "size": "ONE",
     "unitPrice": 50.18,
+    "unitCost": 15.91,
     "qty": 1
    }
   ],
@@ -18829,18 +20067,22 @@
     "productId": "PRD-0031",
     "sku": "PRD-0031-OLV-XL",
     "name": "Drift Parka",
+    "category": "outerwear",
     "color": "olive",
     "size": "XL",
     "unitPrice": 208.23,
+    "unitCost": 90.84,
     "qty": 2
    },
    {
     "productId": "PRD-0001",
     "sku": "PRD-0001-NVY-XL",
     "name": "Alder Wool Coat",
+    "category": "outerwear",
     "color": "navy",
     "size": "XL",
     "unitPrice": 212.19,
+    "unitCost": 91.55,
     "qty": 2
    }
   ],

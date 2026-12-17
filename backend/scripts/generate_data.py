@@ -92,6 +92,16 @@ CATEGORIES = {
 }
 ADJECTIVES = ["Alder", "Birch", "Cedar", "Drift", "Ember", "Fjord", "Glen", "Harbor", "Isle", "Juniper"]
 COLORS = {"BLK": "black", "NVY": "navy", "OLV": "olive", "SND": "sand", "RED": "red"}
+# What the store pays the supplier, as a share of the selling price (plausible apparel ranges, not measured).
+COST_SHARE = {
+    "outerwear": (0.42, 0.52),
+    "footwear": (0.45, 0.55),
+    "tops": (0.30, 0.42),
+    "bottoms": (0.35, 0.45),
+    "accessories": (0.25, 0.38),
+}
+# Every enrichment draws from its own generator, so adding one never moves the values drawn before it.
+COST_SEED = SEED + 1
 
 CANCEL_CHANCE = 0.04
 RETURN_CHANCE = 0.06  # for orders delivered more than RETURN_AFTER_DAYS ago
@@ -163,6 +173,14 @@ def make_products(rng: random.Random, count: int = 50) -> list[dict]:
     return products
 
 
+def add_unit_costs(rng: random.Random, products: list[dict]) -> None:
+    """variants[].unitCost: one cost share per product, applied to the price of each of its variants."""
+    for product in products:
+        share = rng.uniform(*COST_SHARE[product["category"]])
+        for variant in product["variants"]:
+            variant["unitCost"] = round(variant["price"] * share, 2)
+
+
 def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
     rows = []
     for product in products:
@@ -232,14 +250,16 @@ def make_orders(rng, customers, products, count: int = 300) -> tuple[list[dict],
 
 
 def order_item(product: dict, variant: dict, qty: int) -> dict:
-    """Snapshot of name and price at purchase time: does not change if the catalog changes."""
+    """Snapshot of name, category, price and cost at purchase time: does not change if the catalog changes."""
     return {
         "productId": product["_id"],
         "sku": variant["sku"],
         "name": product["name"],
+        "category": product["category"],
         "color": variant["color"],
         "size": variant["size"],
         "unitPrice": variant["price"],
+        "unitCost": variant["unitCost"],
         "qty": qty,
     }
 
@@ -318,6 +338,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     customers = make_customers(rng)
     products = make_products(rng)
+    add_unit_costs(random.Random(COST_SEED), products)
     inventory = make_inventory(rng, products)
     orders, shipments = make_orders(rng, customers, products)
     for name, docs in [
