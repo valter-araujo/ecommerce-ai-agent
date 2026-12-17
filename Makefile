@@ -1,7 +1,7 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
 
-.PHONY: install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -107,3 +107,6 @@ vps-rotate-codes:   ## new access codes (agent, customer) here and on the VPS; o
 
 vps-status:         ## containers of the demo on the VPS, HTTPS certificate and /api/health
 	deploy/vps.sh status
+
+dashboard:          ## rebuild the Grafana dashboard JSON from infra/grafana/build_dashboard.py (DIF-02)
+	cd backend && $(PY) ../infra/grafana/build_dashboard.py
