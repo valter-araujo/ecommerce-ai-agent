@@ -10,6 +10,7 @@ from pymongo.errors import AutoReconnect
 from copilot import api
 from copilot.checkout import Offer, Purchase
 from copilot.config import Settings
+from copilot.demo_reset import ResetResult
 from copilot.graph.nodes import UnknownCustomer
 from copilot.roles import MESSAGES_PER_MINUTE, MESSAGES_PER_SESSION, PURCHASES_PER_SESSION, Role
 
@@ -247,3 +248,49 @@ def test_the_offer_is_seen_once_per_session(client):
 def test_only_the_agent_gets_the_live_feed(client):
     customer_session = start(client, CUSTOMER_CODE).json()["session_id"]
     assert client.get("/api/live", params={"session_id": customer_session}).status_code == 403
+
+
+@pytest.fixture
+def fake_reset(client, monkeypatch):
+    """Reset demo against a stand-in database: counts the resets, never touches Atlas."""
+    calls = []
+    api.app.state.demo_reset = MongoClient(UNREACHABLE)["retail_demo"]
+    api.app.state.last_reset = None
+    monkeypatch.setattr(api, "live_purchase_count", lambda database: 3)
+    monkeypatch.setattr(
+        api, "reset_demo", lambda database: calls.append(database) or ResetResult(3, 2, 7, 1612, "ORD-199001")
+    )
+    return calls
+
+
+def reset_demo_as(client, code: str):
+    session_id = start(client, code).json()["session_id"]
+    return client.post("/api/reset", json={"session_id": session_id})
+
+
+def test_only_the_agent_can_reset_the_demo(client, fake_reset):
+    customer_session = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert client.get("/api/reset", params={"session_id": customer_session}).status_code == 403
+    assert reset_demo_as(client, CUSTOMER_CODE).status_code == 403
+    assert fake_reset == []
+
+
+def test_the_reset_dialog_announces_the_live_purchases(client, fake_reset):
+    agent_session = start(client, AGENT_CODE).json()["session_id"]
+    assert client.get("/api/reset", params={"session_id": agent_session}).json() == {"live_purchases": 3}
+
+
+def test_reset_answers_what_it_removed(client, fake_reset):
+    answer = reset_demo_as(client, AGENT_CODE).json()
+    assert answer["purchases_removed"] == 3 and answer["demo_order_id"] == "ORD-199001"
+
+
+def test_reset_runs_once_per_cooldown(client, fake_reset):
+    assert reset_demo_as(client, AGENT_CODE).status_code == 200
+    assert reset_demo_as(client, AGENT_CODE).status_code == 429
+    assert len(fake_reset) == 1
+
+
+def test_reset_is_503_without_the_demo_reset_user(client):
+    api.app.state.demo_reset = None
+    assert reset_demo_as(client, AGENT_CODE).status_code == 503

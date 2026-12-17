@@ -205,6 +205,7 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_copilot_app_password` | custom `copilotAppRole` |
 | `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments; follows orders and stock live (change streams) | `mongodb_retail_ro_password` | custom `retailReadRole` |
 | `checkout_app` | Live purchase only (DIF-10): takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
+| `demo_reset` | Projector's Reset demo button only (TRG-08): removes live-demo orders, shipments and shopper steps, puts stock back to the seed, puts the rehearsal order back at placed | `mongodb_demo_reset_password` | custom `demoResetRole` |
 | `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
 | Papel | Coleção | Ações |
@@ -223,6 +224,10 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | | `inventory` | find, update (só baixa 1 unidade quando há saldo) |
 | | `orders` | insert (não lê, não altera nem apaga pedidos) |
 | | `checkout_events` | insert (funil de compra; não lê nem apaga) |
+| `demoResetRole` | `orders` | find, insert, update, remove (o código só apaga `source: "live-demo"` e recria o ORD-199001) |
+| | `shipments` | remove |
+| | `checkout_events` | remove |
+| | `inventory` | insert, update (volta o estoque ao seed) |
 
 A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
@@ -237,6 +242,7 @@ make install                  # cria .venv com Python 3.12 e instala versões fi
 make secret NAME=mongodb_copilot_app_password
 make secret NAME=mongodb_retail_ro_password
 make secret NAME=mongodb_checkout_app_password   # compra ao vivo (DIF-10)
+make secret NAME=mongodb_demo_reset_password     # botão Reiniciar demo (TRG-08)
 make secret NAME=mongodb_seed_admin_password
 make secret NAME=openai_api_key
 make secrets-status           # cada um "ok"; nenhum valor aparece na tela
@@ -282,7 +288,7 @@ num log de erro.
 |---|---|
 | Notebook | o código lê `secrets/<nome>` |
 | Contêiner | o Compose monta só os 3 da API em `/run/secrets/<nome>` e passa o caminho em `<NOME>_FILE`; o do `seed_admin` não entra |
-| VPS | copie só os da API: `scp secrets/mongodb_copilot_app_password secrets/mongodb_retail_ro_password secrets/mongodb_checkout_app_password secrets/openai_api_key <vps>:<pasta>/secrets/`; lá, `chown 1000 secrets/*` (o `appuser` do contêiner) e `chmod 400 secrets/*` |
+| VPS | copie só os da API: `scp secrets/mongodb_copilot_app_password secrets/mongodb_retail_ro_password secrets/mongodb_checkout_app_password secrets/mongodb_demo_reset_password secrets/openai_api_key <vps>:<pasta>/secrets/`; lá, `chown 1000 secrets/*` (o `appuser` do contêiner) e `chmod 400 secrets/*` |
 
 A leitura recusa arquivo que outro usuário possa ler, arquivo vazio e valor com espaço.
 `make check` confere tudo isso e avisa se ainda houver segredo no formato antigo.

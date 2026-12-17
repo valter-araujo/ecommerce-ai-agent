@@ -74,6 +74,15 @@ export interface LiveEvent {
   low_stock?: boolean;
 }
 
+// What POST /api/reset removed and restored (backend/copilot/demo_reset.py).
+export interface ResetResult {
+  purchases_removed: number;
+  shipments_removed: number;
+  events_removed: number;
+  stock_rows_restored: number;
+  demo_order_id: string;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -107,4 +116,7 @@ export const api = {
   liveUrl: (sessionId: string) => `/api/live?session_id=${encodeURIComponent(sessionId)}`,
   qrUrl: (sessionId: string) =>
     call<{ url: string }>(`/api/qr?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.url),
+  resetPreview: (sessionId: string) =>
+    call<{ live_purchases: number }>(`/api/reset?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.live_purchases),
+  resetDemo: (sessionId: string) => post<ResetResult>("/api/reset", { session_id: sessionId }),
 };

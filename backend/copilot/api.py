@@ -5,7 +5,7 @@ session id. The code decides the role (support agent or customer); the server ke
 role and customer, so neither the client nor the LLM can change them in a message.
 POST /api/chat sends a message within the role's limits; POST /api/voice turns a short
 recording into text the person edits before sending it. Only the agent role can
-switch customer (audited) and read the QR Code address for the phones.
+switch customer (audited), read the QR Code address for the phones and reset the demo.
 """
 
 import asyncio
@@ -21,6 +21,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
+from pymongo.database import Database
 from pymongo.errors import ConnectionFailure
 
 from copilot import db
@@ -28,6 +29,7 @@ from copilot.agent import Agent
 from copilot.checkout import Checkout, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
+from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry
@@ -49,6 +51,8 @@ CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "
 RETRY_AFTER_SECONDS = 5
 # Server-Sent Events: a comment line this often keeps proxies from closing a quiet stream.
 LIVE_HEARTBEAT_SECONDS = 15
+# Reset demo: a double click or two projectors cannot run it twice in a row.
+RESET_COOLDOWN_SECONDS = 30
 
 
 class SessionRequest(BaseModel):
@@ -59,6 +63,10 @@ class SessionRequest(BaseModel):
 class SwitchCustomerRequest(BaseModel):
     session_id: str
     customer_id: str
+
+
+class ResetRequest(BaseModel):
+    session_id: str
 
 
 class PurchaseRequest(BaseModel):
@@ -83,6 +91,8 @@ async def lifespan(app: FastAPI):
     app.state.checkout = open_checkout(settings)
     app.state.live = open_live_feed(settings)
     app.state.metrics = open_metrics(settings)
+    app.state.demo_reset = open_demo_reset(settings)
+    app.state.last_reset = None  # monotonic time of the last reset
     try:
         app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo, metrics=app.state.metrics)
     except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
@@ -94,6 +104,8 @@ async def lifespan(app: FastAPI):
     app.state.mongo.close()
     if app.state.checkout is not None:
         app.state.checkout.close()
+    if app.state.demo_reset is not None:
+        app.state.demo_reset.client.close()
     if app.state.live is not None:
         app.state.live.stop()
         app.state.live.database.client.close()
@@ -115,6 +127,16 @@ def open_checkout(settings) -> Checkout | None:
         log.warning("live purchase off: %s", error)
         return None
     return Checkout(client[settings.mongodb_db])
+
+
+def open_demo_reset(settings) -> Database | None:
+    """The Reset demo button runs as demo_reset; without its password the button answers 503."""
+    try:
+        client = db.connect(settings, settings.demo_reset_user)
+    except RuntimeError as error:
+        log.warning("reset demo off: %s", error)
+        return None
+    return client[settings.mongodb_db]
 
 
 def open_live_feed(settings) -> LiveFeed | None:
@@ -351,6 +373,33 @@ async def audio_body(request: Request) -> bytes:
     if not audio:
         raise HTTPException(422, "empty recording")
     return bytes(audio)
+
+
+def demo_reset_for_agent(session_id: str) -> Database:
+    if session_or_401(session_id).role != Role.AGENT:
+        raise HTTPException(403, "only the support agent can reset the demo")
+    if app.state.demo_reset is None:
+        raise HTTPException(503, "reset demo is off: create user demo_reset and run make secret")
+    return app.state.demo_reset
+
+
+@app.get("/api/reset")
+def reset_preview(session_id: str) -> dict:
+    """What the confirmation dialog announces before the reset."""
+    return {"live_purchases": live_purchase_count(demo_reset_for_agent(session_id))}
+
+
+@app.post("/api/reset")
+def reset(body: ResetRequest) -> dict:
+    """Removes the live purchases, puts the stock back to the seed and ORD-199001 back at placed."""
+    database = demo_reset_for_agent(body.session_id)
+    now = time.monotonic()
+    if app.state.last_reset is not None and now - app.state.last_reset < RESET_COOLDOWN_SECONDS:
+        raise HTTPException(429, "the demo was just reset; wait a moment")
+    app.state.last_reset = now
+    result = reset_demo(database)
+    log.info("demo reset: %s", result.view())
+    return result.view()
 
 
 def checkout_or_503() -> Checkout:

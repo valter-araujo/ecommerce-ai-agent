@@ -1,4 +1,4 @@
-// Support-agent mode on the projector: conversation beside the full Atlas I/O, and the QR Code.
+// Support-agent mode on the projector: conversation beside the full Atlas I/O, the QR Code and Reset demo.
 import { useEffect, useState } from "react";
 import { api, type CustomerCard, type Session } from "../api";
 import { AtlasIO } from "../components/AtlasIO";
@@ -7,6 +7,7 @@ import { LivePanel } from "../components/LivePanel";
 import { LanguageButton, ThemeButton } from "../components/Pickers";
 import { Logo } from "../components/Logo";
 import { QrButton } from "../components/QrButton";
+import { ResetButton } from "../components/ResetButton";
 import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
@@ -47,6 +48,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
         </label>
         <div className="display-inline" role="group" aria-label={t.display}>
           <QrButton t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />
+          <ResetButton t={t} sessionId={session.session_id} onReset={conversation.reset} />
           <LanguageButton t={t} prefs={prefs} />
           <ThemeButton t={t} prefs={prefs} wide />
         </div>
