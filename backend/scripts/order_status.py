@@ -11,7 +11,7 @@ from pymongo.database import Database
 
 from copilot import db
 from copilot.config import get_settings
-from scripts.demo_order import DEMO_ORDER_ID, shipment_id
+from copilot.demo_reset import DEMO_ORDER_ID, shipment_id
 
 POLL_SECONDS = 5
 

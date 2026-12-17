@@ -60,5 +60,19 @@ CHECKOUT_APP = {
     + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }
 
+# demo_reset: the "Reset demo" button of the projector (TRG-08). Deletes what the audience bought
+# live and puts the stock and the rehearsal order back. Roles cannot filter by field, so the
+# filter source="live-demo" lives in copilot/demo_reset.py; the API cannot use this user for
+# anything else.
+DEMO_RESET = {
+    "needs": {
+        db.ORDERS: {"find", "insert", "update", "remove"},
+        db.SHIPMENTS: {"remove"},
+        db.CHECKOUT_EVENTS: {"remove"},
+        db.INVENTORY: {"insert", "update"},
+    },
+    "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT, db.AGENT_TRACES],
+}
+
 # seed_admin: scripts only (seed, create_indexes). Built-in roles readWrite and
 # dbAdmin on the demo database. Never given to the API.

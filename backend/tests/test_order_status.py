@@ -11,11 +11,11 @@ import pytest
 from pymongo import MongoClient
 
 from copilot import db
+from copilot.demo_reset import DEMO_ORDER_ID, demo_order, reset_demo_order, shipment_id
 from copilot.graph.nodes import last_status_change
 from copilot.indexes import REGULAR_INDEXES
 from copilot.tools.orders_lookup import find_orders
 from scripts.create_indexes import create_regular
-from scripts.demo_order import DEMO_ORDER_ID, demo_order, reset_demo_order, shipment_id
 from scripts.order_status import status_lines
 from scripts.seed import load_seed_documents, upsert_all
 

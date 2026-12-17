@@ -10,40 +10,14 @@ Run: python -m scripts.seed   (as seed_admin)
 
 from collections import defaultdict
 
-from bson import json_util
-from pymongo import ReplaceOne
-
 from copilot import db
 from copilot.checkout import LIVE_DEMO, SYNTHETIC
-from copilot.config import DATA_DIR, get_settings
+from copilot.config import get_settings
 from copilot.embeddings import EmbeddingCache, cache_key, embed_texts
 from copilot.knowledge import embedding_input, load_chunks
+from copilot.seed_data import key_filter, load_seed_documents, upsert_all  # noqa: F401 (re-exported for scripts and tests)
 from scripts.channel_daily import build_channel_daily
 from scripts.synthetic_checkout import synthetic_checkout_events
-
-SEED_DIR = DATA_DIR / "seed"
-
-
-def load_seed_documents(collection: str) -> list[dict]:
-    """The committed synthetic documents of one retail collection."""
-    return json_util.loads((SEED_DIR / f"{collection}.json").read_text())
-
-
-def key_filter(doc: dict) -> dict:
-    """_id plus region when the document has one.
-
-    On a sharded cluster an upsert must name the full shard key; region is the
-    candidate shard key prefix for the global collections, so seeding works on
-    a replica set and on a sharded cluster alike.
-    """
-    return {"_id": doc["_id"], "region": doc["region"]} if "region" in doc else {"_id": doc["_id"]}
-
-
-def upsert_all(collection, docs: list[dict]) -> tuple[int, int, int]:
-    """Returns (inserted, changed, unchanged)."""
-    result = collection.bulk_write([ReplaceOne(key_filter(d), d, upsert=True) for d in docs], ordered=False)
-    inserted = result.upserted_count
-    return inserted, result.modified_count, len(docs) - inserted - result.modified_count
 
 
 def remove_stale(collection, docs: list[dict], seeded_only: dict) -> int:
