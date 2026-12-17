@@ -14,13 +14,13 @@ interface ChatProps {
   placeholder: string;
   limit: number;
   suggestions?: Suggestion[];
-  /** Shows the full question on each chip (projector) instead of its short label (phone). */
-  fullSuggestions?: boolean;
+  /** Puts "Try:" before the chips (projector). */
+  labelSuggestions?: boolean;
   /** The message counter is the visitor's limit; the support agent on the projector does not need it. */
   showCounter?: boolean;
 }
 
-export function Chat({ t, conversation, placeholder, limit, suggestions = [], fullSuggestions = false, showCounter = true }: ChatProps) {
+export function Chat({ t, conversation, placeholder, limit, suggestions = [], labelSuggestions = false, showCounter = true }: ChatProps) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const { messages, busy, error, messagesLeft } = conversation;
@@ -66,8 +66,8 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], fu
         </p>
       )}
       {suggestions.length > 0 && (
-        <div className={fullSuggestions ? "suggestions wrap" : "suggestions"} role="group" aria-label={t.examples}>
-          {fullSuggestions && <span className="try">{t.tryAsking}</span>}
+        <div className="suggestions" role="group" aria-label={t.examples}>
+          {labelSuggestions && <span className="try">{t.tryAsking}</span>}
           {suggestions.map((suggestion) => (
             <button
               key={suggestion.text}
@@ -75,7 +75,7 @@ export function Chat({ t, conversation, placeholder, limit, suggestions = [], fu
               aria-label={suggestion.text}
               onClick={() => fillWith(suggestion.text)}
             >
-              {fullSuggestions ? suggestion.text : suggestion.label}
+              {suggestion.label}
             </button>
           ))}
         </div>
