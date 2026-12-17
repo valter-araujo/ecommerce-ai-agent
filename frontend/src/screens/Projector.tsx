@@ -6,7 +6,7 @@ import { Chat } from "../components/Chat";
 import { LivePanel } from "../components/LivePanel";
 import { LanguageButton, ThemeButton } from "../components/Pickers";
 import { Logo } from "../components/Logo";
-import { QrButton } from "../components/QrButton";
+import { QrButton, QrStage } from "../components/QrButton";
 import { ResetButton } from "../components/ResetButton";
 import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
@@ -63,6 +63,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             suggestions={storyFor(session.customer.id, prefs.locale)?.agentSuggestions}
             labelSuggestions
             showCounter={false}
+            emptyState={<QrStage t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />}
           />
         </section>
         <AsideTabs t={t} sessionId={session.session_id} locale={prefs.locale} steps={conversation.steps} />
