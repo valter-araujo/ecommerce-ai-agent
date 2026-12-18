@@ -45,6 +45,19 @@ REGULAR_INDEXES = [
     (db.SHIPMENTS, [("status", ASCENDING), ("eta", ASCENDING)], {}, "late shipments"),
     (db.CHECKOUT_EVENTS, [("type", ASCENDING), ("at", DESCENDING)], {}, "Atlas Charts: funnel steps per day"),
     (db.CHECKOUT_EVENTS, [("sessionId", ASCENDING), ("at", ASCENDING)], {}, "one shopper's steps, in order"),
+    (
+        db.RESTOCK_REQUESTS,
+        [("sku", ASCENDING), ("region", ASCENDING), ("status", ASCENDING)],
+        {},
+        "Avise-me: who waits for a variant that came back (live feed)",
+    ),
+    (
+        db.RESTOCK_REQUESTS,
+        [("customerId", ASCENDING), ("productId", ASCENDING)],
+        {},
+        "Avise-me: a shopper's requests on the product page",
+    ),
+    (db.PRODUCT_REPORTS, [("reason", ASCENDING), ("at", DESCENDING)], {}, "Atlas Charts: reports by reason"),
 ]
 
 SECONDS_PER_DAY = 24 * 3600

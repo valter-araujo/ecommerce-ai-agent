@@ -4,7 +4,7 @@ import { resetNotice } from "./demoReset";
 import { MESSAGES } from "./i18n";
 
 const t = MESSAGES["pt-BR"];
-const done = { purchases_removed: 2, shipments_removed: 1, events_removed: 5, stock_rows_restored: 3, demo_order_id: "ORD-199001" };
+const done = { purchases_removed: 2, shipments_removed: 1, events_removed: 5, feedback_removed: 0, stock_rows_restored: 3, demo_order_id: "ORD-199001" };
 
 describe("resetNotice", () => {
   it("tells how many live purchases were deleted", () => {

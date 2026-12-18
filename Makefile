@@ -2,7 +2,7 @@
 PY := ../.venv/bin/python
 STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -52,6 +52,9 @@ indexes:            ## create regular, vector and text indexes; wait until query
 
 stock-reset:        ## demo reset: delete what the audience bought live, stock back as seeded, ORD-199001 back at placed
 	cd backend && $(PY) -m scripts.stock_reset
+
+restock:            ## «Avise-me» on stage: a sold-out product arrives (make restock PRODUCT=PRD-0004 REGION=EU)
+	cd backend && $(PY) -m scripts.restock $(or $(PRODUCT),PRD-0004) $(or $(REGION),EU) $(UNITS)
 
 traces-synthetic:   ## fabricated agent traces (source=synthetic, ~1,500 over 14 days) so Atlas Charts has volume
 	cd backend && $(PY) -m scripts.synthetic_traces

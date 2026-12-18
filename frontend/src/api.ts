@@ -156,6 +156,7 @@ export interface ResetResult {
   purchases_removed: number;
   shipments_removed: number;
   events_removed: number;
+  feedback_removed: number;
   stock_rows_restored: number;
   demo_order_id: string;
 }
