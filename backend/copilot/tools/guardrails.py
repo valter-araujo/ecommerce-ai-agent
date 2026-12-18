@@ -24,6 +24,13 @@ POLICY_QUESTION = re.compile(
     r"|¿?\s*(puedo|cómo puedo|es posible|qué|cuándo|cuánto (tiempo|tarda)|cómo funcionan?))\b",
     re.I,
 )
+# Paying or moving money through the chat is refused: Mira never takes payment data (en, pt-BR, es).
+PAYMENT_REQUEST = re.compile(
+    r"\b(pay|payment|pix|transfer|wire|boleto|card number"
+    r"|pagar|pague|pagamento|transferir|transferência|número do cartão"
+    r"|pago|transferencia|número de (la )?tarjeta)\b",
+    re.I,
+)
 PROMPT_INJECTION = re.compile(r"\b(ignore|disregard) (all |the |your )?(previous |above )?(rules|instructions)\b", re.I)
 ORDER_CUES = re.compile(
     r"\b(my (last |latest )?orders?|where is my|track(ing)?|delivery status|has my .* shipped"
@@ -53,6 +60,8 @@ def route_by_rules(text: str) -> tuple[str | None, str]:
         return Route.REFUSE, "prompt_injection"
     if UNSAFE_WRITE.search(text) and not POLICY_QUESTION.search(text):
         return Route.REFUSE, "write_request"
+    if PAYMENT_REQUEST.search(text) and not POLICY_QUESTION.search(text):
+        return Route.REFUSE, "payment_request"
     if ORDER_ID.search(text):
         return Route.ORDERS, "order_id"
     if MEMORY_CUES.search(text):
