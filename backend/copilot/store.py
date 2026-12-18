@@ -24,6 +24,12 @@ PRODUCTS_TEXT_INDEX = "products_text"
 PRODUCTS_VECTOR_INDEX = "products_vector"
 CANDIDATES_PER_RESULT = 10  # the ANN search explores 10x the results it keeps
 DEFAULT_LIMIT = 24
+# A vector search always fills its limit, so «calça» brought the whole catalog in the smart and combined modes.
+# Measured on the M10 (18/12, EU, 8 queries): related products score 0.66-0.77, unrelated ones 0.53-0.65
+# («casaco para chuva»: 9 coats at 0.667+, then pants at 0.652; «bolsa»: 3 bags at 0.660+, then 0.612).
+MEANING_FLOOR = 0.66
+# Vague words («presente para minha mãe»: best 0.589) clear no floor: then keep what is near the best one.
+NEAR_BEST = 0.03
 SIMILAR_LIMIT = 5
 LOW_STOCK = 3  # «only 2 left» from this many units down
 # Screen locale -> key of products[].locales; English reads the top-level name and description.
@@ -149,20 +155,46 @@ def vector_stage(query: StoreQuery, vector: list[float], limit: int) -> dict:
     }
 
 
-def search_stages(query: StoreQuery, vector: list[float] | None) -> list[dict]:
-    """The first stages of the pipeline, by mode, ending with a «score» field."""
+def meaning_scores(query: StoreQuery, vector: list[float]) -> list[dict]:
+    """The vector hits with their score: the input of close_ids."""
+    return [
+        vector_stage(query, vector, query.limit),
+        {"$project": {"_id": 1, "score": {"$meta": "vectorSearchScore"}}},
+    ]
+
+
+def close_ids(hits: list[dict]) -> list[str]:
+    """The products close enough in meaning: above the floor, or else near the best hit."""
+    if not hits:
+        return []
+    above = [hit["_id"] for hit in hits if hit["score"] >= MEANING_FLOOR]
+    if above:
+        return above
+    best = max(hit["score"] for hit in hits)
+    return [hit["_id"] for hit in hits if hit["score"] >= best - NEAR_BEST]
+
+
+def search_stages(query: StoreQuery, vector: list[float] | None, close: list[str] | None = None) -> list[dict]:
+    """The first stages of the pipeline, by mode, ending with a «score» field.
+
+    The meaning searches take close, the products close enough in meaning (close_ids): $rankFusion cannot filter
+    its inputs by score, so both modes keep only those ids.
+    """
     if query.mode == Mode.EXACT:
         return [text_stage(query), {"$limit": query.limit}, {"$set": {"score": {"$meta": "searchScore"}}}]
     if vector is None:
         raise ValueError(f"mode {query.mode} needs the query vector")
+    meaning = [vector_stage(query, vector, query.limit)]
+    if close is not None:
+        meaning.append({"$match": {"_id": {"$in": close}}})
     if query.mode == Mode.SMART:
-        return [vector_stage(query, vector, query.limit), {"$set": {"score": {"$meta": "vectorSearchScore"}}}]
+        return [meaning[0], {"$set": {"score": {"$meta": "vectorSearchScore"}}}, *meaning[1:]]
     fused = {
         "$rankFusion": {
             "input": {
                 "pipelines": {
                     "words": [text_stage(query), {"$limit": query.limit}],
-                    "meaning": [vector_stage(query, vector, query.limit)],
+                    "meaning": meaning,
                 }
             }
         }
@@ -203,8 +235,8 @@ CARD_FIELDS = {
 }
 
 
-def search_pipeline(query: StoreQuery, vector: list[float] | None) -> list[dict]:
-    return [*search_stages(query, vector), *stock_stages(query.region), {"$project": CARD_FIELDS}]
+def search_pipeline(query: StoreQuery, vector: list[float] | None, close: list[str] | None = None) -> list[dict]:
+    return [*search_stages(query, vector, close), *stock_stages(query.region), {"$project": CARD_FIELDS}]
 
 
 @dataclass(frozen=True)
@@ -342,7 +374,8 @@ def short_pipeline(pipeline: list[dict]) -> list[dict]:
 
 
 def search_products(products: Collection, query: StoreQuery, vector: list[float] | None) -> SearchAnswer:
-    pipeline = search_pipeline(query, vector)
+    close = close_ids(list(products.aggregate(meaning_scores(query, vector)))) if vector is not None else None
+    pipeline = search_pipeline(query, vector, close)
     cards = shown_cards(products.aggregate(pipeline), query)
     return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=short_pipeline(pipeline), mode=query.mode)
 
