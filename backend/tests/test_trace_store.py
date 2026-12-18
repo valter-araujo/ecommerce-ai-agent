@@ -3,6 +3,7 @@
 from pymongo.errors import AutoReconnect
 
 from copilot import db
+from copilot.roles import Channel
 from copilot.routes import Route
 from copilot.trace_store import Build, LlmPrice, Outcome, Source, TraceStore, Turn, trace_document
 
@@ -53,6 +54,12 @@ def answered_state(**changes) -> dict:
 
 def document(state: dict | None = None, error: str | None = None) -> dict:
     return trace_document(TURN, Outcome(state, total_ms=930.0, error=error), BUILD)
+
+
+def test_the_channel_of_the_turn_is_recorded():
+    simulated = Turn("myonlineretail", "CUS-0020", "s1", "customer", "pt-BR", Channel.WHATSAPP_SIM)
+    assert trace_document(TURN, Outcome(answered_state(), 900), BUILD)["channel"] == Channel.WEB
+    assert trace_document(simulated, Outcome(answered_state(), 900), BUILD)["channel"] == Channel.WHATSAPP_SIM
 
 
 def test_times_are_always_recorded():

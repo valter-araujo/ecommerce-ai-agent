@@ -15,6 +15,7 @@ from pymongo.collection import Collection
 from pymongo.errors import PyMongoError
 
 from copilot import db
+from copilot.roles import Channel
 from copilot.routes import Route
 from copilot.tracing import event
 
@@ -43,6 +44,7 @@ class Turn:
     session_id: str
     role: str
     locale: str
+    channel: str = Channel.WEB
 
 
 @dataclass(frozen=True)
@@ -86,6 +88,7 @@ def trace_document(turn: Turn, outcome: Outcome, build: Build) -> dict:
         "region": state.get("customer", {}).get("region"),
         "role": turn.role,
         "locale": turn.locale,
+        "channel": turn.channel,
         "sessionId": turn.session_id,
         "route": state.get("route"),
         "routeReason": state.get("route_reason"),

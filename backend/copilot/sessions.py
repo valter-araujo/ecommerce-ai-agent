@@ -6,7 +6,7 @@ limit (Valter, Dec 17); the daily spend cap in copilot/spend.py protects the LLM
 
 from dataclasses import dataclass
 
-from copilot.roles import PURCHASES_PER_SESSION
+from copilot.roles import PURCHASES_PER_SESSION, Channel
 
 MAX_MESSAGE_CHARS = 500  # one question, on the screen and on WhatsApp
 
@@ -17,7 +17,7 @@ class Session:
 
     role: str
     customer_id: str
-    channel: str = "web"
+    channel: str = Channel.WEB
     # Whose long-term facts: one visitor's own; None for the projector, which keeps the customer's.
     visitor_id: str | None = None
     purchases: int = 0
