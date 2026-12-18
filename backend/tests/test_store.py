@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 from copilot import api
 from copilot.config import DATA_DIR
 from copilot.store import (
+    MEANING_FLOOR,
     PRODUCTS_TEXT_INDEX,
     PRODUCTS_VECTOR_INDEX,
     Card,
@@ -15,6 +16,7 @@ from copilot.store import (
     StoreQuery,
     StoreWindow,
     card_from,
+    close_ids,
     facet_counts,
     in_stock_for,
     preference_stages,
@@ -58,6 +60,28 @@ def test_smart_search_reads_the_vector_score_and_joins_the_regional_stock():
     assert pipeline[1] == {"$set": {"score": {"$meta": "vectorSearchScore"}}}
     lookup = next(stage["$lookup"] for stage in pipeline if "$lookup" in stage)
     assert lookup["from"] == "inventory" and lookup["pipeline"][0] == {"$match": {"region": "LATAM"}}
+
+
+def test_close_ids_keep_what_clears_the_floor():
+    hits = [{"_id": "coat", "score": MEANING_FLOOR + 0.1}, {"_id": "pants", "score": MEANING_FLOOR - 0.01}]
+    assert close_ids(hits) == ["coat"]
+
+
+def test_close_ids_keep_what_is_near_the_best_when_nothing_clears_the_floor():
+    hits = [{"_id": "bag", "score": 0.589}, {"_id": "scarf", "score": 0.567}, {"_id": "boot", "score": 0.55}]
+    assert close_ids(hits) == ["bag", "scarf"]
+    assert close_ids([]) == []
+
+
+def test_smart_search_keeps_only_the_close_products():
+    pipeline = search_pipeline(query(Mode.SMART), VECTOR, ["PRD-0004"])
+    assert pipeline[2] == {"$match": {"_id": {"$in": ["PRD-0004"]}}}
+
+
+def test_combined_search_keeps_only_the_close_products_in_its_meaning_input():
+    fused = search_pipeline(query(Mode.COMBINED), VECTOR, ["PRD-0004"])[0]["$rankFusion"]["input"]["pipelines"]
+    assert fused["meaning"][-1] == {"$match": {"_id": {"$in": ["PRD-0004"]}}}
+    assert "$match" not in fused["words"][-1]  # the words search keeps its own hits
 
 
 def test_the_screen_sees_the_pipeline_without_the_1536_numbers():
