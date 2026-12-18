@@ -1,5 +1,6 @@
 // "See the graph" (projector, support agent only): the graph drawn with this answer's path lit and numbered.
 // It reads /api/graph on open and warns in amber if the drawing no longer matches the compiled graph.
+import { BrandIcon, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import {
@@ -17,15 +18,17 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { collectionMs, formatMs, type LastTurn, type NodeRow, stepsTotalMs, toNodeRows } from "../graphTurn";
+import { collectionMs, formatMs, type LastTurn, type NodeRow, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 14; // a walked node shows each collection's time under it
+const LEAF_ROOM = 18; // the MongoDB leaf before each collection line
 const IO_LINE_ANSWER = 52; // verb, collection and time on three short lines
 
 type Check = { kind: "pending" } | { kind: "match"; title: string } | { kind: "differs"; changes: string[] } | { kind: "failed" };
 
-export function GraphButton({ t, turn }: { t: Messages; turn: LastTurn | null }) {
+/** "See the graph" (projector) or, small beside one of Mira's answers, "See the path". */
+export function GraphButton({ t, turn, small = false }: { t: Messages; turn: LastTurn | null; small?: boolean }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   function close() {
@@ -34,9 +37,16 @@ export function GraphButton({ t, turn }: { t: Messages; turn: LastTurn | null })
   }
   return (
     <>
-      <button ref={opener} type="button" className="graph-button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button
+        ref={opener}
+        type="button"
+        className={small ? "graph-button small" : "graph-button"}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
         <GraphIcon />
-        {t.seeGraph}
+        {small ? t.seePath : t.seeGraph}
       </button>
       {open && <GraphDialog t={t} rows={turn ? toNodeRows(turn.trace) : []} onClose={close} />}
     </>
@@ -72,7 +82,11 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
             {t.graphDiverges(check.changes.join(" · "))}
           </p>
         )}
-        <GraphDrawing t={t} rows={rows} />
+        {/* On a phone the drawing keeps a readable size and scrolls sideways. */}
+        <p className="graph-swipe" aria-hidden="true">{t.graphSwipe}</p>
+        <div className="graph-scroll">
+          <GraphDrawing t={t} rows={rows} />
+        </div>
         <div className="graph-legend">
           <span>
             <i className="swatch read" /> {t.readVerb}
@@ -81,6 +95,21 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
             <i className="swatch write" /> {t.writeVerb}
           </span>
           <span>◇ {t.graphConditional}</span>
+          <span>
+            <BrandIcon brand="frontend" /> {t.graphFrontend}
+          </span>
+          <span>
+            <BrandIcon brand="agent" /> {t.graphAgent}
+          </span>
+          <span>
+            <BrandIcon brand="mongodb" /> {t.graphMongo}
+          </span>
+          <span>
+            <BrandIcon brand="openai" /> {t.graphOpenAI}
+          </span>
+          <span>
+            <BrandIcon brand="backend" /> {t.graphBackend}
+          </span>
           <a href="/api/graph" target="_blank" rel="noreferrer" title={check.kind === "match" ? check.title : check.kind === "failed" ? t.graphUnchecked : undefined}>
             {t.graphOpenApi}
           </a>
@@ -128,6 +157,7 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
         </marker>
       </defs>
       <Pill box={QUESTION_PILL} height={56} text={t.graphQuestion} lit={path.length > 0} />
+      <LayerMark layer="frontend" x={QUESTION_PILL.x + QUESTION_PILL.width / 2 - 11} y={QUESTION_PILL.y - 30} size={22} />
       {DRAWN_EDGES.filter((edge) => edge.path).map((edge) => {
         const hot = isWalked(walked, edge);
         return (
@@ -144,6 +174,7 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
       <g className={path.length > 4 ? "edge hot" : "edge"}>
         <path d={`M${BOXES.memory_policy.x + BOXES.memory_policy.width},${DIAMOND.y} L${DIAMOND.x - 11},${DIAMOND.y}`} />
       </g>
+      <LayerMark layer="agent" x={DIAMOND.x - 11} y={DIAMOND.y - 44} size={22} />
       <rect className="diamond" x={DIAMOND.x - 11} y={DIAMOND.y - 11} width={22} height={22} transform={`rotate(45 ${DIAMOND.x} ${DIAMOND.y})`} />
       {Object.entries(BOXES).map(([node, box]) => (
         <NodeBox key={node} t={t} node={node} box={box} row={rows.find((row) => row.node === node)} number={path.indexOf(node) + 1} taken={taken.has(node)} />
@@ -168,7 +199,10 @@ function NodeBox({ t, node, box, row, number, taken }: {
   const inline = io.map(([verb, collection]) => !answer && fitsOnOneLine(`${verbOf(verb)} ${collection}`, box.width));
   const offsets = io.map((_, index) => inline.slice(0, index).reduce((y, fits) => y + (taken && !fits ? IO_LINE_WITH_MS : IO_LINE), 0));
   const ioHeight = io.reduce((y, _, index) => y + (taken && !inline[index] ? IO_LINE_WITH_MS : IO_LINE), 0);
-  const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight;
+  // A walked step that touched no collection says what it decided («→ orders_lookup», «nada a guardar»).
+  // The </> mark already says «a rule decided», so the line only says what it decided.
+  const note = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
+  const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
   const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
   return (
     <g className={taken ? "node taken" : "node"}>
@@ -182,7 +216,8 @@ function NodeBox({ t, node, box, row, number, taken }: {
         return (
           <g key={`${verb}-${collection}`}>
             {/* The answer box is narrow: there the collection goes under the verb, in a smaller type. */}
-            <text className={answer ? "node-io narrow" : "node-io"} x={box.x + (answer ? 10 : 16)} y={y}>
+            <MongoLeaf x={box.x + (answer ? 8 : 14)} y={y - (answer ? 11 : 13)} size={answer ? 12 : 15} />
+            <text className={answer ? "node-io narrow" : "node-io"} x={box.x + (answer ? 10 : 16) + (answer ? 12 : LEAF_ROOM)} y={y}>
               <tspan className={verb}>{verbOf(verb)}</tspan>
               {answer ? (
                 <tspan x={box.x + 10} dy={15}>
@@ -198,13 +233,21 @@ function NodeBox({ t, node, box, row, number, taken }: {
               </text>
             )}
             {ms && !inline[index] && (
-              <text className="io-ms" x={box.x + (answer ? 12 : 16)} y={y + (answer ? 30 : 16)}>
+              <text className="io-ms" x={box.x + (answer ? 10 : 16 + LEAF_ROOM)} y={y + (answer ? 30 : 16)}>
                 {ms}
               </text>
             )}
           </g>
         );
       })}
+      {note && (
+        <g>
+          {!row?.llm && <LayerMark layer="backend" x={box.x + 14} y={box.y + 50} size={15} />}
+          <text className="node-note" x={box.x + 16 + (row?.llm ? 0 : LEAF_ROOM)} y={box.y + 62}>
+            {note}
+          </text>
+        </g>
+      )}
       {answer && taken && llmMs > 0 && (
         <text className="io-ms" x={box.x + 12} y={box.y + 62 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
@@ -214,8 +257,9 @@ function NodeBox({ t, node, box, row, number, taken }: {
       {row?.llm && (
         <g className="llm-badge">
           {/* On the bottom border: the top one carries the step's time. */}
-          <rect x={box.x + box.width - 56} y={box.y + height - 12} width={48} height={24} rx={12} />
-          <text x={box.x + box.width - 32} y={box.y + height + 5}>
+          <rect x={box.x + box.width - 72} y={box.y + height - 12} width={64} height={24} rx={12} />
+          <OpenAIMark x={box.x + box.width - 64} y={box.y + height - 7} size={14} />
+          <text x={box.x + box.width - 30} y={box.y + height + 5}>
             LLM
           </text>
         </g>
@@ -236,7 +280,7 @@ const MONO_CHAR = 8.4; // JetBrains Mono at 14 px
 const MS_ROOM = 8; // " 123 ms" and a margin, in characters
 
 function fitsOnOneLine(text: string, width: number): boolean {
-  return (text.length + MS_ROOM) * MONO_CHAR <= width - 32;
+  return (text.length + MS_ROOM) * MONO_CHAR <= width - 32 - LEAF_ROOM;
 }
 
 

@@ -5,6 +5,7 @@ import type { Suggestion } from "../demoStories";
 import type { Messages } from "../i18n";
 import { useStickToBottom } from "../stickToBottom";
 import { appendTranscript, useVoiceInput, voiceSupported } from "../voice";
+import { GraphButton } from "./GraphModal";
 import { MicButton, RecordingBar, VoiceNotice } from "./Voice";
 
 const MESSAGE_MAX = 500; // same limit as the API
@@ -23,6 +24,8 @@ interface ChatProps {
   formatText?: (text: string) => ReactNode;
   /** The route chip under each answer; the simulated WhatsApp hides it, the real app has none. */
   showRoutes?: boolean;
+  /** A small "See the path" under each answer, opening the graph of that answer (Mira in the store). */
+  showPath?: boolean;
 }
 
 const asTyped = (text: string): ReactNode => text;
@@ -36,6 +39,7 @@ export function Chat({
   emptyState,
   formatText = asTyped,
   showRoutes = true,
+  showPath = false,
 }: ChatProps) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
@@ -78,7 +82,12 @@ export function Chat({
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
             {message.from === "agent" ? formatText(message.text) : message.text}
-            {showRoutes && message.route && <span className="chip">{t.route(message.route)}</span>}
+            {(showRoutes && message.route) || (showPath && message.turn) ? (
+              <span className="bubble-foot">
+                {showRoutes && message.route && <span className="chip">{t.route(message.route)}</span>}
+                {showPath && message.turn && <GraphButton t={t} turn={message.turn} small />}
+              </span>
+            ) : null}
           </div>
         ))}
         {busy && <div className="bubble agent thinking">{t.thinking}</div>}

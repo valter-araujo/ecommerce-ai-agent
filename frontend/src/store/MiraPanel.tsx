@@ -37,6 +37,7 @@ export function MiraPanel({ t, s, conversation, suggestions, shopperName, onClos
           placeholder={t.customerPlaceholder}
           suggestions={suggestions}
           emptyState={greeting}
+          showPath
         />
       </aside>
     </>

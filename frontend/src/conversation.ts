@@ -18,6 +18,7 @@ export interface ChatMessage {
   from: "user" | "agent";
   text: string;
   route?: string;
+  turn?: LastTurn; // the path this answer took, for "See the path" beside it
 }
 
 export function useConversation(session: Session, locale: Locale, channel: Channel = "web") {
@@ -33,9 +34,10 @@ export function useConversation(session: Session, locale: Locale, channel: Chann
     setMessages((current) => [...current, { from: "user", text }]);
     try {
       const turn = await api.chat(session.session_id, text, locale, channel);
-      setMessages((current) => [...current, { from: "agent", text: turn.reply, route: turn.route }]);
+      const path: LastTurn = { route: turn.route, trace: turn.trace, threadId: turn.thread_id };
+      setMessages((current) => [...current, { from: "agent", text: turn.reply, route: turn.route, turn: path }]);
       setSteps(toSteps(turn.trace));
-      setLastTurn({ route: turn.route, trace: turn.trace, threadId: turn.thread_id });
+      setLastTurn(path);
     } catch (failure) {
       setError(errorOf(failure));
     } finally {
