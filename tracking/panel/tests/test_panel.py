@@ -431,13 +431,16 @@ class MachinesLikeReferenceTests(unittest.TestCase):
     def test_ci_line_reminds_to_turn_off_until_it_is_off(self):
         from tracking.panel import render_html
         from tracking.panel.ci_runner import CiRunner
+
+        def ci_line(ci, now):
+            return "".join(render_html._ci_runner_parts(ci, now))
         on = CiRunner(read_at=NOW.isoformat(), vm="Running", loop=True, variable="retail-ci", busy=False)
-        line = render_html._ci_line(on, NOW)
+        line = ci_line(on, NOW)
         self.assertIn("turn off by Dec 18 08:00", line)
         self.assertIn("gh variable delete CI_RUNNER", line)
         off = CiRunner(read_at=NOW.isoformat(), vm="Stopped", loop=False, variable="", busy=False)
-        self.assertNotIn("turn off by", render_html._ci_line(off, NOW))
-        late = render_html._ci_line(on, datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc))
+        self.assertNotIn("turn off by", ci_line(off, NOW))
+        late = ci_line(on, datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc))
         self.assertIn("LATE", late)
 
     def test_self_hosted_only_reads_every_runs_on(self):
@@ -624,8 +627,8 @@ class CiSlotsLikeReferenceTests(unittest.TestCase):
         self.assertEqual([w.run for w in reading.queue], [141, 145])
         ci = CiRunner(vm="Stopped", loop=False, variable="retail-ci")
         html = slots_html.slots_block(reading, ci, lambda at: "12:55:00")
-        self.assertIn("VM retail-ci stopped · loop off (tmux retail-ci)", html)
-        self.assertIn("2 runs waiting for s1 · 1 job · oldest 36 min", html)
+        self.assertIn("stopped · loop off (tmux retail-ci)", html)
+        self.assertIn("2 runs waiting for s1 · 1 job · oldest 36\u00a0min", html)
         self.assertIn('class="dial"', html)
         self.assertEqual(slots_html.slot_cell(reading), ("off", "stopped · 1 queued"))
 
@@ -639,4 +642,50 @@ class CiSlotsLikeReferenceTests(unittest.TestCase):
         self.assertIn("step 5 of 11", html)
         self.assertIn("2/25 min", html)
         self.assertIn(">104%<", html)
-        self.assertIn("#144 · Avise-me · backend (lint)", html)
+        self.assertIn("#144 · Avise-me · <span title=\"backend (lint)\">backend</span>", html)
+
+
+class MacVmLineTests(unittest.TestCase):
+    """The CI VM gets its own line, like «Mac VM» in the reference panel."""
+
+    def test_read_vm_reads_a_running_vm_through_limactl_and_never_starts_one(self):
+        from tracking.panel import machines as mm
+        calls = []
+
+        def run(cmd, **k):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, MachineTests.SAMPLE, "")
+        vm = mm.read_vm("retail-ci", "Running", run)
+        self.assertEqual((vm.name, vm.cpus, vm.load), ("Mac VM", 4, 0.52))
+        self.assertEqual(calls[0][:6], ["limactl", "shell", "--workdir", "/", "retail-ci", "--"])
+        stopped = mm.read_vm("retail-ci", "Stopped", run)
+        self.assertEqual((stopped.connected, stopped.why), (False, "Lima: stopped (limactl list)"))
+        self.assertEqual(len(calls), 1)  # a stopped VM is not touched
+
+    def test_a_stopped_vm_still_shows_its_slot_and_queue(self):
+        from tracking.panel import ci_slots, render_html
+        from tracking.panel.ci_runner import CiRunner
+        from tracking.panel.machines import Machine
+        vm = Machine("Mac VM", False, why="VM retail-ci stopped (limactl list)", runner="stopped")
+        reading = ci_slots.SlotReading(read_at=NOW, slot=ci_slots.Slot(state="stopped"),
+                                       queue=[ci_slots.Waiting(141, "main", None, ("backend",), NOW - timedelta(minutes=5))])
+        line = render_html._machine_line(vm, [], NOW, "vm", slots=reading, ci=CiRunner(vm="Stopped", loop=False, variable="retail-ci"))
+        self.assertIn("stopped · 1 queued", line)
+        self.assertIn("1 run waiting for s1", line)
+        mac = Machine("Mac", True, read_at=NOW.isoformat(), cpus=10, cpu_pct=3, load=1.0, runner="in vm")
+        self.assertIn("CI runs in the Mac VM", render_html._machine_line(mac, [], NOW, "mac"))
+
+
+class SlotNameTests(unittest.TestCase):
+    def test_slot_is_named_like_the_reference_sprint_pr_title_short_job(self):
+        from tracking.panel import ci_slots, render_html
+        plan = parse_plan(open(os.path.join(HERE, "..", "..", "plan.md"), encoding="utf-8").read())
+        task = plan.tasks[0]
+        slot = ci_slots.Slot(state="running", pull_request=7, title=f"Thing ({task.id})", job="backend (lint, unit)")
+        prs = [PullRequest(7, f"Thing ({task.id})", "t/x", "OPEN")]
+        named = render_html._with_sprint(ci_slots.SlotReading(read_at=NOW, slot=slot), plan, prs, NOW.date()).slot
+        self.assertEqual(named.sprint, f"S{task.sprint}")
+        self.assertEqual(named.short_job, "backend")
+        main = ci_slots.Slot(state="running", branch="main", job="frontend (tsc)")
+        self.assertEqual(render_html._with_sprint(ci_slots.SlotReading(read_at=NOW, slot=main), plan, [], NOW.date()).slot.sprint,
+                         "S" + plan.current_sprint(NOW.date()).key)

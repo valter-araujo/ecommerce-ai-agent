@@ -58,6 +58,12 @@ class Slot:
     step_minutes: int = 0            # minutes on the step in progress (GitHub's started_at of that step)
     pace: float | None = None        # usual time / time taken; None = no usual yet
     url: str = ""
+    sprint: str = ""                 # «S2»: the sprint of the pull request's task, else the sprint of today (render_html)
+
+    @property
+    def short_job(self) -> str:
+        """«backend» for «backend (lint, unit, local Atlas, replay)»: the job as the reference panel names it."""
+        return self.job.split(" (")[0]
 
     @property
     def steps(self) -> int:

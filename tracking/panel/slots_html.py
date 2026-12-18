@@ -108,18 +108,17 @@ def _steps_bar(slot) -> tuple[int, str]:
 
 
 def _work(slot) -> str:
-    """«#144 · short title» for a pull request, else the branch."""
+    """What the slot works on, as the reference panel names it: «S2 · #144 · short title», else «S2 · main»."""
+    sprint = f"{slot.sprint} · " if slot.sprint else ""
     if not slot.pull_request:
-        return slot.branch
+        return f"{sprint}{slot.branch}"
     short = slot.title if len(slot.title) <= TITLE_CHARS else slot.title[:TITLE_CHARS - 1].rstrip() + "…"
-    return f"#{slot.pull_request} · {short}" if short else f"#{slot.pull_request}"
+    return f"{sprint}#{slot.pull_request} · {short}" if short else f"{sprint}#{slot.pull_request}"
 
 
 def _stopped_cause(ci) -> str:
     """Which part of the CI runner is off, as measured (ci_runner.CiRunner)."""
-    parts = []
-    if ci.vm != ci_runner.RUNNING:
-        parts.append(f"VM {ci_runner.VM_NAME} {(ci.vm or 'not found').lower()}")
+    parts = []  # the Lima status of the VM is on its own line already
     if not ci.loop:
         parts.append(f"loop off (tmux {ci_runner.TMUX_SESSION})")
     if ci.variable != ci_runner.VM_NAME:
@@ -144,7 +143,8 @@ def _busy_row(slot) -> str:
     situation = (f'<span class="chip {SITUATION_TONE.get(slot.situation, "")}" title="{h(SITUATION_HINT[slot.situation])}'
                  f'{h(f" (on this step for {slot.step_minutes} min)") if slot.step_minutes else ""}">{h(slot.situation)}</span>')
     limit = f"{slot.minutes}/{slot.limit_minutes} min" if slot.limit_minutes else f"{slot.minutes} min, no time limit"
-    job = f'<a href="{h(slot.url)}">{h(slot.job)}</a>' if slot.url else h(slot.job)
+    job = (f'<a href="{h(slot.url)}" title="{h(slot.job)}">{h(slot.short_job)}</a>' if slot.url
+           else f'<span title="{h(slot.job)}">{h(slot.short_job)}</span>')
     return (f'<li><div><p class="slot-head"><span><span class="{tone}" title="{h(hint)}">{mark}</span> <strong>s1</strong> · '
             f'{h(_work(slot))} · {job}</span><span class="situation">{situation}'
             f'<span class="{tone}" title="{h(hint)}">step {current} of {slot.steps}</span></span></p>{bar}'
@@ -161,11 +161,11 @@ def _queue(reading, local) -> str:
     rows = "".join(
         f'<tr><td class="nowrap">#{w.run} · {h(w.branch)}{h(f" · PR #{w.pull_request}" if w.pull_request else "")}</td>'
         f'<td class="jobs">{h(", ".join(w.jobs) if w.jobs else "none yet")}</td>'
-        f'<td>{int((reading.read_at - w.since).total_seconds() // 60) if w.since else "?"} min</td></tr>'
+        f'<td class="nowrap">{int((reading.read_at - w.since).total_seconds() // 60) if w.since else "?"}\u00a0min</td></tr>'
         for w in reading.queue[:QUEUE_SHOWN])
     more = f'<tr class="sub"><td colspan="3">+{len(reading.queue) - QUEUE_SHOWN} more</td></tr>' if len(reading.queue) > QUEUE_SHOWN else ""
     jobs_word = f"{jobs} job{'' if jobs == 1 else 's'}" if jobs else "no job yet (waits for its concurrency group)"
-    age = f"{minutes} min" if minutes else "<1 min"
+    age = f"{minutes}\u00a0min" if minutes else "<1\u00a0min"
     return (f'<div class="queue"><p class="sub"><b>Queue</b> · {runs} run{"" if runs == 1 else "s"} waiting for s1 · {h(jobs_word)} · oldest {h(age)}</p>'
             f'<table><tr><th>Run · branch</th><th class="jobs">Jobs</th><th>Waiting</th></tr>{rows}{more}</table></div>')
 
@@ -216,8 +216,9 @@ CSS = """
 .queue { max-width:900px; margin-top:10px; border-top:1px dashed var(--line); padding-top:6px } .queue table { max-width:640px }
 .slotcol .bad { color:var(--bad); font-weight:600 } .slotcol .warn { color:var(--warn); font-weight:600 } .queue td.nowrap { white-space:nowrap }
 @media (min-width:641px) { .vm-slots .slot-head { flex-wrap:nowrap } .vm-slots .slot-head > span:first-child { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } }
+.wrap-any { overflow-wrap:anywhere; word-break:break-all }
 .cells.slots i.warn { background:var(--warn); border-color:var(--warn) }
 @media (max-width:640px) { .slot-bands, .vm-slots > li { grid-template-columns:minmax(0, 1fr) } .pace-band { display:none } .narrow-only { display:inline }
   .dial { display:flex; align-items:center; gap:10px; margin-top:4px } .dial svg { width:56px; height:28px; margin:0 } .dial .mid { display:none } .dial figcaption { font-size:var(--t-xs) } .queue .jobs { display:none }
-  .slot-foot { flex-wrap:nowrap } .slot-foot > span:first-child { flex:1; min-width:0 } .queue td.nowrap { white-space:normal } }
+  .slot-foot { flex-wrap:nowrap } .slot-foot > span:first-child { flex:1; min-width:0 } .line .dial figcaption { font-size:var(--t-xs) } }
 """
