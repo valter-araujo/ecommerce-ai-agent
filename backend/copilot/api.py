@@ -17,7 +17,6 @@ import uuid
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime
-from urllib.parse import parse_qsl
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
@@ -45,12 +44,12 @@ from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.spend import PAUSED_DETAIL, DailySpend, recording_cost_usd
 from copilot.store import Filters, Mode, StoreQuery, StoreWindow
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
-from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
+from copilot.whatsapp import WEBHOOK_PATH, GraphMessages, InboundMessage, PacedSender, WhatsAppChannel
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
-# The Twilio SDK logs every request (account id, headers) at INFO; keep only its warnings.
-logging.getLogger("twilio.http_client").setLevel(logging.WARNING)
+# httpx logs every request URL at INFO; the Graph API URL carries the phone number id. Keep only warnings.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
@@ -67,6 +66,8 @@ RETRY_AFTER_SECONDS = 5
 LIVE_HEARTBEAT_SECONDS = 15
 # Reset demo: a double click or two projectors cannot run it twice in a row.
 RESET_COOLDOWN_SECONDS = 30
+# One WhatsApp reply to the Graph API; a reply that takes longer is dropped and logged.
+GRAPH_TIMEOUT_SECONDS = 15
 
 
 MAX_PREFERRED = 5  # the five categories of the store
@@ -224,16 +225,29 @@ def open_daily_spend(settings, client) -> DailySpend:
 
 
 def open_whatsapp(settings, agent, spend: DailySpend, sessions: dict, customers: dict) -> WhatsAppChannel | None:
-    """The WhatsApp channel (Twilio Sandbox). Off without the Account SID or the Auth Token."""
-    if not (settings.twilio_account_sid and settings.twilio_auth_token):
-        log.info("whatsapp off: set TWILIO_ACCOUNT_SID in .env and make secret NAME=twilio_auth_token")
+    """The WhatsApp channel (Meta Cloud API). Off until the phone number id and the three Meta secrets exist."""
+    missing = settings.missing_whatsapp_settings()
+    if missing:
+        log.info("whatsapp off, missing: %s (see docs/whatsapp.md)", ", ".join(missing))
         return None
-    from twilio.rest import Client  # imported only when the channel is on
+    import httpx  # imported only when the channel is on
 
-    token = settings.twilio_auth_token.get_secret_value()
-    messages = Client(settings.twilio_account_sid, token).messages
-    sender = PacedSender(messages, settings.twilio_whatsapp_from, settings.whatsapp_reply_budget)
-    return WhatsAppChannel(agent, spend, sender, token, sessions, customers, fallback=next(iter(STAGE_CUSTOMER)))
+    messages = GraphMessages(
+        httpx.Client(timeout=GRAPH_TIMEOUT_SECONDS),
+        settings.meta_phone_number_id,
+        settings.meta_whatsapp_token.get_secret_value(),
+        settings.meta_graph_version,
+    )
+    return WhatsAppChannel(
+        agent,
+        spend,
+        PacedSender(messages, settings.whatsapp_reply_budget),
+        settings.meta_app_secret.get_secret_value(),
+        settings.meta_webhook_verify_token.get_secret_value(),
+        sessions,
+        customers,
+        fallback=next(iter(STAGE_CUSTOMER)),
+    )
 
 
 def load_demo_customers(settings) -> dict[str, dict]:
@@ -423,20 +437,42 @@ def refuse_if_paused(session: Session) -> None:
         raise HTTPException(429, PAUSED_DETAIL)
 
 
+@app.get(WEBHOOK_PATH)
+def whatsapp_subscription(
+    mode: str | None = Query(default=None, alias="hub.mode"),
+    token: str | None = Query(default=None, alias="hub.verify_token"),
+    challenge: str | None = Query(default=None, alias="hub.challenge"),
+) -> Response:
+    """Meta checks the webhook address once: our verify token in, its challenge back as plain text."""
+    channel = whatsapp_or_503()
+    answer = channel.challenge_answer(mode, token, challenge)
+    if answer is None:
+        raise HTTPException(403, "verify token does not match")
+    return Response(answer, media_type="text/plain")
+
+
 @app.post(WEBHOOK_PATH)
 async def whatsapp_webhook(request: Request, background: BackgroundTasks) -> Response:
-    """Twilio calls this for each WhatsApp message. Answers at once; the agent replies in the background."""
+    """Meta calls this for each WhatsApp event. Answers at once; the agent replies in the background."""
+    channel = whatsapp_or_503()
+    body = await request.body()  # the signature covers the raw bytes, so parse only after checking it
+    if not channel.is_signed(body, request.headers.get("X-Hub-Signature-256")):
+        raise HTTPException(403, "invalid Meta signature")
+    try:
+        payload = json.loads(body)
+    except ValueError as error:
+        raise HTTPException(400, "body is not JSON") from error
+    for message in InboundMessage.all_in(payload):
+        if channel.first_time(message):
+            background.add_task(channel.answer, message)
+    return Response(status_code=200)
+
+
+def whatsapp_or_503() -> WhatsAppChannel:
     channel: WhatsAppChannel | None = app.state.whatsapp
     if channel is None:
         raise HTTPException(503, "WhatsApp channel is off")
-    form = dict(parse_qsl((await request.body()).decode(), keep_blank_values=True))  # Twilio signs empty fields too
-    url = app.state.settings.public_url + WEBHOOK_PATH  # the exact address configured in Twilio
-    if not channel.is_signed(url, form, request.headers.get("X-Twilio-Signature")):
-        raise HTTPException(403, "invalid Twilio signature")
-    message = InboundMessage.from_form(form)
-    if channel.first_time(message):
-        background.add_task(channel.answer, message)
-    return Response(EMPTY_TWIML, media_type="text/xml")
+    return channel
 
 
 @app.post("/api/voice")
