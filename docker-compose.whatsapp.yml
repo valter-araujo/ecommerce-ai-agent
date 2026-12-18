@@ -1,12 +1,21 @@
-# WhatsApp channel (DIF-07), on top of the other Compose files. deploy/vps.sh adds this file
-# only when secrets/twilio_auth_token exists on the server, so a deploy without the token still works.
+# WhatsApp channel (DIF-07, Meta Cloud API), on top of the other Compose files. deploy/vps.sh adds this file
+# only when secrets/meta_whatsapp_token exists on the server, so a deploy without it still works.
+# META_PHONE_NUMBER_ID comes from .env (not a secret).
 services:
   api:
     environment:
-      TWILIO_AUTH_TOKEN_FILE: /run/secrets/twilio_auth_token
+      META_APP_SECRET_FILE: /run/secrets/meta_app_secret
+      META_WHATSAPP_TOKEN_FILE: /run/secrets/meta_whatsapp_token
+      META_WEBHOOK_VERIFY_TOKEN_FILE: /run/secrets/meta_webhook_verify_token
     secrets:
-      - twilio_auth_token
+      - meta_app_secret
+      - meta_whatsapp_token
+      - meta_webhook_verify_token
 
 secrets:
-  twilio_auth_token:
-    file: ./secrets/twilio_auth_token
+  meta_app_secret:
+    file: ./secrets/meta_app_secret
+  meta_whatsapp_token:
+    file: ./secrets/meta_whatsapp_token
+  meta_webhook_verify_token:
+    file: ./secrets/meta_webhook_verify_token
