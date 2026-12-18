@@ -39,12 +39,22 @@ from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
 from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
-from copilot.roles import ACCESS_CODE_SECRET, Role
+from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.spend import PAUSED_DETAIL, DailySpend, recording_cost_usd
 from copilot.store import Filters, Mode, StoreQuery, StoreWindow
+from copilot.store_feedback import (
+    MAX_REPORT_CHARS,
+    NoticeChannel,
+    ReportReason,
+    RestockRequest,
+    StoreFeedback,
+    UnknownVariant,
+    request_view,
+    valid_whatsapp,
+)
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
-from copilot.whatsapp import WEBHOOK_PATH, GraphMessages, InboundMessage, PacedSender, WhatsAppChannel
+from copilot.whatsapp import WEBHOOK_PATH, GraphMessages, InboundMessage, PacedSender, WhatsAppChannel, plain_text
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -117,10 +127,25 @@ class CartStepRequest(PurchaseRequest):
     line: CartLineIn
 
 
+class RestockIn(PurchaseRequest):
+    product_id: str = Field(max_length=40)
+    color: str = Field(max_length=40)
+    size: str = Field(max_length=10)
+    channel: NoticeChannel = NoticeChannel.MIRA
+    whatsapp: str | None = Field(default=None, max_length=30)
+
+
+class ReportIn(PurchaseRequest):
+    product_id: str = Field(max_length=40)
+    reason: ReportReason
+    text: str = Field(min_length=1, max_length=MAX_REPORT_CHARS)
+
+
 class ChatRequest(BaseModel):
     session_id: str
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
     locale: str = Field(default="en", pattern=SCREEN_LOCALES)  # language chosen on the screen
+    channel: str = Field(default=Channel.WEB, pattern=Channel.FROM_SCREEN)
 
 
 @asynccontextmanager
@@ -134,6 +159,8 @@ async def lifespan(app: FastAPI):
     app.state.demo_customers = load_demo_customers(settings)
     app.state.metrics, app.state.business = open_metrics(settings)
     app.state.checkout = open_checkout(settings, app.state.business)
+    # Restock requests and product reports share the checkout_app connection.
+    app.state.feedback = StoreFeedback(app.state.checkout.database) if app.state.checkout else None
     app.state.live = open_live_feed(settings)
     app.state.demo_reset = open_demo_reset(settings)
     app.state.store = open_store(settings)
@@ -425,9 +452,17 @@ def chat(body: ChatRequest) -> dict:
     refuse_if_paused(session)
     require_signed_in(session)
     turn = app.state.agent.ask(
-        session.customer_id, body.session_id, body.message, body.locale, session.role, visitor_id=session.visitor_id
+        session.customer_id,
+        body.session_id,
+        body.message,
+        body.locale,
+        session.role,
+        visitor_id=session.visitor_id,
+        channel=body.channel,
     )
     app.state.spend.add(session.role, turn.pop("cost_usd"))
+    if body.channel == Channel.WHATSAPP_SIM:
+        turn["reply"] = plain_text(turn["reply"])  # the same text the real channel would send
     return turn
 
 
@@ -784,6 +819,63 @@ def cart_answer(result: CartPurchase, lines: list[CartLine], ms: int, purchases_
             else ["abortTransaction: nothing written"],
         },
     }
+
+
+def feedback_or_503() -> StoreFeedback:
+    if app.state.feedback is None:
+        raise HTTPException(503, "store feedback is off: create user checkout_app and run make secret")
+    return app.state.feedback
+
+
+@app.get("/api/store/products/{product_id}/restock")
+def store_restock_requests(product_id: str, session_id: str, locale: str = "en") -> dict:
+    """The shopper's «Avise-me» requests for this product in their region (none for a visitor)."""
+    session = session_or_401(session_id)
+    if session.customer_id == GUEST_ID:
+        return {"requests": []}
+    shopper = shopper_for(session_id, session, locale)
+    return {"requests": [request_view(doc) for doc in feedback_or_503().waiting(shopper, product_id)]}
+
+
+@app.post("/api/store/restock")
+def store_ask_restock(body: RestockIn) -> dict:
+    """«Avise-me quando chegar»: one request per sold-out variant; asking again changes the channel."""
+    session = session_or_401(body.session_id)
+    require_signed_in(session)
+    feedback = feedback_or_503()
+    try:
+        variant = feedback.variant(body.product_id, body.color, body.size)
+        phone = valid_whatsapp(body.whatsapp) if body.channel is NoticeChannel.WHATSAPP else None
+    except UnknownVariant as error:
+        raise HTTPException(404, str(error)) from error
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+    shopper = shopper_for(body.session_id, session, body.locale)
+    started = time.perf_counter()
+    document = feedback.ask_restock(shopper, RestockRequest(variant, body.channel, phone))
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"request": request_view(document), "atlas": {"ms": ms, "write": "restock_requests.replaceOne (upsert)"}}
+
+
+@app.delete("/api/store/restock/{sku}")
+def store_cancel_restock(sku: str, session_id: str, locale: str = "en") -> dict:
+    session = session_or_401(session_id)
+    require_signed_in(session)
+    return {"cancelled": feedback_or_503().cancel_restock(shopper_for(session_id, session, locale), sku)}
+
+
+@app.post("/api/store/report")
+def store_report(body: ReportIn) -> dict:
+    """«Relatar um problema com este produto»: a visitor can report too (the session identifies it)."""
+    session = session_or_401(body.session_id)
+    shopper = shopper_for(body.session_id, session, body.locale)
+    started = time.perf_counter()
+    try:
+        feedback_or_503().report(shopper, body.product_id, body.reason, body.text)
+    except UnknownVariant as error:
+        raise HTTPException(404, str(error)) from error
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"recorded": body.reason.value, "atlas": {"ms": ms, "write": "product_reports.insertOne"}}
 
 
 @app.get("/api/store/profile")

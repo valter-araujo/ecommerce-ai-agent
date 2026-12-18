@@ -23,14 +23,14 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 
 from copilot.replies import fixed_reply
-from copilot.roles import Role
+from copilot.roles import Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.spend import DailySpend
 
 log = logging.getLogger("copilot.whatsapp")
 
 WEBHOOK_PATH = "/api/whatsapp/webhook"
-CHANNEL = "whatsapp"
+CHANNEL = Channel.WHATSAPP
 SIGNATURE_PREFIX = "sha256="
 SUBSCRIBE_MODE = "subscribe"
 SECONDS_BETWEEN_SENDS_TO_ONE_USER = 6.0  # Meta: 1 message every 6 s to the same WhatsApp user
@@ -230,7 +230,9 @@ class WhatsAppChannel:
         if self.agent is None:
             return fixed_reply(locale, "whatsapp_unavailable")
         try:
-            turn = self.agent.ask(session.customer_id, key, message.text, locale, Role.CUSTOMER, visitor_id=key)
+            turn = self.agent.ask(
+                session.customer_id, key, message.text, locale, Role.CUSTOMER, visitor_id=key, channel=CHANNEL
+            )
         except Exception as error:  # the sender must not wait in silence; the trace keeps the failure
             log.error("whatsapp turn failed: %s", type(error).__name__)
             return fixed_reply(locale, "whatsapp_unavailable")

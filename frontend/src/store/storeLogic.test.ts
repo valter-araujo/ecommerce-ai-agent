@@ -9,6 +9,7 @@ import {
   sizeOrder,
   sizeRows,
   sizeToAdd,
+  soldOutLast,
   stars,
   stockLevel,
   toggled,
@@ -95,7 +96,7 @@ describe("price and rating", () => {
 
 describe("search query", () => {
   it("sends text, mode, locale, every ticked value and the switches", () => {
-    const filters = { ...toggled(toggled(EMPTY_FILTERS, "color", "red"), "color", "navy"), waterproof: false };
+    const filters = { ...toggled(toggled(EMPTY_FILTERS, "color", "red"), "color", "navy"), waterproof: false, in_stock: true };
     const params = new URLSearchParams(searchQuery("s1", "jaqueta chuva", "combined", "pt-BR", filters));
     expect(params.get("q")).toBe("jaqueta chuva");
     expect(params.get("mode")).toBe("combined");
@@ -104,9 +105,18 @@ describe("search query", () => {
     expect(params.get("waterproof")).toBe("false");
     expect(params.get("in_stock")).toBe("true");
   });
-  it("leaves out switches that are off", () => {
-    const params = new URLSearchParams(searchQuery("s1", "", "exact", "en", { ...EMPTY_FILTERS, in_stock: false }));
+  it("leaves out switches that are off, and shows sold-out products by default", () => {
+    const params = new URLSearchParams(searchQuery("s1", "", "exact", "en", EMPTY_FILTERS));
     expect(params.has("waterproof")).toBe(false);
     expect(params.has("in_stock")).toBe(false);
+  });
+});
+
+describe("sold out last", () => {
+  const tile = (id: string, units: number) => ({ id, units }) as ProductCard;
+  it("keeps the search order and moves sold-out products to the end", () => {
+    const { inStock, soldOut } = soldOutLast([tile("a", 0), tile("b", 3), tile("c", 1), tile("d", 0)]);
+    expect(inStock.map((c) => c.id)).toEqual(["b", "c"]);
+    expect(soldOut.map((c) => c.id)).toEqual(["a", "d"]);
   });
 });

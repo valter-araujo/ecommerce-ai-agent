@@ -1,9 +1,11 @@
-"""What the projector sees live (DIF-10): change streams on orders and inventory.
+"""What the operations panel sees live (DIF-10): change streams on orders, inventory and store feedback.
 
 One change stream per collection, opened once by the API as retail_ro (read-only: find and
-changeStream on those two collections). Each change becomes a small event for the screen:
-a new order, an order that moved status (the Atlas Trigger), or a stock row that changed.
-The API pushes the events to the projector over Server-Sent Events (GET /api/live).
+changeStream on those collections). Each change becomes a small event for the screen:
+a new order, an order that moved status (the Atlas Trigger), a stock row that changed, a
+shopper who asked to be told when a sold-out item arrives («Avise-me»), a product report,
+or a sold-out variant that came back while shoppers were waiting for it.
+The API pushes the events to the operations panel over Server-Sent Events (GET /api/live).
 
 The stream remembers its resume token: after a network error or a primary election it
 reopens where it stopped, so no purchase is missed (the oplog keeps the history).
@@ -33,12 +35,19 @@ CHANGE_STREAM_HISTORY_LOST = 286
 WAIT_FOR_CHANGE_MS = 1000  # how long one getMore waits; also how fast stop() is noticed
 ORDER_CHANGES = [{"$match": {"operationType": {"$in": ["insert", "update", "replace"]}}}]
 STOCK_CHANGES = [{"$match": {"operationType": {"$in": ["update", "replace"]}}}]
+# Asking again replaces the request (same _id); a cancel is a delete, which the panel does not show.
+RESTOCK_CHANGES = [{"$match": {"operationType": {"$in": ["insert", "replace"]}}}]
+REPORT_CHANGES = [{"$match": {"operationType": "insert"}}]
+WAITING_FIELDS = {"name": 1, "color": 1, "size": 1, "channel": 1}
 
 
 class Kind:
     ORDER_PLACED = "order_placed"
     ORDER_STATUS = "order_status"
     STOCK = "stock"
+    RESTOCK_REQUEST = "restock_request"
+    REPORT = "report"
+    BACK_IN_STOCK = "back_in_stock"
 
 
 def utc_now() -> datetime:
@@ -93,6 +102,54 @@ def stock_event(change: dict, before: int | None) -> dict | None:
     }
 
 
+def restock_request_event(change: dict) -> dict | None:
+    request = change.get("fullDocument")
+    if request is None:
+        return None
+    return {
+        "kind": Kind.RESTOCK_REQUEST,
+        "customer_id": request.get("customerId"),
+        "region": request.get("region"),
+        "product": request.get("name"),
+        "color": request.get("color"),
+        "size": request.get("size"),
+        "channel": request.get("channel"),
+    }
+
+
+def report_event(change: dict) -> dict | None:
+    report = change.get("fullDocument")
+    if report is None:
+        return None
+    return {
+        "kind": Kind.REPORT,
+        "customer_id": report.get("customerId"),
+        "region": report.get("region"),
+        "product": report.get("name"),
+        "reason": report.get("reason"),
+    }
+
+
+def back_in_stock_event(stock: dict, waiting: list[dict]) -> dict:
+    """A sold-out variant came back: who was waiting for it, by channel. Nobody is really messaged."""
+    first = waiting[0]
+    channels: dict[str, int] = {}
+    for request in waiting:
+        channels[request["channel"]] = channels.get(request["channel"], 0) + 1
+    return {
+        "kind": Kind.BACK_IN_STOCK,
+        "sku": stock["sku"],
+        "warehouse": stock["warehouse"],
+        "region": stock["region"],
+        "product": first.get("name"),
+        "color": first.get("color"),
+        "size": first.get("size"),
+        "available": stock["available"],
+        "waiting": len(waiting),
+        "channels": channels,
+    }
+
+
 def next_wait(seconds: float) -> float:
     return min(seconds * 2, REOPEN_MAX_SECONDS)
 
@@ -109,13 +166,16 @@ class LiveFeed:
         self.lock = threading.Lock()
         self.stopping = threading.Event()
         self.threads: list[threading.Thread] = []
-        self.connected = {db.ORDERS: False, db.INVENTORY: False}
+        self.announced: set[str] = set()  # "sku@region" already announced back in stock
+        self.connected = {name: False for name in (db.ORDERS, db.INVENTORY, *db.STORE_FEEDBACK)}
 
     def start(self) -> None:
         self.remember_offer_stock()
         for collection, pipeline, translate in (
             (db.ORDERS, ORDER_CHANGES, order_event),
             (db.INVENTORY, STOCK_CHANGES, self.translate_stock),
+            (db.RESTOCK_REQUESTS, RESTOCK_CHANGES, self.translate_restock_request),
+            (db.PRODUCT_REPORTS, REPORT_CHANGES, report_event),
         ):
             thread = threading.Thread(
                 target=self.follow, args=(collection, pipeline, translate), name=f"live-{collection}", daemon=True
@@ -155,6 +215,7 @@ class LiveFeed:
                         change = stream.try_next()
                         if change is not None:
                             self.publish(translate(change), change)
+                            self.after(collection, change)
                         resume_token = stream.resume_token
             except PyMongoError as error:
                 self.connected[collection] = False
@@ -173,6 +234,41 @@ class LiveFeed:
             if event:
                 self.available[event["stock_id"]] = event["available"]
         return event
+
+    def translate_restock_request(self, change: dict) -> dict | None:
+        """A new request opens the way for a new "back in stock" of that variant."""
+        request = change.get("fullDocument") or {}
+        with self.lock:
+            self.announced.discard(f"{request.get('sku')}@{request.get('region')}")
+        return restock_request_event(change)
+
+    def after(self, collection: str, change: dict) -> None:
+        """A stock change may also mean that a sold-out variant came back for shoppers who wait."""
+        if collection != db.INVENTORY:
+            return
+        event = self.back_in_stock(change.get("fullDocument") or {})
+        if event is not None:
+            self.publish(event, change)
+
+    def back_in_stock(self, row: dict) -> dict | None:
+        if not row or row["onHand"] - row["reserved"] <= 0:
+            return None
+        key = f"{row['sku']}@{row['region']}"
+        with self.lock:
+            if key in self.announced:
+                return None
+        query = {"sku": row["sku"], "region": row["region"], "status": "waiting"}
+        try:
+            waiting = list(self.database[db.RESTOCK_REQUESTS].find(query, WAITING_FIELDS))
+        except PyMongoError as error:
+            log.warning("live feed: restock requests not read (%s)", type(error).__name__)
+            return None
+        if not waiting:
+            return None
+        with self.lock:
+            self.announced.add(key)
+        stock = {**row, "available": row["onHand"] - row["reserved"]}
+        return back_in_stock_event(stock, waiting)
 
     def publish(self, event: dict | None, change: dict) -> None:
         if event is None:

@@ -30,6 +30,10 @@ MEMORY_AUDIT = "memory_audit"  # append-only log of every memory decision
 AGENT_TRACES = "agent_traces"
 # Live purchase (DIF-10): one document per shopper step, written by checkout_app (insert only).
 CHECKOUT_EVENTS = "checkout_events"
+# What shoppers tell the store (copilot/store_feedback.py), written by checkout_app.
+RESTOCK_REQUESTS = "restock_requests"  # «Avise-me quando chegar»: one per shopper and sold-out variant
+PRODUCT_REPORTS = "product_reports"  # «Relatar um problema com este produto»: append-only
+STORE_FEEDBACK = [RESTOCK_REQUESTS, PRODUCT_REPORTS]
 # Daily channel summary for ROAS and CAC in Atlas Charts (synthetic, built by make seed).
 CHANNEL_DAILY = "channel_daily"
 

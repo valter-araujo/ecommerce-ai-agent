@@ -30,7 +30,7 @@ verde-água é leitura, âmbar é escrita.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.svg">
-  <img alt="Arquitetura do Retail Operations Copilot em 17/12/2026; linhas cheias estão rodando, tracejadas são planejadas. No alto, fora do servidor: o celular do visitante (modo cliente, aberto pelo QR Code, com o cartão Comprar para a compra ao vivo), o projetor (modo atendente, com as abas «Atlas I/O» e «Ao vivo» e o botão Reiniciar demo), o WhatsApp pelo Twilio Sandbox (planejado), o Grafana Cloud (painéis de negócio, agente e plataforma Atlas), a API da OpenAI (gpt-4o-mini, text-embedding-3-small e, planejado, Whisper para voz; o LLM não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin e publica na VPS. À esquerda, a VPS Hostinger com Docker Compose: Caddy é a única entrada pública (HTTPS 443), o contêiner web serve a tela React e encaminha /api para o contêiner api (FastAPI + LangGraph); segredos em arquivos montados em /run/secrets; o Grafana Alloy lê as métricas da api e do replica set e envia ao Grafana Cloud. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. Um agente, dois modos: o código de acesso define o papel. À direita, o MongoDB Atlas M10 em sa-east-1, o único cluster da demo, replica set de 3 membros, banco retail_demo: knowledge_documents com o índice vetorial, as coleções de varejo (só leitura pelo retail_ro; a compra ao vivo grava o pedido numa transação com o checkout_app), a memória curta (checkpoints, TTL de 7 dias), a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo), um usuário de menor privilégio por função e os recursos do Atlas rodando na demo: change streams alimentam a aba «Ao vivo», Atlas Triggers avançam o status do pedido, Atlas Charts leem a loja e a coleção agent_traces (um rastreio por turno). Planejado como escala futura: Online Archive e sharding por região, este só explicado no pitch. Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como feito ou planejado." src="docs/assets/architecture-light.svg">
+  <img alt="Arquitetura do Retail Operations Copilot em 17/12/2026; linhas cheias estão rodando, tracejadas são planejadas. No alto, fora do servidor: o celular do visitante (modo cliente, aberto pelo QR Code, com o cartão Comprar para a compra ao vivo), o Painel de operações (modo atendente, com as abas «Atlas I/O» e «Ao vivo» e o botão Reiniciar demo), o WhatsApp pelo Twilio Sandbox (planejado), o Grafana Cloud (painéis de negócio, agente e plataforma Atlas), a API da OpenAI (gpt-4o-mini, text-embedding-3-small e, planejado, Whisper para voz; o LLM não chama ferramentas nem toca o banco) e o notebook do Valter, que roda seed e create_indexes com o usuário seed_admin e publica na VPS. À esquerda, a VPS Hostinger com Docker Compose: Caddy é a única entrada pública (HTTPS 443), o contêiner web serve a tela React e encaminha /api para o contêiner api (FastAPI + LangGraph); segredos em arquivos montados em /run/secrets; o Grafana Alloy lê as métricas da api e do replica set e envia ao Grafana Cloud. Dentro da api, o grafo: START, resolve_scope (cliente vem da sessão do servidor), load_memory, route (regras primeiro, o LLM só desempata) e a aresta condicional para retrieve, orders_lookup, refuse, forget ou direto para answer; retrieve e orders_lookup seguem para answer; answer segue para memory_policy (o LLM propõe fatos, o código decide); refuse, forget e memory_policy terminam o turno. Um agente, dois modos: o código de acesso define o papel. À direita, o MongoDB Atlas M10 em sa-east-1, o único cluster da demo, replica set de 3 membros, banco retail_demo: knowledge_documents com o índice vetorial, as coleções de varejo (só leitura pelo retail_ro; a compra ao vivo grava o pedido numa transação com o checkout_app), a memória curta (checkpoints, TTL de 7 dias), a memória longa (agent_memories, TTL de 180 dias, e memory_audit, só acréscimo), um usuário de menor privilégio por função e os recursos do Atlas rodando na demo: change streams alimentam a aba «Ao vivo», Atlas Triggers avançam o status do pedido, Atlas Charts leem a loja e a coleção agent_traces (um rastreio por turno). Planejado como escala futura: Online Archive e sharding por região, este só explicado no pitch. Embaixo, as fronteiras de segurança, observabilidade e tratamento de falha, cada item marcado como feito ou planejado." src="docs/assets/architecture-light.svg">
 </picture>
 
 O desenho está em inglês porque também é entregável da banca. Para mudar, edite
@@ -41,7 +41,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 |---|---|---|
 | Proxy HTTPS (Caddy) | Única entrada pública (443), certificado Let's Encrypt; `web` e `api` só em 127.0.0.1 | **rodando** na VPS (PUB-02) |
 | Tela React (`web`) | Conversa + painel «Atlas I/O»; PT-BR, EN e ES; tema escuro, claro e sistema; encaminha `/api`; nunca fala com o banco | **rodando** (UI-02) |
-| Dois modos e QR Code | Código de acesso define o papel: atendente no projetor, cliente no celular; limites por sessão e por minuto | **no código** (UI-03, PUB-03); celular lendo o QR ainda não verificado |
+| Dois modos e QR Code | Código de acesso define o papel: atendente no Painel de operações, cliente no celular; limites por sessão e por minuto | **no código** (UI-03, PUB-03); celular lendo o QR ainda não verificado |
 | API (`backend/copilot/api.py`) | FastAPI: `/api/session`, `/api/chat`, `/api/voice` (voz → texto editável, DIF-08), `/api/qr`, `/api/customers`, `/api/graph`, `/api/health`, `/api/cluster`; mapeia a sessão para o cliente no servidor | **rodando** |
 | Grafo (`backend/copilot/graph/`) | 9 nós, rota por regras com aresta condicional, checkpointer no Atlas | **rodando** |
 | Memória curta | `short_term_memory` + `checkpoint_writes` (MongoDBSaver), TTL 7 dias | **rodando** |
@@ -50,7 +50,7 @@ O desenho está em inglês porque também é entregável da banca. Para mudar, e
 | Pedidos | Filtro montado em código, usuário `retail_ro` (só `find`), no máximo 5 | **rodando** |
 | Guardrails | Recusa de escrita e de injeção antes do LLM; nada de PII na memória longa | **rodando** |
 | Atlas M10 sa-east-1 | Replica set de 3 membros; três usuários de menor privilégio; lista de IPs com a VPS e o notebook, sem `0.0.0.0/0` | **rodando** (`make check` 26/26) |
-| Recursos do Atlas na demo | Change streams (pedido ao vivo no projetor), Atlas Triggers (status do pedido anda), Atlas Charts, Online Archive | planejado (ainda sem id no plano) |
+| Recursos do Atlas na demo | Change streams (pedido ao vivo no Painel de operações), Atlas Triggers (status do pedido anda), Atlas Charts, Online Archive | planejado (ainda sem id no plano) |
 | Rastreio do agente no Atlas | Coleção `agent_traces`: um documento por turno, lido pelo painel «Atlas I/O»; sem Langfuse nem LangSmith | planejado (decidido em 17/12) |
 | Grafana Cloud via Alloy | Três faixas: negócio (tráfego sintético rotulado), agente, plataforma Atlas | planejado (DIF-02) |
 | Falha ao vivo (DIF-04) | Eleição de primário no Atlas durante a conversa; `make failover-watch` mostra leitura e escrita por segundo; `/api/cluster` dá o primário ao painel; roteiro em [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) | **no código**; medido em replica set local, ensaio no M10 pendente |
@@ -165,7 +165,7 @@ answer -> END
 | Memória | Onde | Identificador | Expira |
 |---|---|---|---|
 | Curta | `short_term_memory`, `checkpoint_writes` (MongoDBSaver) | `thread_id = <cliente>:<sessão>` | TTL 7 dias em `created_at` |
-| Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts` no telão; `myonlineretail/<cliente>/visitors/<visitante>/facts` em cada celular ou WhatsApp (dois visitantes na mesma cliente não veem os fatos um do outro), key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
+| Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts` no Painel de operações; `myonlineretail/<cliente>/visitors/<visitante>/facts` em cada celular ou WhatsApp (dois visitantes na mesma cliente não veem os fatos um do outro), key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
 | Auditoria | `memory_audit` | namespace + `ts` | não expira |
 
 ## Estrutura
@@ -218,17 +218,23 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | | `agent_traces` | insert, find (rastreio de cada pergunta; a API não edita nem apaga, o TTL de 30 dias apaga) |
 | `retailReadRole` | `customers` | find |
 | | `products` | find (vitrine da loja: `$search`, `$vectorSearch`, `$rankFusion`) |
-| | `orders` | find, changeStream (projetor ao vivo) |
+| | `orders` | find, changeStream (Painel de operações ao vivo) |
 | | `shipments` | find |
-| | `inventory` | find, changeStream (projetor ao vivo) |
+| | `inventory` | find, changeStream (Painel de operações ao vivo) |
+| | `restock_requests` | find, changeStream (avisos «Avise-me» e «Chegou» no Ao vivo) |
+| | `product_reports` | find, changeStream (relatos no Ao vivo) |
 | `checkoutAppRole` | `products` | find |
 | | `inventory` | find, update (só baixa 1 unidade quando há saldo) |
 | | `orders` | insert (não lê, não altera nem apaga pedidos) |
 | | `checkout_events` | insert (funil de compra; não lê nem apaga) |
+| | `restock_requests` | find, insert, update, remove («Avise-me»: pedir, pedir de novo, cancelar) |
+| | `product_reports` | insert («Relatar um problema»; não lê nem apaga) |
 | `demoResetRole` | `orders` | find, insert, update, remove (o código só apaga `source: "live-demo"` e recria o ORD-199001) |
 | | `shipments` | remove |
 | | `checkout_events` | remove |
 | | `inventory` | insert, update (volta o estoque ao seed) |
+| | `restock_requests` | remove |
+| | `product_reports` | remove |
 
 A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
@@ -301,15 +307,15 @@ sem mostrar nenhum valor.
 
 Um agente só, com dois modos. O que muda é o papel guardado na sessão do servidor, definido pelo código de acesso. O papel nunca vem do LLM nem da mensagem.
 
-| | Atendente (projetor) | Cliente (celular, QR Code) |
+| | Atendente (Painel de operações) | Cliente (celular, QR Code) |
 |---|---|---|
 | Quem é | Funcionário da MyOnlineRetail atendendo um cliente | O próprio cliente |
 | Cliente da conversa | Qualquer cliente da demo; a troca fica no `memory_audit` | Só o escolhido ao entrar |
 | Voz da resposta | Fala do cliente na 3ª pessoa e sugere o próximo passo | Fala com «você» |
-| Limite | Nenhum: o telão nunca pausa | Sem limite de mensagens nem de celulares; só um teto diário de gasto estimado no LLM e na voz (`PUBLIC_DAILY_BUDGET_USD`, US$ 3,00, zera à meia-noite BRT). Passou do teto, a tela mostra «Atendimento pelo celular pausado por hoje» |
+| Limite | Nenhum: o Painel de operações nunca pausa | Sem limite de mensagens nem de celulares; só um teto diário de gasto estimado no LLM e na voz (`PUBLIC_DAILY_BUDGET_USD`, US$ 3,00, zera à meia-noite BRT). Passou do teto, a tela mostra «Atendimento pelo celular pausado por hoje» |
 | Igual nos dois | Grafo, ferramentas só de leitura, coleções e memória por cliente | idem |
 
-Códigos: `make access-codes` cria os dois em `secrets/` (aleatórios, modo 400). `make agent-link` copia o endereço do projetor para a área de transferência sem mostrar o código. O QR Code do celular vem de `GET /api/qr`, que só o atendente pode chamar.
+Códigos: `make access-codes` cria os dois em `secrets/` (aleatórios, modo 400). `make agent-link` copia o endereço do Painel de operações para a área de transferência sem mostrar o código. O QR Code do celular vem de `GET /api/qr`, que só o atendente pode chamar.
 
 ## Plano de execução (explain)
 

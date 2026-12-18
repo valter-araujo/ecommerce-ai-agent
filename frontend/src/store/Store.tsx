@@ -18,7 +18,17 @@ import { ProductTile } from "./ProductTile";
 import { ShopperSwitch } from "./ShopperSwitch";
 import { WhatsAppLogo } from "./WhatsAppLogo";
 import { WhatsAppSim } from "./WhatsAppSim";
-import { activeChips, clearedFilters, EMPTY_FILTERS, mySize, sizeLabel, sizeToAdd, trustLines, withoutChip } from "./storeLogic";
+import {
+  activeChips,
+  clearedFilters,
+  EMPTY_FILTERS,
+  mySize,
+  sizeLabel,
+  sizeToAdd,
+  soldOutLast,
+  trustLines,
+  withoutChip,
+} from "./storeLogic";
 import { REGION_PLACE, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
 
@@ -118,6 +128,21 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const trust = trustLines(s, session.customer.region, prefs.locale);
   const facets = result?.facets ?? EMPTY_FACETS;
   const answeredMode = result?.atlas.mode;
+  const shelves = result ? soldOutLast(result.products) : null;
+  const tile = (card: ProductCard) => {
+    const size = sizeToAdd(card, filters, mySize(card, profile.sizes));
+    return (
+      <ProductTile
+        key={card.id}
+        card={card}
+        s={s}
+        locale={prefs.locale}
+        place={place}
+        onOpen={() => openProduct(card.id)}
+        add={{ size, onAdd: () => size && add(card, size) }}
+      />
+    );
+  };
   const name = session.customer.name ?? session.customer.id;
 
   return (
@@ -234,6 +259,13 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           mySizes={profile.sizes}
           onOpen={openProduct}
           onAdd={add}
+          signedInOr={signedInOr}
+          onAskMira={(text) =>
+            signedInOr(() => {
+              setMiraOpen(true);
+              conversation.send(text);
+            })
+          }
         />
       ) : (
         <div className="shop">
@@ -287,22 +319,13 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             {typed && answeredMode && answeredMode !== mode && <p className="store-note">{s.wordsOnly}</p>}
             {failed && <p className="store-note">{s.storeError}</p>}
             {result && result.products.length === 0 && <p className="store-note">{s.noResults}</p>}
-            <div className="grid">
-              {result?.products.map((card) => {
-                const size = sizeToAdd(card, filters, mySize(card, profile.sizes));
-                return (
-                  <ProductTile
-                    key={card.id}
-                    card={card}
-                    s={s}
-                    locale={prefs.locale}
-                    place={place}
-                    onOpen={() => openProduct(card.id)}
-                    add={{ size, onAdd: () => size && add(card, size) }}
-                  />
-                );
-              })}
-            </div>
+            {shelves && (
+              <div className="grid">
+                {shelves.inStock.map(tile)}
+                {shelves.soldOut.length > 0 && <h3 className="grid-sep">{s.soldOutSection(place)}</h3>}
+                {shelves.soldOut.map(tile)}
+              </div>
+            )}
           </main>
         </div>
       )}
