@@ -179,6 +179,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* Projector Atlas I/O as the graph (v4): two emphasis colors only, teal reads and amber writes; LLM is a neutral badge. */
 .aside-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin: calc(-1 * var(--space-md)) 0 var(--space-lg); border-bottom: 1px solid var(--line); }
 .aside-top .tabs { margin: 0; border-bottom: 0; }
+.bubble-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: var(--space-sm); }
+.bubble-foot .chip { margin-top: 0; }
+.graph-button.small { min-height: 36px; padding: 0 10px; gap: 6px; border-width: 1px; border-radius: var(--radius-pill); font-size: 13px; }
+.graph-button.small svg { width: 16px; height: 16px; }
 .graph-button { min-height: 48px; display: flex; align-items: center; gap: var(--space-sm); padding: 0 18px; background: none; border: 1.5px solid var(--action); border-radius: var(--radius-md); color: var(--action); font-weight: 600; font-size: var(--size-md); cursor: pointer; }
 .turn-panel { display: flex; flex-direction: column; gap: 14px; }
 .turn-summary { margin: 0; padding-left: 14px; border-left: 3px solid var(--action); font-size: var(--size-lg); line-height: 1.45; }
@@ -194,8 +198,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .node-rows button { width: 100%; min-height: var(--touch); display: grid; grid-template-columns: 22px 150px 48px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 0 4px; background: none; border: 0; text-align: left; cursor: pointer; }
 .node-rows .n { font-family: var(--font-mono); font-size: var(--size-sm); color: var(--muted); }
 .node-rows .node { font-family: var(--font-mono); font-size: var(--size-md); font-weight: 700; }
-.node-rows .llm i, .llm-badge text { font-style: normal; font-weight: 700; }
-.node-rows .llm i { padding: 1px 8px; border: 1.5px solid var(--text); border-radius: var(--radius-pill); font-size: 13px; }
+.llm-badge text { font-style: normal; font-weight: 700; }
+.node-rows .marks { display: inline-flex; align-items: center; gap: 6px; }
+.node-rows .marks svg { display: block; }
 .node-rows .io { font-family: var(--font-mono); font-size: var(--size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .node-rows .io b { font-family: var(--font-body); }
 .node-rows .io b.read { color: var(--read); }
@@ -210,6 +215,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-close { margin-left: auto; width: 48px; height: 48px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 24px; cursor: pointer; }
 .graph-warning { margin: 0; padding: 10px 14px; border: 1.5px solid var(--write); border-radius: var(--radius-md); color: var(--write); font-size: var(--size-md); }
 .graph-drawing { width: 100%; height: auto; }
+@media (max-width: 860px) {
+  .graph-scroll { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+  .graph-scroll .graph-drawing { min-width: 960px; }
+  .graph-head { flex-wrap: wrap; gap: 6px 12px; }
+  .graph-head h2 { font-size: 20px; flex: 1 1 0; }
+  .graph-total { order: 3; flex-basis: 100%; margin: 0; }
+  .graph-close { margin-left: 0; }
+}
 .graph-drawing .node rect { fill: var(--surface); stroke: var(--inputLine); stroke-width: 1; }
 .graph-drawing .node { opacity: 0.45; }
 .graph-drawing .node.taken { opacity: 1; }
@@ -228,7 +241,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .node-io .read { font-family: var(--font-body); font-weight: 700; fill: var(--read); }
 .graph-drawing .node-io .write { font-family: var(--font-body); font-weight: 700; fill: var(--write); }
 .graph-drawing .llm-badge rect { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
-.graph-drawing .llm-badge text { font-family: var(--font-body); font-size: 14px; fill: var(--text); text-anchor: middle; }
+.graph-drawing .llm-badge text { font-family: var(--font-body); font-size: 14px; font-weight: 600; fill: var(--text); text-anchor: middle; }
+/* Vendor marks keep their own colours: MongoDB green leaf, OpenAI monochrome. */
+.mongo-leaf { fill: #00ED64; }
+[data-theme="light"] .mongo-leaf { fill: #00684A; }
+.openai-mark { fill: var(--text); }
+.graph-legend svg { vertical-align: -3px; }
 .graph-drawing .step-number circle { fill: var(--read); }
 .graph-drawing .step-number text { font-family: var(--font-body); font-weight: 700; font-size: 15px; fill: var(--bg); text-anchor: middle; }
 .graph-drawing .edge path { fill: none; stroke: var(--muted); stroke-width: 2; opacity: 0.45; }
@@ -244,7 +262,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .pill-end.lit rect { fill: var(--read); }
 .graph-drawing .pill-end text { font-family: var(--font-heading); font-weight: 700; font-size: 17px; fill: var(--text); text-anchor: middle; }
 .graph-drawing .pill-end.lit text { fill: var(--bg); }
-.graph-legend { display: flex; align-items: center; gap: 24px; font-size: var(--size-md); color: var(--muted); }
+.graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: var(--size-md); color: var(--muted); }
 .graph-legend span { display: flex; align-items: center; gap: 6px; }
 .graph-legend .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 .graph-legend .swatch.read { background: var(--read); }

@@ -16,6 +16,7 @@ import {
   totalNodeMs,
 } from "../graphTurn";
 import type { Messages } from "../i18n";
+import { BrandIcon } from "./BrandMarks";
 
 export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   const [openNode, setOpenNode] = useState<string | null>(null);
@@ -69,7 +70,19 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
       <button type="button" aria-expanded={open} onClick={onToggle}>
         <span className="n">{number}</span>
         <span className="node">{row.node}</span>
-        <span className="llm">{row.llm && <i>LLM</i>}</span>
+        {/* Who did the work: the MongoDB leaf when the step touched a collection, the OpenAI mark when it called the model. */}
+        <span className="marks">
+          {row.reads.length + row.writes.length > 0 && (
+            <span title={t.graphMongo}>
+              <BrandIcon brand="mongodb" size={18} />
+            </span>
+          )}
+          {row.llm && (
+            <span title={t.graphOpenAI} role="img" aria-label={t.graphOpenAI}>
+              <BrandIcon brand="openai" size={18} />
+            </span>
+          )}
+        </span>
         <span className="io" title={io.text}>
           {io.verb && <b className={io.verb}>{io.verb === "read" ? t.readVerb : t.writeVerb}</b>}{" "}
           <span className={io.verb ? undefined : "note"}>{io.text}</span>
