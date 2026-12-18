@@ -285,4 +285,5 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 
 .nowrap { white-space: nowrap; }
 .confirmation .cart-totals { margin-top: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.plus-tax { font-size: 11px; font-weight: 400; color: var(--muted); }
 .store-foot { padding: 20px 28px 96px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }

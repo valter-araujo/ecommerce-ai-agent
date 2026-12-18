@@ -78,8 +78,18 @@ export function cartTotals(cart: CartItem[]): CartTotals {
   const subtotal = cents(cart.reduce((sum, line) => sum + line.price * line.qty, 0));
   const rule = shippingRule(cart[0]?.currency ?? "USD");
   const shipping = subtotal >= rule.freeFrom ? 0 : rule.fee;
-  const tax = cents(subtotal * TAX_RATE);
+  const tax = taxOf(subtotal);
   return { subtotal, shipping, tax, total: cents(subtotal + shipping + tax) };
+}
+
+/** One unit with its 10% tax, as the order will charge it: what the 6 installments of a product page divide. */
+export function priceWithTax(price: number): number {
+  return cents(price + taxOf(price));
+}
+
+/** 10% of the subtotal, rounded to cents: the server's rule (copilot/pricing.py order_totals). */
+function taxOf(subtotal: number): number {
+  return cents(subtotal * TAX_RATE);
 }
 
 export function checkoutLines(cart: CartItem[]): CheckoutLine[] {

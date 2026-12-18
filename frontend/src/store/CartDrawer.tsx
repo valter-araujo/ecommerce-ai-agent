@@ -136,7 +136,7 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
             <Icon name="arrow-left" size={16} />
             {s.keepShopping}
           </button>
-          <span className="muted small">{s.demoNote(purchasesLeft)}</span>
+          <span className="muted small">{s.demoNote}</span>
         </footer>
       </aside>
     </>

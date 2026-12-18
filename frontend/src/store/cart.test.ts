@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProductCard } from "../api";
-import { type CartItem, cartTotals, checkoutLines, colorToAdd, itemCount, itemOf, MAX_LINES, MAX_QTY, withItem, withoutItem, withQty } from "./cart";
+import { type CartItem, cartTotals, priceWithTax, checkoutLines, colorToAdd, itemCount, itemOf, MAX_LINES, MAX_QTY, withItem, withoutItem, withQty } from "./cart";
 
 const card: ProductCard = {
   id: "PRD-0001",
@@ -59,5 +59,12 @@ describe("cart totals", () => {
   });
   it("sends product, color, size and quantity to the checkout", () => {
     expect(checkoutLines([{ ...navyM, qty: 2 }])).toEqual([{ product_id: "PRD-0001", color: "navy", size: "M", qty: 2 }]);
+  });
+});
+
+describe("price with tax", () => {
+  it("is what a one-item order totals when shipping is free, like the confirmation shows", () => {
+    expect(priceWithTax(612.19)).toBe(673.41);
+    expect(cartTotals([{ ...navyM, price: 612.19, qty: 1 }]).total).toBe(priceWithTax(612.19));
   });
 });

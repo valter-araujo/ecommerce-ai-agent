@@ -14,5 +14,5 @@ class Role:
 
 # File in secrets/ holding the access code of each role.
 ACCESS_CODE_SECRET = {Role.AGENT: "access_code_agent", Role.CUSTOMER: "access_code_customer"}
-# Live purchases one session may make (DIF-10): enough to show the alert and "sold out".
-PURCHASES_PER_SESSION = {Role.AGENT: 10, Role.CUSTOMER: 3}
+# Live purchases one session may make (DIF-10): no real cap on demo day, only a guard against a runaway script.
+PURCHASES_PER_SESSION = {Role.AGENT: 200, Role.CUSTOMER: 200}

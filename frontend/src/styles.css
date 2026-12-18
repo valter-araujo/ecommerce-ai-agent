@@ -299,3 +299,4 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .insights-footer { display: flex; gap: 18px; padding: 10px 28px; color: var(--muted); font-size: var(--size-xs); }
 .insights-footer .mono { font-family: var(--font-mono); }
 .insights-footer .end { margin-left: auto; }
+.welcome.no-access { min-height: 70vh; justify-content: center; align-items: center; text-align: center; }
