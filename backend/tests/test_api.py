@@ -126,8 +126,47 @@ def test_only_the_agent_gets_the_qr_address(client):
 class EchoAgent:
     COST_USD = 0.002
 
-    def ask(self, customer_id, session_id, text, locale, role):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
         return {"reply": text, "role": role, "cost_usd": self.COST_USD}
+
+
+class VisitorAgent:
+    """Remembers whose long-term facts each turn would use."""
+
+    def __init__(self):
+        self.visitors = []
+
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+        self.visitors.append(visitor_id)
+        return {"reply": text, "role": role, "cost_usd": 0.0}
+
+
+def start_as_visitor(client, code: str, visitor_id: str):
+    return client.post("/api/session", json={"access_code": code, "customer_id": "CUS-0001", "visitor_id": visitor_id})
+
+
+def test_two_phones_on_the_same_customer_keep_their_facts_apart(client):
+    api.app.state.agent = VisitorAgent()
+    for visitor in ("phone-aaaa-1111", "phone-bbbb-2222"):
+        send(client, start_as_visitor(client, CUSTOMER_CODE, visitor).json()["session_id"])
+    assert api.app.state.agent.visitors == ["phone-aaaa-1111", "phone-bbbb-2222"]
+
+
+def test_a_phone_without_a_visitor_id_keeps_facts_for_its_session(client):
+    api.app.state.agent = VisitorAgent()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    send(client, session_id)
+    assert api.app.state.agent.visitors == [session_id]
+
+
+def test_the_projector_keeps_the_customer_own_facts(client):
+    api.app.state.agent = VisitorAgent()
+    send(client, start_as_visitor(client, AGENT_CODE, "projector-browser").json()["session_id"])
+    assert api.app.state.agent.visitors == [None]
+
+
+def test_a_malformed_visitor_id_is_refused(client):
+    assert start_as_visitor(client, CUSTOMER_CODE, "../../x").status_code == 422
 
 
 def test_the_session_role_reaches_the_agent(client):
@@ -165,7 +204,7 @@ def test_the_support_agent_is_never_paused(client):
 
 
 class AgentWithoutCustomer:
-    def ask(self, customer_id, session_id, text, locale, role):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
         raise UnknownCustomer(customer_id)
 
 
@@ -180,7 +219,7 @@ def test_chat_for_a_customer_missing_from_the_data_is_404(client):
 class ElectionAgent:
     """An agent whose turn fails as if Atlas had no primary for longer than the driver's retry."""
 
-    def ask(self, customer_id, session_id, text, locale, role):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
         raise AutoReconnect("no primary")
 
 

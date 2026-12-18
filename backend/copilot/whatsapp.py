@@ -196,7 +196,7 @@ class WhatsAppChannel:
         if self.agent is None:
             return fixed_reply(locale, "whatsapp_unavailable")
         try:
-            turn = self.agent.ask(session.customer_id, key, message.text, locale, Role.CUSTOMER)
+            turn = self.agent.ask(session.customer_id, key, message.text, locale, Role.CUSTOMER, visitor_id=key)
         except Exception as error:  # the sender must not wait in silence; the trace keeps the failure
             log.error("whatsapp turn failed: %s", type(error).__name__)
             return fixed_reply(locale, "whatsapp_unavailable")

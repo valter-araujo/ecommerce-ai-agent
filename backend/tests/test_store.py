@@ -205,7 +205,7 @@ def test_the_shoppers_categories_rank_first_and_the_rest_after():
 def test_store_profile_joins_memory_sizes_and_order_categories(monkeypatch):
     monkeypatch.setattr(api.db, "connect", unreachable_atlas)
     monkeypatch.setattr(api, "get_settings", settings_with_codes)
-    monkeypatch.setattr(api, "shopper_facts", lambda tenant, customer: {"clothing_size": "m", "shoe_size": "38"})
+    monkeypatch.setattr(api, "shopper_facts", lambda owner: {"clothing_size": "m", "shoe_size": "38"})
     with TestClient(api.app) as client:
         api.app.state.store = FakeStore()
         session_id = start(client, CUSTOMER_CODE).json()["session_id"]
