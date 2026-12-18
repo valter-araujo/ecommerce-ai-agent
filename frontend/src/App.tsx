@@ -1,7 +1,7 @@
 // Entry: the address says the mode. ?code=...&mode=agent opens the projector; ?code=... the phone.
 import { useEffect, useState } from "react";
 import { api, ApiError, GUEST_ID, type Session } from "./api";
-import { MESSAGES, type Messages } from "./i18n";
+import { customerLocale, MESSAGES, type Messages } from "./i18n";
 import { usePreferences } from "./preferences";
 import { PhoneChat } from "./screens/PhoneChat";
 import { Insights } from "./screens/Insights";
@@ -49,9 +49,16 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<ErrorKey | null>(accessCode ? null : "errorCode");
 
+  /** A customer's screen speaks the customer's language; the projector keeps the operator's choice. */
+  function enter(next: Session) {
+    const language = agentMode ? null : customerLocale(next.customer.country);
+    if (language) prefs.setLocale(language);
+    setSession(next);
+  }
+
   async function start(customerId: string) {
     try {
-      setSession(await api.startSession(accessCode, customerId, visitorId()));
+      enter(await api.startSession(accessCode, customerId, visitorId()));
       setError(null);
     } catch (failure) {
       const wrongCode = failure instanceof ApiError && failure.status === 403;
@@ -85,7 +92,7 @@ export function App() {
         prefs={prefs}
         session={session}
         onSwitch={(id) => void start(id)}
-        onSignIn={(id) => void api.signIn(session.session_id, id).then(setSession)}
+        onSignIn={(id) => void api.signIn(session.session_id, id).then(enter)}
       />
     );
   }

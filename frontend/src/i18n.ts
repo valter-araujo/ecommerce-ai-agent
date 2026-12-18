@@ -514,3 +514,11 @@ export const MESSAGES: Record<Locale, Messages> = { en, "pt-BR": ptBR, es };
 
 /** Brazilian Portuguese first (the demo's audience); a visitor can switch on the screen. */
 export const DEFAULT_LOCALE: Locale = "pt-BR";
+
+/** The language each demo country speaks: picking a customer switches the whole screen to it. */
+const COUNTRY_LOCALE: Record<string, Locale> = { BR: "pt-BR", MX: "es", ES: "es", US: "en", SG: "en" };
+
+/** The customer's language, or null for a visitor or a country without one (the screen keeps its choice). */
+export function customerLocale(country: string | null | undefined): Locale | null {
+  return (country && COUNTRY_LOCALE[country]) || null;
+}
