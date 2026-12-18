@@ -179,8 +179,8 @@ def once(offline: bool) -> str:
                   json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
                               "mac": machines.to_json(mac)}))
     gha.self_hosted_only = machines.self_hosted_only(REPO_ROOT)
-    m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT),
-                          machines.compose_projects(REPO_ROOT), machines.container_names(REPO_ROOT), vm)
+    m = machines.Machines(mac, vps, gha, expected_services=machines.expected_services(REPO_ROOT),
+                          projects=machines.compose_projects(REPO_ROOT), fixed_names=machines.container_names(REPO_ROOT), vm=vm)
 
     notes, refused = parse_notes(_read("notes.txt"))
     judged = judge(notes, reading.prs, now)

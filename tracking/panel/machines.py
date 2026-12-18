@@ -76,10 +76,10 @@ class Machines:
     mac: Machine
     vps: Machine
     github: GithubActions
-    vm: Machine | None = None   # the CI VM on the Mac (read_vm); None = not read
     expected_services: list[str] = field(default_factory=list)
     projects: set[str] = field(default_factory=set)
     fixed_names: dict = field(default_factory=dict)
+    vm: Machine | None = None   # the CI VM on the Mac (read_vm); None = not read
 
 
 def local_settings(tracking_dir: str) -> dict:
