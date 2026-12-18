@@ -13,6 +13,8 @@ VPS_SSH="${VPS_SSH:-deploy@189.11.188.159}"
 VPS_KEY="${VPS_KEY:-$HOME/.ssh/retail_demo_vps}"
 DOMAIN="${DOMAIN:-retail-demo.logusconsultoria.com.br}"
 REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compose project has the same name
+# Source folders emptied before each release, so a file deleted from git is deleted on the VPS too (a stale one breaks the build).
+SOURCE_DIRS="frontend/src frontend/scripts backend/copilot backend/scripts backend/tests"
 PROJECT_LABEL="com.myonlineretail.project=retail-copilot"
 API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password mongodb_checkout_app_password mongodb_demo_reset_password openai_api_key access_code_agent access_code_customer)
 OPTIONAL_SECRETS=(twilio_auth_token)   # WhatsApp channel: copied when present; the channel stays off without it
@@ -84,7 +86,7 @@ release() {
   test -z "$(git status --porcelain)" || { echo "uncommitted changes: commit or stash first"; exit 1; }
   local version
   version=$(git rev-parse --short=7 HEAD)
-  git archive --format=tar HEAD -- . ':(exclude)secrets' | "${SSH[@]}" "mkdir -p ~/$REMOTE_DIR && tar -x -C ~/$REMOTE_DIR"
+  git archive --format=tar HEAD -- . ':(exclude)secrets' | "${SSH[@]}" "mkdir -p ~/$REMOTE_DIR && cd ~/$REMOTE_DIR && rm -rf $SOURCE_DIRS && tar -x"
   "${SSH[@]}" bash -s -- "$REMOTE_DIR" "$version" <<'EOF'
 set -euo pipefail
 dir=$1 version=$2
