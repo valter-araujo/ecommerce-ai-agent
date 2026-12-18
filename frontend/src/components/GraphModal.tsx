@@ -83,6 +83,7 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
           </p>
         )}
         {/* On a phone the drawing keeps a readable size and scrolls sideways. */}
+        <p className="graph-swipe" aria-hidden="true">{t.graphSwipe}</p>
         <div className="graph-scroll">
           <GraphDrawing t={t} rows={rows} />
         </div>
@@ -226,12 +227,9 @@ function NodeBox({ t, node, box, row, number, taken }: {
         );
       })}
       {answer && taken && llmMs > 0 && (
-        <g>
-          <OpenAIMark x={box.x + 9} y={box.y + 50 + io.length * IO_LINE_ANSWER} size={14} />
-          <text className="io-ms" x={box.x + 28} y={box.y + 62 + io.length * IO_LINE_ANSWER}>
-            {formatMs(llmMs)}
-          </text>
-        </g>
+        <text className="io-ms" x={box.x + 12} y={box.y + 62 + io.length * IO_LINE_ANSWER}>
+          <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
+        </text>
       )}
       {taken && row && <MsBadge right={box.x + box.width - 12} y={box.y} text={formatMs(Math.round(row.ms))} />}
       {row?.llm && (

@@ -78,7 +78,7 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
             </span>
           )}
           {row.llm && (
-            <span title={t.graphOpenAI} role="img" aria-label={t.graphOpenAI}>
+            <span title={t.graphOpenAI}>
               <BrandIcon brand="openai" size={18} />
             </span>
           )}

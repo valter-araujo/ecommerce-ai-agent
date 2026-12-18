@@ -76,6 +76,7 @@ const en = {
   fewerSteps: "Show fewer steps",
   seeGraph: "See the graph",
   seePath: "See the path",
+  graphSwipe: "Swipe sideways to see the whole path →",
   graphTitle: "How the copilot decided this answer",
   graphMeta: (steps: number, llm: number, ms: string) =>
     `${steps} steps · ${llm === 0 ? "no LLM call" : llm === 1 ? "1 LLM call" : `${llm} LLM calls`} · ${ms}`,
@@ -249,6 +250,7 @@ const ptBR: Messages = {
   fewerSteps: "Ver menos passos",
   seeGraph: "Ver o grafo",
   seePath: "Ver o caminho",
+  graphSwipe: "Arraste para o lado para ver o caminho todo →",
   graphTitle: "Como o copiloto decidiu esta resposta",
   graphMeta: (steps, llm, ms) =>
     `${steps} passos · ${llm === 0 ? "nenhuma chamada ao LLM" : llm === 1 ? "1 chamada ao LLM" : `${llm} chamadas ao LLM`} · ${ms}`,
@@ -421,6 +423,7 @@ const es: Messages = {
   fewerSteps: "Ver menos pasos",
   seeGraph: "Ver el grafo",
   seePath: "Ver el camino",
+  graphSwipe: "Desliza hacia el lado para ver todo el camino →",
   graphTitle: "Cómo decidió el copiloto esta respuesta",
   graphMeta: (steps, llm, ms) =>
     `${steps} pasos · ${llm === 0 ? "ninguna llamada al LLM" : llm === 1 ? "1 llamada al LLM" : `${llm} llamadas al LLM`} · ${ms}`,
