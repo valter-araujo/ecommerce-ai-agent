@@ -24,7 +24,7 @@ from copilot.replies import fixed_reply
 from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
-from copilot.tools.orders_lookup import MAX_ORDERS, attach_shipments, find_orders
+from copilot.tools.orders_lookup import attach_shipments, find_orders, orders_limit
 from copilot.tools.semantic_search import KnowledgeQuery, knowledge_locale, search_knowledge
 from copilot.tracing import elapsed_ms, event, traced
 
@@ -156,7 +156,7 @@ class CopilotNodes:
             db.ORDERS,
             {
                 "filter": query,
-                "limit": MAX_ORDERS,
+                "limit": orders_limit(query, last_user_text(state)),
                 "user": "retail_ro (read-only)",
                 "found": [order["_id"] for order in orders],
             },
@@ -305,6 +305,11 @@ def last_status_change(order: dict) -> str:
     return f", status_changed={step['at']:%Y-%m-%d %H:%M} UTC by {step['by']}"
 
 
+# The orders come newest first (orders_lookup sorts by placedAt). Without this line the model took the order
+# that had a shipment as "my last order", not the one just bought in the store.
+LATEST_ORDER_NOTE = "Orders, newest first: the first one is the customer's latest order."
+
+
 def context_block(state) -> str:
     """What the LLM sees besides the conversation: facts, numbered sources, orders."""
     customer = state["customer"]
@@ -316,6 +321,8 @@ def context_block(state) -> str:
         lines.append("Saved in this turn: " + ", ".join(f"{key}={value}" for key, value in state["saved_now"].items()))
     for number, chunk in enumerate(state.get("context", []), start=1):
         lines.append(f"[{number}] {chunk['source']} - {chunk['section']}: {chunk['text']}")
+    if len(state.get("orders", [])) > 1:
+        lines.append(LATEST_ORDER_NOTE)
     for order in state.get("orders", []):
         lines.append(
             f"Order {order['_id']}: status={order['status']}, placed={order['placedAt']:%Y-%m-%d}, "

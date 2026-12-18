@@ -4,6 +4,8 @@ The filter is built here, never by the LLM: the customer comes from the
 session, so one customer can never read another customer's orders.
 """
 
+import re
+
 from pymongo.database import Database
 
 from copilot import db
@@ -24,6 +26,8 @@ PROJECTION = {
 
 SHIPMENT_PROJECTION = {"_id": 0, "orderId": 1, "carrier": 1, "status": 1, "eta": 1, "trackingNumber": 1}
 NEWEST_FIRST = {"placedAt": -1}
+# «my last order», «meu último pedido», «mi último pedido»: only the newest one, so the model cannot pick another.
+LATEST_ORDER = re.compile(r"\b(last|latest|most recent|últim[oa]s?|mais recente|más reciente)\b", re.I)
 
 
 def orders_filter(customer: dict, text: str) -> dict:
@@ -38,8 +42,14 @@ def orders_filter(customer: dict, text: str) -> dict:
 def find_orders(database: Database, customer: dict, text: str) -> tuple[list[dict], dict]:
     """The customer's orders (the ones named in the text, if any), newest first, and the filter used."""
     query = orders_filter(customer, text)
-    orders = database[db.ORDERS].find(query, PROJECTION).sort(list(NEWEST_FIRST.items())).limit(MAX_ORDERS)
+    limit = orders_limit(query, text)
+    orders = database[db.ORDERS].find(query, PROJECTION).sort(list(NEWEST_FIRST.items())).limit(limit)
     return list(orders), query
+
+
+def orders_limit(query: dict, text: str) -> int:
+    """One order when the customer asks for the latest one by words, not by id; else up to MAX_ORDERS."""
+    return 1 if "_id" not in query and LATEST_ORDER.search(text) else MAX_ORDERS
 
 
 def shipments_filter(order_ids: list[str]) -> dict:
