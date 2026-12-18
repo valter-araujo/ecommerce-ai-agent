@@ -640,3 +640,34 @@ class CiSlotsLikeReferenceTests(unittest.TestCase):
         self.assertIn("2/25 min", html)
         self.assertIn(">104%<", html)
         self.assertIn("#144 · Avise-me · backend (lint)", html)
+
+
+class MacVmLineTests(unittest.TestCase):
+    """The CI VM gets its own line, like «Mac VM» in the reference panel."""
+
+    def test_read_vm_reads_a_running_vm_through_limactl_and_never_starts_one(self):
+        from tracking.panel import machines as mm
+        calls = []
+
+        def run(cmd, **k):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, MachineTests.SAMPLE, "")
+        vm = mm.read_vm("retail-ci", "Running", run)
+        self.assertEqual((vm.name, vm.cpus, vm.load), ("Mac VM", 4, 0.52))
+        self.assertEqual(calls[0][:6], ["limactl", "shell", "--workdir", "/", "retail-ci", "--"])
+        stopped = mm.read_vm("retail-ci", "Stopped", run)
+        self.assertEqual((stopped.connected, stopped.why), (False, "VM retail-ci stopped (limactl list)"))
+        self.assertEqual(len(calls), 1)  # a stopped VM is not touched
+
+    def test_a_stopped_vm_still_shows_its_slot_and_queue(self):
+        from tracking.panel import ci_slots, render_html
+        from tracking.panel.ci_runner import CiRunner
+        from tracking.panel.machines import Machine
+        vm = Machine("Mac VM", False, why="VM retail-ci stopped (limactl list)", runner="stopped")
+        reading = ci_slots.SlotReading(read_at=NOW, slot=ci_slots.Slot(state="stopped"),
+                                       queue=[ci_slots.Waiting(141, "main", None, ("backend",), NOW - timedelta(minutes=5))])
+        line = render_html._machine_line(vm, [], NOW, "vm", slots=reading, ci=CiRunner(vm="Stopped", loop=False, variable="retail-ci"))
+        self.assertIn("stopped · 1 queued", line)
+        self.assertIn("1 run waiting for s1", line)
+        mac = Machine("Mac", True, read_at=NOW.isoformat(), cpus=10, cpu_pct=3, load=1.0, runner="in vm")
+        self.assertIn("CI runs in the Mac VM", render_html._machine_line(mac, [], NOW, "mac"))

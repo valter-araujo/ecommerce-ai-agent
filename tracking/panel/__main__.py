@@ -170,7 +170,9 @@ def once(offline: bool) -> str:
         vps, t_vps = f_vps.result()
         gha, t_gha = f_gha.result() if f_gha else (machines.GithubActions(True, error="offline"), 0.0)
     ci = f_ci.result()
-    mac.runner = ci.slot
+    mac.runner = "in vm"
+    vm = machines.read_vm(ci_runner.VM_NAME, ci.vm)
+    vm.runner = ci.slot
     slots = None if offline else ci_slots.read(ci.slot, _workflow(), os.path.join(CACHE_DIR, "ci-pace.json"))
     vps = machines.keep_last_good(vps, cache.get("vps"))
     _write_atomic(os.path.join(CACHE_DIR, "machines.json"),
@@ -178,7 +180,7 @@ def once(offline: bool) -> str:
                               "mac": machines.to_json(mac)}))
     gha.self_hosted_only = machines.self_hosted_only(REPO_ROOT)
     m = machines.Machines(mac, vps, gha, machines.expected_services(REPO_ROOT),
-                          machines.compose_projects(REPO_ROOT), machines.container_names(REPO_ROOT))
+                          machines.compose_projects(REPO_ROOT), machines.container_names(REPO_ROOT), vm)
 
     notes, refused = parse_notes(_read("notes.txt"))
     judged = judge(notes, reading.prs, now)
@@ -189,7 +191,9 @@ def once(offline: bool) -> str:
         "extra_merged": st.extra_counts[MERGED],
         "mac_cpu": mac.cpu_pct, "mac_mem": mac.mem_used,
         "vps_cpu": vps.cpu_pct if vps.read_at and not vps.error else None,
-        "vps_mem": vps.mem_used if vps.read_at and not vps.error else None})
+        "vps_mem": vps.mem_used if vps.read_at and not vps.error else None,
+        "vm_cpu": vm.cpu_pct if vm.read_at and not vm.error else None,
+        "vm_mem": vm.mem_used if vm.read_at and not vm.error else None})
     usage = sources.read_usage(sources.usage_path(TRACKING, local), now)
     if not local.get("usage_file") and (not usage.connected or now - usage.read_at > timedelta(minutes=15)):
         _refresh_usage_in_background()

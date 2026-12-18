@@ -76,6 +76,7 @@ class Machines:
     mac: Machine
     vps: Machine
     github: GithubActions
+    vm: Machine | None = None   # the CI VM on the Mac (read_vm); None = not read
     expected_services: list[str] = field(default_factory=list)
     projects: set[str] = field(default_factory=set)
     fixed_names: dict = field(default_factory=dict)
@@ -166,6 +167,30 @@ def read_vps(target: str | None, run=subprocess.run) -> Machine:
         return Machine("VPS Hostinger", True, error=(err[-1] if err else f"ssh exit {exc.returncode}")[:120])
     except (subprocess.SubprocessError, OSError, ValueError, IndexError) as exc:
         return Machine("VPS Hostinger", True, error=type(exc).__name__)
+
+
+VM_NAME_SHOWN = "Mac VM"
+VM_TIMEOUT_S = 10
+
+
+def read_vm(vm: str, vm_status: str | None, run=subprocess.run) -> Machine:
+    """The CI VM on the Mac (Lima), read with the same read-only command line as the VPS, through `limactl shell`.
+    Only a Running VM is read: a stopped one is told by its Lima status, never started here."""
+    if vm_status is None:
+        return Machine(VM_NAME_SHOWN, False, why="limactl not read on this computer")
+    if vm_status != "Running":
+        return Machine(VM_NAME_SHOWN, False, why=f"VM {vm} {(vm_status or 'not found').lower()} (limactl list)")
+    try:
+        out = run(["limactl", "shell", "--workdir", "/", vm, "--", "sh", "-c", VPS_COMMAND],
+                  capture_output=True, text=True, timeout=VM_TIMEOUT_S, check=True, stdin=subprocess.DEVNULL)
+        m = parse_vps(out.stdout)
+        m.name = VM_NAME_SHOWN
+        return m
+    except subprocess.CalledProcessError as exc:
+        err = (exc.stderr or "").strip().splitlines()
+        return Machine(VM_NAME_SHOWN, True, error=(err[-1] if err else f"limactl exit {exc.returncode}")[:120])
+    except (subprocess.SubprocessError, OSError, ValueError, IndexError) as exc:
+        return Machine(VM_NAME_SHOWN, True, error=type(exc).__name__)
 
 
 def _mac_memory(run) -> tuple[int | None, int | None]:

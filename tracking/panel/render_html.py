@@ -402,6 +402,8 @@ def _slot(runner: str | None, slots: ci_slots.SlotReading | None = None, ci=None
                 '<p class="sub">This machine runs the demo only; CI never runs here.</p>')
     if runner in (None, "not read"):
         return '<span class="slotcol"><span class="sub small">slot not read</span></span>', ""
+    if runner == "in vm":
+        return '<span class="slotcol"><span class="sub small">CI runs in the Mac VM</span></span>', ""
     if slots is not None and not slots.error:
         pill, word = slots_html.slot_cell(slots)
         tone = {"off": "bad", "warn": "warn"}.get(pill, "")
@@ -416,7 +418,18 @@ def _slot(runner: str | None, slots: ci_slots.SlotReading | None = None, ci=None
     return f'<span class="slotcol">{pill}{word}</span>', detail
 
 
+def _vm_down_line(m, key: str, slots, ci) -> str:
+    """The CI VM when it is not running: why (Lima status), and its Slots with the jobs that wait for it."""
+    slot_cell, slot_detail = _slot(m.runner, slots, ci)
+    return (f'<div class="line"><strong>{h(m.name)}</strong>{slot_cell}'
+            f'<span class="sub small">{h(m.why)}</span>'
+            f'<details class="more" id="more-{key}"><summary>Show details</summary>{slot_detail}</details>'
+            f'<span class="read">read {_local(slots.read_at) if slots.read_at else "never"}</span></div>')
+
+
 def _machine_line(m, rows, since, key: str, runner: str | None = None, slots=None, ci=None) -> str:
+    if not m.connected and slots is not None:
+        return _vm_down_line(m, key, slots, ci)
     if not m.connected:
         return f'<div class="line"><strong>{h(m.name)}</strong>{_not_connected(m.why)}</div>'
     if m.read_at is None:
@@ -652,7 +665,8 @@ def render(st: State, plan, prs, ext=None) -> str:
 <div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
 {_github_line(ext.machines.github)}
 {_ci_line(ext.ci, now_utc)}
-{_machine_line(ext.machines.mac, rows_h, since, "mac", slots=ext.slots, ci=ext.ci)}
+{_machine_line(ext.machines.vm, rows_h, since, "vm", slots=ext.slots, ci=ext.ci) if ext.machines.vm else ""}
+{_machine_line(ext.machines.mac, rows_h, since, "mac")}
 {_machine_line(ext.machines.vps, rows_h, since, "vps", runner="none")}
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects, ext.machines.fixed_names)}
 </div></div>""")
