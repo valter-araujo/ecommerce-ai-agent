@@ -5,6 +5,8 @@ import {
   clearedFilters,
   EMPTY_FILTERS,
   installment,
+  narrowed,
+  NO_NARROWING,
   sizeLabel,
   sizeOrder,
   sizeRows,
@@ -118,5 +120,22 @@ describe("sold out last", () => {
     const { inStock, soldOut } = soldOutLast([tile("a", 0), tile("b", 3), tile("c", 1), tile("d", 0)]);
     expect(inStock.map((c) => c.id)).toEqual(["b", "c"]);
     expect(soldOut.map((c) => c.id)).toEqual(["a", "d"]);
+  });
+});
+
+describe("narrowed (the menu's type and sold-out shelf)", () => {
+  const coat = { ...card, id: "P-1", image: "wool-coat", units: 3 };
+  const puffer = { ...card, id: "P-2", image: "puffer", units: 0 };
+  const parka = { ...card, id: "P-3", image: "parka", units: 0 };
+
+  it("keeps every card when nothing is narrowed", () => {
+    expect(narrowed([coat, puffer, parka], NO_NARROWING)).toEqual([coat, puffer, parka]);
+  });
+  it("keeps only the chosen type", () => {
+    expect(narrowed([coat, puffer, parka], { type: "puffer", soldOutOnly: false })).toEqual([puffer]);
+  });
+  it("keeps only sold-out cards, and both rules together", () => {
+    expect(narrowed([coat, puffer, parka], { type: null, soldOutOnly: true })).toEqual([puffer, parka]);
+    expect(narrowed([coat, puffer, parka], { type: "wool-coat", soldOutOnly: true })).toEqual([]);
   });
 });

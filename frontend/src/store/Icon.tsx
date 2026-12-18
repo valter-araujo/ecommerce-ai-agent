@@ -3,6 +3,7 @@ import type { JSX } from "react";
 
 const PATHS: Record<string, JSX.Element> = {
   "shopping-bag": <><path d="M16 10a4 4 0 0 1-8 0"/> <path d="M3.103 6.034h17.794"/> <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></>,
+  "menu": <><path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/></>,
   "chevron-down": <><path d="m6 9 6 6 6-6"/></>,
   "globe": <><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></>,
   "user": <><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/> <circle cx="12" cy="7" r="4"/></>,
