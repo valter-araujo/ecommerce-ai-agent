@@ -37,7 +37,7 @@ from copilot.config import get_settings
 from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
-from copilot.memory.long_term import AuditEntry, LongTermMemory
+from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
 from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Role
@@ -762,7 +762,7 @@ def shopper_facts(tenant: str, customer_id: str) -> dict[str, str]:
         return {}
     memory = LongTermMemory(app.state.mongo[app.state.settings.mongodb_db])
     try:
-        return memory.load({"tenantId": tenant, "_id": customer_id})
+        return memory.load(MemoryOwner(tenant, customer_id))
     except PyMongoError as error:
         log.warning("store profile without memory: %s", type(error).__name__)
         return {}

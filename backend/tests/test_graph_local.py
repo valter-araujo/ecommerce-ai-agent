@@ -230,3 +230,26 @@ def test_rows_add_up_to_no_more_than_their_node(stack):
         rows = sum(step["ms"] for step in trace["steps"] if step["node"] == name)
         assert rows <= limit + 0.2, name  # each row is rounded to 0.1 ms
     assert sum(step["ms"] for step in trace["steps"]) <= trace["totalMs"]
+
+
+def test_visitors_playing_the_same_customer_keep_their_facts_apart(stack):
+    """Two phones pick Ana: each sees only what it told the agent; the projector sees neither."""
+    agent, database = stack
+    agent.ask("CUS-0021", "it-phone-a", "Please contact me by whatsapp", visitor_id="phone-a")
+    agent.ask("CUS-0021", "it-phone-b", "Please contact me by phone", visitor_id="phone-b")
+    phone_a = agent.ask("CUS-0021", "it-phone-a2", "How should you contact me?", visitor_id="phone-a")
+    phone_b = agent.ask("CUS-0021", "it-phone-b2", "How should you contact me?", visitor_id="phone-b")
+    projector = agent.ask("CUS-0021", "it-stage", "How should you contact me?")
+    assert phone_a["facts"] == {"contact_channel": "whatsapp"}
+    assert phone_b["facts"] == {"contact_channel": "phone"}
+    assert projector["facts"] == {}
+
+
+def test_a_visitor_forgets_only_their_own_facts(stack):
+    agent, database = stack
+    agent.ask("CUS-0022", "it-stage-save", "Please contact me by email")
+    agent.ask("CUS-0022", "it-phone-save", "Please contact me by whatsapp", visitor_id="phone-c")
+    forgot = agent.ask("CUS-0022", "it-phone-forget", "Forget my preferences", visitor_id="phone-c")
+    assert forgot["route"] == Route.FORGET and forgot["facts"] == {}
+    projector = agent.ask("CUS-0022", "it-stage-ask", "How should you contact me?")
+    assert projector["facts"] == {"contact_channel": "email"}

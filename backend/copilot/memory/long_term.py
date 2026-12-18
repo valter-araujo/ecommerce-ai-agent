@@ -1,7 +1,14 @@
 """Long-term memory: facts per customer in MongoDBStore, plus an audit trail.
 
-namespace = (tenantId, customerId, "facts"), key = fact type. One key holds one
-value, so a new value for the same key supersedes the old one.
+Each visitor who picks a demo customer (phone via QR Code, WhatsApp) has facts of their own,
+so two people playing Ana never see each other's preferences; the projector keeps the
+customer's own facts.
+
+namespace = (tenantId, customerId, "facts") for the projector,
+            (tenantId, customerId, "visitors", visitorId, "facts") for one visitor;
+key = fact type. One key holds one value, so a new value for the same key supersedes the old one.
+A search on the projector's namespace never reaches a visitor's: MongoDBStore matches the
+namespace element by element.
 """
 
 import time
@@ -18,8 +25,25 @@ from copilot.tracing import elapsed_ms
 FACTS_LIMIT = 20
 
 
-def namespace(customer: dict) -> tuple[str, str, str]:
-    return (customer["tenantId"], customer["_id"], "facts")
+VISITORS = "visitors"
+
+
+@dataclass(frozen=True)
+class MemoryOwner:
+    """Whose facts these are: a customer, as seen by one visitor or, with no visitor, by the projector."""
+
+    tenant_id: str
+    customer_id: str
+    visitor_id: str | None = None
+
+    @classmethod
+    def of(cls, customer: dict, visitor_id: str | None = None) -> "MemoryOwner":
+        return cls(customer["tenantId"], customer["_id"], visitor_id)
+
+    def namespace(self) -> tuple[str, ...]:
+        if self.visitor_id is None:
+            return (self.tenant_id, self.customer_id, "facts")
+        return (self.tenant_id, self.customer_id, VISITORS, self.visitor_id, "facts")
 
 
 @dataclass
@@ -27,7 +51,7 @@ class AuditEntry:
     """One memory decision, as written to memory_audit (insert only)."""
 
     op: str  # create | supersede | delete | reject
-    namespace: tuple[str, str, str]
+    namespace: tuple[str, ...]
     key: str
     before: str | None
     after: str | None
@@ -61,12 +85,12 @@ class LongTermMemory:
         self.store = MongoDBStore(collection=database[db.MEMORIES])
         self.audit = database[db.MEMORY_AUDIT]
 
-    def load(self, customer: dict) -> dict[str, str]:
-        return {item.key: item.value["value"] for item in self.store.search(namespace(customer), limit=FACTS_LIMIT)}
+    def load(self, owner: MemoryOwner) -> dict[str, str]:
+        return {item.key: item.value["value"] for item in self.store.search(owner.namespace(), limit=FACTS_LIMIT)}
 
-    def remember(self, customer: dict, fact_type: str, value: str, thread_id: str) -> str:
+    def remember(self, owner: MemoryOwner, fact_type: str, value: str, thread_id: str) -> str:
         """Returns the operation: create | supersede | unchanged."""
-        facts_namespace = namespace(customer)
+        facts_namespace = owner.namespace()
         current = self.store.get(facts_namespace, fact_type)
         before = current.value["value"] if current else None
         if before == value:
@@ -76,10 +100,10 @@ class LongTermMemory:
         self.write_audit(AuditEntry(operation, facts_namespace, fact_type, before, value, "allowed", thread_id))
         return operation
 
-    def forget_all(self, customer: dict, thread_id: str) -> "Forgotten":
-        """Deletes every fact of the customer, auditing each one. Times the store and the audit apart,
-        so each Atlas I/O row shows its own time."""
-        facts_namespace = namespace(customer)
+    def forget_all(self, owner: MemoryOwner, thread_id: str) -> "Forgotten":
+        """Deletes every fact of the owner (never another visitor's), auditing each one.
+        Times the store and the audit apart, so each Atlas I/O row shows its own time."""
+        facts_namespace = owner.namespace()
         store_ms = audit_ms = 0.0
         started = time.perf_counter()
         items = self.store.search(facts_namespace, limit=FACTS_LIMIT)
@@ -95,8 +119,8 @@ class LongTermMemory:
             audit_ms += elapsed_ms(started)
         return Forgotten(count=len(items), store_ms=round(store_ms, 1), audit_ms=round(audit_ms, 1))
 
-    def reject(self, customer: dict, fact_type: str, value: str, reason: str, thread_id: str) -> None:
-        self.write_audit(AuditEntry("reject", namespace(customer), fact_type, None, value, reason, thread_id))
+    def reject(self, owner: MemoryOwner, fact_type: str, value: str, reason: str, thread_id: str) -> None:
+        self.write_audit(AuditEntry("reject", owner.namespace(), fact_type, None, value, reason, thread_id))
 
     def write_audit(self, entry: AuditEntry) -> None:
         self.audit.insert_one(entry.document())

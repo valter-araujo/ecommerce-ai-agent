@@ -19,7 +19,7 @@ from copilot import db
 from copilot.config import Settings
 from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
-from copilot.memory.long_term import LongTermMemory, namespace
+from copilot.memory.long_term import LongTermMemory, MemoryOwner
 from copilot.replies import fixed_reply
 from copilot.roles import Role
 from copilot.routes import Route
@@ -95,15 +95,15 @@ class CopilotNodes:
         }
 
     @traced
-    def load_memory(self, state):
+    def load_memory(self, state, config: RunnableConfig):
         """Short-term memory arrives with the thread; long-term facts are read from the store."""
-        customer = state["customer"]
+        owner = memory_owner(state, config)
         started = time.perf_counter()
-        facts = self.deps.memory.load(customer)
+        facts = self.deps.memory.load(owner)
         # The checkpointer read the thread before the graph started: no time is spent on it here.
         thread = event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])})
         thread["ms"] = 0.0
-        store = event("load_memory", "read", db.MEMORIES, {"namespace": "/".join(namespace(customer)), "facts": facts})
+        store = event("load_memory", "read", db.MEMORIES, {"namespace": "/".join(owner.namespace()), "facts": facts})
         store["ms"] = elapsed_ms(started)
         reads = [thread, store]
         return {"facts": facts, "trace": state["trace"] + reads}
@@ -198,8 +198,8 @@ class CopilotNodes:
 
     @traced
     def forget(self, state, config: RunnableConfig):
-        """Deletes every long-term fact of the customer; each deletion is audited."""
-        forgotten = self.deps.memory.forget_all(state["customer"], thread_of(config))
+        """Deletes every long-term fact of this visitor (or the projector); each deletion is audited."""
+        forgotten = self.deps.memory.forget_all(memory_owner(state, config), thread_of(config))
         deleted = event("forget", "write", db.MEMORIES, {"deleted": forgotten.count})
         deleted["ms"] = forgotten.store_ms
         audited = event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": forgotten.count})
@@ -231,7 +231,7 @@ class CopilotNodes:
         for candidate in proposal.facts:
             started = time.perf_counter()
             decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
-            operation = self.apply_decision(decision, state["customer"], thread_of(config))
+            operation = self.apply_decision(decision, memory_owner(state, config), thread_of(config))
             if decision.accepted:
                 facts[decision.type] = decision.value
                 saved_now[decision.type] = decision.value
@@ -243,11 +243,11 @@ class CopilotNodes:
         replayed = self.settings.llm_mode == "replay"
         return f"{self.settings.llm_model} (replay)" if replayed else self.settings.llm_model
 
-    def apply_decision(self, decision: policy.Decision, customer: dict, thread_id: str) -> str:
+    def apply_decision(self, decision: policy.Decision, owner: MemoryOwner, thread_id: str) -> str:
         """Returns the operation: create | supersede | unchanged | reject."""
         if decision.accepted:
-            return self.deps.memory.remember(customer, decision.type, decision.value, thread_id)
-        self.deps.memory.reject(customer, decision.type, decision.value, decision.reason, thread_id)
+            return self.deps.memory.remember(owner, decision.type, decision.value, thread_id)
+        self.deps.memory.reject(owner, decision.type, decision.value, decision.reason, thread_id)
         return "reject"
 
 
@@ -273,6 +273,11 @@ def last_user_text(state) -> str:
 
 def thread_of(config: RunnableConfig) -> str:
     return config["configurable"]["thread_id"]
+
+
+def memory_owner(state, config: RunnableConfig) -> MemoryOwner:
+    """The customer's facts as this visitor sees them; the server session sets the visitor, never the message."""
+    return MemoryOwner.of(state["customer"], config["configurable"].get("visitor_id"))
 
 
 def reply_update(state, reply: str, *events: dict) -> dict:

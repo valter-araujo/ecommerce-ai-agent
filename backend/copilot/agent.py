@@ -55,10 +55,25 @@ class Agent:
         return cls(deps, build_checkpointer(app_client, settings), metrics)
 
     def ask(
-        self, customer_id: str, session_id: str, text: str, locale: str = DEFAULT_LOCALE, role: str = Role.CUSTOMER
+        self,
+        customer_id: str,
+        session_id: str,
+        text: str,
+        locale: str = DEFAULT_LOCALE,
+        role: str = Role.CUSTOMER,
+        visitor_id: str | None = None,
     ) -> dict:
-        """One turn. Channel-independent: the web API calls it today, a WhatsApp worker can call it later."""
-        configurable = {"thread_id": thread_id(customer_id, session_id), "customer_id": customer_id, "role": role}
+        """One turn. Channel-independent: the web API and the WhatsApp channel call it.
+
+        visitor_id keeps one visitor's long-term facts apart; None uses the customer's own facts
+        (the projector, the smoke test and the replay rehearsal).
+        """
+        configurable = {
+            "thread_id": thread_id(customer_id, session_id),
+            "customer_id": customer_id,
+            "role": role,
+            "visitor_id": visitor_id,
+        }
         config = {"configurable": configurable}
         turn = Turn(self.settings.tenant_id, customer_id, session_id, role, locale)
         started = time.perf_counter()
