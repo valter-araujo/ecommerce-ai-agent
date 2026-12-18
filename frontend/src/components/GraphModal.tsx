@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import {
   ANSWER_HEIGHT,
+  BOX_HEIGHT,
   BOXES,
   type Box,
-  boxHeight,
+  IO_LINE,
   DIAMOND,
   differences,
   DRAWN_EDGES,
@@ -16,8 +17,11 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { type LastTurn, type NodeRow, toNodeRows } from "../graphTurn";
+import { collectionMs, formatMs, type LastTurn, type NodeRow, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
+
+const IO_LINE_WITH_MS = IO_LINE + 14; // a walked node shows each collection's time under it
+const IO_LINE_ANSWER = 52; // verb, collection and time on three short lines
 
 type Check = { kind: "pending" } | { kind: "match"; title: string } | { kind: "differs"; changes: string[] } | { kind: "failed" };
 
@@ -54,6 +58,11 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
       <div role="dialog" aria-modal="true" aria-labelledby="graph-title" className="graph-dialog" onClick={(event) => event.stopPropagation()}>
         <div className="graph-head">
           <h2 id="graph-title">{t.graphTitle}</h2>
+          {rows.length > 0 && (
+            <span className="graph-total" title={t.graphTotalCheck(rows.length)}>
+              {t.graphTotal} <b>{formatMs(stepsTotalMs(rows))}</b> <span className="sum-check">= {t.graphSumOf(rows.length)} ✓</span>
+            </span>
+          )}
           <button ref={closeButton} type="button" className="graph-close" aria-label={t.close} onClick={onClose}>
             ×
           </button>
@@ -72,8 +81,7 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
             <i className="swatch write" /> {t.writeVerb}
           </span>
           <span>◇ {t.graphConditional}</span>
-          {check.kind === "failed" && <span className="graph-unchecked">{t.graphUnchecked}</span>}
-          <a href="/api/graph" target="_blank" rel="noreferrer" title={check.kind === "match" ? check.title : undefined}>
+          <a href="/api/graph" target="_blank" rel="noreferrer" title={check.kind === "match" ? check.title : check.kind === "failed" ? t.graphUnchecked : undefined}>
             {t.graphOpenApi}
           </a>
         </div>
@@ -154,22 +162,60 @@ function NodeBox({ t, node, box, row, number, taken }: {
   taken: boolean;
 }) {
   const io = row ? [...row.reads.map((name) => ["read", name]), ...row.writes.map((name) => ["write", name])] : [];
-  const height = node === "answer" ? ANSWER_HEIGHT : boxHeight(io.length);
+  const answer = node === "answer";
+  const verbOf = (verb: string) => (verb === "read" ? t.readVerb : t.writeVerb);
+  // A collection's time goes at the end of its line when it fits, else on a small line under it.
+  const inline = io.map(([verb, collection]) => !answer && fitsOnOneLine(`${verbOf(verb)} ${collection}`, box.width));
+  const offsets = io.map((_, index) => inline.slice(0, index).reduce((y, fits) => y + (taken && !fits ? IO_LINE_WITH_MS : IO_LINE), 0));
+  const ioHeight = io.reduce((y, _, index) => y + (taken && !inline[index] ? IO_LINE_WITH_MS : IO_LINE), 0);
+  const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight;
+  const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
   return (
     <g className={taken ? "node taken" : "node"}>
       <rect x={box.x} y={box.y} width={box.width} height={height} rx={12} />
       <text className="node-name" x={box.x + 16} y={box.y + 35}>
         {node}
       </text>
-      {io.map(([verb, collection], index) => (
-        <text key={`${verb}-${collection}`} className="node-io" x={box.x + 16} y={box.y + 62 + index * 24}>
-          <tspan className={verb}>{verb === "read" ? t.readVerb : t.writeVerb}</tspan> {collection}
+      {io.map(([verb, collection], index) => {
+        const y = box.y + 62 + (answer ? index * IO_LINE_ANSWER : offsets[index]);
+        const ms = taken && row ? formatMs(collectionMs(row, verb, collection)) : null;
+        return (
+          <g key={`${verb}-${collection}`}>
+            {/* The answer box is narrow: there the collection goes under the verb, in a smaller type. */}
+            <text className={answer ? "node-io narrow" : "node-io"} x={box.x + (answer ? 10 : 16)} y={y}>
+              <tspan className={verb}>{verbOf(verb)}</tspan>
+              {answer ? (
+                <tspan x={box.x + 10} dy={15}>
+                  {collection}
+                </tspan>
+              ) : (
+                ` ${collection}`
+              )}
+            </text>
+            {ms && inline[index] && (
+              <text className="io-ms end" x={box.x + box.width - 14} y={y}>
+                {ms}
+              </text>
+            )}
+            {ms && !inline[index] && (
+              <text className="io-ms" x={box.x + (answer ? 12 : 16)} y={y + (answer ? 30 : 16)}>
+                {ms}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {answer && taken && llmMs > 0 && (
+        <text className="io-ms" x={box.x + 12} y={box.y + 62 + io.length * IO_LINE_ANSWER}>
+          <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
         </text>
-      ))}
+      )}
+      {taken && row && <MsBadge right={box.x + box.width - 12} y={box.y} text={formatMs(Math.round(row.ms))} />}
       {row?.llm && (
         <g className="llm-badge">
-          <rect x={box.x + box.width - 56} y={box.y - 12} width={48} height={24} rx={12} />
-          <text x={box.x + box.width - 32} y={box.y + 5}>
+          {/* On the bottom border: the top one carries the step's time. */}
+          <rect x={box.x + box.width - 56} y={box.y + height - 12} width={48} height={24} rx={12} />
+          <text x={box.x + box.width - 32} y={box.y + height + 5}>
             LLM
           </text>
         </g>
@@ -182,6 +228,27 @@ function NodeBox({ t, node, box, row, number, taken }: {
           </text>
         </g>
       )}
+    </g>
+  );
+}
+
+const MONO_CHAR = 8.4; // JetBrains Mono at 14 px
+const MS_ROOM = 8; // " 123 ms" and a margin, in characters
+
+function fitsOnOneLine(text: string, width: number): boolean {
+  return (text.length + MS_ROOM) * MONO_CHAR <= width - 32;
+}
+
+
+/** The step's own time, small, on the top border of every walked node. */
+function MsBadge({ right, y, text }: { right: number; y: number; text: string }) {
+  const width = text.length * 8 + 14;
+  return (
+    <g className="ms-badge">
+      <rect x={right - width} y={y - 10} width={width} height={20} rx={10} />
+      <text x={right - width / 2} y={y + 4}>
+        {text}
+      </text>
     </g>
   );
 }

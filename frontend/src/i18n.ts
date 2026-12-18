@@ -112,6 +112,9 @@ const en = {
   graphQuestion: "Question",
   graphFixedReply: "fixed reply",
   graphConditional: "conditional edge",
+  graphTotal: "Total time",
+  graphSumOf: (steps: number) => `sum of the ${steps} steps`,
+  graphTotalCheck: (steps: number) => `Sum of the ${steps} steps shown, checked (<1 ms counts as 0)`,
   graphOpenApi: "Open /api/graph ↗",
   graphChecked: (nodes: number, edges: number, conditional: number) =>
     `Checked against /api/graph: ${nodes} nodes, ${edges} edges, ${conditional} conditional`,
@@ -279,6 +282,9 @@ const ptBR: Messages = {
   graphQuestion: "Pergunta",
   graphFixedReply: "resposta fixa",
   graphConditional: "aresta condicional",
+  graphTotal: "Tempo total",
+  graphSumOf: (steps) => `soma dos ${steps} passos`,
+  graphTotalCheck: (steps) => `Soma dos ${steps} passos mostrados, conferida (<1 ms conta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
   graphChecked: (nodes, edges, conditional) =>
     `Conferido com /api/graph: ${nodes} nós, ${edges} arestas, ${conditional} condicionais`,
@@ -445,6 +451,9 @@ const es: Messages = {
   graphQuestion: "Pregunta",
   graphFixedReply: "respuesta fija",
   graphConditional: "arista condicional",
+  graphTotal: "Tiempo total",
+  graphSumOf: (steps) => `suma de los ${steps} pasos`,
+  graphTotalCheck: (steps) => `Suma de los ${steps} pasos mostrados, verificada (<1 ms cuenta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
   graphChecked: (nodes, edges, conditional) =>
     `Verificado con /api/graph: ${nodes} nodos, ${edges} aristas, ${conditional} condicionales`,
