@@ -165,7 +165,7 @@ answer -> END
 | Memória | Onde | Identificador | Expira |
 |---|---|---|---|
 | Curta | `short_term_memory`, `checkpoint_writes` (MongoDBSaver) | `thread_id = <cliente>:<sessão>` | TTL 7 dias em `created_at` |
-| Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts`, key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
+| Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts` no telão; `myonlineretail/<cliente>/visitors/<visitante>/facts` em cada celular ou WhatsApp (dois visitantes na mesma cliente não veem os fatos um do outro), key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
 | Auditoria | `memory_audit` | namespace + `ts` | não expira |
 
 ## Estrutura

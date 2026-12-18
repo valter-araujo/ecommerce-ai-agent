@@ -48,13 +48,21 @@ class RecordingAgent:
     def __init__(self):
         self.calls = []
 
-    def ask(self, customer_id, session_id, text, locale, role):
-        self.calls.append({"customer_id": customer_id, "session_id": session_id, "locale": locale, "role": role})
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+        self.calls.append(
+            {
+                "customer_id": customer_id,
+                "session_id": session_id,
+                "locale": locale,
+                "role": role,
+                "visitor_id": visitor_id,
+            }
+        )
         return {"reply": f"**Answer** to: {text}", "cost_usd": COST_USD}
 
 
 class BrokenAgent:
-    def ask(self, *args):
+    def ask(self, *args, **kwargs):
         raise RuntimeError("LLM down")
 
 
@@ -112,6 +120,11 @@ def test_the_session_key_does_not_carry_the_phone_number(client, agent):
     session_id = agent.calls[0]["session_id"]
     assert session_id.startswith("whatsapp-") and BRAZIL_SENDER not in session_id
     assert api.app.state.sessions[session_id].channel == "whatsapp"
+
+
+def test_each_sender_keeps_long_term_facts_of_their_own(client, agent):
+    post_signed(client, twilio_form())
+    assert agent.calls[0]["visitor_id"] == agent.calls[0]["session_id"]  # the hashed sender, never the phone
 
 
 def test_a_wrong_signature_is_refused_and_nothing_runs(client, outbox, agent):

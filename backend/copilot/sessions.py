@@ -18,6 +18,8 @@ class Session:
     role: str
     customer_id: str
     channel: str = "web"
+    # Whose long-term facts: one visitor's own; None for the projector, which keeps the customer's.
+    visitor_id: str | None = None
     purchases: int = 0
     viewed_offer: bool = False  # product_viewed is recorded once per session
 

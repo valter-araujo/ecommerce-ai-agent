@@ -37,7 +37,7 @@ from copilot.config import get_settings
 from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
-from copilot.memory.long_term import AuditEntry, LongTermMemory
+from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
 from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Role
@@ -59,6 +59,7 @@ GUEST_ID = "GUEST"
 GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "name": None, "country": "BR", "tier": None}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 SCREEN_LOCALES = r"^(en|pt-BR|es)$"
+VISITOR_ID = r"^[A-Za-z0-9-]{8,64}$"  # chosen by the browser, kept across reloads
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
 RETRY_AFTER_SECONDS = 5
@@ -74,6 +75,7 @@ MAX_PREFERRED = 5  # the five categories of the store
 class SessionRequest(BaseModel):
     access_code: str = Field(min_length=1, max_length=100)
     customer_id: str
+    visitor_id: str | None = Field(default=None, pattern=VISITOR_ID)
 
 
 class SignInRequest(BaseModel):
@@ -343,9 +345,16 @@ def new_session(body: SessionRequest) -> dict:
     if body.customer_id not in app.state.demo_customers and not guest:
         raise HTTPException(404, "unknown demo customer")
     session_id = uuid.uuid4().hex
-    session = Session(role=role, customer_id=body.customer_id)
+    session = Session(role=role, customer_id=body.customer_id, visitor_id=memory_visitor(role, body, session_id))
     app.state.sessions[session_id] = session
     return session_view(session_id, session)
+
+
+def memory_visitor(role: str, body: SessionRequest, session_id: str) -> str | None:
+    """Each phone keeps long-term facts of its own; the projector keeps the customer's own facts."""
+    if role == Role.AGENT:
+        return None
+    return body.visitor_id or session_id
 
 
 @app.post("/api/session/sign-in")
@@ -401,7 +410,9 @@ def chat(body: ChatRequest) -> dict:
         raise HTTPException(503, "agent not available; run make check")
     refuse_if_paused(session)
     require_signed_in(session)
-    turn = app.state.agent.ask(session.customer_id, body.session_id, body.message, body.locale, session.role)
+    turn = app.state.agent.ask(
+        session.customer_id, body.session_id, body.message, body.locale, session.role, visitor_id=session.visitor_id
+    )
     app.state.spend.add(session.role, turn.pop("cost_usd"))
     return turn
 
@@ -747,7 +758,7 @@ def store_profile(session_id: str) -> dict:
         return {"sizes": {"clothing": None, "shoe": None}, "categories": [], "atlas": {"ms": 0, "sources": []}}
     tenant = app.state.settings.tenant_id
     started = time.perf_counter()
-    facts = shopper_facts(tenant, session.customer_id)
+    facts = shopper_facts(MemoryOwner(tenant, session.customer_id, session.visitor_id))
     categories = store_or_503().bought_categories(tenant, session.customer_id)
     return {
         "sizes": {"clothing": (facts.get("clothing_size") or "").upper() or None, "shoe": facts.get("shoe_size")},
@@ -756,13 +767,13 @@ def store_profile(session_id: str) -> dict:
     }
 
 
-def shopper_facts(tenant: str, customer_id: str) -> dict[str, str]:
-    """The customer's facts in long-term memory (copilot_app); none when the memory is unreachable."""
+def shopper_facts(owner: MemoryOwner) -> dict[str, str]:
+    """The shopper's facts in long-term memory (copilot_app); none when the memory is unreachable."""
     if app.state.mongo is None:
         return {}
     memory = LongTermMemory(app.state.mongo[app.state.settings.mongodb_db])
     try:
-        return memory.load({"tenantId": tenant, "_id": customer_id})
+        return memory.load(owner)
     except PyMongoError as error:
         log.warning("store profile without memory: %s", type(error).__name__)
         return {}
