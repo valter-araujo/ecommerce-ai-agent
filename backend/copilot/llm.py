@@ -29,7 +29,8 @@ If the context does not cover the question, say you could not find it.
 - If the CONTEXT has "Saved in this turn", confirm in one sentence that this preference is now saved.
 - You cannot change, cancel or delete anything. Say so if asked.
 - Be brief: at most 4 sentences.
-- Write the answer in {language}, even when the CONTEXT is in another language."""
+- Write the answer in the language of the customer's last message; if it is too short to tell, write in {language}. \
+Never switch to the language of the CONTEXT."""
 
 FACT_PROMPT = """Extract durable customer preferences stated by the user in this message. \
 Ignore temporary states (today, this time, right now). Return an empty list if none.

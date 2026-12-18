@@ -1,7 +1,7 @@
 // Entry: the address says the mode. ?code=...&mode=agent opens the projector; ?code=... the phone.
 import { useEffect, useState } from "react";
 import { api, ApiError, GUEST_ID, type Session } from "./api";
-import { customerLocale, MESSAGES, type Messages } from "./i18n";
+import { customerLocale, MESSAGES, type Messages, VISITOR_LOCALE } from "./i18n";
 import { usePreferences } from "./preferences";
 import { PhoneChat } from "./screens/PhoneChat";
 import { Insights } from "./screens/Insights";
@@ -49,9 +49,13 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<ErrorKey | null>(accessCode ? null : "errorCode");
 
-  /** A customer's screen speaks the customer's language; the projector keeps the operator's choice. */
+  /**
+   * A customer's screen speaks the customer's language and an anonymous visitor's speaks English;
+   * the projector keeps the operator's choice. The selector can still change it afterwards.
+   */
   function enter(next: Session) {
-    const language = agentMode ? null : customerLocale(next.customer.country);
+    const visitor = next.customer.id === GUEST_ID;
+    const language = agentMode ? null : visitor ? VISITOR_LOCALE : customerLocale(next.customer.country);
     if (language) prefs.setLocale(language);
     setSession(next);
   }

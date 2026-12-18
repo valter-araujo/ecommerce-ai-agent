@@ -138,7 +138,7 @@ def test_transcriber_sends_the_screen_language_and_store_name():
     transcriptions = FakeTranscriptions()
     text = Transcriber(openai_with(transcriptions), "gpt-transcribe").transcribe(Recording(b"a", "audio/webm", "es"))
     assert text == "¿Dónde está mi pedido?"
-    assert transcriptions.kwargs["languages"] == ["es"]
+    assert transcriptions.kwargs["languages"] == ["es", "pt", "en"]  # screen first, then the others
     assert transcriptions.kwargs["file"] == ("question.webm", b"a", "audio/webm")
     assert "MyOnlineRetail" in transcriptions.kwargs["keywords"]
 

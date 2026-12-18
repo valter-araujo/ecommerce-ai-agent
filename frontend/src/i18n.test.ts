@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerLocale, DEFAULT_LOCALE, LOCALES, MESSAGES } from "./i18n";
+import { customerLocale, DEFAULT_LOCALE, VISITOR_LOCALE, LOCALES, MESSAGES } from "./i18n";
 
 // Functions are compared by what they render with sample arguments.
 function rendered(value: unknown): unknown {
@@ -37,7 +37,11 @@ describe("customerLocale", () => {
     expect(customerLocale("SG")).toBe("en");
   });
 
-  it("keeps the screen's choice for a visitor or an unknown country", () => {
+  it("opens an anonymous visitor in English", () => {
+    expect(VISITOR_LOCALE).toBe("en");
+  });
+
+  it("keeps the screen's choice for an unknown country", () => {
     expect(customerLocale(null)).toBeNull();
     expect(customerLocale("FR")).toBeNull();
   });
