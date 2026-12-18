@@ -38,6 +38,7 @@ from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
 from copilot.metrics import AgentMetrics, serve
+from copilot.my_orders import as_json, find_my_orders, my_orders_pipeline
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
@@ -876,6 +877,20 @@ def store_report(body: ReportIn) -> dict:
         raise HTTPException(404, str(error)) from error
     ms = round((time.perf_counter() - started) * 1000)
     return {"recorded": body.reason.value, "atlas": {"ms": ms, "write": "product_reports.insertOne"}}
+
+
+@app.get("/api/store/orders")
+def store_orders(session_id: str, locale: str = "en") -> dict:
+    """«My orders»: the session's customer's orders with shipment and products, read as retail_ro."""
+    session = session_or_401(session_id)
+    tenant = app.state.settings.tenant_id
+    pipeline = my_orders_pipeline(tenant, session.customer_id)
+    if session.customer_id == GUEST_ID:  # a visitor has no orders: the screen asks them to sign in
+        return {"guest": True, "orders": [], "atlas": {"ms": 0, "pipeline": []}}
+    started = time.perf_counter()
+    orders = find_my_orders(store_or_503().database, tenant, session.customer_id, locale)
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"guest": False, "orders": as_json(orders), "atlas": {"ms": ms, "pipeline": pipeline}}
 
 
 @app.get("/api/store/profile")

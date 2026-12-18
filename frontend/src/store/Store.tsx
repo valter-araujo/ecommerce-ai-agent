@@ -13,6 +13,7 @@ import { FilterPanel } from "./FilterPanel";
 import { Icon } from "./Icon";
 import { Mira } from "./Mira";
 import { MiraPanel } from "./MiraPanel";
+import { OrdersPage } from "./OrdersPage";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
 import { LanguageMenu } from "./LanguageMenu";
@@ -69,6 +70,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
+  const [ordersOpen, setOrdersOpen] = useState(false);
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   const whatsAppButton = useRef<HTMLButtonElement>(null);
   const [shopperOpen, setShopperOpen] = useState(false);
@@ -128,6 +130,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
 
   /** A menu choice starts a fresh browse: no typed words, no other filters (the in-stock switch stays). */
   function pickFromMenu(pick: MenuPick) {
+    setOrdersOpen(false);
     setText("");
     setTyped("");
     setFilters({
@@ -142,7 +145,21 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     requestAnimationFrame(() => resultsTitle.current?.focus({ preventScroll: true })); // keyboard users land on what they chose
   }
 
+  function showOrders() {
+    setOpen(null);
+    setOrdersOpen(true);
+    window.scrollTo({ top: 0 });
+  }
+
+  function askMira(text: string) {
+    signedInOr(() => {
+      setMiraOpen(true);
+      conversation.send(text);
+    });
+  }
+
   function openProduct(productId: string) {
+    setOrdersOpen(false);
     setOpen(productId);
     window.scrollTo({ top: 0 });
   }
@@ -203,6 +220,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             onChange={(event) => {
               setText(event.target.value);
               setOpen(null);
+              setOrdersOpen(false);
             }}
           />
           <span className="modes" role="radiogroup" aria-label={s.howToSearch}>
@@ -234,7 +252,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           onOpen={setShopperOpen}
           onPick={guest ? onSignIn : onSwitch}
         />
-        <button type="button" className="header-link" onClick={() => signedInOr(() => setMiraOpen(true))}>
+        <button type="button" className="header-link" aria-pressed={ordersOpen} onClick={showOrders}>
           <span className="header-two">
             <span className="small muted">{s.returnsOrders[0]}</span>
             <b>{s.returnsOrders[1]}</b>
@@ -258,7 +276,24 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         narrowing={narrowing}
         onPick={pickFromMenu}
         onOpenProduct={openProduct}
-        drawerFoot={<ThemeChoices t={t} prefs={prefs} />}
+        drawerFoot={(close) => (
+          <>
+            <button
+              type="button"
+              className="drawer-row"
+              onClick={() => {
+                close();
+                showOrders();
+              }}
+            >
+              <span>
+                <Icon name="package" size={16} />
+                {s.returnsOrders.join(" ")}
+              </span>
+            </button>
+            <ThemeChoices t={t} prefs={prefs} />
+          </>
+        )}
       />
       <div className="trust">
         {(["truck", "refresh-ccw", "credit-card", "shield-check"] as const).map((icon, i) => (
@@ -281,12 +316,18 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           onOpen={openProduct}
           onAdd={add}
           signedInOr={signedInOr}
-          onAskMira={(text) =>
-            signedInOr(() => {
-              setMiraOpen(true);
-              conversation.send(text);
-            })
-          }
+          onAskMira={askMira}
+        />
+      ) : ordersOpen ? (
+        <OrdersPage
+          s={s}
+          session={session}
+          locale={prefs.locale}
+          guest={guest}
+          onSignIn={() => setShopperOpen(true)}
+          onShop={() => setOrdersOpen(false)}
+          onOpenProduct={openProduct}
+          onAskMira={askMira}
         />
       ) : (
         <div className="shop">
@@ -432,7 +473,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         />
       ) : (
         <div className={tucked ? "mira-fab-wrap tucked" : "mira-fab-wrap"}>
-          {hintShown && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
+          {hintShown && !ordersOpen && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
           <div className="fab-row">
           <button
             ref={whatsAppButton}

@@ -492,6 +492,11 @@ class StoreWindow:
         pipeline = categories_pipeline(tenant_id, customer_id)
         return [row["_id"] for row in self.products.database[db.ORDERS].aggregate(pipeline)]
 
+    @property
+    def database(self):
+        """The retail database as retail_ro: other read-only screens («My orders») query it too."""
+        return self.products.database
+
     def page(self, product_id: str, region: str, locale: str) -> ProductPage | None:
         return product_page(self.products, self.inventory, product_id, region, locale)
 

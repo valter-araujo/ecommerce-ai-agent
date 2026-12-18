@@ -39,7 +39,7 @@ interface MegaMenuProps {
   narrowing: MenuNarrowing;
   onPick: (pick: MenuPick) => void;
   onOpenProduct: (productId: string) => void;
-  drawerFoot?: ReactNode; // the phone menu's last row (the theme)
+  drawerFoot?: (close: () => void) => ReactNode; // the phone menu's last rows (my orders, the theme)
 }
 
 export function MegaMenu({ s, session, locale, place, filters, narrowing, onPick, onOpenProduct, drawerFoot }: MegaMenuProps) {
@@ -152,7 +152,7 @@ export function MegaMenu({ s, session, locale, place, filters, narrowing, onPick
           narrowing={narrowing}
           onAll={onAll}
           onPick={pick}
-          foot={drawerFoot}
+          foot={drawerFoot?.(() => setDrawerOpen(false))}
           onClose={() => {
             setDrawerOpen(false);
             requestAnimationFrame(() => menuButton.current?.focus());

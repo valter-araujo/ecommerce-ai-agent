@@ -220,6 +220,8 @@ export const api = {
   resetDemo: (sessionId: string) => post<ResetResult>("/api/reset", { session_id: sessionId }),
   search: (sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters, prefer: string[] = []) =>
     call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters, prefer)}`),
+  myOrders: (sessionId: string, locale: Locale) =>
+    call<MyOrders>(`/api/store/orders?session_id=${encodeURIComponent(sessionId)}&locale=${locale}`),
   profile: (sessionId: string) => call<ShopperProfile>(`/api/store/profile?session_id=${encodeURIComponent(sessionId)}`),
   product: (sessionId: string, productId: string, locale: Locale) =>
     call<ProductDetail>(
@@ -261,6 +263,31 @@ export const storeCart = {
   step: (sessionId: string, locale: Locale, step: CartStep, line: CheckoutLine) =>
     post<{ recorded: string }>("/api/store/cart/step", { session_id: sessionId, locale, step, line }).catch(() => null),
 };
+
+// «My orders» (GET /api/store/orders): the session customer's orders with shipment and products, read as retail_ro.
+export interface MyOrderItem {
+  product_id: string;
+  name: string;
+  image: string;
+  color: string;
+  size: string;
+  qty: number;
+}
+export interface MyOrder {
+  id: string;
+  placed_at: string;
+  status: string;
+  total: number;
+  currency: string;
+  items: MyOrderItem[];
+  shipment: { carrier: string; tracking: string; status: string; eta: string | null; delivered_at: string | null } | null;
+  history: { status: string; at: string }[];
+}
+export interface MyOrders {
+  guest: boolean;
+  orders: MyOrder[];
+  atlas: { ms: number; pipeline: unknown[] };
+}
 
 // What the store knows of the shopper (GET /api/store/profile): sizes from Mira's memory, categories from orders.
 export interface ShopperProfile {

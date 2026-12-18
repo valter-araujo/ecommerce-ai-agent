@@ -562,3 +562,71 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .mira-fab-wrap.tucked { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); }
 }
 @media (max-width: 860px) and (prefers-reduced-motion: reduce) { .mira-fab-wrap { transition: none; } }
+/* «Meus pedidos» (option A, approved 18/12): one card per order, steps, items and next actions. */
+.orders-page { max-width: 1040px; margin: 0 auto; padding: 24px 28px 140px; display: flex; flex-direction: column; gap: 14px; }
+.orders-head { display: flex; align-items: center; gap: 16px; }
+.orders-head h1 { margin: 0; font-size: 24px; }
+.orders-search { margin-left: auto; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--inputLine); border-radius: 20px; color: var(--muted); }
+.orders-search input { width: 220px; background: none; border: 0; outline: none; box-shadow: none; color: var(--text); font-size: 14px; }
+.orders-search:focus-within { outline: 2px solid var(--action); outline-offset: 2px; }
+.orders-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.orders-tabs { display: flex; gap: 4px; }
+.orders-tabs button { min-height: 36px; padding: 0 14px; background: none; border: 0; border-radius: 18px; color: var(--muted); font-size: 14px; }
+.orders-tabs button.on { background: var(--chip); color: var(--action); font-weight: 600; }
+.orders-count { margin: 0 0 0 auto; color: var(--muted); font-size: 14px; }
+.orders-count b { color: var(--text); }
+.orders-count select { min-height: 32px; padding: 0 8px; background: var(--surface); color: var(--text); border: 1px solid var(--inputLine); border-radius: 8px; font: inherit; }
+.order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.order-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.order-top { display: flex; align-items: center; gap: 28px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: 13px; }
+.order-top > span { display: flex; flex-direction: column; min-width: 0; }
+.order-top small { color: var(--muted); font-size: 11px; letter-spacing: .05em; }
+.order-top .order-id { margin-left: auto; align-items: flex-end; }
+.order-top .link-button { min-height: 24px; font-size: 13px; }
+.order-body { display: grid; grid-template-columns: minmax(0, 1fr) 210px; column-gap: 20px; padding: 14px 16px; }
+.order-body > * { grid-column: 1; }
+.order-status { margin: 0; font-family: var(--font-body); font-size: 16px; }
+.order-status.cancelled, .order-status.return_requested { color: var(--muted); }
+.order-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.order-track { list-style: none; display: flex; margin: 12px 0; padding: 0; font-size: 12px; color: var(--muted); }
+.order-track li { flex: 1; display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 3px solid var(--line); }
+.order-track li.done, .order-track li.now { border-color: var(--action); color: var(--text); }
+.order-track li.now { font-weight: 700; }
+.order-track .dot { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--action); }
+.order-track li.now .dot { display: inline-block; }
+.order-items { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.order-items li { display: flex; align-items: center; gap: 12px; }
+.order-thumb { flex: none; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: none; cursor: pointer; }
+.order-thumb .art { width: 64px; height: 64px; }
+.order-item { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.order-name { padding: 0; background: none; border: 0; color: var(--action); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.order-actions { grid-column: 2; grid-row: 1 / span 4; display: flex; flex-direction: column; gap: 8px; }
+.order-actions button, .orders-empty button { min-height: 40px; padding: 0 14px; background: none; border: 1px solid var(--inputLine); border-radius: 10px; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.order-actions .order-main, .orders-empty .order-main { background: var(--action); border-color: var(--action); color: var(--onAction); }
+.order-details { margin-top: 12px; padding: 10px 12px; background: var(--surface); border-radius: 10px; font-size: 13px; }
+.order-details .mono { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.order-details ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.order-details li { display: flex; justify-content: space-between; gap: 12px; }
+.orders-empty { align-items: center; text-align: center; gap: 10px; padding-top: 64px; color: var(--muted); }
+.orders-empty.inline { display: flex; flex-direction: column; padding: 32px 0; }
+.orders-empty p { margin: 0; color: var(--text); font-size: 16px; }
+.orders-page .atlas-strip { margin-top: 8px; }
+.orders-page .atlas-k { white-space: nowrap; }
+.orders-page h1, .orders-search { scroll-margin-top: 180px; }
+.orders-search input:focus, .orders-search input:focus-visible { outline: none; box-shadow: none; }
+.orders-empty.inline .order-main { background: none; border-color: var(--inputLine); color: var(--text); }
+.order-details .pending { color: var(--muted); }
+@media (max-width: 860px) {
+  .orders-page { padding: 16px 16px calc(140px + env(safe-area-inset-bottom)); }
+  .orders-head { flex-wrap: wrap; }
+  .orders-head h1 { font-size: 20px; }
+  .orders-search { margin-left: 0; flex-basis: 100%; }
+  .orders-search input { width: 100%; }
+  .orders-count { margin-left: 0; }
+  .order-top { flex-wrap: wrap; gap: 6px 18px; }
+  .order-top .order-ship { display: none; }
+  .order-top .order-id { margin-left: 0; flex-basis: 100%; flex-direction: row; justify-content: space-between; align-items: center; }
+  .order-body { display: flex; flex-direction: column; }
+  .order-actions { margin-top: 12px; }
+  .order-actions button { min-height: var(--touch); }
+}
