@@ -108,11 +108,12 @@ def _steps_bar(slot) -> tuple[int, str]:
 
 
 def _work(slot) -> str:
-    """«#144 · short title» for a pull request, else the branch."""
+    """What the slot works on, as the reference panel names it: «S2 · #144 · short title», else «S2 · main»."""
+    sprint = f"{slot.sprint} · " if slot.sprint else ""
     if not slot.pull_request:
-        return slot.branch
+        return f"{sprint}{slot.branch}"
     short = slot.title if len(slot.title) <= TITLE_CHARS else slot.title[:TITLE_CHARS - 1].rstrip() + "…"
-    return f"#{slot.pull_request} · {short}" if short else f"#{slot.pull_request}"
+    return f"{sprint}#{slot.pull_request} · {short}" if short else f"{sprint}#{slot.pull_request}"
 
 
 def _stopped_cause(ci) -> str:
@@ -142,7 +143,8 @@ def _busy_row(slot) -> str:
     situation = (f'<span class="chip {SITUATION_TONE.get(slot.situation, "")}" title="{h(SITUATION_HINT[slot.situation])}'
                  f'{h(f" (on this step for {slot.step_minutes} min)") if slot.step_minutes else ""}">{h(slot.situation)}</span>')
     limit = f"{slot.minutes}/{slot.limit_minutes} min" if slot.limit_minutes else f"{slot.minutes} min, no time limit"
-    job = f'<a href="{h(slot.url)}">{h(slot.job)}</a>' if slot.url else h(slot.job)
+    job = (f'<a href="{h(slot.url)}" title="{h(slot.job)}">{h(slot.short_job)}</a>' if slot.url
+           else f'<span title="{h(slot.job)}">{h(slot.short_job)}</span>')
     return (f'<li><div><p class="slot-head"><span><span class="{tone}" title="{h(hint)}">{mark}</span> <strong>s1</strong> · '
             f'{h(_work(slot))} · {job}</span><span class="situation">{situation}'
             f'<span class="{tone}" title="{h(hint)}">step {current} of {slot.steps}</span></span></p>{bar}'

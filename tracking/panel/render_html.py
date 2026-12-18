@@ -1,12 +1,13 @@
 """panel.html in the format of Valter's reference panel: boxed one-line bands, cells, tables,
 collapsible blocks. Every value is escaped. No network, no secrets."""
 import math
+from dataclasses import replace
 from base64 import b64encode
 from html import escape as h
 from pathlib import Path
 
 from . import VERSION, config
-from .links import IN_PROGRESS, MERGED, WAITING
+from .links import IN_PROGRESS, MERGED, WAITING, named_ids
 from datetime import datetime, timedelta
 
 from . import activity, ci_runner, ci_slots, history, machines, slots_html
@@ -418,6 +419,20 @@ def _slot(runner: str | None, slots: ci_slots.SlotReading | None = None, ci=None
     return f'<span class="slotcol">{pill}{word}</span>', detail
 
 
+def _with_sprint(slots, plan, prs, today):
+    """The slot named like the reference panel: the sprint of the task its pull request names, else the sprint of today
+    (the reference rule: a slot always says a sprint)."""
+    if slots is None or slots.slot.state not in (ci_slots.RUNNING, ci_slots.NEAR):
+        return slots
+    slot, known = slots.slot, plan.ids()
+    sprint_of = {t.id: t.sprint for t in plan.tasks}
+    pr = next((p for p in prs if p.number == slot.pull_request), None)
+    ids = [i for i in named_ids(pr, known) if i in sprint_of] if pr else []
+    current = plan.current_sprint(today)
+    key = sprint_of[ids[0]] if ids else (current.key if current else "")
+    return replace(slots, slot=replace(slot, sprint=f"S{key}" if key else ""))
+
+
 def _vm_down_line(m, key: str, slots, ci) -> str:
     """The CI VM when it is not running: why (Lima status), and its Slots with the jobs that wait for it."""
     slot_cell, slot_detail = _slot(m.runner, slots, ci)
@@ -665,7 +680,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 <div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
 {_github_line(ext.machines.github)}
 {_ci_line(ext.ci, now_utc)}
-{_machine_line(ext.machines.vm, rows_h, since, "vm", slots=ext.slots, ci=ext.ci) if ext.machines.vm else ""}
+{_machine_line(ext.machines.vm, rows_h, since, "vm", slots=_with_sprint(ext.slots, plan, prs, st.now_local.date()), ci=ext.ci) if ext.machines.vm else ""}
 {_machine_line(ext.machines.mac, rows_h, since, "mac")}
 {_machine_line(ext.machines.vps, rows_h, since, "vps", runner="none")}
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects, ext.machines.fixed_names)}

@@ -639,7 +639,7 @@ class CiSlotsLikeReferenceTests(unittest.TestCase):
         self.assertIn("step 5 of 11", html)
         self.assertIn("2/25 min", html)
         self.assertIn(">104%<", html)
-        self.assertIn("#144 · Avise-me · backend (lint)", html)
+        self.assertIn("#144 · Avise-me · <span title=\"backend (lint)\">backend</span>", html)
 
 
 class MacVmLineTests(unittest.TestCase):
@@ -671,3 +671,18 @@ class MacVmLineTests(unittest.TestCase):
         self.assertIn("1 run waiting for s1", line)
         mac = Machine("Mac", True, read_at=NOW.isoformat(), cpus=10, cpu_pct=3, load=1.0, runner="in vm")
         self.assertIn("CI runs in the Mac VM", render_html._machine_line(mac, [], NOW, "mac"))
+
+
+class SlotNameTests(unittest.TestCase):
+    def test_slot_is_named_like_the_reference_sprint_pr_title_short_job(self):
+        from tracking.panel import ci_slots, render_html
+        plan = parse_plan(open(os.path.join(HERE, "..", "..", "plan.md"), encoding="utf-8").read())
+        task = plan.tasks[0]
+        slot = ci_slots.Slot(state="running", pull_request=7, title=f"Thing ({task.id})", job="backend (lint, unit)")
+        prs = [PullRequest(7, f"Thing ({task.id})", "t/x", "OPEN")]
+        named = render_html._with_sprint(ci_slots.SlotReading(read_at=NOW, slot=slot), plan, prs, NOW.date()).slot
+        self.assertEqual(named.sprint, f"S{task.sprint}")
+        self.assertEqual(named.short_job, "backend")
+        main = ci_slots.Slot(state="running", branch="main", job="frontend (tsc)")
+        self.assertEqual(render_html._with_sprint(ci_slots.SlotReading(read_at=NOW, slot=main), plan, [], NOW.date()).slot.sprint,
+                         "S" + plan.current_sprint(NOW.date()).key)
