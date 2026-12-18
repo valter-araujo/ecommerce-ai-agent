@@ -433,18 +433,20 @@ def _with_sprint(slots, plan, prs, today):
     return replace(slots, slot=replace(slot, sprint=f"S{key}" if key else ""))
 
 
-def _vm_down_line(m, key: str, slots, ci) -> str:
-    """The CI VM when it is not running: why (Lima status), and its Slots with the jobs that wait for it."""
+def _vm_down_line(m, key: str, slots, ci, now) -> str:
+    """The CI VM when it is not running: why (Lima status), the CI runner parts and its Slots with the jobs that wait."""
     slot_cell, slot_detail = _slot(m.runner, slots, ci)
+    tags, ci_block = _ci_runner_parts(ci, now) if ci and now else ("", "")
     return (f'<div class="line"><strong>{h(m.name)}</strong>{slot_cell}'
-            f'<span class="sub small">{h(m.why)}</span>'
-            f'<details class="more" id="more-{key}"><summary>Show details</summary>{slot_detail}</details>'
+            f'<span class="sub small">{h(m.why)}</span>{tags}'
+            f'<details class="more" id="more-{key}"><summary>Show details</summary>{ci_block}{slot_detail}</details>'
             f'<span class="read">read {_local(slots.read_at) if slots.read_at else "never"}</span></div>')
 
 
-def _machine_line(m, rows, since, key: str, runner: str | None = None, slots=None, ci=None) -> str:
+def _machine_line(m, rows, since, key: str, runner: str | None = None, slots=None, ci=None, now=None) -> str:
+    """One machine. The Mac VM (slots given) also carries the CI runner: its tags on the line, its parts in the details."""
     if not m.connected and slots is not None:
-        return _vm_down_line(m, key, slots, ci)
+        return _vm_down_line(m, key, slots, ci, now)
     if not m.connected:
         return f'<div class="line"><strong>{h(m.name)}</strong>{_not_connected(m.why)}</div>'
     if m.read_at is None:
@@ -458,15 +460,16 @@ def _machine_line(m, rows, since, key: str, runner: str | None = None, slots=Non
     stale = f' <span class="tag warn">old · {h(m.error)}</span>' if m.error else ""
     cpu_series = history.series(rows, f"{key}_cpu", since)
     slot_cell, slot_detail = _slot(runner if runner is not None else m.runner, slots, ci)
+    tags, ci_block = _ci_runner_parts(ci, now) if ci and now else ("", "")
     total = m.mem_total / GIB if m.mem_total else None
     ram = (_chart(rows, key + "_mem", since, f"{m.name} free memory (RAM)", " GiB", float(math.ceil(total)),
                   lambda v: total - v / GIB) if total else "")
     details = (f'<details class="more" id="more-{key}"><summary>Show details</summary><div class="band">CPU and memory</div>'
                f'<div class="charts">{_chart(rows, key + "_cpu", since, f"{m.name} CPU", "%", 100.0)}{ram}</div>'
-               f'{slot_detail}</details>')
+               f'{ci_block}{slot_detail}</details>')
     return (f'<div class="line"><strong>{h(m.name)}</strong>{_state(_load_word(m))}{slot_cell}'
             f'<span class="use">CPU {_spark(cpu_series)} {m.cpu_pct if m.cpu_pct is not None else "?"}%</span>'
-            f'<span class="sub small">{h(" · ".join(x for x in facts if x))}</span>{stale}'
+            f'<span class="sub small">{h(" · ".join(x for x in facts if x))}</span>{stale}{tags}'
             f'{details}<span class="read">read {_local(m.read_at)}</span></div>')
 
 
@@ -538,8 +541,9 @@ def _github_line(g) -> str:
             f'{paid}<span class="read">read {_local(g.read_at)}</span></div>')
 
 
-def _ci_line(ci, now) -> str:
-    """The CI runner on the Mac, part by part, its last run, and while on, when and how to turn it off."""
+def _ci_runner_parts(ci, now) -> tuple[str, str]:
+    """The CI runner as part of the Mac VM line, as in the reference panel (no line of its own): the tags for the line
+    (turn-off reminder, read error) and the «CI runner» block of its details, part by part, with its last run."""
     word = activity.ci_word(ci)
     mark = {"on": MERGED, "off": "off"}.get(word, IN_PROGRESS)
     reminder = activity.ci_reminder(ci, now)
@@ -549,13 +553,12 @@ def _ci_line(ci, now) -> str:
     run = ci.last_run
     link = f' <a href="{h(run["url"])}">open</a>' if run and run.get("url") else ""
     how = f'<p class="sub"><b>To turn it off</b> (on the Mac; stops a job that is running): <span class="mono">{h(ci_runner.TURN_OFF)}</span></p>' if reminder else ""
-    return (f'<div class="line"><strong>CI runner</strong>{_cells([mark])}<span>{h(word)}</span>'
-            f'<span class="sub small">· {h(" · ".join(activity.ci_parts(ci)))} · {h(activity.last_run(ci))}{link}</span>{tag}{warn}'
-            f'<details class="more" id="more-ci"><summary>Show details</summary>{how}'
-            f'<p class="sub">On needs all three: VM {h(ci_runner.VM_NAME)} Running, tmux session {h(ci_runner.TMUX_SESSION)} '
-            f'(the loop that hands one job at a time to the VM) and the repository variable {h(ci_runner.VARIABLE)}={h(ci_runner.VM_NAME)}. '
-            f'Read only: limactl list, tmux has-session, gh api.</p></details>'
-            f'<span class="read">read {_local(ci.read_at)}</span></div>')
+    block = (f'<div class="band">CI runner</div><p class="sub">{_cells([mark])} <b>{h(word)}</b> · {h(" · ".join(activity.ci_parts(ci)))} · '
+             f'{h(activity.last_run(ci))}{link}</p>{how}'
+             f'<p class="sub">On needs all three: VM {h(ci_runner.VM_NAME)} Running, tmux session {h(ci_runner.TMUX_SESSION)} '
+             f'(the loop that hands one job at a time to the VM) and the repository variable {h(ci_runner.VARIABLE)}={h(ci_runner.VM_NAME)}. '
+             f'Read only: limactl list, tmux has-session, gh api.</p>')
+    return tag + warn, block
 
 
 def _usage_line(u, now) -> str:
@@ -679,9 +682,7 @@ def render(st: State, plan, prs, ext=None) -> str:
         parts.append(f"""<div class="block band-box" data-block="limits"><div class="band">Limits</div><div class="lines">{_usage_line(ext.usage, now_utc)}</div></div>
 <div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
 {_github_line(ext.machines.github)}
-{_ci_line(ext.ci, now_utc)}
-{_machine_line(ext.machines.vm, rows_h, since, "vm", slots=_with_sprint(ext.slots, plan, prs, st.now_local.date()), ci=ext.ci) if ext.machines.vm else ""}
-{_machine_line(ext.machines.mac, rows_h, since, "mac")}
+{_machine_line(ext.machines.vm, rows_h, since, "vm", slots=_with_sprint(ext.slots, plan, prs, st.now_local.date()), ci=ext.ci, now=now_utc) if ext.machines.vm else ""}
 {_machine_line(ext.machines.vps, rows_h, since, "vps", runner="none")}
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects, ext.machines.fixed_names)}
 </div></div>""")

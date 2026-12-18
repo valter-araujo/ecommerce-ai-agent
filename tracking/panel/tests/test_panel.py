@@ -431,13 +431,16 @@ class MachinesLikeReferenceTests(unittest.TestCase):
     def test_ci_line_reminds_to_turn_off_until_it_is_off(self):
         from tracking.panel import render_html
         from tracking.panel.ci_runner import CiRunner
+
+        def ci_line(ci, now):
+            return "".join(render_html._ci_runner_parts(ci, now))
         on = CiRunner(read_at=NOW.isoformat(), vm="Running", loop=True, variable="retail-ci", busy=False)
-        line = render_html._ci_line(on, NOW)
+        line = ci_line(on, NOW)
         self.assertIn("turn off by Dec 18 08:00", line)
         self.assertIn("gh variable delete CI_RUNNER", line)
         off = CiRunner(read_at=NOW.isoformat(), vm="Stopped", loop=False, variable="", busy=False)
-        self.assertNotIn("turn off by", render_html._ci_line(off, NOW))
-        late = render_html._ci_line(on, datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc))
+        self.assertNotIn("turn off by", ci_line(off, NOW))
+        late = ci_line(on, datetime(2026, 12, 18, 12, 0, tzinfo=timezone.utc))
         self.assertIn("LATE", late)
 
     def test_self_hosted_only_reads_every_runs_on(self):
