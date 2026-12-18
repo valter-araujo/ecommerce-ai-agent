@@ -1,7 +1,7 @@
 // The category menu. On a computer: a bar of categories, each with a chevron that opens a panel (by type,
 // by material, shortcuts and the region's offer); the mouse opens it too. On a phone: ☰ opens a drawer with the
 // same sections as an accordion, the bar scrolls as shortcuts, and the chosen category shows its types as chips.
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { api, type Offer, type Session, type StoreFilters } from "../api";
 import type { Locale } from "../i18n";
 import { formatMoney } from "../liveFeed";
@@ -39,9 +39,10 @@ interface MegaMenuProps {
   narrowing: MenuNarrowing;
   onPick: (pick: MenuPick) => void;
   onOpenProduct: (productId: string) => void;
+  drawerFoot?: ReactNode; // the phone menu's last row (the theme)
 }
 
-export function MegaMenu({ s, session, locale, place, filters, narrowing, onPick, onOpenProduct }: MegaMenuProps) {
+export function MegaMenu({ s, session, locale, place, filters, narrowing, onPick, onOpenProduct, drawerFoot }: MegaMenuProps) {
   const [panel, setPanel] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const offer = useRegionOffer(session, locale);
@@ -151,6 +152,7 @@ export function MegaMenu({ s, session, locale, place, filters, narrowing, onPick
           narrowing={narrowing}
           onAll={onAll}
           onPick={pick}
+          foot={drawerFoot}
           onClose={() => {
             setDrawerOpen(false);
             requestAnimationFrame(() => menuButton.current?.focus());
@@ -260,10 +262,11 @@ interface DrawerProps {
   onAll: boolean;
   onPick: (pick: MenuPick) => void;
   onClose: () => void;
+  foot?: ReactNode;
 }
 
 /** Phone: the whole menu in a drawer, one category open at a time. */
-function MenuDrawer({ s, chosen, narrowing, onAll, onPick, onClose }: DrawerProps) {
+function MenuDrawer({ s, chosen, narrowing, onAll, onPick, onClose, foot }: DrawerProps) {
   const [expanded, setExpanded] = useState<string | null>(chosen);
   const close = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
@@ -337,6 +340,7 @@ function MenuDrawer({ s, chosen, narrowing, onAll, onPick, onClose }: DrawerProp
             {s.menu.soldOut}
           </span>
         </button>
+        {foot}
       </div>
     </div>
   );

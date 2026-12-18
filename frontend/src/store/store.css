@@ -136,7 +136,8 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 .tile { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .tile-open { padding: 0; border: 0; background: none; }
-.art { aspect-ratio: 1 / 1; display: grid; place-items: center; }
+.art { aspect-ratio: 1 / 1; display: grid; place-items: center; background: var(--backdrop); }
+[data-theme="light"] .art { background: color-mix(in srgb, var(--backdrop) 22%, var(--bg)); }
 .art svg { width: 72%; height: 72%; }
 .tile-fav { position: absolute; top: 8px; right: 8px; width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--bg) 75%, transparent); }
 .tile-info { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px 14px; }
@@ -212,7 +213,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 @keyframes mira-pulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mira-eye, .mira-dot { animation: none; } }
 .results { padding-bottom: 24px; }
-@media (max-width: 860px) { .results { padding-bottom: 88px; } }
+@media (max-width: 860px) { .results { padding-bottom: calc(140px + env(safe-area-inset-bottom)); } }
 .mira-fab-wrap { position: fixed; right: 28px; bottom: 28px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .mira-hint { padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 4px 14px; font-size: var(--size-sm); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .mira-fab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px 0 11px; background: var(--action); color: var(--onAction); border: 0; border-radius: 28px; font-weight: 700; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
@@ -232,11 +233,11 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 @media (max-width: 860px) { .mira-panel .suggestions button { min-height: 40px; } }
 
 /* The header fits on one line down to the phone layout: the words go first, the buttons stay. */
-@media (min-width: 861px) and (max-width: 1480px) { .cart-word { display: none; } .modes button { padding: 0 11px; } }
-@media (min-width: 861px) and (max-width: 1400px) {
+@media (min-width: 861px) and (max-width: 1600px) { .cart-word { display: none; } .modes button { padding: 0 11px; } .store-top { gap: 12px; } }
+@media (min-width: 861px) and (max-width: 1440px) {
   .store-top { flex-wrap: wrap; row-gap: 10px; }
   .store-search { order: 3; flex-basis: 100%; max-width: none; }
-  .store-top > .language-menu { margin-left: auto; }
+  .store-top > .language-menu:not(.theme-menu) { margin-left: auto; }
 }
 
 @media (max-width: 860px) {
@@ -423,6 +424,26 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .wa-journey-close { display: block; min-height: var(--touch); padding: 0 14px; background: none; border: 1.5px solid var(--action); border-radius: 10px; color: var(--action); font-weight: 600; }
   .wa-journey .graph-button { display: none; }
 }
+/* WhatsApp simulado: letra de celular, não de telão (Valter 18/12: «fontes gigantescas»). */
+.wa-sim { font-size: 14px; }
+.wa-title h2 { font-size: 17px; }
+.wa-title p { font-size: 13px; }
+.wa-back { min-height: 40px; font-size: 14px; }
+.wa-who b { font-size: 15px; }
+.wa-strip { padding: 6px 10px; font-size: 13px; border-bottom-width: 1px; }
+.wa-device { width: min(360px, 100%); height: min(640px, 100%); }
+.wa-device .messages { padding: 12px; gap: 8px; }
+.wa-device .bubble { padding: 7px 10px; font-size: 14px; line-height: 1.4; }
+.wa-device .suggestions { padding: 6px 12px 0; gap: 6px; }
+.wa-device .suggestions button { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.wa-device .composer { padding: 6px 12px 12px; }
+.wa-device .composer textarea { min-height: 40px; padding: 9px 12px; font-size: 14px; }
+.wa-device .composer button { width: 40px; height: 40px; }
+.wa-note { font-size: 13px; color: var(--muted); }
+.wa-journey { gap: 10px; padding: 14px 20px; }
+.wa-journey-top h3 { font-size: 16px; }
+.wa-channel, .wa-answer-to { font-size: 13px; }
+@media (max-width: 860px) { .wa-device { width: 100%; height: 100%; } .wa-device .composer button { width: var(--touch); height: var(--touch); } .wa-device .suggestions button { min-height: var(--touch); padding: 0 14px; } }
 .wa-turn-compact { display: none; }
 @media (max-width: 860px) {
   .wa-turn-wide { display: none; }
@@ -431,13 +452,13 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .wa-journey-close { margin-left: auto; }
 }
 .fab-row { display: flex; align-items: center; gap: 12px; }
-.whatsapp-fab-short { display: none; }
 .wa-answer-to { margin: 0; color: var(--muted); font-size: 14px; }
 .wa-drawer-scrim { display: none; }
 @media (max-width: 860px) {
   .fab-row { flex-direction: column; align-items: flex-end; gap: 10px; }
-  .whatsapp-fab { width: auto; min-height: 44px; padding: 0 14px 0 10px; border-radius: 22px; }
-  .whatsapp-fab-short { display: inline; font-size: 14px; }
+  /* iPhone: two round buttons stacked in the corner, above Safari's bar and the home line; no label over the products. */
+  .mira-fab-wrap { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .whatsapp-fab { width: 48px; min-height: 48px; padding: 0; border-radius: 50%; justify-content: center; }
   .wa-drawer-scrim { display: block; position: fixed; inset: 0; z-index: 11; background: rgb(0 0 0 / .5); }
 }
 @media (min-width: 861px) { .results { padding-bottom: 96px; } }
@@ -521,3 +542,23 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .drawer-sub button.see-all { color: var(--action); font-weight: 600; }
 .drawer-sub { display: flex; flex-direction: column; padding: 4px 0 8px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .drawer-sub button { min-height: 44px; padding: 0 28px; background: none; border: 0; color: var(--text); font-size: 14px; text-align: left; }
+/* Theme: icon next to the language on the computer; three buttons at the foot of the ☰ menu on the phone. */
+.theme-menu .language-button svg { display: block; }
+.theme-choice { display: inline-flex; align-items: center; gap: 10px; }
+.theme-menu .language-list { width: 180px; }
+.theme-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 16px; }
+.theme-row-name { flex-basis: 100%; color: var(--muted); font-size: 14px; }
+.theme-row button { flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 0 10px; background: none; border: 1px solid var(--inputLine); border-radius: 10px; color: var(--text); font-size: 13px; }
+.theme-row button.on { border-color: var(--action); color: var(--action); font-weight: 600; }
+@media (max-width: 860px) { .store-top > .theme-menu { display: none; } }
+/* UX review 18/12: the theme button keeps its frame in both themes; the phone menu labels it like «CATEGORIA». */
+.store-top > .theme-menu .language-button { width: 40px; justify-content: center; padding: 0; border-color: var(--line); }
+.theme-row-name { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.wa-journey-open { white-space: nowrap; }
+.wa-device .composer textarea:focus-visible { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 18%, transparent); }
+@media (max-width: 860px) {
+  .wa-journey-open { font-size: 13px; padding: 0 12px; }
+  .mira-fab-wrap { transition: transform .2s; }
+  .mira-fab-wrap.tucked { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .mira-fab-wrap { transition: none; } }

@@ -9,9 +9,9 @@ const COLLAPSED_ROWS = 3;
 
 export function AtlasIO({ t, steps }: { t: Messages; steps: Step[] }) {
   return (
-    <section aria-label="Atlas I/O" className="atlas-io compact">
+    <section aria-label={t.answerPath} className="atlas-io compact">
       <h2>
-        Atlas I/O {steps.length > 0 && <span className="meta">{t.lastAnswer(steps.length, totalMs(steps))}</span>}
+        {t.answerPath} {steps.length > 0 && <span className="meta">{t.lastAnswer(steps.length, totalMs(steps))}</span>}
       </h2>
       {steps.length === 0 && <p className="io-empty">{t.emptyIO}</p>}
       <PhoneSteps t={t} steps={steps} />

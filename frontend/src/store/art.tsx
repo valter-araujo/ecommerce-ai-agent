@@ -1,6 +1,6 @@
 // Product drawings until there are photos: one flat shape per product type, in the variant's color.
 // These colors are the products' own (catalog content), not screen colors: the screen palette is theme.ts.
-import type { JSX } from "react";
+import type { CSSProperties, JSX } from "react";
 
 export const PRODUCT_COLOR: Record<string, string> = {
   navy: "#2B3A5C",
@@ -118,7 +118,7 @@ const SHAPES: Record<string, Shape> = {
 export function ProductArt({ image, color, className }: { image: string; color: string; className?: string }) {
   const shape = SHAPES[image] ?? SHAPES.tee;
   return (
-    <div className={className ? `art ${className}` : "art"} style={{ background: BACKDROP[color] ?? BACKDROP.black }}>
+    <div className={className ? `art ${className}` : "art"} style={{ "--backdrop": BACKDROP[color] ?? BACKDROP.black } as CSSProperties}>
       <svg viewBox="0 0 120 120" aria-hidden="true">
         {shape(PRODUCT_COLOR[color] ?? PRODUCT_COLOR.black)}
       </svg>

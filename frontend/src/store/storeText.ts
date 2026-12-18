@@ -233,7 +233,6 @@ const en = {
   shopTab: "Store",
   whatsapp: {
     open: "Simulate a WhatsApp chat",
-    openShort: "Simulated",
     answerTo: (question: string) => `Answer to «${question}»`,
     title: "Simulated WhatsApp",
     subtitle: "Same agent and memory as Mira. Nothing goes to the real WhatsApp.",
@@ -246,7 +245,8 @@ const en = {
       `Customer: ${name} (${id}), the same as in the store. The chat keeps this visitor's memory.`,
     hello: (name: string) => `Hi ${name}! I'm Mira. Ask about an order, exchange or delivery.`,
     message: "Message",
-    journey: "Atlas I/O",
+    journey: "Answer path",
+    journeyShort: "Path",
     channelChip: "channel · simulated whatsapp",
   },
 };
@@ -469,7 +469,6 @@ const ptBR: StoreText = {
   shopTab: "Loja",
   whatsapp: {
     open: "Simular conversa no WhatsApp",
-    openShort: "Simulado",
     answerTo: (question) => `Resposta a «${question}»`,
     title: "WhatsApp simulado",
     subtitle: "Mesmo agente e memória da Mira. Nada sai para o WhatsApp real.",
@@ -482,7 +481,8 @@ const ptBR: StoreText = {
       `Cliente: ${name} (${id}), o mesmo da loja. A conversa continua a memória deste visitante.`,
     hello: (name) => `Oi, ${name}! Sou a Mira. Pergunte sobre um pedido, troca ou entrega.`,
     message: "Mensagem",
-    journey: "Atlas I/O",
+    journey: "Caminho da resposta",
+    journeyShort: "Caminho",
     channelChip: "canal · whatsapp simulado",
   },
 };
@@ -703,7 +703,6 @@ const es: StoreText = {
   shopTab: "Tienda",
   whatsapp: {
     open: "Simular chat de WhatsApp",
-    openShort: "Simulado",
     answerTo: (question) => `Respuesta a «${question}»`,
     title: "WhatsApp simulado",
     subtitle: "Mismo agente y memoria de Mira. Nada sale al WhatsApp real.",
@@ -716,7 +715,8 @@ const es: StoreText = {
       `Cliente: ${name} (${id}), la misma de la tienda. La conversación sigue la memoria de este visitante.`,
     hello: (name) => `¡Hola, ${name}! Soy Mira. Pregunta por un pedido, cambio o entrega.`,
     message: "Mensaje",
-    journey: "Atlas I/O",
+    journey: "Camino de la respuesta",
+    journeyShort: "Camino",
     channelChip: "canal · whatsapp simulado",
   },
 };
