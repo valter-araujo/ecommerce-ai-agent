@@ -9,7 +9,7 @@ from . import VERSION, config
 from .links import IN_PROGRESS, MERGED, WAITING
 from datetime import datetime, timedelta
 
-from . import activity, ci_runner, history, machines
+from . import activity, ci_runner, ci_slots, history, machines, slots_html
 from .notes import OK
 from .sources import Optional
 from .state import State
@@ -394,13 +394,19 @@ def _chart(rows, key: str, since, title: str, unit: str, top: float, value=lambd
 RUNNER_WORD = {"not installed": "runner not installed", "stopped": "runner stopped"}
 
 
-def _slot(runner: str | None) -> tuple[str, str]:
-    """(the slot cell of the line, the Slots part of the details). "none" = a machine with no CI runner by design."""
+def _slot(runner: str | None, slots: ci_slots.SlotReading | None = None, ci=None) -> tuple[str, str]:
+    """(the slot cell of the line, the Slots part of the details). "none" = a machine with no CI runner by design.
+    With the jobs of the slot read (ci_slots), the details draw them like the reference panel (slots_html)."""
     if runner == "none":
         return ('<span class="slotcol"><span class="sub small">no CI runner (by design)</span></span>',
                 '<p class="sub">This machine runs the demo only; CI never runs here.</p>')
     if runner in (None, "not read"):
         return '<span class="slotcol"><span class="sub small">slot not read</span></span>', ""
+    if slots is not None and not slots.error:
+        pill, word = slots_html.slot_cell(slots)
+        tone = {"off": "bad", "warn": "warn"}.get(pill, "")
+        cell = f'<span class="cells slots"><i class="{pill}"></i></span><span class="{tone}">{h(word)}</span>'
+        return f'<span class="slotcol">{cell}</span>', slots_html.slots_block(slots, ci, _local)
     busy = runner == "busy"
     pill = f'<span class="cells slots"><i class="{"done" if busy else "" if runner == "free" else "off"}"></i></span>'
     word = f'<span>{int(busy)}/1 slots</span>' if runner in ("free", "busy") else f'<span class="sub small">{h(RUNNER_WORD[runner])}</span>'
@@ -410,7 +416,7 @@ def _slot(runner: str | None) -> tuple[str, str]:
     return f'<span class="slotcol">{pill}{word}</span>', detail
 
 
-def _machine_line(m, rows, since, key: str, runner: str | None = None) -> str:
+def _machine_line(m, rows, since, key: str, runner: str | None = None, slots=None, ci=None) -> str:
     if not m.connected:
         return f'<div class="line"><strong>{h(m.name)}</strong>{_not_connected(m.why)}</div>'
     if m.read_at is None:
@@ -423,7 +429,7 @@ def _machine_line(m, rows, since, key: str, runner: str | None = None) -> str:
              f"{m.oom_1h} OOM/1h" if m.oom_1h is not None else ""]
     stale = f' <span class="tag warn">old · {h(m.error)}</span>' if m.error else ""
     cpu_series = history.series(rows, f"{key}_cpu", since)
-    slot_cell, slot_detail = _slot(runner if runner is not None else m.runner)
+    slot_cell, slot_detail = _slot(runner if runner is not None else m.runner, slots, ci)
     total = m.mem_total / GIB if m.mem_total else None
     ram = (_chart(rows, key + "_mem", since, f"{m.name} free memory (RAM)", " GiB", float(math.ceil(total)),
                   lambda v: total - v / GIB) if total else "")
@@ -615,7 +621,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 
     parts = [f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sprint panel · MyOnlineRetail · Retail Operations Copilot</title>{_favicon()}<style>{CSS}</style></head>
+<title>Sprint panel · MyOnlineRetail · Retail Operations Copilot</title>{_favicon()}<style>{CSS}{slots_html.CSS}</style></head>
 <body><div class="page">
 <header><h1>{_logo()}<span class="eyebrow">Retail Operations Copilot</span>{h(title)}<small class="version">v{VERSION} · read {st.now_local:%b %d %H:%M}</small></h1>
 <div class="right"><span class="tools">
@@ -646,7 +652,7 @@ def render(st: State, plan, prs, ext=None) -> str:
 <div class="block band-box" data-block="machines"><div class="band">Machines</div><div class="lines">
 {_github_line(ext.machines.github)}
 {_ci_line(ext.ci, now_utc)}
-{_machine_line(ext.machines.mac, rows_h, since, "mac")}
+{_machine_line(ext.machines.mac, rows_h, since, "mac", slots=ext.slots, ci=ext.ci)}
 {_machine_line(ext.machines.vps, rows_h, since, "vps", runner="none")}
 {_docker_line(ext.machines.mac, ext.machines.vps, ext.machines.expected_services, ext.machines.projects, ext.machines.fixed_names)}
 </div></div>""")
