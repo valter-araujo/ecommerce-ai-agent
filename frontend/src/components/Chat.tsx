@@ -151,8 +151,12 @@ function focusEnd(field: HTMLTextAreaElement | null) {
 function fitToText(box: HTMLTextAreaElement | null) {
   if (!box) return;
   const lineHeight = parseFloat(getComputedStyle(box).lineHeight) || 20;
+  const most = lineHeight * BOX_MAX_LINES + 24;
   box.style.height = "auto";
-  box.style.height = `${Math.min(box.scrollHeight, lineHeight * BOX_MAX_LINES + 24)}px`;
+  // An empty box measures one line: a long placeholder must not grow it or show a scroll bar.
+  const needed = box.value ? box.scrollHeight : 0;
+  box.style.height = needed ? `${Math.min(needed, most)}px` : "";
+  box.style.overflowY = needed > most ? "auto" : "hidden";
 }
 
 /** Daily spend cap reached (PUB-03): the box gives way to a neutral notice; the projector keeps going. */

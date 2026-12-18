@@ -75,13 +75,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .notice strong { font-family: var(--font-heading); font-size: 17px; }
 .notice p { margin: 0; color: var(--muted); font-size: var(--size-sm); }
 .composer { display: flex; align-items: flex-end; gap: var(--space-sm); padding: 6px var(--space-md) var(--space-lg); }
-.composer textarea { flex: 1; min-width: 0; min-height: 48px; padding: 12px 14px; resize: none; line-height: 1.35; overflow-y: auto; background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-md); font-size: var(--size-md); }
+.composer textarea { flex: 1; min-width: 0; min-height: 48px; padding: 12px 14px; resize: none; line-height: 1.35; overflow-y: hidden; background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-md); font-size: var(--size-md); }
 .composer button { width: 48px; height: 48px; flex: none; background: var(--action); color: var(--onAction); border: 0; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .composer button:disabled { opacity: 0.5; cursor: default; }
 /* Voice input (DIF-08): microphone outlined (action color), Stop filled where the microphone was. */
 .composer .mic, .composer .ghost { background: var(--surface); border: 1px solid var(--inputLine); color: var(--action); }
 .composer .ghost { background: transparent; color: var(--text); }
 .composer textarea[readonly] { color: var(--muted); }
+.composer textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recording { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; overflow: hidden; background: var(--surface); border: 2px solid var(--action); border-radius: var(--radius-md); }
 .rec-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--danger); }
 .rec-time { flex: none; font-family: var(--font-mono); font-size: var(--size-sm); white-space: nowrap; }
