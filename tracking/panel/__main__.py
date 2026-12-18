@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from . import about, ci_runner, history, machines, render_html, render_text, sources
+from . import about, ci_runner, ci_slots, history, machines, render_html, render_text, sources
 from .checklist import parse_checklist
 from .github import Reading, _load_cache, read_prs, to_prs
 from .links import IN_PROGRESS, MERGED
@@ -32,6 +32,7 @@ class Extra:
     usage: sources.Optional
     agents: sources.Optional
     ci: ci_runner.CiRunner = field(default_factory=ci_runner.CiRunner)
+    slots: ci_slots.SlotReading | None = None   # the jobs of the CI slot (None offline)
     sessions: sources.Optional = field(default_factory=lambda: sources.Optional(False, why="not read"))
     history: list = field(default_factory=list)
     events: list = field(default_factory=list)
@@ -91,6 +92,15 @@ def mac_flow(prs, now: datetime, deployed: str = "") -> dict:
 def _read(name: str) -> str:
     with open(os.path.join(TRACKING, name), encoding="utf-8") as fh:
         return fh.read()
+
+
+def _workflow() -> str:
+    """ci.yml, for the time limit of each job; "" when it cannot be read (the slot then says «no time limit»)."""
+    try:
+        with open(os.path.join(REPO_ROOT, ".github", "workflows", "ci.yml"), encoding="utf-8") as fh:
+            return fh.read()
+    except OSError:
+        return ""
 
 
 def _write_atomic(path: str, text: str) -> None:
@@ -161,6 +171,7 @@ def once(offline: bool) -> str:
         gha, t_gha = f_gha.result() if f_gha else (machines.GithubActions(True, error="offline"), 0.0)
     ci = f_ci.result()
     mac.runner = ci.slot
+    slots = None if offline else ci_slots.read(ci.slot, _workflow(), os.path.join(CACHE_DIR, "ci-pace.json"))
     vps = machines.keep_last_good(vps, cache.get("vps"))
     _write_atomic(os.path.join(CACHE_DIR, "machines.json"),
                   json.dumps({"vps": machines.to_json(vps) if vps.read_at else cache.get("vps"),
@@ -183,7 +194,7 @@ def once(offline: bool) -> str:
     if not local.get("usage_file") and (not usage.connected or now - usage.read_at > timedelta(minutes=15)):
         _refresh_usage_in_background()
     agents = f_agents.result() if f_agents else sources.Optional(False, why="offline")
-    ext = Extra(m, usage, agents, ci, f_sessions.result(), rows,
+    ext = Extra(m, usage, agents, ci, slots, f_sessions.result(), rows,
                 about.events(reading.prs, judged, now))
     ext.mac_flow = mac_flow(reading.prs, now, vps_commit(vps))
     ext.findings, ext.checks = about.findings(st, plan, reading.prs, m)

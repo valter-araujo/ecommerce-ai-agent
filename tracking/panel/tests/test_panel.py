@@ -563,3 +563,80 @@ class UsageAndAgentsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CiSlotsLikeReferenceTests(unittest.TestCase):
+    """The CI slot of the Mac VM drawn like the reference panel: work, step N of M, bar, minutes, pace, queue."""
+    WORKFLOW = "jobs:\n  backend:\n    name: backend (lint)\n    timeout-minutes: 25\n  frontend:\n    name: frontend (tsc)\n    timeout-minutes: 10\n"
+
+    @staticmethod
+    def job(start, ends, total, name="backend (lint)", runner="retail-ci-20261218T151733Z", status="in_progress"):
+        t0 = datetime(2026, 12, 18, 15, 0, tzinfo=timezone.utc)
+        iso = lambda s: (t0 + timedelta(seconds=s)).isoformat().replace("+00:00", "Z")
+        steps = [{"name": f"step {i + 1}", "status": "completed", "started_at": iso(start if i == 0 else ends[i - 1]),
+                  "completed_at": iso(e)} for i, e in enumerate(ends)]
+        if len(ends) < total:
+            steps.append({"name": f"step {len(ends) + 1}", "status": "in_progress", "started_at": iso(ends[-1] if ends else start)})
+        steps += [{"name": f"step {i + 1}", "status": "queued"} for i in range(len(steps), total)]
+        return {"name": name, "status": status, "conclusion": "success" if status == "completed" else None,
+                "runner_name": runner, "started_at": iso(start), "created_at": iso(start), "steps": steps}
+
+    def test_job_limits_come_from_the_workflow(self):
+        from tracking.panel.ci_slots import job_limits
+        self.assertEqual(job_limits(self.WORKFLOW), {"backend (lint)": 25, "frontend (tsc)": 10})
+
+    def test_busy_slot_has_step_n_of_m_from_github_and_minutes_against_the_limit(self):
+        from tracking.panel import ci_slots
+        now = datetime(2026, 12, 18, 15, 3, tzinfo=timezone.utc)
+        run = {"run_number": 144, "head_branch": "t/avise-me", "display_title": "Avise-me", "status": "in_progress",
+               "pull_requests": [{"number": 144}]}
+        reading = ci_slots.build([(run, [self.job(0, [1, 2, 11, 12], 11)])], ci_slots.job_limits(self.WORKFLOW), {}, "busy", now)
+        slot = reading.slot
+        self.assertEqual((slot.state, slot.pull_request, slot.steps_done, slot.steps, slot.step), ("running", 144, 4, 11, "step 5"))
+        self.assertEqual((slot.minutes, slot.limit_minutes, slot.situation), (3, 25, "no change"))
+        self.assertIsNone(slot.pace)  # no green runs yet: the dial says learning
+
+    def test_pace_follows_the_reference_rule(self):
+        from tracking.panel import ci_slots
+        green = [self.job(0, [1, 2, 60, 61, 200], 5, status="completed") for _ in range(3)]
+        usual = ci_slots.usual_times(green)["backend (lint)"]
+        self.assertEqual(usual, {3: 60, 4: 61, 5: 200})   # marks under 20 s are noise
+        self.assertAlmostEqual(ci_slots.pace_of(400, 4, 122, usual), 0.5)   # past the usual time of the next step
+        self.assertAlmostEqual(ci_slots.pace_of(100, 4, 61, usual), 1.0)    # reached here in the usual time
+        self.assertIsNone(ci_slots.pace_of(10, 0, None, {}))
+
+    def test_stuck_needs_no_step_for_2_min_and_80_percent_of_the_limit(self):
+        from tracking.panel import ci_slots
+        now = datetime(2026, 12, 18, 15, 21, tzinfo=timezone.utc)
+        reading = ci_slots.build([({"run_number": 1, "head_branch": "main"}, [self.job(0, [1, 2, 60], 11)])],
+                                 ci_slots.job_limits(self.WORKFLOW), {}, "busy", now)
+        self.assertEqual((reading.slot.state, reading.slot.situation), ("near its time limit", "stuck"))
+
+    def test_stopped_slot_says_the_measured_cause_and_the_queue_waits(self):
+        from tracking.panel import ci_slots, slots_html
+        from tracking.panel.ci_runner import CiRunner
+        now = datetime(2026, 12, 18, 15, 55, tzinfo=timezone.utc)
+        queued = {"name": "backend (lint)", "status": "queued", "created_at": "2026-12-18T15:18:20Z", "steps": []}
+        runs = [({"run_number": 141, "head_branch": "x", "status": "queued", "created_at": "2026-12-18T15:18:20Z"}, [queued]),
+                ({"run_number": 145, "head_branch": "main", "status": "pending", "created_at": "2026-12-18T15:50:40Z"}, [])]
+        reading = ci_slots.build(runs, {}, {}, "stopped", now)
+        self.assertEqual(reading.slot.state, "stopped")
+        self.assertEqual([w.run for w in reading.queue], [141, 145])
+        ci = CiRunner(vm="Stopped", loop=False, variable="retail-ci")
+        html = slots_html.slots_block(reading, ci, lambda at: "12:55:00")
+        self.assertIn("VM retail-ci Stopped · loop (tmux retail-ci) off", html)
+        self.assertIn("2 runs waiting for s1 (1 job) · oldest 36 min", html)
+        self.assertIn('class="dial"', html)
+        self.assertEqual(slots_html.slot_cell(reading), ("off", "stopped · 1 queued"))
+
+    def test_busy_row_draws_one_segment_per_step_and_the_pace_dial(self):
+        from tracking.panel import ci_slots, slots_html
+        slot = ci_slots.Slot(state="running", pull_request=144, title="Avise-me", job="backend (lint)", step="step 5",
+                             steps_done=4, step_names=tuple(f"step {i}" for i in range(1, 12)), minutes=2, limit_minutes=25,
+                             situation="advancing", pace=1.04)
+        html = slots_html.slots_block(ci_slots.SlotReading(read_at=NOW, slot=slot), None, lambda at: "13:04:10")
+        self.assertEqual(html.count("<i class="), 11)
+        self.assertIn("step 5 of 11", html)
+        self.assertIn("2/25 min", html)
+        self.assertIn(">104%<", html)
+        self.assertIn("#144 · Avise-me · backend (lint)", html)
