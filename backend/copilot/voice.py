@@ -17,6 +17,14 @@ log = logging.getLogger("copilot.voice")
 
 # Screen language -> ISO 639-1 code the transcription model expects.
 LANGUAGE_CODES = {"pt-BR": "pt", "en": "en", "es": "es"}
+
+
+def spoken_languages(locale: str) -> list[str]:
+    """The screen's language first, then the others: a customer may speak another language than the screen's."""
+    first = LANGUAGE_CODES[locale]
+    return [first, *(code for code in LANGUAGE_CODES.values() if code != first)]
+
+
 # Words the model would otherwise misspell; ids and names come from the conversation, not from here.
 KEYWORDS = ("MyOnlineRetail",)
 # The screen stops recording at 30 s; 2 MB covers 30 s of any browser codec with room to spare.
@@ -78,7 +86,7 @@ class Transcriber:
             result = self.client.audio.transcriptions.create(
                 file=upload,
                 model=self.model,
-                languages=[LANGUAGE_CODES[recording.locale]],
+                languages=spoken_languages(recording.locale),
                 keywords=list(KEYWORDS),
             )
         except OpenAIError as error:

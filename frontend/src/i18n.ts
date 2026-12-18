@@ -518,7 +518,10 @@ export const DEFAULT_LOCALE: Locale = "pt-BR";
 /** The language each demo country speaks: picking a customer switches the whole screen to it. */
 const COUNTRY_LOCALE: Record<string, Locale> = { BR: "pt-BR", MX: "es", ES: "es", US: "en", SG: "en" };
 
-/** The customer's language, or null for a visitor or a country without one (the screen keeps its choice). */
+/** An anonymous visitor reads the store in English: the company is based in the USA. */
+export const VISITOR_LOCALE: Locale = "en";
+
+/** The customer's language, or null for a country without one (the screen keeps its choice). */
 export function customerLocale(country: string | null | undefined): Locale | null {
   return (country && COUNTRY_LOCALE[country]) || null;
 }
