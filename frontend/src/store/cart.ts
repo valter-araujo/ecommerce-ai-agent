@@ -77,7 +77,7 @@ const cents = (value: number) => Math.round(value * 100) / 100;
 export function cartTotals(cart: CartItem[]): CartTotals {
   const subtotal = cents(cart.reduce((sum, line) => sum + line.price * line.qty, 0));
   const rule = shippingRule(cart[0]?.currency ?? "USD");
-  const shipping = subtotal >= rule.freeFrom ? 0 : rule.fee;
+  const shipping = subtotal === 0 || subtotal >= rule.freeFrom ? 0 : rule.fee; // nothing to ship, nothing to charge
   const tax = taxOf(subtotal);
   return { subtotal, shipping, tax, total: cents(subtotal + shipping + tax) };
 }

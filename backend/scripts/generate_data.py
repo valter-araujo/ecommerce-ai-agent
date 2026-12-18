@@ -216,7 +216,7 @@ def add_unit_costs(rng: random.Random, products: list[dict]) -> None:
 
 
 # Demo-day stock: the audience buys freely without emptying the store, except three products kept
-# at 2 units in every warehouse, so a couple of purchases show the low-stock alert and then "sold out",
+# at 2 units per region (first warehouse only), so two purchases show the low-stock alert, then "sold out",
 # and two already sold out everywhere, to show the store's sold-out flow (badge, similar products).
 DEMO_STOCK_FLOOR = 60  # every other variant: 60 to 140 units in each warehouse
 # Alder Wool Coat (the offer), Fjord Leather Boot, Fjord Wool Beanie
@@ -231,7 +231,10 @@ def stock_for_demo(inventory: list[dict]) -> None:
         if row["productId"] in SOLD_OUT_PRODUCTS:
             row["onHand"], row["reserved"] = 0, 0
             continue
-        available = LOW_STOCK_UNITS if row["productId"] in LOW_STOCK_PRODUCTS else DEMO_STOCK_FLOOR + 2 * row["onHand"]
+        if row["productId"] in LOW_STOCK_PRODUCTS:  # 2 in the region's first warehouse only, so the page says "2 left"
+            available = LOW_STOCK_UNITS if row["warehouse"] == WAREHOUSES[row["region"]][0] else 0
+        else:
+            available = DEMO_STOCK_FLOOR + 2 * row["onHand"]
         row["onHand"] = row["reserved"] + available
 
 

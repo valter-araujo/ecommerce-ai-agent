@@ -116,7 +116,7 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
             </p>
           )}
           {stage.kind !== "placed" && purchasesLeft <= 0 && <p className="drawer-problem">{s.purchaseLimit}</p>}
-          {stage.kind !== "placed" && cart.length > 0 && (
+          {stage.kind !== "placed" && remaining.length > 0 && (
             <button
               type="button"
               className="primary"
@@ -222,7 +222,7 @@ function Totals({ s, totals, money }: { s: StoreText; totals: Breakdown; money: 
       <dd>{money(totals.tax)}</dd>
       <dt className="grand">{s.total}</dt>
       <dd className="grand">{money(totals.total)}</dd>
-      <dd className="muted small installments-total">{s.installments(money(installment(totals.total)))}</dd>
+      {totals.total > 0 && <dd className="muted small installments-total">{s.installments(money(installment(totals.total)))}</dd>}
     </dl>
   );
 }
