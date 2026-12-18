@@ -7,7 +7,9 @@ import {
   formatMs,
   llmCalls,
   memoryNode,
+  collectionMs,
   rowIO,
+  stepsTotalMs,
   summarySentence,
   toNodeRows,
   totalNodeMs,
@@ -181,5 +183,29 @@ describe("drawer and meta", () => {
     expect([llmCalls(RETRIEVE), llmCalls(SAVE_AND_ORDER), llmCalls(FORGET)]).toEqual([1, 2, 0]);
     expect(t.graphMeta(6, 0, formatMs(33))).toBe("6 passos · nenhuma chamada ao LLM · 33 ms");
     expect([formatMs(0.2), formatMs(912.4)]).toEqual(["<1 ms", "912 ms"]);
+  });
+});
+
+describe("stepsTotalMs", () => {
+  it("is the sum of the step times as shown on screen", () => {
+    const rows = toNodeRows([
+      ev("resolve_scope", "read", "customers", {}, 4.4, 4.4),
+      ev("route", "decide", null, {}, 0.3, 0.3),
+      ev("orders_lookup", "read", "orders", {}, 62.6, 62.6),
+      ev("answer", "llm", null, {}, 1511.5, 1511.5),
+    ]);
+    const shown = rows.map((row) => Math.round(row.ms));
+
+    expect(stepsTotalMs(rows)).toBe(shown.reduce((sum, ms) => sum + ms, 0));
+    expect(stepsTotalMs(rows)).toBe(4 + 0 + 63 + 1512);
+  });
+});
+
+describe("collectionMs", () => {
+  it("never adds up to more than the step's own time", () => {
+    for (const row of toNodeRows([...START, ev("orders_lookup", "read", "orders", {}, 41, 63), ev("orders_lookup", "read", "shipments", {}, 22, 63)])) {
+      const parts = [...row.reads.map((c) => collectionMs(row, "read", c)), ...row.writes.map((c) => collectionMs(row, "write", c))];
+      expect(parts.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(row.ms);
+    }
   });
 });

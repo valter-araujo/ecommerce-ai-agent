@@ -216,6 +216,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .node.taken > rect { stroke: var(--read); stroke-width: 2; }
 .graph-drawing .node-name { font-family: var(--font-mono); font-weight: 700; font-size: 18px; fill: var(--text); }
 .graph-drawing .node-io { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.graph-total { margin-left: auto; margin-right: 16px; color: var(--muted); font-size: var(--size-sm); }
+.graph-total .sum-check { font-size: 13px; }
+.graph-total b { font-family: var(--font-mono); font-weight: 500; }
+.graph-drawing .node-io.narrow { font-size: 11px; }
+.graph-drawing .io-ms.end { text-anchor: end; }
+.graph-drawing .io-ms { font-family: var(--font-mono); font-size: 13px; fill: var(--muted); }
+.graph-drawing .io-ms .llm-word { font-weight: 700; fill: var(--text); }
+.graph-drawing .ms-badge rect { fill: var(--bg); stroke: var(--line); }
+.graph-drawing .ms-badge text { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; fill: var(--muted); text-anchor: middle; }
 .graph-drawing .node-io .read { font-family: var(--font-body); font-weight: 700; fill: var(--read); }
 .graph-drawing .node-io .write { font-family: var(--font-body); font-weight: 700; fill: var(--write); }
 .graph-drawing .llm-badge rect { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }

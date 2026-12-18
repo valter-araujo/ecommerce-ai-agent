@@ -78,6 +78,21 @@ function nodeMs(events: TraceEvent[]): number {
   return events[0]?.node_ms ?? events.reduce((sum, event) => sum + (event.ms ?? 0), 0);
 }
 
+/**
+ * The total the graph shows on top: the sum of the step times as shown (whole ms), so anyone adding up
+ * the steps on screen gets the same number.
+ */
+export function stepsTotalMs(rows: NodeRow[]): number {
+  return rows.reduce((sum, row) => sum + Math.round(row.ms), 0);
+}
+
+/** Time of one collection's reads or writes inside a step (a part of the step's own time). */
+export function collectionMs(row: NodeRow, op: string, collection: string): number {
+  return row.events
+    .filter((event) => event.op === op && event.collection === collection)
+    .reduce((sum, event) => sum + (event.ms ?? 0), 0);
+}
+
 export function totalNodeMs(rows: NodeRow[]): number {
   return rows.reduce((sum, row) => sum + row.ms, 0);
 }
