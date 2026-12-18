@@ -215,6 +215,26 @@ def add_unit_costs(rng: random.Random, products: list[dict]) -> None:
             variant["unitCost"] = round(variant["price"] * share, 2)
 
 
+# Demo-day stock: the audience buys freely without emptying the store, except three products kept
+# at 2 units in every warehouse, so a couple of purchases show the low-stock alert and then "sold out",
+# and two already sold out everywhere, to show the store's sold-out flow (badge, similar products).
+DEMO_STOCK_FLOOR = 60  # every other variant: 60 to 140 units in each warehouse
+# Alder Wool Coat (the offer), Fjord Leather Boot, Fjord Wool Beanie
+LOW_STOCK_PRODUCTS = ("PRD-0001", "PRD-0007", "PRD-0010")
+LOW_STOCK_UNITS = 2
+SOLD_OUT_PRODUCTS = ("PRD-0004", "PRD-0012")  # Juniper Denim Jeans, Glen Trail Runner
+
+
+def stock_for_demo(inventory: list[dict]) -> None:
+    """Scales the generated stock up for the demo; no random draw, so the orders that follow stay the same."""
+    for row in inventory:
+        if row["productId"] in SOLD_OUT_PRODUCTS:
+            row["onHand"], row["reserved"] = 0, 0
+            continue
+        available = LOW_STOCK_UNITS if row["productId"] in LOW_STOCK_PRODUCTS else DEMO_STOCK_FLOOR + 2 * row["onHand"]
+        row["onHand"] = row["reserved"] + available
+
+
 def make_inventory(rng: random.Random, products: list[dict]) -> list[dict]:
     rows = []
     for product in products:
@@ -402,6 +422,7 @@ def main() -> None:
     polish_catalog(products, ADJECTIVES)
     add_unit_costs(random.Random(COST_SEED), products)
     inventory = make_inventory(rng, products)
+    stock_for_demo(inventory)
     orders, base_shipments = make_orders(rng, customers, products)
     customers += make_more_customers(random.Random(CUSTOMERS_SEED), first_number=len(customers) + 1)
     name_customers(random.Random(NAMES_SEED), customers)
