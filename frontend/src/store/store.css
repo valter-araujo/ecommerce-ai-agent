@@ -292,6 +292,71 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .store-foot { padding: 20px 28px 96px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; text-align: center; }
 @media (max-width: 860px) { .gallery .art.big { width: min(100%, 26vh); margin: 0 auto; } }
 
+/* Simulated WhatsApp (plan B). The green is WhatsApp's own logo color, used for its logo only. */
+.store { --whatsapp-logo: #25D366; }
+.whatsapp-fab { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 14px; background: var(--surface); color: var(--text); border: 1.5px solid var(--inputLine); border-radius: 24px; font-weight: 600; box-shadow: 0 8px 24px rgb(0 0 0 / .35); cursor: pointer; }
+.whatsapp-fab .whatsapp-logo { color: var(--whatsapp-logo); flex: none; }
+.wa-scrim { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / .6); }
+.wa-sim { position: fixed; inset: 20px; z-index: 11; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--inputLine); border-radius: 18px; overflow: hidden; }
+.wa-top { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 24px; border-bottom: 1px solid var(--line); }
+.wa-title h2 { margin: 0; font-size: 20px; }
+.wa-title p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.wa-badge { flex: none; padding: 5px 12px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 700; font-size: 13px; letter-spacing: .03em; }
+.wa-back { margin-left: auto; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.wa-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 620px); }
+.wa-stage { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; border-right: 1px solid var(--line); }
+.wa-device { width: min(400px, 100%); height: min(690px, 100%); min-height: 0; display: flex; flex-direction: column; background: var(--bg); border: 6px solid var(--line); border-radius: 28px; overflow: hidden; }
+.wa-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.wa-head-back, .wa-journey-open, .wa-journey-close { display: none; }
+.wa-avatar { width: 38px; height: 38px; padding: 7px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.wa-who { display: flex; flex-direction: column; }
+.wa-who span { color: var(--muted); font-size: 12px; }
+.wa-strip { margin: 0; padding: 8px 10px; text-align: center; font-size: 14px; background: var(--surface); border-bottom: 2px dashed var(--text); }
+.wa-device .messages { flex: 1; min-height: 0; }
+.wa-device .bubble.user { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-left: 3px solid var(--action); }
+.wa-device .bubble.agent { background: var(--bg); }
+.wa-device .suggestions { flex-wrap: wrap; overflow-x: visible; }
+.wa-note { margin: 0; max-width: 560px; text-align: center; font-size: 14px; }
+.wa-journey { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 26px; background: var(--surface); }
+.wa-journey-top { display: flex; align-items: center; gap: 12px; }
+.wa-journey-top h3 { margin: 0 auto 0 0; font-size: 18px; }
+.wa-channel { align-self: flex-start; padding: 5px 12px; border: 1.5px dashed var(--inputLine); border-radius: 999px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  .whatsapp-fab { width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
+  .whatsapp-fab-text { display: none; }
+  .wa-sim { inset: 0; border: 0; border-radius: 0; }
+  .wa-top { display: none; }
+  .wa-body { display: block; height: 100%; }
+  .wa-stage { height: 100%; padding: 0; border: 0; }
+  .wa-device { width: 100%; height: 100%; border: 0; border-radius: 0; }
+  .wa-head { padding-top: calc(8px + env(safe-area-inset-top)); }
+  .wa-head-back { display: grid; place-items: center; width: var(--touch); height: var(--touch); background: none; border: 0; }
+  .wa-journey-open { display: block; margin-left: auto; min-height: var(--touch); padding: 0 12px; background: none; border: 1.5px solid var(--action); border-radius: 10px; color: var(--action); font-weight: 600; }
+  .wa-note { display: none; }
+  .wa-journey { display: none; }
+  .wa-journey.open { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; max-height: 75vh; border-top: 1px solid var(--inputLine); border-radius: 20px 20px 0 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgb(0 0 0 / .4); }
+  .wa-journey-close { display: block; min-height: var(--touch); padding: 0 14px; background: none; border: 1.5px solid var(--action); border-radius: 10px; color: var(--action); font-weight: 600; }
+  .wa-journey .graph-button { display: none; }
+}
+.wa-turn-compact { display: none; }
+@media (max-width: 860px) {
+  .wa-turn-wide { display: none; }
+  .wa-turn-compact { display: block; }
+  .wa-journey-top h3 { display: none; }
+  .wa-journey-close { margin-left: auto; }
+}
+.fab-row { display: flex; align-items: center; gap: 12px; }
+.whatsapp-fab-short { display: none; }
+.wa-answer-to { margin: 0; color: var(--muted); font-size: 14px; }
+.wa-drawer-scrim { display: none; }
+@media (max-width: 860px) {
+  .fab-row { flex-direction: column; align-items: flex-end; gap: 10px; }
+  .whatsapp-fab { width: auto; min-height: 44px; padding: 0 14px 0 10px; border-radius: 22px; }
+  .whatsapp-fab-short { display: inline; font-size: 14px; }
+  .wa-drawer-scrim { display: block; position: fixed; inset: 0; z-index: 11; background: rgb(0 0 0 / .5); }
+}
+@media (min-width: 861px) { .results { padding-bottom: 96px; } }
 /* «Avise-me quando chegar» (sold out) and «Relatar um problema» (any product). */
 .tile-badge { position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--danger) 18%, var(--bg)); border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); font-size: 12px; font-weight: 700; }
 .tile.is-out .art { opacity: .5; }

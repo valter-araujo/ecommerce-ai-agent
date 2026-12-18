@@ -1,6 +1,6 @@
 // One conversation with the agent: messages on screen, the last answer's steps and trace, the daily pause.
 import { useState } from "react";
-import { api, ApiError, type Session } from "./api";
+import { api, ApiError, type Channel, type Session } from "./api";
 
 /** The API refuses visitors with this detail once the demo's daily spend cap is reached (PUB-03). */
 export const PAUSED_DETAIL = "daily_budget";
@@ -20,7 +20,7 @@ export interface ChatMessage {
   route?: string;
 }
 
-export function useConversation(session: Session, locale: Locale) {
+export function useConversation(session: Session, locale: Locale, channel: Channel = "web") {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [steps, setSteps] = useState<Step[]>([]);
   const [lastTurn, setLastTurn] = useState<LastTurn | null>(null);
@@ -32,7 +32,7 @@ export function useConversation(session: Session, locale: Locale) {
     setError(null);
     setMessages((current) => [...current, { from: "user", text }]);
     try {
-      const turn = await api.chat(session.session_id, text, locale);
+      const turn = await api.chat(session.session_id, text, locale, channel);
       setMessages((current) => [...current, { from: "agent", text: turn.reply, route: turn.route }]);
       setSteps(toSteps(turn.trace));
       setLastTurn({ route: turn.route, trace: turn.trace, threadId: turn.thread_id });
