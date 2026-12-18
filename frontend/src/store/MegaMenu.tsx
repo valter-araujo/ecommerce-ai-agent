@@ -130,12 +130,6 @@ export function MegaMenu({ s, session, locale, place, filters, narrowing, onPick
               {s.menu.waterproof}
             </button>
           </li>
-          <li>
-            <button type="button" className={narrowing.soldOutOnly ? "on" : ""} aria-pressed={narrowing.soldOutOnly} onClick={() => pick({ category: null, soldOutOnly: true })}>
-              <Icon name="bell" size={15} />
-              {s.menu.soldOut}
-            </button>
-          </li>
         </ul>
         {panel && (
           <CategoryPanel s={s} locale={locale} place={place} category={panel} narrowing={narrowing} offer={offer} onPick={pick} onOpenProduct={(id) => {
@@ -332,12 +326,6 @@ function MenuDrawer({ s, chosen, narrowing, onAll, onPick, onClose, foot }: Draw
           <span>
             <Icon name="droplets" size={16} />
             {s.menu.waterproof}
-          </span>
-        </button>
-        <button type="button" className="drawer-row" onClick={() => onPick({ category: null, soldOutOnly: true })}>
-          <span>
-            <Icon name="bell" size={16} />
-            {s.menu.soldOut}
           </span>
         </button>
         {foot}

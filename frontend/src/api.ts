@@ -220,6 +220,12 @@ export const api = {
   resetDemo: (sessionId: string) => post<ResetResult>("/api/reset", { session_id: sessionId }),
   search: (sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters, prefer: string[] = []) =>
     call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters, prefer)}`),
+  account: (sessionId: string) => call<MyAccount>(`/api/store/account?session_id=${encodeURIComponent(sessionId)}`),
+  forgetPreference: (sessionId: string, factType: string) =>
+    call<{ deleted: boolean }>(
+      `/api/store/account/preferences/${encodeURIComponent(factType)}?session_id=${encodeURIComponent(sessionId)}`,
+      { method: "DELETE" },
+    ),
   myOrders: (sessionId: string, locale: Locale) =>
     call<MyOrders>(`/api/store/orders?session_id=${encodeURIComponent(sessionId)}&locale=${locale}`),
   profile: (sessionId: string) => call<ShopperProfile>(`/api/store/profile?session_id=${encodeURIComponent(sessionId)}`),
@@ -287,6 +293,15 @@ export interface MyOrders {
   guest: boolean;
   orders: MyOrder[];
   atlas: { ms: number; pipeline: unknown[] };
+}
+
+// «Minha conta» (GET /api/store/account): only fields that exist in customers, agent_memories, restock_requests.
+export interface MyAccount {
+  guest: boolean;
+  customer?: { id: string; name: string | null; country: string | null; region: string | null; locale: string | null; since: string | null };
+  preferences?: { key: string; value: string; at: string | null }[];
+  alerts?: { product_id: string; name: string; sku: string; color: string; size: string; channel: string; region: string }[];
+  atlas?: { ms: number; sources: string[] };
 }
 
 // What the store knows of the shopper (GET /api/store/profile): sizes from Mira's memory, categories from orders.

@@ -100,6 +100,24 @@ class LongTermMemory:
         self.write_audit(AuditEntry(operation, facts_namespace, fact_type, before, value, "allowed", thread_id))
         return operation
 
+    def dated(self, owner: MemoryOwner) -> list[tuple[str, str, datetime]]:
+        """Each fact with when it was last said, newest first (the account page lists them)."""
+        items = self.store.search(owner.namespace(), limit=FACTS_LIMIT)
+        rows = [(item.key, item.value["value"], item.updated_at) for item in items]
+        return sorted(rows, key=lambda row: row[2], reverse=True)
+
+    def forget(self, owner: MemoryOwner, fact_type: str, thread_id: str) -> bool:
+        """Deletes one fact of the owner, audited as the user's request; False when there was none."""
+        facts_namespace = owner.namespace()
+        current = self.store.get(facts_namespace, fact_type)
+        if current is None:
+            return False
+        self.store.delete(facts_namespace, fact_type)
+        self.write_audit(
+            AuditEntry("delete", facts_namespace, fact_type, current.value["value"], None, "user_request", thread_id)
+        )
+        return True
+
     def forget_all(self, owner: MemoryOwner, thread_id: str) -> "Forgotten":
         """Deletes every fact of the owner (never another visitor's), auditing each one.
         Times the store and the audit apart, so each Atlas I/O row shows its own time."""

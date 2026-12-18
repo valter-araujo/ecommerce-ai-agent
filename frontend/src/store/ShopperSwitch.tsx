@@ -1,5 +1,6 @@
-// Who is shopping, in the header: a button with the shopper's face and region that opens the list of demo
-// customers. Picking one starts a new session as that customer, so region, currency and stock follow.
+// Who is shopping, in the header. A visitor gets the list of demo customers to sign in; a customer gets
+// «Minha conta» (orders, Mira's preferences, «Avise-me», profile) and «Trocar cliente», which opens the list.
+// Picking a customer starts a new session as them, so region, currency and stock follow.
 import { useEffect, useRef, useState } from "react";
 import { api, type CustomerCard, type Session } from "../api";
 import type { Locale } from "../i18n";
@@ -15,16 +16,25 @@ interface SwitchProps {
   open: boolean;
   onOpen: (open: boolean) => void;
   onPick: (customerId: string) => void;
+  /** Opens «Minha conta», at one of its sections. */
+  onAccount: (section: AccountSection) => void;
+  /** Opened from «Minha conta» › «Trocar cliente»: show the list straight away. */
+  listFirst?: boolean;
 }
 
-export function ShopperSwitch({ s, me, locale, open, onOpen, onPick }: SwitchProps) {
+export type AccountSection = "orders" | "preferences" | "alerts" | "profile";
+const SECTIONS: AccountSection[] = ["orders", "preferences", "alerts", "profile"];
+
+export function ShopperSwitch({ s, me, locale, open, onOpen, onPick, onAccount, listFirst = false }: SwitchProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
+  const [listing, setListing] = useState(false); // a customer chose «Trocar cliente»
+  const showList = !me || listing || listFirst;
   const box = useRef<HTMLDivElement>(null);
   const name = me ? (me.name ?? me.id).split(" ")[0] : null;
 
   useEffect(() => {
-    if (open && customers.length === 0) api.customers().then(setCustomers).catch(() => setCustomers([]));
-  }, [open, customers.length]);
+    if (open && showList && customers.length === 0) api.customers().then(setCustomers).catch(() => setCustomers([]));
+  }, [open, showList, customers.length]);
 
   // Close on a click outside or on Escape.
   useEffect(() => {
@@ -47,18 +57,52 @@ export function ShopperSwitch({ s, me, locale, open, onOpen, onPick }: SwitchPro
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={me ? s.shoppingAs(me.name ?? me.id) : s.whoIsShopping}
-        onClick={() => onOpen(!open)}
+        onClick={() => {
+          setListing(false);
+          onOpen(!open);
+        }}
       >
         <span className="avatar">{me ? initials(me.name ?? me.id) : <Icon name="user" size={16} />}</span>
         <span className="header-two">
           <span className="small muted">{name ? s.hello(name) : s.helloGuest}</span>
           <b>
-            {me ? s.changeCustomer : s.signIn}
+            {me ? s.account.menuLabel : s.signIn}
             <Icon name="chevron-down" size={14} />
           </b>
         </span>
       </button>
-      {open && (
+      {open && me && !listing && (
+        <div className="shopper-menu account-menu">
+          <div className="account-menu-me">
+            <span className="avatar">{initials(me.name ?? me.id)}</span>
+            <span>
+              <b>{me.name ?? me.id}</b>
+              <span className="muted small">
+                {countryName(me.country, locale)} · {me.region}
+              </span>
+            </span>
+          </div>
+          <ul>
+            {SECTIONS.map((section) => (
+              <li key={section}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpen(false);
+                    onAccount(section);
+                  }}
+                >
+                  {s.account[section]}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="account-menu-switch" onClick={() => setListing(true)}>
+            {s.account.switchCustomer}
+          </button>
+        </div>
+      )}
+      {open && showList && (
         <div className="shopper-menu">
           <p className="muted small">{me ? s.switchHint : s.pickHint}</p>
           <ul role="listbox" aria-label={s.whoIsShopping}>

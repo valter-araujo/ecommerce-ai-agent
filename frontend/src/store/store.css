@@ -396,7 +396,6 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .wa-avatar { width: 38px; height: 38px; padding: 7px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
 .wa-who { display: flex; flex-direction: column; }
 .wa-who span { color: var(--muted); font-size: 12px; }
-.wa-strip { margin: 0; padding: 8px 10px; text-align: center; font-size: 14px; background: var(--surface); border-bottom: 2px dashed var(--text); }
 .wa-device .messages { flex: 1; min-height: 0; }
 .wa-device .bubble.user { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-left: 3px solid var(--action); }
 .wa-device .bubble.agent { background: var(--bg); }
@@ -430,7 +429,6 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .wa-title p { font-size: 13px; }
 .wa-back { min-height: 40px; font-size: 14px; }
 .wa-who b { font-size: 15px; }
-.wa-strip { padding: 6px 10px; font-size: 13px; border-bottom-width: 1px; }
 .wa-device { width: min(360px, 100%); height: min(640px, 100%); }
 .wa-device .messages { padding: 12px; gap: 8px; }
 .wa-device .bubble { padding: 7px 10px; font-size: 14px; line-height: 1.4; }
@@ -629,4 +627,97 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .order-body { display: flex; flex-direction: column; }
   .order-actions { margin-top: 12px; }
   .order-actions button { min-height: var(--touch); }
+}
+/* Simulated WhatsApp as a phone (approved 18/12, option A): bezel, status line, wallpaper, bubbles with
+   tails, time and ticks, the notice as a system message. Generic device, no brand. */
+.wa-sim { --wa-out: color-mix(in srgb, var(--action) 22%, var(--surface)); --wa-wall: color-mix(in srgb, var(--bg) 82%, black); --wa-bezel: color-mix(in srgb, var(--bg) 40%, black); }
+.wa-device { position: relative; border: 10px solid var(--wa-bezel); border-radius: 44px; background: var(--wa-wall); box-shadow: 0 0 0 2px var(--line), 0 18px 50px rgb(0 0 0 / .5); }
+.wa-status { display: flex; align-items: center; justify-content: space-between; padding: 10px 22px 4px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wa-camera { width: 10px; height: 10px; border-radius: 50%; background: var(--wa-bezel); }
+.wa-status-icons { display: flex; align-items: center; gap: 6px; }
+.wa-bars { display: flex; align-items: flex-end; gap: 1.5px; }
+.wa-bars i { width: 3px; background: var(--text); border-radius: 1px; }
+.wa-bars i:nth-child(1) { height: 4px; } .wa-bars i:nth-child(2) { height: 6px; } .wa-bars i:nth-child(3) { height: 8px; } .wa-bars i:nth-child(4) { height: 10px; }
+.wa-battery { width: 22px; height: 11px; padding: 1px; border: 1.5px solid var(--text); border-radius: 3px; }
+.wa-battery i { display: block; width: 70%; height: 100%; background: var(--text); border-radius: 1px; }
+.wa-head { background: var(--surface); }
+.wa-device .messages { background-color: var(--wa-wall); background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / .04) 1px, transparent 0); background-size: 14px 14px; gap: 6px; }
+.wa-system { align-self: center; max-width: 88%; margin: 0 0 4px; padding: 5px 10px; border: 1px dashed var(--muted); border-radius: 8px; background: var(--surface); text-align: center; font-size: 12px; }
+.wa-device .bubble { position: relative; max-width: 82%; padding: 6px 9px 5px; border: 0; border-radius: 9px; }
+.wa-device .bubble.agent { background: var(--surface); border-top-left-radius: 2px; }
+.wa-device .bubble.user { background: var(--wa-out); color: var(--text); border: 0; border-top-right-radius: 2px; }
+.wa-device .bubble.agent::before, .wa-device .bubble.user::before { content: ""; position: absolute; top: 0; width: 8px; height: 10px; }
+.wa-device .bubble.agent::before { left: -7px; background: linear-gradient(225deg, var(--surface) 50%, transparent 50%); }
+.wa-device .bubble.user::before { right: -7px; background: linear-gradient(135deg, var(--wa-out) 50%, transparent 50%); }
+.wa-stamp { float: right; margin: 6px 0 -3px 10px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.wa-ticks { margin-left: 3px; color: var(--action); letter-spacing: -3px; }
+.wa-device .suggestions { background: var(--wa-wall); }
+.wa-device .suggestions button { color: var(--action); background: var(--surface); }
+.wa-device .composer { background: var(--wa-wall); }
+.wa-device .composer textarea { border-radius: 20px; border-color: transparent; background: var(--surface); }
+.wa-device .composer button { border-radius: 50%; }
+@media (max-width: 860px) {
+  .wa-device { border: 0; border-radius: 0; box-shadow: none; }
+  .wa-status { display: none; }
+}
+/* «Minha conta» (approved 18/12): the header menu of a customer and the page with four cards. */
+.account-menu { width: 300px; padding: 10px; }
+.account-menu-me { display: flex; align-items: center; gap: 10px; padding: 6px 8px 12px; border-bottom: 1px solid var(--line); }
+.account-menu-me > span:last-child { display: flex; flex-direction: column; }
+.account-menu ul { list-style: none; margin: 6px 0; padding: 0; }
+.account-menu ul button, .account-menu-switch { width: 100%; min-height: 40px; padding: 0 10px; background: none; border: 0; border-radius: 8px; color: var(--text); font-size: 14px; text-align: left; cursor: pointer; }
+.account-menu ul button:hover, .account-menu ul button:focus-visible, .account-menu-switch:hover { background: var(--chip); }
+.account-menu-switch { border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--muted); }
+.account-page { max-width: 1240px; margin: 0 auto; padding: 24px 28px 140px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; }
+.account-error { display: block; color: var(--muted); }
+.account-nav { position: sticky; top: 150px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+.account-nav a, .account-switch { display: flex; flex-direction: column; padding: 9px 12px; border-radius: 10px; color: var(--text); font-size: 14px; text-decoration: none; }
+.account-nav a:hover, .account-nav a:focus-visible { background: var(--chip); }
+.account-nav small { color: var(--muted); font-size: 12px; }
+.account-switch { margin-top: 12px; background: none; border: 0; color: var(--muted); text-align: left; cursor: pointer; }
+.account-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.account-hello { display: flex; align-items: center; gap: 14px; }
+.account-hello h1 { margin: 0; font-size: 22px; }
+.account-hello p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.account-card { scroll-margin-top: 160px; display: flex; flex-direction: column; gap: 2px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.account-card h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; font-size: 15px; font-weight: 500; }
+.account-card h2 .link-button { min-height: 28px; font-size: 13px; }
+.account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.account-row:first-of-type { border-top: 0; }
+.account-row > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.account-row b { font-weight: 500; }
+.account-row small { color: var(--muted); font-size: 12px; }
+.account-row .mono { font-family: var(--font-mono); }
+.account-action { flex: none; min-height: 36px; padding: 0 12px; background: none; border: 1px solid var(--action); border-radius: 10px; color: var(--action); font-size: 13px; font-weight: 600; cursor: pointer; }
+.account-forget { flex: none; min-height: 32px; padding: 0 10px; background: none; border: 1px solid var(--write); border-radius: 8px; color: var(--write); font-size: 12px; cursor: pointer; }
+.account-empty { margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
+.account-note { margin: 10px 0 0; padding-left: 8px; border-left: 2px solid var(--inputLine); color: var(--muted); font-size: 12px; }
+.account-card > .link-button { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.account-facts { display: grid; grid-template-columns: auto 1fr; margin: 0; font-size: 14px; }
+.account-facts dt, .account-facts dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); }
+.account-facts dt { color: var(--muted); }
+.account-facts dd { text-align: right; font-weight: 500; }
+.account-facts dt:first-of-type, .account-facts dd:first-of-type { border-top: 0; }
+@media (max-width: 860px) {
+  .account-page { display: flex; flex-direction: column; padding: 16px 16px calc(140px + env(safe-area-inset-bottom)); gap: 16px; }
+  .account-nav { position: static; order: 2; flex-direction: row; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .account-nav a { flex: none; min-height: var(--touch); }
+  .account-nav small, .account-switch { display: none; }
+  .account-main { display: contents; }
+  .account-hello { order: 1; }
+  .account-grid { order: 3; grid-template-columns: 1fr; }
+  .account-page > .account-main > .atlas-strip { order: 4; }
+  .account-forget, .account-action { min-height: var(--touch); }
+  .account-menu { width: min(300px, calc(100vw - 32px)); }
+}
+.account-page .atlas-k { white-space: nowrap; }
+.account-row > small { flex: none; }
+/* Computer: smaller floating buttons (Valter 18/12, «bem grande»): 40 px tall, 14 px text. */
+@media (min-width: 861px) {
+  .mira-fab-wrap { right: 24px; bottom: 24px; gap: 8px; }
+  .mira-fab { min-height: 40px; gap: 8px; padding: 0 16px 0 8px; border-radius: 20px; font-size: 14px; }
+  .whatsapp-fab { min-height: 40px; gap: 8px; padding: 0 14px 0 10px; border-radius: 20px; font-size: 14px; }
+  .whatsapp-fab .whatsapp-logo { width: 20px; height: 20px; }
+  .mira-hint { padding: 8px 12px; font-size: 13px; }
 }
