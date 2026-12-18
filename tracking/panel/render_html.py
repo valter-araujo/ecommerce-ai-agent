@@ -552,12 +552,12 @@ def _ci_runner_parts(ci, now) -> tuple[str, str]:
     warn = f'<span class="tag warn">{h(ci.error)}</span>' if ci.error else ""
     run = ci.last_run
     link = f' <a href="{h(run["url"])}">open</a>' if run and run.get("url") else ""
-    how = f'<p class="sub"><b>To turn it off</b> (on the Mac; stops a job that is running): <span class="mono">{h(ci_runner.TURN_OFF)}</span></p>' if reminder else ""
+    how = (f'<p class="sub"><b>To turn it off</b> (on the Mac; stops a job that is running): '
+           f'<span class="mono wrap-any">{h(ci_runner.TURN_OFF)}</span></p>') if reminder else ""
     block = (f'<div class="band">CI runner</div><p class="sub">{_cells([mark])} <b>{h(word)}</b> · {h(" · ".join(activity.ci_parts(ci)))} · '
              f'{h(activity.last_run(ci))}{link}</p>{how}'
-             f'<p class="sub">On needs all three: VM {h(ci_runner.VM_NAME)} Running, tmux session {h(ci_runner.TMUX_SESSION)} '
-             f'(the loop that hands one job at a time to the VM) and the repository variable {h(ci_runner.VARIABLE)}={h(ci_runner.VM_NAME)}. '
-             f'Read only: limactl list, tmux has-session, gh api.</p>')
+             f'<p class="sub small">On when all three are true: VM {h(ci_runner.VM_NAME)} Running, loop in tmux {h(ci_runner.TMUX_SESSION)}, '
+             f'{h(ci_runner.VARIABLE)}={h(ci_runner.VM_NAME)}. Read only: limactl list, tmux has-session, gh api.</p>')
     return tag + warn, block
 
 

@@ -216,6 +216,7 @@ CSS = """
 .queue { max-width:900px; margin-top:10px; border-top:1px dashed var(--line); padding-top:6px } .queue table { max-width:640px }
 .slotcol .bad { color:var(--bad); font-weight:600 } .slotcol .warn { color:var(--warn); font-weight:600 } .queue td.nowrap { white-space:nowrap }
 @media (min-width:641px) { .vm-slots .slot-head { flex-wrap:nowrap } .vm-slots .slot-head > span:first-child { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } }
+.wrap-any { overflow-wrap:anywhere; word-break:break-all }
 .cells.slots i.warn { background:var(--warn); border-color:var(--warn) }
 @media (max-width:640px) { .slot-bands, .vm-slots > li { grid-template-columns:minmax(0, 1fr) } .pace-band { display:none } .narrow-only { display:inline }
   .dial { display:flex; align-items:center; gap:10px; margin-top:4px } .dial svg { width:56px; height:28px; margin:0 } .dial .mid { display:none } .dial figcaption { font-size:var(--t-xs) } .queue .jobs { display:none }
