@@ -8,7 +8,7 @@ from twilio.request_validator import RequestValidator
 
 from copilot import api
 from copilot.config import Settings
-from copilot.roles import Role
+from copilot.roles import Channel, Role
 from copilot.spend import DailySpend
 from copilot.whatsapp import (
     MAX_REPLY_CHARS,
@@ -48,7 +48,7 @@ class RecordingAgent:
     def __init__(self):
         self.calls = []
 
-    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None, channel="web"):
         self.calls.append(
             {
                 "customer_id": customer_id,
@@ -56,6 +56,7 @@ class RecordingAgent:
                 "locale": locale,
                 "role": role,
                 "visitor_id": visitor_id,
+                "channel": channel,
             }
         )
         return {"reply": f"**Answer** to: {text}", "cost_usd": COST_USD}
@@ -107,6 +108,7 @@ def test_a_signed_message_gets_the_agent_answer_back_on_whatsapp(client, outbox,
         {"from": "whatsapp:+14155238886", "to": f"whatsapp:+{BRAZIL_SENDER}", "body": "*Answer* to: Where is my order?"}
     ]
     assert agent.calls[0]["role"] == Role.CUSTOMER
+    assert agent.calls[0]["channel"] == Channel.WHATSAPP
 
 
 def test_a_brazilian_number_gets_portuguese_and_the_brazilian_customer(client, agent):

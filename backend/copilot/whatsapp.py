@@ -23,14 +23,14 @@ from dataclasses import dataclass
 from twilio.request_validator import RequestValidator
 
 from copilot.replies import fixed_reply
-from copilot.roles import Role
+from copilot.roles import Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.spend import DailySpend
 
 log = logging.getLogger("copilot.whatsapp")
 
 WEBHOOK_PATH = "/api/whatsapp/webhook"
-CHANNEL = "whatsapp"
+CHANNEL = Channel.WHATSAPP
 EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>'
 SANDBOX_SECONDS_BETWEEN_SENDS = 3.0
 MAX_REPLY_CHARS = 1500  # Twilio refuses a body over 1,600 characters (error 21617)
@@ -196,7 +196,9 @@ class WhatsAppChannel:
         if self.agent is None:
             return fixed_reply(locale, "whatsapp_unavailable")
         try:
-            turn = self.agent.ask(session.customer_id, key, message.text, locale, Role.CUSTOMER, visitor_id=key)
+            turn = self.agent.ask(
+                session.customer_id, key, message.text, locale, Role.CUSTOMER, visitor_id=key, channel=CHANNEL
+            )
         except Exception as error:  # the sender must not wait in silence; the trace keeps the failure
             log.error("whatsapp turn failed: %s", type(error).__name__)
             return fixed_reply(locale, "whatsapp_unavailable")

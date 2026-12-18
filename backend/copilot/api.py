@@ -40,12 +40,12 @@ from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
 from copilot.metrics import AgentMetrics, serve
 from copilot.replay import build_providers
-from copilot.roles import ACCESS_CODE_SECRET, Role
+from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.spend import PAUSED_DETAIL, DailySpend, recording_cost_usd
 from copilot.store import Filters, Mode, StoreQuery, StoreWindow
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
-from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel
+from copilot.whatsapp import EMPTY_TWIML, WEBHOOK_PATH, InboundMessage, PacedSender, WhatsAppChannel, plain_text
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("copilot.api")
@@ -120,6 +120,7 @@ class ChatRequest(BaseModel):
     session_id: str
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
     locale: str = Field(default="en", pattern=SCREEN_LOCALES)  # language chosen on the screen
+    channel: str = Field(default=Channel.WEB, pattern=Channel.FROM_SCREEN)
 
 
 @asynccontextmanager
@@ -411,9 +412,17 @@ def chat(body: ChatRequest) -> dict:
     refuse_if_paused(session)
     require_signed_in(session)
     turn = app.state.agent.ask(
-        session.customer_id, body.session_id, body.message, body.locale, session.role, visitor_id=session.visitor_id
+        session.customer_id,
+        body.session_id,
+        body.message,
+        body.locale,
+        session.role,
+        visitor_id=session.visitor_id,
+        channel=body.channel,
     )
     app.state.spend.add(session.role, turn.pop("cost_usd"))
+    if body.channel == Channel.WHATSAPP_SIM:
+        turn["reply"] = plain_text(turn["reply"])  # the same text the real channel would send
     return turn
 
 
