@@ -1,26 +1,17 @@
 // The store's language, in the header next to "Deliver to": a globe with the code that opens the three
 // languages, each in its own words. Picking one changes the whole screen and Mira's answers.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { LOCALE_LABEL, LOCALE_NAME, LOCALES } from "../i18n";
 import type { Preferences } from "../preferences";
 import { Icon } from "./Icon";
 import type { StoreText } from "./storeText";
+import { useDismiss } from "./useDismiss";
 
 export function LanguageMenu({ s, prefs }: { s: StoreText; prefs: Preferences }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const outside = (event: MouseEvent) => box.current?.contains(event.target as Node) || setOpen(false);
-    const escape = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("mousedown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
+  useDismiss(open, box, () => setOpen(false));
 
   return (
     <div className="language-menu" ref={box}>

@@ -19,6 +19,7 @@ import { LanguageMenu } from "./LanguageMenu";
 import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
 import { ShopperSwitch } from "./ShopperSwitch";
+import { ThemeChoices, ThemeMenu } from "./ThemeMenu";
 import { WhatsAppLogo } from "./WhatsAppLogo";
 import { WhatsAppSim } from "./WhatsAppSim";
 import {
@@ -75,6 +76,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   /** Buying and talking to Mira need a customer: a visitor is sent to the sign-in list first. */
   const signedInOr = (action: () => void) => (guest ? setShopperOpen(true) : action());
   const [hintShown, setHintShown] = useState(true);
+  const tucked = useTuckedOnScrollDown();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profile, setProfile] = useState<ShopperProfile>(NO_PROFILE);
   const conversation = useConversation(session, prefs.locale);
@@ -223,6 +225,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           </span>
         </form>
         <LanguageMenu s={s} prefs={prefs} />
+        <ThemeMenu t={t} prefs={prefs} />
         <ShopperSwitch
           s={s}
           me={guest ? null : session.customer}
@@ -255,6 +258,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         narrowing={narrowing}
         onPick={pickFromMenu}
         onOpenProduct={openProduct}
+        drawerFoot={<ThemeChoices t={t} prefs={prefs} />}
       />
       <div className="trust">
         {(["truck", "refresh-ccw", "credit-card", "shield-check"] as const).map((icon, i) => (
@@ -427,7 +431,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           onClose={() => setMiraOpen(false)}
         />
       ) : (
-        <div className="mira-fab-wrap">
+        <div className={tucked ? "mira-fab-wrap tucked" : "mira-fab-wrap"}>
           {hintShown && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
           <div className="fab-row">
           <button
@@ -440,7 +444,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           >
             <WhatsAppLogo />
             <span className="whatsapp-fab-text">{s.whatsapp.open}</span>
-            <span className="whatsapp-fab-short">{s.whatsapp.openShort}</span>
           </button>
           <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => signedInOr(() => setMiraOpen(true))}>
             <Mira size={34} onAction />
@@ -493,4 +496,21 @@ function StoreFooter({ s, locale }: { s: StoreText; locale: string }) {
       {release && when && ` · ${s.release(release.version, when)}`}
     </footer>
   );
+}
+
+/** Phone: the floating buttons step aside while the list scrolls down, and come back on the way up. */
+function useTuckedOnScrollDown(): boolean {
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      if (Math.abs(now - last) < 8) return;
+      setTucked(now > last && now > 120);
+      last = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return tucked;
 }

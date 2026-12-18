@@ -83,7 +83,7 @@ function GlobeIcon() {
   );
 }
 
-function ThemeIcon({ choice }: { choice: ThemeChoice }) {
+export function ThemeIcon({ choice }: { choice: ThemeChoice }) {
   if (choice === "light") {
     return (
       <svg aria-hidden="true" {...ICON} strokeLinecap="round">

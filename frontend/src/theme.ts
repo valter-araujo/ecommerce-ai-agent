@@ -30,4 +30,5 @@ export function applyTheme(theme: ThemeName, root: HTMLElement = document.docume
   for (const [name, value] of Object.entries(radius)) root.style.setProperty(`--radius-${name}`, `${value}px`);
   root.style.setProperty("--touch", `${touch}px`);
   root.style.colorScheme = theme;
+  root.dataset.theme = theme; // lets CSS soften what was drawn for the dark screen
 }

@@ -26,7 +26,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   const toggle = (node: string) => setOpenNode(openNode === node ? null : node);
 
   return (
-    <section aria-label="Atlas I/O" className="turn-panel">
+    <section aria-label={t.answerPath} className="turn-panel">
       <p className="turn-summary">{summarySentence(t, turn.route, turn.trace)}</p>
       <p className="turn-meta">{t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)))}</p>
       <div className="memory-chips">

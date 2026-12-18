@@ -77,8 +77,8 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
                   <b>MyOnlineRetail</b>
                   <span>{w.online}</span>
                 </div>
-                <button ref={journeyOpener} type="button" className="wa-journey-open" aria-expanded={journeyOpen} onClick={openJourney}>
-                  {w.journey}
+                <button ref={journeyOpener} type="button" className="wa-journey-open" aria-expanded={journeyOpen} aria-label={w.journey} onClick={openJourney}>
+                  {w.journeyShort}
                 </button>
               </div>
               <p className="wa-strip">

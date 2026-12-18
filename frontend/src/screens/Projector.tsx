@@ -94,7 +94,7 @@ function AsideTabs({ t, sessionId, locale, turn }: { t: Messages; sessionId: str
       <div className="aside-top">
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === "io"} onClick={() => setTab("io")}>
-            Atlas I/O
+            {t.answerPath}
           </button>
           <button type="button" role="tab" aria-selected={tab === "live"} onClick={() => setTab("live")}>
             <span className={feed.connected ? "dot on" : "dot"} aria-hidden="true" />
