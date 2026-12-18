@@ -15,7 +15,7 @@ import { storyFor } from "../demoStories";
 import type { Messages } from "../i18n";
 import { useLiveFeed } from "../liveFeed";
 import type { Preferences } from "../preferences";
-import { countryName, CUSTOMER_LIMIT } from "./Welcome";
+import { countryName } from "./Welcome";
 
 export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: Preferences; session: Session }) {
   const [session, setSession] = useState(initial);
@@ -49,7 +49,7 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
           </select>
         </label>
         <div className="display-inline" role="group" aria-label={t.display}>
-          <QrButton t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />
+          <QrButton t={t} sessionId={session.session_id} />
           <ResetButton t={t} sessionId={session.session_id} onReset={conversation.reset} />
           <LanguageButton t={t} prefs={prefs} />
           <ThemeButton t={t} prefs={prefs} wide />
@@ -61,11 +61,9 @@ export function Projector({ t, prefs, session: initial }: { t: Messages; prefs: 
             t={t}
             conversation={conversation}
             placeholder={t.agentPlaceholder}
-            limit={initial.messages_left}
             suggestions={storyFor(session.customer.id, prefs.locale)?.agentSuggestions}
             labelSuggestions
-            showCounter={false}
-            emptyState={<QrStage t={t} sessionId={session.session_id} limit={CUSTOMER_LIMIT} />}
+            emptyState={<QrStage t={t} sessionId={session.session_id} />}
           />
         </section>
         <AsideTabs t={t} sessionId={session.session_id} locale={prefs.locale} turn={conversation.lastTurn} />

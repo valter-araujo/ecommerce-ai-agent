@@ -76,6 +76,7 @@ class Agent:
             "facts": state.get("facts", {}),
             "trace": state["trace"] + [saved.step],
             "trace_id": saved.trace_id,
+            "cost_usd": saved.cost_usd,
             "thread_id": config["configurable"]["thread_id"],
         }
 

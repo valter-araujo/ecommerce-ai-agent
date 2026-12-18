@@ -19,7 +19,6 @@ export interface Session {
   session_id: string;
   role: Role;
   customer: CustomerCard;
-  messages_left: number;
   purchases_left: number;
   /** The API can transcribe voice (OpenAI key set, not in replay mode): show the microphone. */
   voice?: boolean;
@@ -39,7 +38,6 @@ export interface Turn {
   facts: Record<string, string>;
   trace: TraceEvent[];
   thread_id?: string; // short-term memory key: "customerId:sessionId"
-  messages_left: number;
 }
 /** The compiled graph as /api/graph serves it: the code is the source of the drawing's check. */
 export interface GraphEdge {

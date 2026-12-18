@@ -45,7 +45,6 @@ export function PhoneChat({ t, prefs, session, onChangeCustomer }: {
         t={t}
         conversation={conversation}
         placeholder={t.customerPlaceholder}
-        limit={session.messages_left}
         suggestions={storyFor(session.customer.id, prefs.locale)?.customerSuggestions}
       />
       {conversation.steps.length > 0 && <AtlasIO t={t} steps={conversation.steps} />}

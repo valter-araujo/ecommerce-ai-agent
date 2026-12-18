@@ -8,7 +8,7 @@ from openai import APIConnectionError
 
 from copilot import api
 from copilot.config import Settings
-from copilot.roles import TRANSCRIPTIONS_PER_MINUTE, TRANSCRIPTIONS_PER_SESSION, Role
+from copilot.spend import PAUSED_DETAIL, recording_cost_usd
 from copilot.voice import MAX_AUDIO_BYTES, Recording, Transcriber, TranscriptionFailed, UnsupportedAudio
 from tests.test_api import AGENT_CODE, CUSTOMER_CODE, client, start  # noqa: F401  (client is a fixture)
 
@@ -49,10 +49,7 @@ def test_voice_returns_editable_text_without_asking_the_agent(client, transcribe
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
     response = record(client, session_id)
     assert response.status_code == 200
-    assert response.json() == {
-        "text": "Where is my order?",
-        "transcriptions_left": TRANSCRIPTIONS_PER_SESSION[Role.CUSTOMER] - 1,
-    }
+    assert response.json() == {"text": "Where is my order?"}
     assert transcriber.calls[0].locale == "pt-BR"
 
 
@@ -75,7 +72,7 @@ def test_voice_rejects_an_unknown_format_without_spending_a_recording(client, tr
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
     assert record(client, session_id, headers={"Content-Type": "video/avi"}).status_code == 415
     assert transcriber.calls == []
-    assert record(client, session_id).json()["transcriptions_left"] == TRANSCRIPTIONS_PER_SESSION[Role.CUSTOMER] - 1
+    assert api.app.state.spend.spent_usd == 0.0
 
 
 def test_voice_rejects_empty_and_too_long_recordings(client, transcriber):  # noqa: F811
@@ -85,18 +82,19 @@ def test_voice_rejects_empty_and_too_long_recordings(client, transcriber):  # no
     assert transcriber.calls == []
 
 
-def test_customer_recordings_per_minute_are_limited(client, transcriber):  # noqa: F811
+def test_each_recording_counts_against_the_daily_budget(client, transcriber):  # noqa: F811
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
-    statuses = [record(client, session_id).status_code for _ in range(TRANSCRIPTIONS_PER_MINUTE[Role.CUSTOMER] + 1)]
-    assert statuses[-1] == 429
-    assert set(statuses[:-1]) == {200}
+    record(client, session_id)
+    per_minute = api.app.state.settings.transcription_usd_per_minute
+    assert api.app.state.spend.spent_usd == pytest.approx(recording_cost_usd(per_minute))
 
 
-def test_customer_recordings_per_session_are_limited(client, transcriber):  # noqa: F811
+def test_visitors_cannot_record_once_the_daily_budget_is_spent(client, transcriber):  # noqa: F811
+    api.app.state.spend.cap_usd = 0.0
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
-    session = api.app.state.sessions[session_id]
-    session.transcribed = [-1000.0] * TRANSCRIPTIONS_PER_SESSION[Role.CUSTOMER]  # all long ago
-    assert record(client, session_id).status_code == 429
+    response = record(client, session_id)
+    assert (response.status_code, response.json()["detail"]) == (429, PAUSED_DETAIL)
+    assert transcriber.calls == []
 
 
 def test_a_failed_transcription_is_502(client):  # noqa: F811
