@@ -41,7 +41,7 @@ export function ReportDialog({ s, session, locale, productId, onAskMira, onClose
 
   return (
     <>
-      <div className="mira-scrim" aria-hidden="true" onClick={onClose} />
+      <div className="mira-scrim dim" aria-hidden="true" onClick={onClose} />
       <div className="report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-title">
         <header>
           <h2 id="report-title">{s.reportTitle}</h2>
@@ -76,7 +76,7 @@ export function ReportDialog({ s, session, locale, productId, onAskMira, onClose
                 <div>
                   <p>{s.reportOrderInfo}</p>
                   <button type="button" className="primary" onClick={onAskMira}>
-                    <Icon name="sparkles" />
+                    <Icon name="message-circle" />
                     {s.talkToMira}
                   </button>
                 </div>
@@ -88,7 +88,8 @@ export function ReportDialog({ s, session, locale, productId, onAskMira, onClose
                   {s.reportProblem} <em>*</em>
                 </label>
                 <textarea id="report-text" rows={4} maxLength={MAX_TEXT} value={text} onChange={(e) => setText(e.target.value)} aria-describedby="report-hint" />
-                <p id="report-hint" className="muted small">
+                <p id="report-hint" className="report-privacy">
+                  <Icon name="info" size={16} />
                   {s.reportNoPersonal}
                 </p>
                 <div className="report-send">

@@ -11,7 +11,7 @@ from pymongo import MongoClient
 from copilot import db
 from copilot.checkout import Shopper
 from copilot.demo_reset import reset_demo
-from copilot.store_feedback import Channel, ReportReason, RestockRequest, StoreFeedback
+from copilot.store_feedback import NoticeChannel, ReportReason, RestockRequest, StoreFeedback
 from scripts.restock import restock
 from scripts.seed import load_seed_documents, upsert_all
 
@@ -43,8 +43,8 @@ def first_variant(feedback: StoreFeedback):
 def test_asking_twice_keeps_one_request_and_cancel_removes_it(database):
     feedback = StoreFeedback(database)
     variant = first_variant(feedback)
-    feedback.ask_restock(CARLA, RestockRequest(variant, Channel.MIRA))
-    feedback.ask_restock(CARLA, RestockRequest(variant, Channel.WHATSAPP, "34600111222"))
+    feedback.ask_restock(CARLA, RestockRequest(variant, NoticeChannel.MIRA))
+    feedback.ask_restock(CARLA, RestockRequest(variant, NoticeChannel.WHATSAPP, "34600111222"))
     waiting = feedback.waiting(CARLA, JEANS)
     assert len(waiting) == 1 and waiting[0]["channel"] == "whatsapp"
     assert feedback.cancel_restock(CARLA, variant.sku) and feedback.waiting(CARLA, JEANS) == []
@@ -59,7 +59,7 @@ def test_restock_on_stage_fills_only_the_region_warehouse(database):
 
 def test_the_reset_clears_requests_and_reports_and_sells_out_again(database):
     feedback = StoreFeedback(database)
-    feedback.ask_restock(CARLA, RestockRequest(first_variant(feedback), Channel.MIRA))
+    feedback.ask_restock(CARLA, RestockRequest(first_variant(feedback), NoticeChannel.MIRA))
     feedback.report(CARLA, "PRD-0001", ReportReason.PRICE, "Preço diferente no carrinho")
     restock(database, JEANS, "EU", 5)
     result = reset_demo(database)
@@ -71,7 +71,7 @@ def test_the_reset_clears_requests_and_reports_and_sells_out_again(database):
 def test_restock_on_stage_fills_only_the_variants_shoppers_asked_for(database):
     feedback = StoreFeedback(database)
     variant = first_variant(feedback)
-    feedback.ask_restock(CARLA, RestockRequest(variant, Channel.MIRA))
+    feedback.ask_restock(CARLA, RestockRequest(variant, NoticeChannel.MIRA))
     assert restock(database, JEANS, "EU", 5) == 1
     filled = [row["sku"] for row in database[db.INVENTORY].find({"productId": JEANS, "onHand": {"$gt": 0}})]
     assert filled == [variant.sku]

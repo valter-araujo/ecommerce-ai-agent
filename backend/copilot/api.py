@@ -45,7 +45,7 @@ from copilot.spend import PAUSED_DETAIL, DailySpend, recording_cost_usd
 from copilot.store import Filters, Mode, StoreQuery, StoreWindow
 from copilot.store_feedback import (
     MAX_REPORT_CHARS,
-    Channel,
+    NoticeChannel,
     ReportReason,
     RestockRequest,
     StoreFeedback,
@@ -131,7 +131,7 @@ class RestockIn(PurchaseRequest):
     product_id: str = Field(max_length=40)
     color: str = Field(max_length=40)
     size: str = Field(max_length=10)
-    channel: Channel = Channel.MIRA
+    channel: NoticeChannel = NoticeChannel.MIRA
     whatsapp: str | None = Field(default=None, max_length=30)
 
 
@@ -845,7 +845,7 @@ def store_ask_restock(body: RestockIn) -> dict:
     feedback = feedback_or_503()
     try:
         variant = feedback.variant(body.product_id, body.color, body.size)
-        phone = valid_whatsapp(body.whatsapp) if body.channel is Channel.WHATSAPP else None
+        phone = valid_whatsapp(body.whatsapp) if body.channel is NoticeChannel.WHATSAPP else None
     except UnknownVariant as error:
         raise HTTPException(404, str(error)) from error
     except ValueError as error:

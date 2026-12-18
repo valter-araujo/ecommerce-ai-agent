@@ -26,7 +26,7 @@ MAX_REPORT_CHARS = 500
 WHATSAPP_DIGITS = (10, 15)  # E.164 without the plus: country code and number
 
 
-class Channel(StrEnum):
+class NoticeChannel(StrEnum):
     MIRA = "mira"
     WHATSAPP = "whatsapp"
 
@@ -58,7 +58,7 @@ class Variant:
 @dataclass(frozen=True)
 class RestockRequest:
     variant: Variant
-    channel: Channel
+    channel: NoticeChannel
     whatsapp: str | None = None  # digits only; required for the WhatsApp channel
 
 
@@ -96,7 +96,7 @@ def restock_document(shopper: Shopper, request: RestockRequest, at: datetime) ->
         "color": variant.color,
         "size": variant.size,
         "channel": request.channel.value,
-        "whatsapp": request.whatsapp if request.channel is Channel.WHATSAPP else None,
+        "whatsapp": request.whatsapp if request.channel is NoticeChannel.WHATSAPP else None,
         "locale": shopper.locale,
         "status": "waiting",
         "createdAt": at,

@@ -207,7 +207,6 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .mira-fab-wrap { right: 16px; bottom: 16px; }
   .buy-row { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 92px calc(10px + env(safe-area-inset-bottom)) 16px; background: var(--bg); border-top: 1px solid var(--line); }
   .buy-row .square { display: none; }
-  .buy-row.sold-out { display: none; }
   .mira-fab-text, .mira-hint { display: none; }
   .mira-fab { width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
   .sort { display: none; }
@@ -298,20 +297,20 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .tile.is-out .art { opacity: .5; }
 .tile-add.notify { border-color: var(--action); color: var(--action); }
 .grid-sep { grid-column: 1 / -1; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--size-sm); font-weight: 600; }
-.notice { display: flex; flex-direction: column; gap: 8px; }
-.notice-channels { display: flex; gap: 8px; }
-.notice-channels button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch); background: none; border: 1px solid var(--inputLine); border-radius: 10px; font-weight: 600; font-size: var(--size-sm); }
-.notice-channels button.on { border: 2px solid var(--action); color: var(--action); background: color-mix(in srgb, var(--action) 10%, transparent); }
-.notice-whatsapp { display: flex; flex-direction: column; gap: 8px; font-size: var(--size-sm); }
-.notice-whatsapp label { display: flex; flex-direction: column; gap: 4px; }
-.notice-whatsapp input[type="tel"] { min-height: var(--touch); padding: 0 12px; background: var(--bg); color: var(--text); border: 1px solid var(--inputLine); border-radius: 10px; font: inherit; }
-.notice-whatsapp .consent { flex-direction: row; align-items: center; gap: 10px; min-height: var(--touch); }
-.notice-whatsapp .consent input { width: 20px; height: 20px; accent-color: var(--action); }
+.restock { display: flex; flex-direction: column; gap: 8px; }
+.restock-channels { display: flex; gap: 8px; }
+.restock-channels button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--touch); background: none; border: 1px solid var(--inputLine); border-radius: 10px; font-weight: 600; font-size: var(--size-sm); }
+.restock-channels button.on { border: 2px solid var(--action); color: var(--action); background: color-mix(in srgb, var(--action) 10%, transparent); }
+.restock-whatsapp { display: flex; flex-direction: column; gap: 8px; font-size: var(--size-sm); }
+.restock-whatsapp label { display: flex; flex-direction: column; gap: 4px; }
+.restock-whatsapp input[type="tel"] { min-height: var(--touch); padding: 0 12px; background: var(--bg); color: var(--text); border: 1px solid var(--inputLine); border-radius: 10px; font: inherit; }
+.restock-whatsapp .consent { flex-direction: row; align-items: center; gap: 10px; min-height: var(--touch); }
+.restock-whatsapp .consent input { width: 20px; height: 20px; accent-color: var(--action); }
 .notify-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .notify-button:disabled { opacity: .5; cursor: not-allowed; }
-.notice-saved, .back-in-stock { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px; border: 1px solid var(--success); border-radius: 12px; font-size: var(--size-sm); }
-.notice-saved .icon, .back-in-stock .icon { flex: none; color: var(--success); }
-.notice-saved p { margin: 0; }
+.restock-saved, .back-in-stock { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 12px; border: 1px solid var(--success); border-radius: 12px; font-size: var(--size-sm); }
+.restock-saved .icon, .back-in-stock .icon { flex: none; color: var(--success); }
+.restock-saved p { margin: 0; }
 .report-link { display: inline-flex; align-items: center; gap: 8px; min-height: var(--touch); margin-top: 4px; padding: 0; background: none; border: 0; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--size-sm); text-align: left; }
 .report-link:hover, .report-link:focus-visible { color: var(--action); }
 .report-dialog { position: fixed; z-index: 7; left: 50%; top: 12vh; transform: translateX(-50%); width: min(480px, calc(100vw - 24px)); max-height: 80vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
@@ -324,10 +323,36 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .report-body select, .report-body textarea { width: 100%; min-height: 48px; padding: 10px 12px; background: var(--bg); color: var(--text); border: 1px solid var(--inputLine); border-radius: 10px; font: inherit; }
 .report-body textarea { resize: vertical; }
 .report-info { display: flex; gap: 10px; padding: 12px; border: 1px solid var(--action); border-left-width: 5px; border-radius: 10px; font-size: var(--size-sm); }
-.report-info .icon { flex: none; color: var(--action); }
+.report-info > .icon { flex: none; color: var(--action); }
 .report-info .primary { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 0 18px; min-height: 48px; }
 .report-send { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .report-send .primary { min-height: 48px; padding: 0 24px; }
 .report-send .primary:disabled { opacity: .5; cursor: not-allowed; }
 .report-thanks { display: flex; gap: 10px; align-items: center; margin: 0; padding: 20px 16px; }
 .report-thanks .icon { color: var(--success); }
+
+/* UX review of the build (18/12): sticky «Avise-me» on the phone, room for Mira's button, stronger sold-out. */
+.stock-box .sold-out { color: var(--danger); font-weight: 600; }
+.restock-saved b { color: var(--success); }
+.jump-restock { display: none; }
+.dont-wait { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px dashed var(--inputLine); border-radius: 12px; font-size: var(--size-sm); }
+.dont-wait-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dont-wait-list button { display: flex; flex-direction: column; gap: 4px; min-height: var(--touch); padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-align: left; font-size: 13px; }
+.dont-wait-list .art { width: 100%; max-height: 72px; }
+.report-privacy { display: flex; align-items: center; gap: 8px; font-size: var(--size-sm); color: var(--text); }
+.report-privacy .icon { flex: none; color: var(--muted); }
+.report-info .primary { width: 100%; justify-content: center; }
+.report-link { min-height: 44px; }
+.mira-scrim.dim { background: rgb(0 0 0 / .6); }
+.event .op.op.kind-report { color: var(--danger); }
+.event .op.op.kind-restock_request { color: #60A5FA; }
+.event .op.op.kind-back_in_stock { color: var(--success); }
+.stock-box > span:first-of-type { flex: 1; }
+@media (max-width: 860px) {
+  .pdp { padding-bottom: 96px; }
+  .buy-row.sold-out { display: flex; }
+  .jump-restock { display: inline-flex; }
+  .pdp .size { min-width: 44px; min-height: 44px; }
+  .pdp .color-dot { width: 40px; height: 40px; }
+  .report-dialog { top: auto; bottom: 0; transform: translateX(-50%); width: 100vw; max-height: 88vh; border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}

@@ -54,10 +54,12 @@ export function RestockNotice({ s, session, locale, product, color, size, place,
   if (notice) {
     const where = notice.channel === "whatsapp" ? s.onWhatsApp : s.onMira;
     return (
-      <div className="notice-saved" role="status">
+      <div className="restock-saved" role="status">
         <Icon name="check" />
         <div>
-          <p>{s.notifySaved(where, product.name, sizeLabel(notice.size, s), place)}</p>
+          <p>
+            <b>{s.noticeSaved}</b> {s.notifySaved(where, product.name, sizeLabel(notice.size, s), place)}
+          </p>
           <button type="button" className="link-button" onClick={cancel}>
             {s.cancelNotice}
           </button>
@@ -67,9 +69,9 @@ export function RestockNotice({ s, session, locale, product, color, size, place,
   }
 
   return (
-    <div className="notice">
+    <div className="restock" id="restock">
       <span className="label">{s.howToNotify}</span>
-      <div className="notice-channels" role="radiogroup" aria-label={s.howToNotify}>
+      <div className="restock-channels" role="radiogroup" aria-label={s.howToNotify}>
         {(["mira", "whatsapp"] as const).map((value) => (
           <button key={value} type="button" role="radio" aria-checked={channel === value} className={channel === value ? "on" : ""} onClick={() => setChannel(value)}>
             <Icon name={value === "mira" ? "sparkles" : "message-circle"} size={18} />
@@ -78,7 +80,7 @@ export function RestockNotice({ s, session, locale, product, color, size, place,
         ))}
       </div>
       {channel === "whatsapp" ? (
-        <div className="notice-whatsapp">
+        <div className="restock-whatsapp">
           <label>
             {s.whatsappNumber}
             <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />

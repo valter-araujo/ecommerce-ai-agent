@@ -8,7 +8,7 @@ from copilot import db
 from copilot.checkout import Shopper
 from copilot.store_feedback import (
     MAX_REPORT_CHARS,
-    Channel,
+    NoticeChannel,
     ReportReason,
     RestockRequest,
     UnknownVariant,
@@ -38,15 +38,15 @@ def test_a_variant_is_found_by_color_and_size():
 
 
 def test_one_request_per_shopper_variant_and_region():
-    first = restock_document(CARLA, RestockRequest(JEANS_40, Channel.MIRA), NOW)
-    again = restock_document(CARLA, RestockRequest(JEANS_40, Channel.WHATSAPP, "34600111222"), NOW)
+    first = restock_document(CARLA, RestockRequest(JEANS_40, NoticeChannel.MIRA), NOW)
+    again = restock_document(CARLA, RestockRequest(JEANS_40, NoticeChannel.WHATSAPP, "34600111222"), NOW)
     assert first["_id"] == again["_id"] == restock_id(CARLA, "PRD-0004-IND-40")
     assert first["status"] == "waiting" and first["source"] == db.LIVE_DEMO
     assert first["whatsapp"] is None and again["whatsapp"] == "34600111222"
 
 
 def test_the_page_sees_the_request_without_the_phone():
-    document = restock_document(CARLA, RestockRequest(JEANS_40, Channel.WHATSAPP, "34600111222"), NOW)
+    document = restock_document(CARLA, RestockRequest(JEANS_40, NoticeChannel.WHATSAPP, "34600111222"), NOW)
     assert request_view(document) == {
         "sku": "PRD-0004-IND-40",
         "color": "indigo",

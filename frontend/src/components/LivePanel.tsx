@@ -54,7 +54,7 @@ function FeedRow({ t, event, fresh, locale, now }: { t: Messages; event: LiveEve
   const insert = INSERTS.has(event.kind);
   return (
     <li className={fresh ? "event fresh" : "event"}>
-      <span className={insert ? "op insert" : "op update"}>{insert ? "INSERT" : "UPDATE"}</span>
+      <span className={`op ${insert ? "insert" : "update"} kind-${event.kind}`}>{insert ? "INSERT" : "UPDATE"}</span>
       <span className="what">{describe(t, event, locale)}</span>
       <span className="when">{age(t, event.committed_at, now)}</span>
     </li>
@@ -99,7 +99,7 @@ function describe(t: Messages, event: LiveEvent, locale: string) {
       <>
         <strong>{t.stockLabel}</strong> {event.sku} · {cityOf(event.warehouse)}
         <br />
-        <span className="mono">{event.before ?? "?"} → {event.available}</span>
+        <span className="mono">{event.before == null ? event.available : `${event.before} → ${event.available}`}</span>
       </>
     );
   }

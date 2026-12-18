@@ -154,7 +154,7 @@ export function ProductPage(props: PageProps) {
           </div>
           <div className={needSize ? "pick need" : "pick"} id="size-pick">
             <span className="label">
-              {s.size}: {size ? <b>{sizeLabel(size, s)}</b> : <span className="muted">{s.pickSize}</span>}
+              {s.size}: {size ? <b>{sizeLabel(size, s)}</b> : <span className="muted">{soldOut ? s.pickSizeToNotify : s.pickSize}</span>}
             </span>
             <div className="size-row">
               {[...card.sizes].sort((a, b) => sizeOrder(a) - sizeOrder(b)).map((value) => {
@@ -179,7 +179,7 @@ export function ProductPage(props: PageProps) {
           </div>
           <div className="stock-box">
             <Icon name="map-pin" size={18} className="region-icon" />
-            <span>
+            <span className={soldOut ? "sold-out" : undefined}>
               {soldOut ? (size ? s.soldOutSize(place, sizeLabel(size, s)) : s.soldOutIn(place)) : units <= 3 ? <b>{s.onlyLeft(units, place)}</b> : s.unitsIn(units, place)}
             </span>
             {others.length > 0 && (
@@ -216,7 +216,27 @@ export function ProductPage(props: PageProps) {
               askForSize={askForSize}
             />
           )}
+          {soldOut && similar.length > 0 && (
+            <div className="dont-wait">
+              <b>{size ? s.dontWait(sizeLabel(size, s)) : s.dontWaitAny}</b>
+              <div className="dont-wait-list">
+                {similar.slice(0, 2).map((other) => (
+                  <button key={other.id} type="button" onClick={() => onOpen(other.id)}>
+                    <ProductArt image={other.image} color={other.colors[0]} />
+                    <span>{other.name}</span>
+                    <b>{formatMoney(other.price, other.currency, locale)}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className={soldOut ? "buy-row sold-out" : "buy-row"}>
+            {soldOut && !notice && (
+              <button type="button" className="primary jump-restock" onClick={() => document.getElementById("restock")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+                <Icon name="bell" />
+                {s.notifyWhenBack}
+              </button>
+            )}
             {!soldOut && (
               <button type="button" className="primary" onClick={() => (size ? onAdd(card, size, color ?? undefined) : askForSize())}>
                 <Icon name="shopping-bag" />
@@ -278,7 +298,7 @@ export function ProductPage(props: PageProps) {
       </section>
       {similar.length > 0 && (
         <section className="similar">
-          <h2>{soldOut ? (size ? s.dontWait(sizeLabel(size, s)) : s.dontWaitAny) : s.similarTitle(place)}</h2>
+          <h2>{s.similarTitle(place)}</h2>
           <p className="muted">{s.similarSub}</p>
           <div className="similar-grid">
             {similar.map((other) => (
