@@ -179,8 +179,8 @@ const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST",
 
 export const api = {
   customers: () => call<{ customers: CustomerCard[] }>("/api/customers").then((r) => r.customers),
-  startSession: (accessCode: string, customerId: string) =>
-    post<Session>("/api/session", { access_code: accessCode, customer_id: customerId }),
+  startSession: (accessCode: string, customerId: string, visitorId: string) =>
+    post<Session>("/api/session", { access_code: accessCode, customer_id: customerId, visitor_id: visitorId }),
   version: () => call<AppVersion>("/api/version"),
   graph: () => call<GraphStructure>("/api/graph"),
   signIn: (sessionId: string, customerId: string) =>

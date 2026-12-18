@@ -8,6 +8,7 @@ import { Insights } from "./screens/Insights";
 import { Projector } from "./screens/Projector";
 import { Welcome } from "./screens/Welcome";
 import { Store } from "./store/Store";
+import { visitorId } from "./visitor";
 
 const STAGE_CUSTOMER = "CUS-0020"; // the projector opens serving Ana Souza (Brazil), the first card
 const params = new URLSearchParams(location.search);
@@ -50,7 +51,7 @@ export function App() {
 
   async function start(customerId: string) {
     try {
-      setSession(await api.startSession(accessCode, customerId));
+      setSession(await api.startSession(accessCode, customerId, visitorId()));
       setError(null);
     } catch (failure) {
       const wrongCode = failure instanceof ApiError && failure.status === 403;
