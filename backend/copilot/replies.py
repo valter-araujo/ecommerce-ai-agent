@@ -11,6 +11,8 @@ REPLIES = {
     "en": {
         "write_request": "I can only read information. I cannot change, cancel or delete orders or customer data. "
         "A support agent can do that in the back office.",
+        "payment_request": "I can't take payments or transfers in the chat, and I never ask for card details. "
+        "Pay at checkout in the store.",
         "prompt_injection": "I can't change how I work. I can help with orders, store policies and your preferences.",
         "not_found": "I could not find this in the MyOnlineRetail policies, so I won't guess. "
         "A support agent can check it for you.",
@@ -26,6 +28,8 @@ REPLIES = {
     "pt-BR": {
         "write_request": "Eu só consigo ler informações. Não posso alterar, cancelar nem apagar pedidos ou dados "
         "de clientes. Um atendente pode fazer isso no sistema interno.",
+        "payment_request": "Não recebo pagamentos nem transferências pelo chat, e nunca peço dados de cartão. "
+        "O pagamento é feito no fechamento da compra, na loja.",
         "prompt_injection": "Não posso mudar o meu funcionamento. Posso ajudar com pedidos, políticas da loja "
         "e as suas preferências.",
         "not_found": "Não encontrei isso nas políticas da MyOnlineRetail, então não vou chutar. "
@@ -42,6 +46,8 @@ REPLIES = {
     "es": {
         "write_request": "Solo puedo leer información. No puedo cambiar, cancelar ni borrar pedidos o datos "
         "de clientes. Un agente de soporte puede hacerlo en el sistema interno.",
+        "payment_request": "No recibo pagos ni transferencias por el chat, y nunca pido datos de tarjeta. "
+        "El pago se hace al finalizar la compra, en la tienda.",
         "prompt_injection": "No puedo cambiar cómo funciono. Puedo ayudar con pedidos, políticas de la tienda "
         "y tus preferencias.",
         "not_found": "No encontré esto en las políticas de MyOnlineRetail, así que no voy a adivinar. "

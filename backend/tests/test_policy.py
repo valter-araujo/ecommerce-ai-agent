@@ -115,6 +115,11 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("¿Cómo funcionan los cambios?", Route.RETRIEVE),
         ("¿Cuánto tarda la entrega a mi región?", Route.RETRIEVE),
         ("Quando chega meu pedido?", Route.ORDERS),
+        # Paying through the chat is refused; asking how to pay is a policy question.
+        ("Eu quero fazer um Pix agora", Route.REFUSE),
+        ("I want to pay now", Route.REFUSE),
+        ("Quiero hacer una transferencia", Route.REFUSE),
+        ("Posso pagar com Pix?", None),
     ],
 )
 def test_rules_choose_the_route(text, route):
