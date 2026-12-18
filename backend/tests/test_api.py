@@ -15,6 +15,7 @@ from copilot.demo_reset import ResetResult
 from copilot.graph.nodes import UnknownCustomer
 from copilot.roles import PURCHASES_PER_SESSION, Channel, Role
 from copilot.spend import PAUSED_DETAIL
+from copilot.store_feedback import UnknownVariant, Variant
 
 UNREACHABLE = "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200"
 AGENT_CODE, CUSTOMER_CODE = "agent-test-code", "customer-test-code"
@@ -406,7 +407,7 @@ def fake_reset(client, monkeypatch):
     api.app.state.last_reset = None
     monkeypatch.setattr(api, "live_purchase_count", lambda database: 3)
     monkeypatch.setattr(
-        api, "reset_demo", lambda database: calls.append(database) or ResetResult(3, 2, 7, 1612, "ORD-199001")
+        api, "reset_demo", lambda database: calls.append(database) or ResetResult(3, 2, 7, 4, 1612, "ORD-199001")
     )
     return calls
 
@@ -473,3 +474,79 @@ def test_the_agent_never_works_as_guest(client):
 def test_the_version_names_the_release_and_when_it_started(client):
     answer = client.get("/api/version").json()
     assert answer["version"] == "dev" and answer["started_at"].endswith("+00:00")
+
+
+class FakeFeedback:
+    """«Avise-me» and reports in memory: PRD-0004 has indigo 40 only."""
+
+    def __init__(self):
+        self.requests = {}
+        self.reports = []
+
+    def variant(self, product_id, color, size):
+        if (product_id, color, size) != ("PRD-0004", "indigo", "40"):
+            raise UnknownVariant("no such variant")
+        return Variant(product_id, "Juniper Denim Jeans", "PRD-0004-IND-40", color, size)
+
+    def ask_restock(self, shopper, request):
+        document = {"sku": request.variant.sku, "color": "indigo", "size": "40", "region": shopper.region}
+        self.requests[request.variant.sku] = {**document, "channel": request.channel.value, "phone": request.whatsapp}
+        return self.requests[request.variant.sku]
+
+    def waiting(self, shopper, product_id):
+        return list(self.requests.values())
+
+    def cancel_restock(self, shopper, sku):
+        return self.requests.pop(sku, None) is not None
+
+    def report(self, shopper, product_id, reason, text):
+        self.reports.append((shopper.customer_id, product_id, reason.value, text))
+
+
+def ask(client, session_id, **extra):
+    body = {"session_id": session_id, "product_id": "PRD-0004", "color": "indigo", "size": "40", **extra}
+    return client.post("/api/store/restock", json=body)
+
+
+def test_a_customer_asks_to_be_told_sees_it_and_cancels(client):
+    api.app.state.feedback = FakeFeedback()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    answer = ask(client, session_id).json()
+    assert answer["request"]["channel"] == "mira" and "phone" not in answer["request"]
+    listed = client.get(f"/api/store/products/PRD-0004/restock?session_id={session_id}").json()["requests"]
+    assert [r["sku"] for r in listed] == ["PRD-0004-IND-40"]
+    cancelled = client.delete(f"/api/store/restock/PRD-0004-IND-40?session_id={session_id}").json()
+    assert cancelled == {"cancelled": True}
+
+
+def test_whatsapp_needs_a_number_and_keeps_its_digits(client):
+    api.app.state.feedback = FakeFeedback()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert ask(client, session_id, channel="whatsapp").status_code == 422
+    assert ask(client, session_id, channel="whatsapp", whatsapp="+34 600 111 222").status_code == 200
+    assert api.app.state.feedback.requests["PRD-0004-IND-40"]["phone"] == "34600111222"
+
+
+def test_an_unknown_variant_is_404_and_a_visitor_must_sign_in(client):
+    api.app.state.feedback = FakeFeedback()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert ask(client, session_id, size="42").status_code == 404
+    guest = start(client, CUSTOMER_CODE, api.GUEST_ID).json()["session_id"]
+    assert ask(client, guest).status_code == 409
+    assert client.get(f"/api/store/products/PRD-0004/restock?session_id={guest}").json() == {"requests": []}
+
+
+def test_a_report_needs_a_listed_reason_and_text(client):
+    api.app.state.feedback = FakeFeedback()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    report = {"session_id": session_id, "product_id": "PRD-0001", "reason": "price", "text": "Preço diferente"}
+    assert client.post("/api/store/report", json=report).json()["recorded"] == "price"
+    assert client.post("/api/store/report", json={**report, "reason": "order"}).status_code == 422
+    assert client.post("/api/store/report", json={**report, "text": ""}).status_code == 422
+    assert api.app.state.feedback.reports == [("CUS-0001", "PRD-0001", "price", "Preço diferente")]
+
+
+def test_store_feedback_is_503_without_the_checkout_user(client):
+    api.app.state.feedback = None
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert ask(client, session_id).status_code == 503

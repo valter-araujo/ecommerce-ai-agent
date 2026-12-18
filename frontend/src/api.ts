@@ -69,9 +69,9 @@ export interface PurchaseResult {
   offer: Offer;
   purchases_left: number;
 }
-// One change seen by the change streams on orders and inventory (GET /api/live).
+// One change seen by the change streams on orders, inventory and store feedback (GET /api/live).
 export interface LiveEvent {
-  kind: "order_placed" | "order_status" | "stock";
+  kind: "order_placed" | "order_status" | "stock" | "restock_request" | "report" | "back_in_stock";
   committed_at: string | null;
   atlas_to_api_ms: number | null;
   order_id?: string;
@@ -92,6 +92,11 @@ export interface LiveEvent {
   available?: number;
   before?: number | null;
   low_stock?: boolean;
+  region?: string;
+  channel?: string; // restock_request: where the shopper wants the notice
+  reason?: string; // report
+  waiting?: number; // back_in_stock: shoppers who asked
+  channels?: Record<string, number>;
 }
 
 // The store window (backend/copilot/store.py). Prices are in the region's currency.
@@ -156,6 +161,7 @@ export interface ResetResult {
   purchases_removed: number;
   shipments_removed: number;
   events_removed: number;
+  feedback_removed: number;
   stock_rows_restored: number;
   demo_order_id: string;
 }
@@ -259,3 +265,34 @@ export interface ShopperProfile {
   categories: string[];
   atlas: { ms: number; sources: string[] };
 }
+
+// «Avise-me» and «Relatar um problema» (backend/copilot/store_feedback.py), written by checkout_app.
+export type NoticeChannel = "mira" | "whatsapp";
+export interface RestockNotice {
+  sku: string;
+  color: string;
+  size: string;
+  channel: NoticeChannel;
+  region: string;
+}
+export type ReportReason = "missing_info" | "photos_mismatch" | "price" | "offensive" | "unsafe" | "other";
+
+const sessionQuery = (sessionId: string, locale: Locale) =>
+  `session_id=${encodeURIComponent(sessionId)}&locale=${encodeURIComponent(locale)}`;
+
+export const storeFeedback = {
+  notices: (sessionId: string, productId: string, locale: Locale) =>
+    call<{ requests: RestockNotice[] }>(
+      `/api/store/products/${encodeURIComponent(productId)}/restock?${sessionQuery(sessionId, locale)}`,
+    ).then((r) => r.requests),
+  notify: (sessionId: string, locale: Locale, line: Omit<CheckoutLine, "qty">, channel: NoticeChannel, whatsapp?: string) =>
+    post<{ request: RestockNotice }>("/api/store/restock", { session_id: sessionId, locale, ...line, channel, whatsapp }).then(
+      (r) => r.request,
+    ),
+  cancel: (sessionId: string, sku: string, locale: Locale) =>
+    call<{ cancelled: boolean }>(`/api/store/restock/${encodeURIComponent(sku)}?${sessionQuery(sessionId, locale)}`, {
+      method: "DELETE",
+    }),
+  report: (sessionId: string, locale: Locale, productId: string, reason: ReportReason, text: string) =>
+    post<{ recorded: ReportReason }>("/api/store/report", { session_id: sessionId, locale, product_id: productId, reason, text }),
+};

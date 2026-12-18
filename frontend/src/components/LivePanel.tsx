@@ -1,7 +1,10 @@
-// Projector "Live" tab: orders and stock as Atlas changes them, seen through change streams.
+// Operations panel "Live" tab: orders, stock, «Avise-me» notices and product reports as Atlas changes them,
+// seen through change streams.
 import type { LiveEvent } from "../api";
 import type { Messages } from "../i18n";
+import type { Locale } from "../i18n";
 import { cityOf, formatMoney, type LiveFeed } from "../liveFeed";
+import { REGION_PLACE } from "../store/storeText";
 
 const MS_PER_MINUTE = 60_000;
 
@@ -45,11 +48,13 @@ function StockCard({ t, stock }: { t: Messages; stock: LiveEvent }) {
   );
 }
 
+const INSERTS = new Set<LiveEvent["kind"]>(["order_placed", "restock_request", "report"]);
+
 function FeedRow({ t, event, fresh, locale, now }: { t: Messages; event: LiveEvent; fresh: boolean; locale: string; now: number }) {
-  const insert = event.kind === "order_placed";
+  const insert = INSERTS.has(event.kind);
   return (
     <li className={fresh ? "event fresh" : "event"}>
-      <span className={insert ? "op insert" : "op update"}>{insert ? "INSERT" : "UPDATE"}</span>
+      <span className={`op ${insert ? "insert" : "update"} kind-${event.kind}`}>{insert ? "INSERT" : "UPDATE"}</span>
       <span className="what">{describe(t, event, locale)}</span>
       <span className="when">{age(t, event.committed_at, now)}</span>
     </li>
@@ -60,12 +65,41 @@ function describe(t: Messages, event: LiveEvent, locale: string) {
   const who = [event.customer_name, event.country && `(${event.country})`].filter(Boolean).join(" ");
   const others = (event.lines ?? 1) - 1;
   const item = [event.product, event.color, event.size, others > 0 ? `+ ${others}` : ""].filter(Boolean).join(" ");
+  const place = REGION_PLACE[locale as Locale]?.[event.region ?? ""] ?? event.region;
+  if (event.kind === "restock_request") {
+    return (
+      <>
+        <strong>{t.noticeLabel}</strong> {who && `· ${who}`}
+        <br />
+        {item} · {place} · {t.channelNames[event.channel ?? ""] ?? event.channel}
+      </>
+    );
+  }
+  if (event.kind === "report") {
+    return (
+      <>
+        <strong>{t.reportLabel}</strong> {who && `· ${who}`}
+        <br />
+        {t.reportNames[event.reason ?? ""] ?? event.reason} · {event.product} · {place}
+      </>
+    );
+  }
+  if (event.kind === "back_in_stock") {
+    const channels = Object.entries(event.channels ?? {}).map(([name, count]) => `${t.channelNames[name] ?? name} ${count}`);
+    return (
+      <>
+        <strong>{t.backInStockLabel}</strong> {item} · {cityOf(event.warehouse)}
+        <br />
+        {t.waitingFor(event.waiting ?? 0)} · {channels.join(" · ")}
+      </>
+    );
+  }
   if (event.kind === "stock") {
     return (
       <>
         <strong>{t.stockLabel}</strong> {event.sku} · {cityOf(event.warehouse)}
         <br />
-        <span className="mono">{event.before ?? "?"} → {event.available}</span>
+        <span className="mono">{event.before == null ? event.available : `${event.before} → ${event.available}`}</span>
       </>
     );
   }

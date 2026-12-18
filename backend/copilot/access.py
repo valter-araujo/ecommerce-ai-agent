@@ -27,12 +27,13 @@ COPILOT_APP = {
         db.MEMORY_AUDIT: {"insert"},
         db.AGENT_TRACES: {"insert", "find"},
     },
-    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE, db.CHECKOUT_EVENTS],
+    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE, db.CHECKOUT_EVENTS] + db.STORE_FEEDBACK,
 }
 
 # retail_ro: resolves the session's customer and looks up orders and shipments; follows
 # orders and inventory with change streams for the projector (DIF-10); reads the catalog for the
-# store window ($search, $vectorSearch, $rankFusion on products, stock from inventory). Read-only.
+# store window ($search, $vectorSearch, $rankFusion on products, stock from inventory); follows the
+# shoppers' restock requests and product reports for the operations panel. Read-only.
 RETAIL_RO = {
     "needs": {
         db.CUSTOMERS: {"find"},
@@ -40,22 +41,28 @@ RETAIL_RO = {
         db.ORDERS: {"find", "changeStream"},
         db.SHIPMENTS: {"find"},
         db.INVENTORY: {"find", "changeStream"},
+        db.RESTOCK_REQUESTS: {"find", "changeStream"},
+        db.PRODUCT_REPORTS: {"find", "changeStream"},
     },
     "must_not_write": db.RETAIL_COLLECTIONS
     + [db.KNOWLEDGE, db.CHECKOUT_EVENTS]
+    + db.STORE_FEEDBACK
     + MEMORY
     + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }
 
 # checkout_app: the live purchase only (DIF-10). One transaction takes one unit of stock and
 # writes the order; every shopper step is appended to checkout_events. It cannot change or
-# delete an order, nor read customers, memory or the agent's data.
+# delete an order, nor read customers, memory or the agent's data. It also keeps what shoppers tell
+# the store: restock requests (asked, asked again, cancelled) and product reports (append-only).
 CHECKOUT_APP = {
     "needs": {
         db.PRODUCTS: {"find"},
         db.INVENTORY: {"find", "update"},
         db.ORDERS: {"insert"},
         db.CHECKOUT_EVENTS: {"insert"},
+        db.RESTOCK_REQUESTS: {"find", "insert", "update", "remove"},
+        db.PRODUCT_REPORTS: {"insert"},
     },
     "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.SHIPMENTS, db.KNOWLEDGE]
     + MEMORY
@@ -63,7 +70,8 @@ CHECKOUT_APP = {
 }
 
 # demo_reset: the "Reset demo" button of the projector (TRG-08). Deletes what the audience bought
-# live and puts the stock and the rehearsal order back. Roles cannot filter by field, so the
+# live (with the restock requests and product reports of the audience) and puts the stock and the
+# rehearsal order back. Roles cannot filter by field, so the
 # filter source="live-demo" lives in copilot/demo_reset.py; the API cannot use this user for
 # anything else.
 DEMO_RESET = {
@@ -72,6 +80,8 @@ DEMO_RESET = {
         db.SHIPMENTS: {"remove"},
         db.CHECKOUT_EVENTS: {"remove"},
         db.INVENTORY: {"insert", "update"},
+        db.RESTOCK_REQUESTS: {"remove"},
+        db.PRODUCT_REPORTS: {"remove"},
     },
     "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }

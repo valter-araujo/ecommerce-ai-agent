@@ -1,11 +1,14 @@
 // The product page: drawing per color, rating, price, color and size, stock in the region, trust, details, similar.
+// A sold-out size offers «Avise-me quando chegar»; any product can be reported («Relatar um problema»).
 import { useEffect, useState } from "react";
-import { api, type ProductCard, type ProductDetail, type Session } from "../api";
+import { api, GUEST_ID, storeFeedback, type ProductCard, type ProductDetail, type RestockNotice as Notice, type Session } from "../api";
 import type { Locale } from "../i18n";
 import { formatMoney } from "../liveFeed";
 import { PRODUCT_COLOR, ProductArt } from "./art";
 import { Icon } from "./Icon";
 import { ProductTile } from "./ProductTile";
+import { ReportDialog } from "./ReportDialog";
+import { RestockNotice } from "./RestockNotice";
 import { installment, mySize, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
 import type { StoreText } from "./storeText";
 import { priceWithTax } from "./cart";
@@ -20,15 +23,22 @@ interface PageProps {
   onOpen: (productId: string) => void;
   onAdd: (card: ProductCard, size: string, color?: string) => void;
   mySizes: { clothing: string | null; shoe: string | null };
+  /** A visitor is sent to the sign-in list before asking for a notice. */
+  signedInOr: (action: () => void) => void;
+  /** Opens Mira with this message (an order problem from the report dialog). */
+  onAskMira: (text: string) => void;
 }
 
-export function ProductPage({ s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd }: PageProps) {
+export function ProductPage(props: PageProps) {
+  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira } = props;
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [similar, setSimilar] = useState<ProductCard[]>([]);
   const [color, setColor] = useState<string | null>(null);
   const [size, setSize] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [needSize, setNeedSize] = useState(false);
+  const [notices, setNotices] = useState<Notice[]>([]);
+  const [reporting, setReporting] = useState(false);
   const trust = trustLines(s, session.customer.region, locale);
 
   function askForSize() {
@@ -46,11 +56,27 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
         const card = answer.product;
         setColor(card.colors[0]);
         const wanted = preferredSize ?? mySize(card, mySizes);
-        const inStock = wanted && card.sizes.includes(wanted) && unitsOfSize(card, wanted, card.colors[0]) > 0;
-        setSize(inStock ? wanted : null); // never preselect a size that is sold out
+        const known = wanted && card.sizes.includes(wanted) ? wanted : card.sizes.length === 1 ? card.sizes[0] : null;
+        const inStock = known && unitsOfSize(card, known, card.colors[0]) > 0;
+        // A size that is sold out is preselected only when the whole product is: then the page offers «Avise-me».
+        setSize(inStock || card.units <= 0 ? known : null);
       })
       .catch(() => setFailed(true));
   }, [session.session_id, productId, locale, preferredSize, mySizes]);
+
+  useEffect(() => {
+    if (session.customer.id === GUEST_ID) return setNotices([]);
+    storeFeedback.notices(session.session_id, productId, locale).then(setNotices).catch(() => setNotices([]));
+  }, [session.session_id, session.customer.id, productId, locale]);
+
+  // Back on a sold-out product: show the size the shopper asked about, with its notice.
+  const firstNotice = notices[0];
+  const wholeSoldOut = detail !== null && detail.product.units <= 0;
+  useEffect(() => {
+    if (!firstNotice || !wholeSoldOut || size) return;
+    setColor(firstNotice.color);
+    setSize(firstNotice.size);
+  }, [firstNotice, wholeSoldOut, size]);
 
   useEffect(() => {
     api.similar(session.session_id, productId, locale, size).then(setSimilar).catch(() => setSimilar([]));
@@ -61,6 +87,10 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
   const card = detail.product;
   const units = size ? unitsOfSize(card, size, color) : card.units;
   const others = Object.entries(detail.stock_by_region).filter(([region]) => region !== session.customer.region);
+  const soldOut = units <= 0;
+  const notice = notices.find((n) => n.color === color && n.size === size) ?? null;
+  const keepNotice = (saved: Notice | null) =>
+    setNotices((current) => [...current.filter((n) => n.color !== color || n.size !== size), ...(saved ? [saved] : [])]);
 
   return (
     <>
@@ -124,7 +154,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
           </div>
           <div className={needSize ? "pick need" : "pick"} id="size-pick">
             <span className="label">
-              {s.size}: {size ? <b>{sizeLabel(size, s)}</b> : <span className="muted">{s.pickSize}</span>}
+              {s.size}: {size ? <b>{sizeLabel(size, s)}</b> : <span className="muted">{soldOut ? s.pickSizeToNotify : s.pickSize}</span>}
             </span>
             <div className="size-row">
               {[...card.sizes].sort((a, b) => sizeOrder(a) - sizeOrder(b)).map((value) => {
@@ -135,7 +165,7 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
                     type="button"
                     className={["size", value === size ? "on" : "", none ? "off" : ""].join(" ").trim()}
                     aria-pressed={value === size}
-                    disabled={none}
+                    aria-label={none ? `${sizeLabel(value, s)} · ${s.soldOut}` : undefined}
                     onClick={() => {
                       setSize(value);
                       setNeedSize(false);
@@ -149,8 +179,8 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
           </div>
           <div className="stock-box">
             <Icon name="map-pin" size={18} className="region-icon" />
-            <span>
-              {units <= 0 ? s.soldOutIn(place) : units <= 3 ? <b>{s.onlyLeft(units, place)}</b> : s.unitsIn(units, place)}
+            <span className={soldOut ? "sold-out" : undefined}>
+              {soldOut ? (size ? s.soldOutSize(place, sizeLabel(size, s)) : s.soldOutIn(place)) : units <= 3 ? <b>{s.onlyLeft(units, place)}</b> : s.unitsIn(units, place)}
             </span>
             {others.length > 0 && (
               <details>
@@ -165,11 +195,54 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
               </details>
             )}
           </div>
-          <div className="buy-row">
-            <button type="button" className="primary" disabled={units <= 0} onClick={() => (size ? onAdd(card, size, color ?? undefined) : askForSize())}>
-              <Icon name="shopping-bag" />
-              {s.addToCart}
-            </button>
+          {notice && !soldOut && (
+            <p className="back-in-stock" role="status">
+              <Icon name="bell" />
+              {s.backInStock(card.name, sizeLabel(notice.size, s), place)}
+            </p>
+          )}
+          {soldOut && (
+            <RestockNotice
+              s={s}
+              session={session}
+              locale={locale}
+              product={card}
+              color={color}
+              size={size}
+              place={place}
+              notice={notice}
+              onNotice={keepNotice}
+              signedInOr={signedInOr}
+              askForSize={askForSize}
+            />
+          )}
+          {soldOut && similar.length > 0 && (
+            <div className="dont-wait">
+              <b>{size ? s.dontWait(sizeLabel(size, s)) : s.dontWaitAny}</b>
+              <div className="dont-wait-list">
+                {similar.slice(0, 2).map((other) => (
+                  <button key={other.id} type="button" onClick={() => onOpen(other.id)}>
+                    <ProductArt image={other.image} color={other.colors[0]} />
+                    <span>{other.name}</span>
+                    <b>{formatMoney(other.price, other.currency, locale)}</b>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className={soldOut ? "buy-row sold-out" : "buy-row"}>
+            {soldOut && !notice && (
+              <button type="button" className="primary jump-restock" onClick={() => document.getElementById("restock")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+                <Icon name="bell" />
+                {s.notifyWhenBack}
+              </button>
+            )}
+            {!soldOut && (
+              <button type="button" className="primary" onClick={() => (size ? onAdd(card, size, color ?? undefined) : askForSize())}>
+                <Icon name="shopping-bag" />
+                {s.addToCart}
+              </button>
+            )}
             <button type="button" className="square" aria-label={s.favorite}>
               <Icon name="heart" />
             </button>
@@ -217,6 +290,10 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
             </dt>
             <dd>{s.returnsFree}</dd>
           </dl>
+          <button type="button" className="report-link" onClick={() => setReporting(true)}>
+            <Icon name="flag" size={16} />
+            {s.reportLink}
+          </button>
         </div>
       </section>
       {similar.length > 0 && (
@@ -229,6 +306,19 @@ export function ProductPage({ s, session, locale, productId, place, preferredSiz
             ))}
           </div>
         </section>
+      )}
+      {reporting && (
+        <ReportDialog
+          s={s}
+          session={session}
+          locale={locale}
+          productId={card.id}
+          onAskMira={() => {
+            setReporting(false);
+            onAskMira(s.orderProblemAsk);
+          }}
+          onClose={() => setReporting(false)}
+        />
       )}
     </>
   );

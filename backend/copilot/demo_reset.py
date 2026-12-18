@@ -2,7 +2,8 @@
 
 Removes only what the audience bought live (source="live-demo"): those orders, their
 shipments (the order-status Triggers create them, marked live-demo too) and their
-checkout_events. Then the stock rows go back to the seed, and the rehearsal order
+checkout_events, and what they told the store (restock requests, product reports).
+Then the stock rows go back to the seed, and the rehearsal order
 ORD-199001 comes back at "placed", so the Atlas Triggers walk it to "delivered" again
 (about 10 s per step). Synthetic history and every seeded order stay.
 The API runs it as demo_reset, the scripts as seed_admin (see copilot/access.py).
@@ -26,6 +27,7 @@ class ResetResult:
     purchases_removed: int  # live orders bought by the audience (the rehearsal order not counted)
     shipments_removed: int
     events_removed: int
+    feedback_removed: int  # restock requests and product reports of the audience
     stock_rows_restored: int
     demo_order_id: str
 
@@ -72,8 +74,9 @@ def reset_demo(database: Database, now: datetime | None = None) -> ResetResult:
     shipments = database[db.SHIPMENTS].delete_many({"$or": [{"orderId": {"$in": live_orders}}, LIVE]})
     database[db.ORDERS].delete_many(LIVE)
     events = database[db.CHECKOUT_EVENTS].delete_many(LIVE)
+    feedback = sum(database[name].delete_many(LIVE).deleted_count for name in db.STORE_FEEDBACK)
     now = now or datetime.now(UTC)
     stock = [shifted_document(row, days_to_today(now)) for row in load_seed_documents(db.INVENTORY)]
     _, restored, _ = upsert_all(database[db.INVENTORY], stock)
     order = reset_demo_order(database, now)
-    return ResetResult(purchases, shipments.deleted_count, events.deleted_count, restored, order["_id"])
+    return ResetResult(purchases, shipments.deleted_count, events.deleted_count, feedback, restored, order["_id"])
