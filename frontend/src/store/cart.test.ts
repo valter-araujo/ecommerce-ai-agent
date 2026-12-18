@@ -57,6 +57,9 @@ describe("cart totals", () => {
     expect(cartTotals([{ ...navyM, currency: "USD", qty: 2 }])).toEqual({ subtotal: 120, shipping: 0, tax: 12, total: 132 });
     expect(itemCount(cart)).toBe(2);
   });
+  it("charges nothing when every line sold out", () => {
+    expect(cartTotals([])).toEqual({ subtotal: 0, shipping: 0, tax: 0, total: 0 });
+  });
   it("sends product, color, size and quantity to the checkout", () => {
     expect(checkoutLines([{ ...navyM, qty: 2 }])).toEqual([{ product_id: "PRD-0001", color: "navy", size: "M", qty: 2 }]);
   });
