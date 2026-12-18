@@ -31,6 +31,9 @@ export interface TraceEvent {
   ms: number;
   node_ms?: number; // time of the whole node; repeated on each event of that node
 }
+/** Where a turn comes from (backend/copilot/roles.py Channel). A screen is never the real WhatsApp. */
+export type Channel = "web" | "whatsapp_sim";
+
 export interface Turn {
   reply: string;
   route: string;
@@ -187,8 +190,8 @@ export const api = {
     post<Session>("/api/session/sign-in", { session_id: sessionId, customer_id: customerId }),
   switchCustomer: (sessionId: string, customerId: string) =>
     post<Session>("/api/session/customer", { session_id: sessionId, customer_id: customerId }),
-  chat: (sessionId: string, message: string, locale: Locale) =>
-    post<Turn>("/api/chat", { session_id: sessionId, message, locale }),
+  chat: (sessionId: string, message: string, locale: Locale, channel: Channel = "web") =>
+    post<Turn>("/api/chat", { session_id: sessionId, message, locale, channel }),
   offer: (sessionId: string, locale: Locale) =>
     call<{ offer: Offer; purchases_left: number }>(
       `/api/offer?session_id=${encodeURIComponent(sessionId)}&locale=${encodeURIComponent(locale)}`,

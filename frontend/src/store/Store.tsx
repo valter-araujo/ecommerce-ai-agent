@@ -16,6 +16,8 @@ import { MiraPanel } from "./MiraPanel";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
 import { ShopperSwitch } from "./ShopperSwitch";
+import { WhatsAppLogo } from "./WhatsAppLogo";
+import { WhatsAppSim } from "./WhatsAppSim";
 import { activeChips, clearedFilters, EMPTY_FILTERS, mySize, sizeLabel, sizeToAdd, trustLines, withoutChip } from "./storeLogic";
 import { REGION_PLACE, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
@@ -52,6 +54,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
+  const [whatsAppOpen, setWhatsAppOpen] = useState(false);
+  const whatsAppButton = useRef<HTMLButtonElement>(null);
   const [shopperOpen, setShopperOpen] = useState(false);
   const guest = session.customer.id === GUEST_ID;
   /** Buying and talking to Mira need a customer: a visitor is sent to the sign-in list first. */
@@ -344,6 +348,20 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         />
       )}
       <StoreFooter s={s} locale={prefs.locale} />
+      {whatsAppOpen && (
+        <WhatsAppSim
+          t={t}
+          s={s}
+          session={session}
+          locale={prefs.locale}
+          theme={prefs.theme}
+          suggestions={s.miraSuggestions}
+          onClose={() => {
+            setWhatsAppOpen(false);
+            requestAnimationFrame(() => whatsAppButton.current?.focus());
+          }}
+        />
+      )}
       {miraOpen ? (
         <MiraPanel
           t={t}
@@ -356,10 +374,24 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
       ) : (
         <div className="mira-fab-wrap">
           {hintShown && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
+          <div className="fab-row">
+          <button
+            ref={whatsAppButton}
+            type="button"
+            className="whatsapp-fab"
+            aria-label={s.whatsapp.open}
+            aria-haspopup="dialog"
+            onClick={() => signedInOr(() => setWhatsAppOpen(true))}
+          >
+            <WhatsAppLogo />
+            <span className="whatsapp-fab-text">{s.whatsapp.open}</span>
+            <span className="whatsapp-fab-short">{s.whatsapp.openShort}</span>
+          </button>
           <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => signedInOr(() => setMiraOpen(true))}>
             <Mira size={34} onAction />
             <span className="mira-fab-text">{s.askMira}</span>
           </button>
+          </div>
         </div>
       )}
     </div>

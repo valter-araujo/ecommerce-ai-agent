@@ -19,9 +19,24 @@ interface ChatProps {
   labelSuggestions?: boolean;
   /** Shown before the first message instead of the default hint (the projector shows the QR Code). */
   emptyState?: ReactNode;
+  /** How an answer's text is drawn; plain text by default (the simulated WhatsApp draws *bold*). */
+  formatText?: (text: string) => ReactNode;
+  /** The route chip under each answer; the simulated WhatsApp hides it, the real app has none. */
+  showRoutes?: boolean;
 }
 
-export function Chat({ t, conversation, placeholder, suggestions = [], labelSuggestions = false, emptyState }: ChatProps) {
+const asTyped = (text: string): ReactNode => text;
+
+export function Chat({
+  t,
+  conversation,
+  placeholder,
+  suggestions = [],
+  labelSuggestions = false,
+  emptyState,
+  formatText = asTyped,
+  showRoutes = true,
+}: ChatProps) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const { messages, busy, error, paused } = conversation;
@@ -62,8 +77,8 @@ export function Chat({ t, conversation, placeholder, suggestions = [], labelSugg
         {messages.length === 0 && !busy && (emptyState ?? <p className="chat-empty">{t.emptyChat}</p>)}
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
-            {message.text}
-            {message.route && <span className="chip">{t.route(message.route)}</span>}
+            {message.from === "agent" ? formatText(message.text) : message.text}
+            {showRoutes && message.route && <span className="chip">{t.route(message.route)}</span>}
           </div>
         ))}
         {busy && <div className="bubble agent thinking">{t.thinking}</div>}
