@@ -15,6 +15,8 @@ import { Mira } from "./Mira";
 import { MiraPanel } from "./MiraPanel";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
+import { LanguageMenu } from "./LanguageMenu";
+import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
 import { ShopperSwitch } from "./ShopperSwitch";
 import { WhatsAppLogo } from "./WhatsAppLogo";
 import { WhatsAppSim } from "./WhatsAppSim";
@@ -33,7 +35,6 @@ import { REGION_PLACE, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
 
 const MODES: SearchMode[] = ["exact", "smart", "combined"];
-const MODE_STAGE: Record<SearchMode, string> = { exact: "$search", smart: "$vectorSearch", combined: "$rankFusion" };
 const CATEGORIES = ["outerwear", "footwear", "tops", "bottoms", "accessories"];
 const EMPTY_FACETS: Facets = { category: {}, color: {}, size: {}, material: {} };
 const TOAST_MS = 3500;
@@ -188,16 +189,19 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                 type="button"
                 role="radio"
                 aria-checked={mode === value}
-                title={MODE_STAGE[value]}
+                aria-describedby={`mode-tip-${value}`}
                 className={mode === value ? "on" : ""}
                 onClick={() => setMode(value)}
               >
                 {value === "smart" && <Icon name="sparkles" size={15} />}
                 {s.modes[value]}
+                <ModeTip s={s} mode={value} />
               </button>
             ))}
+            <SearchModeHelp s={s} current={mode} />
           </span>
         </form>
+        <LanguageMenu s={s} prefs={prefs} />
         <ShopperSwitch
           s={s}
           me={guest ? null : session.customer}
