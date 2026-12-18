@@ -689,3 +689,23 @@ class SlotNameTests(unittest.TestCase):
         main = ci_slots.Slot(state="running", branch="main", job="frontend (tsc)")
         self.assertEqual(render_html._with_sprint(ci_slots.SlotReading(read_at=NOW, slot=main), plan, [], NOW.date()).slot.sprint,
                          "S" + plan.current_sprint(NOW.date()).key)
+
+
+class WholePanelRunTests(unittest.TestCase):
+    """The real entry point, end to end and offline: catches wiring that the unit tests of each part do not
+    (18/12: a new Machines field shifted positional arguments and every run failed)."""
+
+    def test_once_offline_renders_the_whole_page(self):
+        from unittest import mock
+
+        from tracking.panel import __main__ as panel
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "panel.html")
+            with mock.patch.object(panel, "OUT", out), mock.patch.object(panel, "CACHE_DIR", d), \
+                    mock.patch.object(panel, "_refresh_usage_in_background", lambda: None):
+                board = panel.once(offline=True)
+            with open(out, encoding="utf-8") as fh:
+                page = fh.read()
+        self.assertIn("Machines", page)
+        self.assertIn("Mac VM", page)
+        self.assertTrue(board)
