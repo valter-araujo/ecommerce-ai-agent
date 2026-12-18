@@ -403,7 +403,7 @@ def _slot(runner: str | None, slots: ci_slots.SlotReading | None = None, ci=None
     if runner in (None, "not read"):
         return '<span class="slotcol"><span class="sub small">slot not read</span></span>', ""
     if runner == "in vm":
-        return '<span class="slotcol"><span class="sub small">CI runs in the Mac VM</span></span>', ""
+        return '<span class="slotcol"><span class="sub">CI runs in the Mac VM</span></span>', ""
     if slots is not None and not slots.error:
         pill, word = slots_html.slot_cell(slots)
         tone = {"off": "bad", "warn": "warn"}.get(pill, "")

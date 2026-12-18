@@ -624,8 +624,8 @@ class CiSlotsLikeReferenceTests(unittest.TestCase):
         self.assertEqual([w.run for w in reading.queue], [141, 145])
         ci = CiRunner(vm="Stopped", loop=False, variable="retail-ci")
         html = slots_html.slots_block(reading, ci, lambda at: "12:55:00")
-        self.assertIn("VM retail-ci stopped · loop off (tmux retail-ci)", html)
-        self.assertIn("2 runs waiting for s1 · 1 job · oldest 36 min", html)
+        self.assertIn("stopped · loop off (tmux retail-ci)", html)
+        self.assertIn("2 runs waiting for s1 · 1 job · oldest 36\u00a0min", html)
         self.assertIn('class="dial"', html)
         self.assertEqual(slots_html.slot_cell(reading), ("off", "stopped · 1 queued"))
 
@@ -656,7 +656,7 @@ class MacVmLineTests(unittest.TestCase):
         self.assertEqual((vm.name, vm.cpus, vm.load), ("Mac VM", 4, 0.52))
         self.assertEqual(calls[0][:6], ["limactl", "shell", "--workdir", "/", "retail-ci", "--"])
         stopped = mm.read_vm("retail-ci", "Stopped", run)
-        self.assertEqual((stopped.connected, stopped.why), (False, "VM retail-ci stopped (limactl list)"))
+        self.assertEqual((stopped.connected, stopped.why), (False, "Lima: stopped (limactl list)"))
         self.assertEqual(len(calls), 1)  # a stopped VM is not touched
 
     def test_a_stopped_vm_still_shows_its_slot_and_queue(self):

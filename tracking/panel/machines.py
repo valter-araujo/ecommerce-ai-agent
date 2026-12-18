@@ -179,7 +179,7 @@ def read_vm(vm: str, vm_status: str | None, run=subprocess.run) -> Machine:
     if vm_status is None:
         return Machine(VM_NAME_SHOWN, False, why="limactl not read on this computer")
     if vm_status != "Running":
-        return Machine(VM_NAME_SHOWN, False, why=f"VM {vm} {(vm_status or 'not found').lower()} (limactl list)")
+        return Machine(VM_NAME_SHOWN, False, why=f"Lima: {(vm_status or 'not found').lower()} (limactl list)")
     try:
         out = run(["limactl", "shell", "--workdir", "/", vm, "--", "sh", "-c", VPS_COMMAND],
                   capture_output=True, text=True, timeout=VM_TIMEOUT_S, check=True, stdin=subprocess.DEVNULL)
