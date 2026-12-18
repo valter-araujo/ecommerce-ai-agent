@@ -221,14 +221,20 @@ Crie em **Atlas → Database Access**. Os papéis por coleção ficam em **Custo
 | | `orders` | find, changeStream (projetor ao vivo) |
 | | `shipments` | find |
 | | `inventory` | find, changeStream (projetor ao vivo) |
+| | `restock_requests` | find, changeStream (avisos «Avise-me» e «Chegou» no Ao vivo) |
+| | `product_reports` | find, changeStream (relatos no Ao vivo) |
 | `checkoutAppRole` | `products` | find |
 | | `inventory` | find, update (só baixa 1 unidade quando há saldo) |
 | | `orders` | insert (não lê, não altera nem apaga pedidos) |
 | | `checkout_events` | insert (funil de compra; não lê nem apaga) |
+| | `restock_requests` | find, insert, update, remove («Avise-me»: pedir, pedir de novo, cancelar) |
+| | `product_reports` | insert («Relatar um problema»; não lê nem apaga) |
 | `demoResetRole` | `orders` | find, insert, update, remove (o código só apaga `source: "live-demo"` e recria o ORD-199001) |
 | | `shipments` | remove |
 | | `checkout_events` | remove |
 | | `inventory` | insert, update (volta o estoque ao seed) |
+| | `restock_requests` | remove |
+| | `product_reports` | remove |
 
 A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo arquivo: confere, sem escrever nada, que cada usuário tem os direitos de que precisa e não consegue gravar fora deles. O `createIndex` nas duas coleções de checkpoint existe porque a biblioteca de checkpoint pede o índice TTL toda vez que a API sobe; com o índice já criado, o pedido não muda nada.
 
