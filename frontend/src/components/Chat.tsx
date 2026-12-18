@@ -1,6 +1,6 @@
 // The conversation and the message box. Same component on the phone, the projector and Mira in the store.
 import { type FormEvent, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import type { Conversation } from "../conversation";
+import type { ChatMessage, Conversation } from "../conversation";
 import type { Suggestion } from "../demoStories";
 import type { Messages } from "../i18n";
 import { useStickToBottom } from "../stickToBottom";
@@ -26,6 +26,10 @@ interface ChatProps {
   showRoutes?: boolean;
   /** A small "See the path" under each answer, opening the graph of that answer (Mira in the store). */
   showPath?: boolean;
+  /** Always first in the list, scrolling with it (the simulated WhatsApp's notice). */
+  head?: ReactNode;
+  /** Drawn at the end of each bubble (the simulated WhatsApp's time and ticks). */
+  stamp?: (message: ChatMessage) => ReactNode;
 }
 
 const asTyped = (text: string): ReactNode => text;
@@ -40,6 +44,8 @@ export function Chat({
   formatText = asTyped,
   showRoutes = true,
   showPath = false,
+  head,
+  stamp,
 }: ChatProps) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
@@ -78,6 +84,7 @@ export function Chat({
   return (
     <>
       <div className="messages" aria-live="polite" ref={list}>
+        {head}
         {messages.length === 0 && !busy && (emptyState ?? <p className="chat-empty">{t.emptyChat}</p>)}
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
@@ -88,6 +95,7 @@ export function Chat({
                 {showPath && message.turn && <GraphButton t={t} turn={message.turn} small />}
               </span>
             ) : null}
+            {stamp?.(message)}
           </div>
         ))}
         {busy && <div className="bubble agent thinking">{t.thinking}</div>}

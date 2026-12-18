@@ -34,6 +34,7 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
   const journeyOpener = useRef<HTMLButtonElement>(null);
   const journeyCloser = useRef<HTMLButtonElement>(null);
   const name = session.customer.name ?? session.customer.id;
+  const [openedAt] = useState(() => Date.now());
   const question = conversation.lastTurn && !conversation.busy ? lastQuestion(conversation.messages) : null;
   useEscapeClosesTopLayer(journeyOpen ? closeJourney : onClose);
   useFocusStaysInside(dialog);
@@ -68,6 +69,7 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
         <div className="wa-body">
           <section className="wa-stage" aria-label={w.title}>
             <div className="wa-device">
+              <StatusBar locale={locale} />
               <div className="wa-head">
                 <button type="button" className="wa-head-back" aria-label={w.backToStore} onClick={onClose}>
                   <Icon name="chevron-left" />
@@ -81,15 +83,23 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
                   {w.journeyShort}
                 </button>
               </div>
-              <p className="wa-strip">
-                <b>{w.strip}</b> · {w.stripNote}
-              </p>
               <Chat
                 t={t}
                 conversation={conversation}
                 placeholder={w.message}
                 suggestions={suggestions}
-                emptyState={<div className="bubble agent">{w.hello(name.split(" ")[0])}</div>}
+                head={
+                  <p className="wa-system">
+                    <b>{w.strip}</b> · {w.stripNote}
+                  </p>
+                }
+                emptyState={
+                  <div className="bubble agent">
+                    {w.hello(name.split(" ")[0])}
+                    <Stamp locale={locale} at={openedAt} />
+                  </div>
+                }
+                stamp={(message) => <Stamp locale={locale} at={message.at} sent={message.from === "user"} />}
                 formatText={asWhatsApp}
                 showRoutes={false}
               />
@@ -121,6 +131,42 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
 }
 
 const QUESTION_SHOWN_CHARS = 60;
+
+/** The phone's top line on the computer: the time now, signal and battery. Hidden on a real phone. */
+function StatusBar({ locale }: { locale: Locale }) {
+  return (
+    <div className="wa-status" aria-hidden="true">
+      <span>{clock(locale, Date.now())}</span>
+      <span className="wa-camera" />
+      <span className="wa-status-icons">
+        <span className="wa-bars">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="wa-battery">
+          <i />
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Time at the end of a bubble, with two ticks on what the shopper sent. */
+function Stamp({ locale, at, sent = false }: { locale: Locale; at?: number; sent?: boolean }) {
+  if (!at) return null;
+  return (
+    <span className="wa-stamp">
+      {clock(locale, at)}
+      {sent && <span className="wa-ticks" aria-hidden="true">✓✓</span>}
+    </span>
+  );
+}
+
+function clock(locale: Locale, at: number): string {
+  return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(at);
+}
 
 /** The question the journey answers, cut to one line. */
 function lastQuestion(messages: ChatMessage[]): string | null {

@@ -13,13 +13,14 @@ import { FilterPanel } from "./FilterPanel";
 import { Icon } from "./Icon";
 import { Mira } from "./Mira";
 import { MiraPanel } from "./MiraPanel";
+import { AccountPage } from "./AccountPage";
 import { OrdersPage } from "./OrdersPage";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
 import { LanguageMenu } from "./LanguageMenu";
 import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
-import { ShopperSwitch } from "./ShopperSwitch";
+import { type AccountSection, ShopperSwitch } from "./ShopperSwitch";
 import { ThemeChoices, ThemeMenu } from "./ThemeMenu";
 import { WhatsAppLogo } from "./WhatsAppLogo";
 import { WhatsAppSim } from "./WhatsAppSim";
@@ -54,6 +55,8 @@ interface StoreProps {
   onSignIn: (customerId: string) => void; // the visitor says who they are: same session, cart kept
 }
 
+type StorePage = "shop" | "orders" | "account";
+
 export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const s = STORE_TEXT[prefs.locale];
   const place = REGION_PLACE[prefs.locale][session.customer.region] ?? session.customer.region;
@@ -70,10 +73,12 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
-  const [ordersOpen, setOrdersOpen] = useState(false);
+  const [page, setPage] = useState<StorePage>("shop");
+  const ordersOpen = page === "orders";
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   const whatsAppButton = useRef<HTMLButtonElement>(null);
   const [shopperOpen, setShopperOpen] = useState(false);
+  const [switching, setSwitching] = useState(false); // «Trocar cliente» from «Minha conta»
   const guest = session.customer.id === GUEST_ID;
   /** Buying and talking to Mira need a customer: a visitor is sent to the sign-in list first. */
   const signedInOr = (action: () => void) => (guest ? setShopperOpen(true) : action());
@@ -130,7 +135,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
 
   /** A menu choice starts a fresh browse: no typed words, no other filters (the in-stock switch stays). */
   function pickFromMenu(pick: MenuPick) {
-    setOrdersOpen(false);
+    setPage("shop");
     setText("");
     setTyped("");
     setFilters({
@@ -147,8 +152,16 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
 
   function showOrders() {
     setOpen(null);
-    setOrdersOpen(true);
+    setPage("orders");
     window.scrollTo({ top: 0 });
+  }
+
+  /** «Minha conta», scrolled to the section picked in the header menu (orders open their own page). */
+  function showAccount(section: AccountSection) {
+    if (section === "orders") return showOrders();
+    setOpen(null);
+    setPage("account");
+    requestAnimationFrame(() => document.getElementById(`account-${section}`)?.scrollIntoView({ block: "start" }));
   }
 
   function askMira(text: string) {
@@ -159,7 +172,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   }
 
   function openProduct(productId: string) {
-    setOrdersOpen(false);
+    setPage("shop");
     setOpen(productId);
     window.scrollTo({ top: 0 });
   }
@@ -220,7 +233,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             onChange={(event) => {
               setText(event.target.value);
               setOpen(null);
-              setOrdersOpen(false);
+              setPage("shop");
             }}
           />
           <span className="modes" role="radiogroup" aria-label={s.howToSearch}>
@@ -249,8 +262,13 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           me={guest ? null : session.customer}
           locale={prefs.locale}
           open={shopperOpen}
-          onOpen={setShopperOpen}
+          onOpen={(open) => {
+            setShopperOpen(open);
+            if (!open) setSwitching(false);
+          }}
           onPick={guest ? onSignIn : onSwitch}
+          onAccount={showAccount}
+          listFirst={switching}
         />
         <button type="button" className="header-link" aria-pressed={ordersOpen} onClick={showOrders}>
           <span className="header-two">
@@ -325,9 +343,23 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           locale={prefs.locale}
           guest={guest}
           onSignIn={() => setShopperOpen(true)}
-          onShop={() => setOrdersOpen(false)}
+          onShop={() => setPage("shop")}
           onOpenProduct={openProduct}
           onAskMira={askMira}
+        />
+      ) : page === "account" && !guest ? (
+        <AccountPage
+          s={s}
+          session={session}
+          locale={prefs.locale}
+          onOrders={showOrders}
+          onSoldOut={() => pickFromMenu({ category: null, soldOutOnly: true })}
+          onOpenProduct={openProduct}
+          onSwitch={() => {
+            window.scrollTo({ top: 0 });
+            setSwitching(true);
+            setShopperOpen(true);
+          }}
         />
       ) : (
         <div className="shop">
@@ -473,7 +505,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         />
       ) : (
         <div className={tucked ? "mira-fab-wrap tucked" : "mira-fab-wrap"}>
-          {hintShown && !ordersOpen && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
+          {hintShown && page === "shop" && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
           <div className="fab-row">
           <button
             ref={whatsAppButton}
@@ -487,7 +519,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             <span className="whatsapp-fab-text">{s.whatsapp.open}</span>
           </button>
           <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => signedInOr(() => setMiraOpen(true))}>
-            <Mira size={34} onAction />
+            <Mira size={26} onAction />
             <span className="mira-fab-text">{s.askMira}</span>
           </button>
           </div>

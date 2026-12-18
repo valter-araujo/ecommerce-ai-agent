@@ -214,7 +214,7 @@ function OrderCard({ s, order, locale, shipTo, onOpenProduct, onAskMira }: CardP
 }
 
 /** The status in words, as the card's headline. */
-function headline(s: StoreText, order: MyOrder, day: (iso: string) => string): string {
+export function headline(s: StoreText, order: MyOrder, day: (iso: string) => string): string {
   const o = s.orders;
   if (order.status === "shipped" && order.shipment?.eta) return o.arrivesBy(day(order.shipment.eta));
   if (order.status === "delivered" && order.shipment?.delivered_at) return o.deliveredOn(day(order.shipment.delivered_at));

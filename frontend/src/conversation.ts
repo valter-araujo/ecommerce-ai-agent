@@ -19,6 +19,7 @@ export interface ChatMessage {
   text: string;
   route?: string;
   turn?: LastTurn; // the path this answer took, for "See the path" beside it
+  at?: number; // when it was sent (ms), for the simulated WhatsApp's time under each bubble
 }
 
 export function useConversation(session: Session, locale: Locale, channel: Channel = "web") {
@@ -31,11 +32,11 @@ export function useConversation(session: Session, locale: Locale, channel: Chann
   async function send(text: string) {
     setBusy(true);
     setError(null);
-    setMessages((current) => [...current, { from: "user", text }]);
+    setMessages((current) => [...current, { from: "user", text, at: Date.now() }]);
     try {
       const turn = await api.chat(session.session_id, text, locale, channel);
       const path: LastTurn = { route: turn.route, trace: turn.trace, threadId: turn.thread_id };
-      setMessages((current) => [...current, { from: "agent", text: turn.reply, route: turn.route, turn: path }]);
+      setMessages((current) => [...current, { from: "agent", text: turn.reply, route: turn.route, turn: path, at: Date.now() }]);
       setSteps(toSteps(turn.trace));
       setLastTurn(path);
     } catch (failure) {

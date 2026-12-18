@@ -37,7 +37,9 @@ from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
+from copilot.memory.policy import ALLOWED as PREFERENCE_TYPES
 from copilot.metrics import AgentMetrics, serve
+from copilot.my_account import account_card, preference_rows, restock_alerts
 from copilot.my_orders import as_json, find_my_orders, my_orders_pipeline
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
@@ -908,6 +910,59 @@ def store_profile(session_id: str) -> dict:
         "categories": categories,
         "atlas": {"ms": round((time.perf_counter() - started) * 1000), "sources": ["agent_memories", "orders"]},
     }
+
+
+@app.get("/api/store/account")
+def store_account(session_id: str) -> dict:
+    """«Minha conta»: the customer's card, the preferences Mira keeps and the restock alerts."""
+    session = session_or_401(session_id)
+    if session.customer_id == GUEST_ID:
+        return {"guest": True}
+    tenant = app.state.settings.tenant_id
+    started = time.perf_counter()
+    database = store_or_503().database
+    customer = account_card(database, tenant, session.customer_id)
+    alerts = restock_alerts(database, tenant, session.customer_id, session_region(session_id))
+    preferences = preference_rows(dated_facts(MemoryOwner(tenant, session.customer_id, session.visitor_id)))
+    return {
+        "guest": False,
+        "customer": customer,
+        "preferences": preferences,
+        "alerts": alerts,
+        "atlas": {
+            "ms": round((time.perf_counter() - started) * 1000),
+            "sources": [db.CUSTOMERS, db.MEMORIES, db.RESTOCK_REQUESTS],
+        },
+    }
+
+
+@app.delete("/api/store/account/preferences/{fact_type}")
+def store_forget_preference(fact_type: str, session_id: str) -> dict:
+    """Deletes one preference Mira keeps, audited in memory_audit as the customer's request."""
+    session = session_or_401(session_id)
+    if session.customer_id == GUEST_ID:
+        raise HTTPException(403, "sign in as a customer first")
+    if fact_type not in PREFERENCE_TYPES:
+        raise HTTPException(404, "no such preference")
+    if app.state.mongo is None:
+        raise HTTPException(503, "memory off")
+    owner = MemoryOwner(app.state.settings.tenant_id, session.customer_id, session.visitor_id)
+    memory = LongTermMemory(app.state.mongo[app.state.settings.mongodb_db])
+    started = time.perf_counter()
+    deleted = memory.forget(owner, fact_type, thread_id=f"{session.customer_id}:account")
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"deleted": deleted, "atlas": {"ms": ms, "write": f"{db.MEMORIES}.deleteOne + {db.MEMORY_AUDIT}.insertOne"}}
+
+
+def dated_facts(owner: MemoryOwner) -> list:
+    """The shopper's facts with dates (copilot_app); none when the memory is unreachable."""
+    if app.state.mongo is None:
+        return []
+    try:
+        return LongTermMemory(app.state.mongo[app.state.settings.mongodb_db]).dated(owner)
+    except PyMongoError as error:
+        log.warning("account without memory: %s", type(error).__name__)
+        return []
 
 
 def shopper_facts(owner: MemoryOwner) -> dict[str, str]:
