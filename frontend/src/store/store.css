@@ -170,6 +170,16 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .mira-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .mira-head .ghost-x { margin-left: auto; width: var(--touch); min-height: var(--touch); border: 0; }
 .mira-panel .messages { flex: 1; }
+/* A side panel, read at arm's length: smaller type than the phone chat (Valter, 18/12). */
+.mira-head b { font-size: 15px; }
+.mira-head .muted { font-size: var(--size-sm); }
+.mira-head .small { font-size: var(--size-xs); }
+.mira-panel .bubble { font-size: var(--size-sm); line-height: 1.45; padding: 8px 12px; }
+.mira-panel .bubble .chip, .mira-panel .chip { font-size: 11px; }
+.mira-panel .suggestions button { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.mira-panel .composer textarea { min-height: 44px; padding: 11px 12px; font-size: var(--size-sm); }
+.mira-panel .composer button { width: 44px; height: 44px; }
+@media (max-width: 860px) { .mira-panel .suggestions button { min-height: 40px; } }
 
 @media (max-width: 860px) {
   .store-top { flex-wrap: wrap; gap: 10px; padding: 10px 16px; }
