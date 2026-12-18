@@ -10,6 +10,7 @@ Never prints a secret value, only names and lengths.
   python -m scripts.manage_secrets agent-link           # projector address with the agent code (pipe it to pbcopy)
   python -m scripts.manage_secrets customer-link        # phone address with the customer code, same as the QR
   python -m scripts.manage_secrets store-link           # the store (/loja) with the customer code
+  python -m scripts.manage_secrets whatsapp-verify-token  # create it if missing, print it (pipe it to pbcopy)
 """
 
 import getpass
@@ -35,6 +36,7 @@ LEGACY_URIS = {
     "mongodb_uri_admin": ("mongodb_seed_admin_password", "MONGODB_ADMIN_USER", "seed_admin"),
 }
 LEGACY_ENV_SECRETS = set(LEGACY_URIS) | {"openai_api_key"}
+WHATSAPP_VERIFY_TOKEN = "meta_webhook_verify_token"
 ACCESS_CODE_BYTES = 12  # 16 URL-safe characters: short enough for a QR Code, too long to guess
 
 
@@ -60,6 +62,13 @@ def create_access_codes(folder: Path = SECRETS_DIR, rotate: bool = False) -> lis
             save_secret(folder, name, secrets.token_urlsafe(ACCESS_CODE_BYTES))
             created.append(name)
     return created
+
+
+def whatsapp_verify_token(folder: Path = SECRETS_DIR) -> str:
+    """The token Meta sends back once to check the webhook; random, created on first use and then kept."""
+    if not (folder / WHATSAPP_VERIFY_TOKEN).is_file():
+        save_secret(folder, WHATSAPP_VERIFY_TOKEN, secrets.token_urlsafe(ACCESS_CODE_BYTES))
+    return (folder / WHATSAPP_VERIFY_TOKEN).read_text(encoding="utf-8").strip()
 
 
 def agent_link() -> str:
@@ -210,6 +219,8 @@ def main(argv: list[str]) -> int:
         sys.stdout.write(customer_link())
     elif command == "store-link":
         sys.stdout.write(store_link())
+    elif command == "whatsapp-verify-token":
+        sys.stdout.write(whatsapp_verify_token())
     elif command == "status":
         for name, state in secret_status().items():
             print(f"{name:<30} {state}")

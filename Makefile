@@ -2,7 +2,7 @@
 PY := ../.venv/bin/python
 STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -14,7 +14,7 @@ lint:               ## check formatting and lint rules without changing files
 	cd backend && ../.venv/bin/ruff format --check . && ../.venv/bin/ruff check .
 
 secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
-	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_demo_reset_password|mongodb_seed_admin_password|openai_api_key|twilio_auth_token|mongodb_metrics_ro_password|grafana_cloud_metrics_token> (access codes: make access-codes)"; exit 1; }
+	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_demo_reset_password|mongodb_seed_admin_password|openai_api_key|meta_app_secret|meta_whatsapp_token|mongodb_metrics_ro_password|grafana_cloud_metrics_token> (access codes: make access-codes)"; exit 1; }
 	cd backend && pbpaste | $(PY) -m scripts.manage_secrets set $(NAME) && pbcopy < /dev/null
 
 secrets-migrate:    ## old format (connection strings in .env or secrets/) -> one password per file, host in .env
@@ -25,6 +25,9 @@ secrets-status:     ## list which secrets exist and whether only you can read th
 
 access-codes:       ## create the access codes of the two modes (support agent, customer) if missing
 	cd backend && $(PY) -m scripts.manage_secrets access-codes
+
+whatsapp-verify-token: ## create the WhatsApp webhook verify token if missing and copy it to the clipboard, without showing it
+	cd backend && $(PY) -m scripts.manage_secrets whatsapp-verify-token | pbcopy && echo "verify token copied; paste it in Meta (WhatsApp -> Configuration -> Verify token)"
 
 agent-link:         ## copy the projector address (support-agent mode) to the clipboard, without showing it
 	cd backend && $(PY) -m scripts.manage_secrets agent-link | pbcopy && echo "projector address copied; paste it in the browser"

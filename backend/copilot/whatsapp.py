@@ -1,13 +1,15 @@
-"""WhatsApp channel through the Twilio Sandbox (DIF-07). Same agent, same guardrails, customer mode only.
+"""WhatsApp channel through the Meta Cloud API (DIF-07). Same agent, same guardrails, customer mode only.
 
-Twilio POSTs each incoming message as a form to WEBHOOK_PATH. The API checks the
-X-Twilio-Signature against the public address configured in Twilio, drops repeats
-(Twilio may retry), answers at once with empty TwiML and runs the turn in the background:
-a slow answer inside the webhook would be Twilio error 11200. The reply goes back through
-the Messages API, at most one send every 3 s (sandbox limit for the whole number).
+Meta first checks the webhook with a GET (hub.verify_token must match ours, hub.challenge goes back).
+Then it POSTs JSON for each event. The API checks X-Hub-Signature-256 (HMAC-SHA256 of the raw body,
+keyed with the App Secret), drops repeats (Meta retries for up to 7 days and may send duplicates),
+answers 200 at once and runs the turn in the background. The reply goes back through the Graph API,
+at most one message every 6 s to the same person (Meta's pair rate, error 131056).
 
-The phone number is never stored: the session key is an HMAC of the WhatsApp id, keyed with
-the Twilio Auth Token. The number's calling code picks the answer language and the demo customer.
+The phone number is never stored: the session key is an HMAC of the WhatsApp id, keyed with the
+App Secret. The number's calling code picks the answer language and the demo customer.
+Read on developers.facebook.com, Dec 18, 2026: webhooks/create-webhook-endpoint, webhooks/overview,
+messages/text-messages, about-the-platform.
 """
 
 import hashlib
@@ -17,10 +19,8 @@ import re
 import threading
 import time
 from collections import OrderedDict
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-
-from twilio.request_validator import RequestValidator
 
 from copilot.replies import fixed_reply
 from copilot.roles import Channel, Role
@@ -31,9 +31,10 @@ log = logging.getLogger("copilot.whatsapp")
 
 WEBHOOK_PATH = "/api/whatsapp/webhook"
 CHANNEL = Channel.WHATSAPP
-EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>'
-SANDBOX_SECONDS_BETWEEN_SENDS = 3.0
-MAX_REPLY_CHARS = 1500  # Twilio refuses a body over 1,600 characters (error 21617)
+SIGNATURE_PREFIX = "sha256="
+SUBSCRIBE_MODE = "subscribe"
+SECONDS_BETWEEN_SENDS_TO_ONE_USER = 6.0  # Meta: 1 message every 6 s to the same WhatsApp user
+MAX_REPLY_CHARS = 1500  # Meta accepts 4,096; a longer answer is hard to read on a phone
 SEEN_MESSAGES_KEPT = 1000
 SESSION_KEY_HEX_CHARS = 24
 # Calling code of the sender -> (answer language, country of the demo customer). Longest code wins.
@@ -56,22 +57,35 @@ MARKDOWN_HEADING = re.compile(r"^#+\s*", re.MULTILINE)
 
 @dataclass(frozen=True)
 class InboundMessage:
-    message_sid: str
-    sender: str  # "whatsapp:+<number>": only used to send the reply, never stored
-    wa_id: str  # WhatsApp id, normally the number without "+"
-    text: str
-    media_count: int
+    message_id: str  # "wamid...."
+    wa_id: str  # WhatsApp id, normally the number without "+": only used to reply, never stored
+    text: str  # empty for audio, image and every other type that is not text
 
     @classmethod
-    def from_form(cls, form: Mapping[str, str]) -> "InboundMessage":
-        sender = form.get("From", "")
-        return cls(
-            message_sid=form.get("MessageSid", ""),
-            sender=sender,
-            wa_id=form.get("WaId") or sender.removeprefix("whatsapp:").lstrip("+"),
-            text=form.get("Body", "").strip(),
-            media_count=int(form.get("NumMedia") or 0),
-        )
+    def all_in(cls, payload: Mapping) -> list["InboundMessage"]:
+        """Messages from people in one webhook POST. Delivery statuses (sent, read) are left out."""
+        return [cls.from_event(event) for event in message_events(payload)]
+
+    @classmethod
+    def from_event(cls, event: Mapping) -> "InboundMessage":
+        text = event.get("text", {}).get("body", "") if event.get("type") == "text" else ""
+        return cls(message_id=event.get("id", ""), wa_id=event.get("from", ""), text=text.strip())
+
+
+def message_events(payload: Mapping) -> Iterator[Mapping]:
+    """value.messages[] of every change of field "messages": a POST can carry a batch."""
+    for entry in payload.get("entry", []):
+        for change in entry.get("changes", []):
+            if change.get("field") == "messages":
+                yield from change.get("value", {}).get("messages", [])
+
+
+def is_signed(app_secret: str, body: bytes, signature: str | None) -> bool:
+    """X-Hub-Signature-256 is "sha256=" + HMAC-SHA256 of the raw body with the App Secret."""
+    if not signature or not signature.startswith(SIGNATURE_PREFIX):
+        return False
+    expected = hmac.new(app_secret.encode(), body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.removeprefix(SIGNATURE_PREFIX))
 
 
 def caller_profile(wa_id: str) -> tuple[str, str | None]:
@@ -83,7 +97,7 @@ def caller_profile(wa_id: str) -> tuple[str, str | None]:
 
 
 def plain_text(reply: str) -> str:
-    """The agent's answer as WhatsApp text: *bold*, no headings, within Twilio's size limit."""
+    """The agent's answer as WhatsApp text: *bold*, no headings, short enough for a phone."""
     text = MARKDOWN_HEADING.sub("", MARKDOWN_BOLD.sub(r"*\1*", reply)).strip()
     if len(text) <= MAX_REPLY_CHARS:
         return text
@@ -91,45 +105,58 @@ def plain_text(reply: str) -> str:
 
 
 class SeenMessages:
-    """MessageSids already accepted, so a Twilio retry is not answered twice. Bounded."""
+    """Message ids already accepted, so a Meta retry is not answered twice. Bounded."""
 
     def __init__(self, kept: int = SEEN_MESSAGES_KEPT):
         self.kept = kept
-        self.sids: OrderedDict[str, None] = OrderedDict()
+        self.ids: OrderedDict[str, None] = OrderedDict()
         self.lock = threading.Lock()
 
-    def first_time(self, sid: str) -> bool:
+    def first_time(self, message_id: str) -> bool:
         with self.lock:
-            if sid in self.sids:
+            if message_id in self.ids:
                 return False
-            self.sids[sid] = None
-            if len(self.sids) > self.kept:
-                self.sids.popitem(last=False)
+            self.ids[message_id] = None
+            if len(self.ids) > self.kept:
+                self.ids.popitem(last=False)
             return True
 
 
-class PacedSender:
-    """Sends through the Twilio Messages API, one message every few seconds, up to a reply budget.
+class GraphMessages:
+    """Sends a text message through the Graph API: POST /<version>/<phone number id>/messages."""
 
-    The budget protects the trial credit (100 free messages in all): once spent, replies are dropped and logged.
+    def __init__(self, http, phone_number_id: str, access_token: str, graph_version: str):
+        self.http = http  # httpx.Client
+        self.url = f"https://graph.facebook.com/{graph_version}/{phone_number_id}/messages"
+        self.headers = {"Authorization": f"Bearer {access_token}"}
+
+    def create(self, to: str, body: str) -> None:
+        message = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": to, "type": "text"}
+        response = self.http.post(self.url, headers=self.headers, json=message | {"text": {"body": body}})
+        if response.is_error:  # the body names the Meta error code (e.g. 131030: number not in the test list)
+            log.error("whatsapp send refused: HTTP %s %s", response.status_code, response.text[:300])
+
+
+class PacedSender:
+    """Sends one message at a time, never two to the same person within the interval, up to a reply budget.
+
+    The budget stops a loop from sending without end: once spent, replies are dropped and logged.
     """
 
     def __init__(
         self,
         messages,
-        from_number: str,
         reply_budget: int,
-        interval: float = SANDBOX_SECONDS_BETWEEN_SENDS,
+        interval: float = SECONDS_BETWEEN_SENDS_TO_ONE_USER,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ):
-        self.messages = messages  # twilio Client().messages
-        self.from_number = from_number
+        self.messages = messages  # GraphMessages, or a fake in the tests
         self.replies_left = reply_budget
         self.interval = interval
         self.clock = clock
         self.sleep = sleep
-        self.last_sent = float("-inf")
+        self.last_sent: dict[str, float] = {}
         self.lock = threading.Lock()
 
     def send(self, to: str, body: str) -> bool:
@@ -137,14 +164,14 @@ class PacedSender:
             if self.replies_left <= 0:
                 log.warning("whatsapp reply budget spent: reply dropped")
                 return False
-            self.wait_for_slot()
-            self.messages.create(from_=self.from_number, to=to, body=body)
-            self.last_sent = self.clock()
+            self.wait_for_slot(to)
+            self.messages.create(to=to, body=body)
+            self.last_sent[to] = self.clock()
             self.replies_left -= 1
             return True
 
-    def wait_for_slot(self) -> None:
-        wait = self.last_sent + self.interval - self.clock()
+    def wait_for_slot(self, to: str) -> None:
+        wait = self.last_sent.get(to, float("-inf")) + self.interval - self.clock()
         if wait > 0:
             self.sleep(wait)
 
@@ -157,7 +184,8 @@ class WhatsAppChannel:
         agent,
         spend: DailySpend,
         sender: PacedSender,
-        auth_token: str,
+        app_secret: str,
+        verify_token: str,
         sessions: dict,
         customers: dict,
         fallback: str,
@@ -165,18 +193,24 @@ class WhatsAppChannel:
         self.agent = agent  # None when the agent could not start: the sender gets a fixed reply
         self.spend = spend
         self.sender = sender
-        self.validator = RequestValidator(auth_token)
-        self.key_secret = auth_token.encode()
+        self.app_secret = app_secret
+        self.verify_token = verify_token
         self.sessions = sessions  # shared with the web API: one place for every session
         self.customers = customers  # demo customer cards by id
         self.fallback_customer = fallback
         self.seen = SeenMessages()
 
-    def is_signed(self, url: str, form: Mapping[str, str], signature: str | None) -> bool:
-        return bool(signature) and self.validator.validate(url, dict(form), signature)
+    def challenge_answer(self, mode: str | None, token: str | None, challenge: str | None) -> str | None:
+        """The hub.challenge to send back when Meta's GET carries our verify token, else None."""
+        if mode != SUBSCRIBE_MODE or not token or not challenge:
+            return None
+        return challenge if hmac.compare_digest(token, self.verify_token) else None
+
+    def is_signed(self, body: bytes, signature: str | None) -> bool:
+        return is_signed(self.app_secret, body, signature)
 
     def first_time(self, message: InboundMessage) -> bool:
-        return self.seen.first_time(message.message_sid)
+        return self.seen.first_time(message.message_id)
 
     def answer(self, message: InboundMessage) -> None:
         """Runs after the webhook returned: one turn of the agent, then one message back."""
@@ -184,7 +218,7 @@ class WhatsAppChannel:
         key = self.session_key(message.wa_id)
         session = self.session_for(key, country)
         reply = self.reply_to(message, key, session, locale)
-        self.sender.send(message.sender, plain_text(reply))
+        self.sender.send(message.wa_id, plain_text(reply))
 
     def reply_to(self, message: InboundMessage, key: str, session: Session, locale: str) -> str:
         if not message.text:
@@ -206,7 +240,7 @@ class WhatsAppChannel:
         return turn["reply"]
 
     def session_key(self, wa_id: str) -> str:
-        digest = hmac.new(self.key_secret, wa_id.encode(), hashlib.sha256).hexdigest()
+        digest = hmac.new(self.app_secret.encode(), wa_id.encode(), hashlib.sha256).hexdigest()
         return f"{CHANNEL}-{digest[:SESSION_KEY_HEX_CHARS]}"
 
     def session_for(self, key: str, country: str | None) -> Session:

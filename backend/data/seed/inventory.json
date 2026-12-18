@@ -197,7 +197,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-20T18:00:00Z"
@@ -209,7 +209,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-21T16:00:00Z"
@@ -221,7 +221,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-19T12:00:00Z"
@@ -233,7 +233,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-21T21:00:00Z"
@@ -245,7 +245,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-21T17:00:00Z"
@@ -257,7 +257,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-21T08:00:00Z"
@@ -269,7 +269,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-21T11:00:00Z"
@@ -281,7 +281,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-21T00:00:00Z"
@@ -485,7 +485,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-20T18:00:00Z"
@@ -497,7 +497,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-20T08:00:00Z"
@@ -509,7 +509,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-21T08:00:00Z"
@@ -521,7 +521,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-22T09:00:00Z"
@@ -533,7 +533,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-22T08:00:00Z"
@@ -545,7 +545,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-20T17:00:00Z"
@@ -557,7 +557,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-19T14:00:00Z"
@@ -569,7 +569,7 @@
   "productId": "PRD-0001",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-21T05:00:00Z"
@@ -2285,7 +2285,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-21T00:00:00Z"
@@ -2297,7 +2297,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-19T12:00:00Z"
@@ -2309,7 +2309,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-22T09:00:00Z"
@@ -2321,7 +2321,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-22T04:00:00Z"
@@ -2333,7 +2333,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-21T22:00:00Z"
@@ -2345,7 +2345,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-21T23:00:00Z"
@@ -2357,7 +2357,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-19T22:00:00Z"
@@ -2369,7 +2369,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-21T22:00:00Z"
@@ -2573,7 +2573,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-19T20:00:00Z"
@@ -2585,7 +2585,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-21T04:00:00Z"
@@ -2597,7 +2597,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 3,
+  "onHand": 1,
   "reserved": 1,
   "updatedAt": {
    "$date": "2026-12-21T19:00:00Z"
@@ -2609,7 +2609,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-22T10:00:00Z"
@@ -2621,7 +2621,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-20T14:00:00Z"
@@ -2633,7 +2633,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-19T12:00:00Z"
@@ -2645,7 +2645,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-21T12:00:00Z"
@@ -2657,7 +2657,7 @@
   "productId": "PRD-0007",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-20T07:00:00Z"
@@ -3677,7 +3677,7 @@
   "productId": "PRD-0010",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 5,
+  "onHand": 3,
   "reserved": 3,
   "updatedAt": {
    "$date": "2026-12-22T09:00:00Z"
@@ -3689,7 +3689,7 @@
   "productId": "PRD-0010",
   "warehouse": "WH-EU-FRA",
   "region": "EU",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-20T01:00:00Z"
@@ -3749,7 +3749,7 @@
   "productId": "PRD-0010",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 2,
+  "onHand": 0,
   "reserved": 0,
   "updatedAt": {
    "$date": "2026-12-20T11:00:00Z"
@@ -3761,7 +3761,7 @@
   "productId": "PRD-0010",
   "warehouse": "WH-US-WEST",
   "region": "US",
-  "onHand": 4,
+  "onHand": 2,
   "reserved": 2,
   "updatedAt": {
    "$date": "2026-12-22T04:00:00Z"

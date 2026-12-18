@@ -146,3 +146,11 @@ def test_each_mode_link_carries_its_own_code(tmp_path, monkeypatch):
     assert agent_link().endswith(f"/?code={agent_code}&mode=agent")
     assert customer_link().endswith(f"/?code={customer_code}")
     assert store_link().endswith(f"/loja?code={customer_code}")
+
+
+def test_whatsapp_verify_token_is_created_once_and_kept(tmp_path):
+    from scripts.manage_secrets import whatsapp_verify_token
+
+    first = whatsapp_verify_token(tmp_path)
+    assert len(first) >= 16 and whatsapp_verify_token(tmp_path) == first
+    assert stat.S_IMODE((tmp_path / "meta_webhook_verify_token").stat().st_mode) == 0o400

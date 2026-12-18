@@ -31,7 +31,12 @@ SECRET_NAMES = (
     "openai_api_key",  # LLM and embeddings
     "access_code_agent",  # opens the support-agent mode (projector)
     "access_code_customer",  # opens the customer mode (phone, inside the QR Code)
-    "twilio_auth_token",  # WhatsApp channel: checks Twilio's signature and sends the replies
+)
+# WhatsApp channel (DIF-07, Meta Cloud API). Optional: without them the demo runs, only WhatsApp stays off.
+WHATSAPP_SECRET_NAMES = (
+    "meta_app_secret",  # checks Meta's webhook signature (X-Hub-Signature-256) and keys the session hash
+    "meta_whatsapp_token",  # System user token: sends the replies through the Graph API
+    "meta_webhook_verify_token",  # random, made by make whatsapp-verify-token; Meta sends it back once
 )
 # Read by the metrics collector on the VPS only (DIF-02), never by the API. Optional: without them the demo runs,
 # only Grafana Cloud stays empty.
@@ -39,7 +44,7 @@ METRICS_SECRET_NAMES = (
     "mongodb_metrics_ro_password",  # user metrics_ro (clusterMonitor + read on local)
     "grafana_cloud_metrics_token",  # Grafana Cloud token, metrics:write only
 )
-ALL_SECRET_NAMES = SECRET_NAMES + METRICS_SECRET_NAMES
+ALL_SECRET_NAMES = SECRET_NAMES + WHATSAPP_SECRET_NAMES + METRICS_SECRET_NAMES
 
 
 class SecretFileError(ValueError):
@@ -88,15 +93,18 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     access_code_agent: SecretStr | None = None
     access_code_customer: SecretStr | None = None
-    twilio_auth_token: SecretStr | None = None
+    meta_app_secret: SecretStr | None = None
+    meta_whatsapp_token: SecretStr | None = None
+    meta_webhook_verify_token: SecretStr | None = None
     # Public address of the screen; the QR Code points here.
     public_url: str = "http://localhost:5173"
-    # WhatsApp channel (DIF-07), off until both the Account SID and the Auth Token exist.
-    # The Account SID identifies the account (not a secret); the sandbox number is shared by Twilio.
-    twilio_account_sid: str | None = None
-    twilio_whatsapp_from: str = "whatsapp:+14155238886"
-    # Replies the API may send per process: the trial gives 100 free messages in all.
-    whatsapp_reply_budget: int = 60
+    # WhatsApp channel (DIF-07, Meta Cloud API test number), off until the id below and the three Meta secrets exist.
+    # Phone number id: App Dashboard -> WhatsApp -> API Setup (identifies the number, not a secret).
+    meta_phone_number_id: str | None = None
+    # Graph API version of the send URL; the WhatsApp text-message docs used v26.0 (read Dec 18, 2026).
+    meta_graph_version: str = "v26.0"
+    # Replies the API may send per process: stops a loop from sending without end.
+    whatsapp_reply_budget: int = 200
     llm_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
     # Voice input (DIF-08). OpenAI's recommended model for recorded speech, USD 0.0045 per minute
@@ -131,6 +139,11 @@ class Settings(BaseSettings):
     # results, without OpenAI (fallback when the network or the LLM fails). See copilot/replay.py.
     llm_mode: Literal["live", "record", "replay"] = "live"
     replay_path: Path = DATA_DIR / "replay.json"
+
+    def missing_whatsapp_settings(self) -> list[str]:
+        """What the WhatsApp channel still needs; empty when it can start."""
+        missing = [name for name in WHATSAPP_SECRET_NAMES if getattr(self, name) is None]
+        return missing if self.meta_phone_number_id else ["META_PHONE_NUMBER_ID (.env)", *missing]
 
     @property
     def app_user(self) -> "DbUser":
@@ -176,5 +189,6 @@ class DbUser:
 
 
 def get_settings() -> Settings:
-    secrets = {name: value for name in SECRET_NAMES if (value := read_secret(name)) is not None}
+    names = SECRET_NAMES + WHATSAPP_SECRET_NAMES
+    secrets = {name: value for name in names if (value := read_secret(name)) is not None}
     return Settings(**secrets)
