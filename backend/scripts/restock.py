@@ -1,8 +1,9 @@
 """The pitch moment of «Avise-me»: a sold-out product arrives in one warehouse, live.
 
-Puts units of every variant of the product back in the warehouse that ships the region
-(the one the store shows), as an update the inventory change stream sees. The operations
-panel then shows who was waiting for it. make stock-reset makes it sold out again.
+Puts units back in the warehouse that ships the region (the one the store shows), as an
+update the inventory change stream sees: only the variants shoppers asked for, so the
+operations panel shows «Chegou» next to them; every variant when nobody asked.
+make stock-reset makes the product sold out again.
 Run: python -m scripts.restock PRD-0004 EU [units]   (as seed_admin)
 """
 
@@ -18,8 +19,9 @@ DEFAULT_UNITS = 5
 def restock(database, product_id: str, region: str, units: int) -> int:
     """onHand = reserved + units in the region's warehouse; returns the stock rows changed."""
     warehouse = OFFER_WAREHOUSE[region]
+    asked = database[db.RESTOCK_REQUESTS].distinct("sku", {"productId": product_id, "region": region})
     rows = database[db.INVENTORY].update_many(
-        {"productId": product_id, "warehouse": warehouse},
+        {"productId": product_id, "warehouse": warehouse, **({"sku": {"$in": asked}} if asked else {})},
         [{"$set": {"onHand": {"$add": ["$reserved", units]}}}],
     )
     return rows.modified_count

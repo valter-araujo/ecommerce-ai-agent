@@ -66,3 +66,12 @@ def test_the_reset_clears_requests_and_reports_and_sells_out_again(database):
     assert result.feedback_removed == 2
     assert database[db.RESTOCK_REQUESTS].count_documents({}) == database[db.PRODUCT_REPORTS].count_documents({}) == 0
     assert all(row["onHand"] == row["reserved"] for row in database[db.INVENTORY].find({"productId": JEANS}))
+
+
+def test_restock_on_stage_fills_only_the_variants_shoppers_asked_for(database):
+    feedback = StoreFeedback(database)
+    variant = first_variant(feedback)
+    feedback.ask_restock(CARLA, RestockRequest(variant, Channel.MIRA))
+    assert restock(database, JEANS, "EU", 5) == 1
+    filled = [row["sku"] for row in database[db.INVENTORY].find({"productId": JEANS, "onHand": {"$gt": 0}})]
+    assert filled == [variant.sku]

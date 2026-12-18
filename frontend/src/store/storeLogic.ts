@@ -11,7 +11,7 @@ export const EMPTY_FILTERS: StoreFilters = {
   size: [],
   material: [],
   waterproof: null,
-  in_stock: true,
+  in_stock: false, // sold-out products stay, at the end, with «Avise-me»
 };
 export type ListFilter = "category" | "color" | "size" | "material";
 
@@ -114,4 +114,9 @@ export function trustLines(s: Pick<StoreText, "trust">, region: string, locale: 
 export function sizeRows(sizes: string[]): string[][] {
   const isNumber = (size: string) => !Number.isNaN(Number(size));
   return [sizes.filter((size) => !isNumber(size)), sizes.filter(isNumber)].filter((row) => row.length > 0);
+}
+
+/** The window keeps sold-out products, after the ones in stock, in the search's order. */
+export function soldOutLast(cards: ProductCard[]): { inStock: ProductCard[]; soldOut: ProductCard[] } {
+  return { inStock: cards.filter((card) => card.units > 0), soldOut: cards.filter((card) => card.units <= 0) };
 }

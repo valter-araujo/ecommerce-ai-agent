@@ -50,11 +50,13 @@ interface TileProps {
 
 export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) {
   const color = card.colors[0];
+  const soldOut = card.units <= 0;
   return (
-    <article className="tile">
+    <article className={soldOut ? "tile is-out" : "tile"}>
       <button type="button" className="tile-open" onClick={onOpen} aria-label={card.name}>
         <ProductArt image={card.image} color={color} />
       </button>
+      {soldOut && <span className="tile-badge">{s.soldOut}</span>}
       <span className="tile-fav" aria-hidden="true">
         <Icon name="heart" />
       </span>
@@ -76,13 +78,14 @@ export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) 
         </div>
         <span className="muted small installments">{s.installmentsWithTax(formatMoney(installment(priceWithTax(card.price)), card.currency, locale))}</span>
         <StockLine units={card.units} place={place} s={s} />
-        {add && (
-          <button
-            type="button"
-            className="tile-add"
-            disabled={card.units <= 0}
-            onClick={add.size === null ? onOpen : add.onAdd}
-          >
+        {add && soldOut && (
+          <button type="button" className="tile-add notify" onClick={onOpen}>
+            <Icon name="bell" size={16} />
+            {s.notifyMe}
+          </button>
+        )}
+        {add && !soldOut && (
+          <button type="button" className="tile-add" onClick={add.size === null ? onOpen : add.onAdd}>
             <Icon name={add.size === null ? "ruler" : "shopping-bag"} size={16} />
             {add.size === null ? s.chooseSize : s.addSize(sizeLabel(add.size, s))}
           </button>
