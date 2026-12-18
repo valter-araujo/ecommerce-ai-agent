@@ -1,6 +1,6 @@
 // "See the graph" (projector, support agent only): the graph drawn with this answer's path lit and numbered.
 // It reads /api/graph on open and warns in amber if the drawing no longer matches the compiled graph.
-import { BackendMark, BrandIcon, MongoLeaf, OpenAIMark } from "./BrandMarks";
+import { BrandIcon, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import {
@@ -96,6 +96,12 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
           </span>
           <span>◇ {t.graphConditional}</span>
           <span>
+            <BrandIcon brand="frontend" /> {t.graphFrontend}
+          </span>
+          <span>
+            <BrandIcon brand="agent" /> {t.graphAgent}
+          </span>
+          <span>
             <BrandIcon brand="mongodb" /> {t.graphMongo}
           </span>
           <span>
@@ -151,6 +157,7 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
         </marker>
       </defs>
       <Pill box={QUESTION_PILL} height={56} text={t.graphQuestion} lit={path.length > 0} />
+      <LayerMark layer="frontend" x={QUESTION_PILL.x + QUESTION_PILL.width / 2 - 11} y={QUESTION_PILL.y - 30} size={22} />
       {DRAWN_EDGES.filter((edge) => edge.path).map((edge) => {
         const hot = isWalked(walked, edge);
         return (
@@ -167,6 +174,7 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
       <g className={path.length > 4 ? "edge hot" : "edge"}>
         <path d={`M${BOXES.memory_policy.x + BOXES.memory_policy.width},${DIAMOND.y} L${DIAMOND.x - 11},${DIAMOND.y}`} />
       </g>
+      <LayerMark layer="agent" x={DIAMOND.x - 11} y={DIAMOND.y - 44} size={22} />
       <rect className="diamond" x={DIAMOND.x - 11} y={DIAMOND.y - 11} width={22} height={22} transform={`rotate(45 ${DIAMOND.x} ${DIAMOND.y})`} />
       {Object.entries(BOXES).map(([node, box]) => (
         <NodeBox key={node} t={t} node={node} box={box} row={rows.find((row) => row.node === node)} number={path.indexOf(node) + 1} taken={taken.has(node)} />
@@ -192,8 +200,8 @@ function NodeBox({ t, node, box, row, number, taken }: {
   const offsets = io.map((_, index) => inline.slice(0, index).reduce((y, fits) => y + (taken && !fits ? IO_LINE_WITH_MS : IO_LINE), 0));
   const ioHeight = io.reduce((y, _, index) => y + (taken && !inline[index] ? IO_LINE_WITH_MS : IO_LINE), 0);
   // A walked step that touched no collection says what it decided («→ orders_lookup», «nada a guardar»).
-  const decided = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
-  const note = decided && row?.next && !row.llm ? `${t.graphRule} ${decided}` : decided;
+  // The </> mark already says «a rule decided», so the line only says what it decided.
+  const note = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
   const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
   const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
   return (
@@ -234,7 +242,7 @@ function NodeBox({ t, node, box, row, number, taken }: {
       })}
       {note && (
         <g>
-          {!row?.llm && <BackendMark x={box.x + 14} y={box.y + 50} size={15} />}
+          {!row?.llm && <LayerMark layer="backend" x={box.x + 14} y={box.y + 50} size={15} />}
           <text className="node-note" x={box.x + 16 + (row?.llm ? 0 : LEAF_ROOM)} y={box.y + 62}>
             {note}
           </text>

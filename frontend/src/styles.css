@@ -250,7 +250,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .mongo-leaf { fill: #00ED64; }
 [data-theme="light"] .mongo-leaf { fill: #00684A; }
 .openai-mark { fill: var(--text); }
-.backend-mark { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.layer-mark { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .graph-legend svg { vertical-align: -3px; }
 .graph-drawing .step-number circle { fill: var(--read); }
 .graph-drawing .step-number text { font-family: var(--font-body); font-weight: 700; font-size: 15px; fill: var(--bg); text-anchor: middle; }

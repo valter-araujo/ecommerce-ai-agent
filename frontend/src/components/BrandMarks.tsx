@@ -21,28 +21,34 @@ export function OpenAIMark({ x, y, size }: MarkProps) {
   return <path className="openai-mark" d={OPENAI} transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true" />;
 }
 
-// Our own mark for a step the backend's code decided by rule, with no model: «</>», drawn in the text colour.
-const BACKEND = ["m18 16 4-4-4-4", "m6 8-4 4 4 4", "m14.5 4-5 16"];
+// Our own marks for the layers that are not vendors, drawn as outlines in the text colour:
+// the front-end (a screen: where the question is typed), the agent (LangGraph) and a backend rule («</>»).
+const OUTLINES = {
+  frontend: ["M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8 21h8", "M12 17v4"],
+  agent: ["M12 8V4H8", "M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", "M2 14h2", "M20 14h2", "M15 13v2", "M9 13v2"],
+  backend: ["m18 16 4-4-4-4", "m6 8-4 4 4 4", "m14.5 4-5 16"],
+};
+type Layer = keyof typeof OUTLINES;
 
-/** The backend mark, in SVG coordinates. */
-export function BackendMark({ x, y, size }: MarkProps) {
+/** A layer's mark, in SVG coordinates. */
+export function LayerMark({ layer, x, y, size }: MarkProps & { layer: Layer }) {
   return (
-    <g className="backend-mark" transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true">
-      {BACKEND.map((d) => (
+    <g className="layer-mark" transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true">
+      {OUTLINES[layer].map((d) => (
         <path key={d} d={d} />
       ))}
     </g>
   );
 }
 
-type Brand = "mongodb" | "openai" | "backend";
+type Brand = "mongodb" | "openai" | Layer;
 
 /** The same marks as small inline icons, for HTML (the legend, the Atlas I/O rows). */
 export function BrandIcon({ brand, size = 16 }: { brand: Brand; size?: number }) {
-  if (brand === "backend")
+  if (brand in OUTLINES)
     return (
-      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="backend-mark">
-        {BACKEND.map((d) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="layer-mark">
+        {OUTLINES[brand as Layer].map((d) => (
           <path key={d} d={d} />
         ))}
       </svg>
