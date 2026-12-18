@@ -51,6 +51,14 @@ export function voiceSupported(): boolean {
   return typeof window !== "undefined" && window.isSecureContext && "MediaRecorder" in window && !!navigator.mediaDevices?.getUserMedia;
 }
 
+/**
+ * "We can't hear you" only when the level meter really runs. Chrome can leave an AudioContext made after
+ * the permission prompt suspended: the meter then reads flat while the recorder hears every word.
+ */
+export function hearsNothing(meterRunning: boolean, quietMs: number): boolean {
+  return meterRunning && quietMs > SILENCE_SECONDS * 1000;
+}
+
 /** Peak amplitude of the microphone right now, 0..1. */
 function peakLevel(analyser: AnalyserNode, samples: Uint8Array<ArrayBuffer>): number {
   analyser.getByteTimeDomainData(samples);
@@ -113,6 +121,7 @@ export function useVoiceInput(transcribe: Transcribe | null, onText: (text: stri
     const audioContext = new AudioContext();
     const analyser = audioContext.createAnalyser();
     audioContext.createMediaStreamSource(stream).connect(analyser);
+    void audioContext.resume().catch(() => undefined); // started outside the tap: may begin suspended
     const samples = new Uint8Array(analyser.fftSize);
     const chunks: Blob[] = [];
     const startedAt = performance.now();
@@ -128,10 +137,11 @@ export function useVoiceInput(transcribe: Transcribe | null, onText: (text: stri
     // The clock starts once permission is given (the iPhone's prompt covers the screen until then).
     current.timer = window.setInterval(() => {
       const now = performance.now();
-      const peak = peakLevel(analyser, samples);
-      if (peak > SILENCE_LEVEL) lastSoundAt = now;
+      const meterRunning = audioContext.state === "running";
+      const peak = meterRunning ? peakLevel(analyser, samples) : 0;
+      if (peak > SILENCE_LEVEL || !meterRunning) lastSoundAt = now;
       setLevel(peak);
-      setSilent(now - lastSoundAt > SILENCE_SECONDS * 1000);
+      setSilent(hearsNothing(meterRunning, now - lastSoundAt));
       const elapsed = (now - startedAt) / 1000;
       setSeconds(Math.min(Math.floor(elapsed), MAX_SECONDS));
       if (elapsed >= MAX_SECONDS) stop();

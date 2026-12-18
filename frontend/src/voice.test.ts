@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "./api";
 import { MESSAGES } from "./i18n";
-import { appendTranscript, failureStatus, pickMimeType } from "./voice";
+import { appendTranscript, failureStatus, hearsNothing, pickMimeType } from "./voice";
 
 describe("voice input", () => {
   it("records webm/opus where the browser can, else mp4 (iPhone)", () => {
@@ -28,5 +28,16 @@ describe("voice input", () => {
     expect(MESSAGES["pt-BR"].voiceSpeakIn(30)).toContain("português");
     expect(MESSAGES.en.voiceSpeakIn(30)).toContain("English");
     expect(MESSAGES.es.voiceSpeakIn(30)).toContain("español");
+  });
+});
+
+describe("hearsNothing", () => {
+  it("warns after 3 s of silence while the level meter runs", () => {
+    expect(hearsNothing(true, 3_200)).toBe(true);
+    expect(hearsNothing(true, 2_800)).toBe(false);
+  });
+
+  it("never warns while the meter is suspended: the recorder may still hear the voice", () => {
+    expect(hearsNothing(false, 10_000)).toBe(false);
   });
 });
