@@ -150,19 +150,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .conversation .composer button { width: 56px; }
 >>>>>>> origin/main
 .projector aside { background: var(--surface); padding: var(--space-xl) 28px; overflow-y: auto; }
-.projector .atlas-io h2 { font-size: 22px; }
-.projector .atlas-io .meta { font-size: var(--size-sm); }
-.io-rows { border-top: 1px solid var(--line); gap: 0; }
-.io-rows li { border-bottom: 1px solid var(--line); }
-.io-rows button { width: 100%; min-height: var(--touch); display: grid; grid-template-columns: 64px minmax(0, 1fr) 96px; gap: var(--space-md); align-items: baseline; padding: 10px 4px; background: none; border: 0; text-align: left; cursor: pointer; font-family: var(--font-mono); font-size: 15px; }
-.io-rows .op { font-size: 15px; font-weight: 600; color: var(--muted); }
-.io-rows .op-read .op, .io-rows li.op-read .op { color: var(--read); }
-.io-rows li.op-write .op { color: var(--write); }
-.io-rows .target { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.io-rows .node { color: var(--muted); font-size: var(--size-sm); }
-.io-rows .ms { text-align: right; color: var(--muted); font-size: var(--size-sm); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
-.io-rows .detail { margin: 0; padding: 0 4px 10px 80px; color: var(--muted); font-family: var(--font-mono); font-size: var(--size-sm); overflow-wrap: anywhere; }
-.io-footer { margin: 0; font-size: var(--size-sm); color: var(--muted); }
 .qr-anchor { position: relative; }
 .qr-popover { position: absolute; top: calc(100% + 12px); right: 0; z-index: 3; width: 460px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: var(--space-xl); background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
 .qr-popover strong { font-family: var(--font-heading); font-size: var(--size-xxl); }
@@ -188,6 +175,72 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .qr { position: relative; flex: none; background: #FFFFFF; border-radius: 8px; overflow: hidden; }
 .qr-icon { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); background: #FFFFFF; border-radius: 8px; padding: 4px; }
 
+/* Projector Atlas I/O as the graph (v4): two emphasis colors only, teal reads and amber writes; LLM is a neutral badge. */
+.aside-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin: calc(-1 * var(--space-md)) 0 var(--space-lg); border-bottom: 1px solid var(--line); }
+.aside-top .tabs { margin: 0; border-bottom: 0; }
+.graph-button { min-height: 48px; display: flex; align-items: center; gap: var(--space-sm); padding: 0 18px; background: none; border: 1.5px solid var(--action); border-radius: var(--radius-md); color: var(--action); font-weight: 600; font-size: var(--size-md); cursor: pointer; }
+.turn-panel { display: flex; flex-direction: column; gap: 14px; }
+.turn-summary { margin: 0; padding-left: 14px; border-left: 3px solid var(--action); font-size: var(--size-lg); line-height: 1.45; }
+.turn-meta, .turn-footer { margin: 0; font-size: var(--size-sm); color: var(--muted); }
+.memory-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.memory-chip { min-height: 36px; padding: 4px 12px; background: none; border: 1.5px solid var(--inputLine); border-radius: var(--radius-pill); color: var(--text); font-size: var(--size-sm); cursor: pointer; }
+.memory-chip.read, .memory-chip.untouched { border-color: var(--read); }
+.memory-chip.saved, .memory-chip.deleted { border-color: var(--write); }
+.memory-chip.rejected { color: var(--muted); }
+.node-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.node-rows li { border-bottom: 1px solid var(--line); }
+.node-rows li.open { background: var(--chip); border-radius: 10px; }
+.node-rows button { width: 100%; min-height: var(--touch); display: grid; grid-template-columns: 22px 150px 48px minmax(0, 1fr) 70px; gap: 10px; align-items: center; padding: 0 4px; background: none; border: 0; text-align: left; cursor: pointer; }
+.node-rows .n { font-family: var(--font-mono); font-size: var(--size-sm); color: var(--muted); }
+.node-rows .node { font-family: var(--font-mono); font-size: var(--size-md); font-weight: 700; }
+.node-rows .llm i, .llm-badge text { font-style: normal; font-weight: 700; }
+.node-rows .llm i { padding: 1px 8px; border: 1.5px solid var(--text); border-radius: var(--radius-pill); font-size: 13px; }
+.node-rows .io { font-family: var(--font-mono); font-size: var(--size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-rows .io b { font-family: var(--font-body); }
+.node-rows .io b.read { color: var(--read); }
+.node-rows .io b.write { color: var(--write); }
+.node-rows .io .note { color: var(--muted); }
+.node-rows .ms { text-align: right; color: var(--muted); font-size: var(--size-sm); font-variant-numeric: tabular-nums; }
+.node-rows .drawer { padding: 2px 12px 12px 36px; }
+.node-rows .drawer p { margin: 4px 0; font-family: var(--font-mono); font-size: var(--size-sm); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.graph-dialog { width: min(1420px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 16px; background: var(--bg); border: 1px solid var(--inputLine); border-radius: 18px; }
+.graph-head { display: flex; align-items: center; }
+.graph-head h2 { font-size: 26px; }
+.graph-close { margin-left: auto; width: 48px; height: 48px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 24px; cursor: pointer; }
+.graph-warning { margin: 0; padding: 10px 14px; border: 1.5px solid var(--write); border-radius: var(--radius-md); color: var(--write); font-size: var(--size-md); }
+.graph-drawing { width: 100%; height: auto; }
+.graph-drawing .node rect { fill: var(--surface); stroke: var(--inputLine); stroke-width: 1; }
+.graph-drawing .node { opacity: 0.45; }
+.graph-drawing .node.taken { opacity: 1; }
+.graph-drawing .node.taken > rect { stroke: var(--read); stroke-width: 2; }
+.graph-drawing .node-name { font-family: var(--font-mono); font-weight: 700; font-size: 18px; fill: var(--text); }
+.graph-drawing .node-io { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.graph-drawing .node-io .read { font-family: var(--font-body); font-weight: 700; fill: var(--read); }
+.graph-drawing .node-io .write { font-family: var(--font-body); font-weight: 700; fill: var(--write); }
+.graph-drawing .llm-badge rect { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
+.graph-drawing .llm-badge text { font-family: var(--font-body); font-size: 14px; fill: var(--text); text-anchor: middle; }
+.graph-drawing .step-number circle { fill: var(--read); }
+.graph-drawing .step-number text { font-family: var(--font-body); font-weight: 700; font-size: 15px; fill: var(--bg); text-anchor: middle; }
+.graph-drawing .edge path { fill: none; stroke: var(--muted); stroke-width: 2; opacity: 0.45; }
+.graph-drawing .edge.hot path { stroke: var(--read); stroke-width: 3; opacity: 1; }
+.graph-drawing .edge text { font-family: var(--font-mono); font-weight: 700; font-size: 15px; fill: var(--muted); }
+.graph-drawing .edge.hot text { fill: var(--text); }
+.graph-drawing .arrow-head { fill: var(--muted); }
+.graph-drawing .arrow-head.hot { fill: var(--read); }
+.graph-drawing .diamond { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+.graph-drawing .pill-end { opacity: 0.45; }
+.graph-drawing .pill-end.lit { opacity: 1; }
+.graph-drawing .pill-end rect { fill: var(--surface); stroke: var(--inputLine); }
+.graph-drawing .pill-end.lit rect { fill: var(--read); }
+.graph-drawing .pill-end text { font-family: var(--font-heading); font-weight: 700; font-size: 17px; fill: var(--text); text-anchor: middle; }
+.graph-drawing .pill-end.lit text { fill: var(--bg); }
+.graph-legend { display: flex; align-items: center; gap: 24px; font-size: var(--size-md); color: var(--muted); }
+.graph-legend span { display: flex; align-items: center; gap: 6px; }
+.graph-legend .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.graph-legend .swatch.read { background: var(--read); }
+.graph-legend .swatch.write { background: var(--write); }
+.graph-legend .graph-unchecked { color: var(--write); }
+.graph-legend a { margin-left: auto; color: var(--action); font-weight: 600; text-decoration: none; }
 /* Live purchase (DIF-10): projector tabs and feed, phone buy card */
 .tabs { display: flex; gap: var(--space-sm); margin: calc(-1 * var(--space-md)) 0 var(--space-lg); border-bottom: 1px solid var(--line); }
 .tabs button { min-height: var(--touch); display: flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-md); background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; font-size: var(--size-md); cursor: pointer; }

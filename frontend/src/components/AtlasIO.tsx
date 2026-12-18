@@ -1,5 +1,5 @@
-// What the last answer read, wrote and decided in Atlas: the core of the demo.
-// Phone: the first rows, with a button for the rest. Projector: one line per step, a click shows its detail.
+// Phone: what the last answer read, wrote and decided in Atlas, the first rows with a button for the rest.
+// The projector shows the same trace as the graph (TurnPanel).
 import { useState } from "react";
 import type { Step } from "../atlasIO";
 import { totalMs } from "../atlasIO";
@@ -7,15 +7,14 @@ import type { Messages } from "../i18n";
 
 const COLLAPSED_ROWS = 3;
 
-export function AtlasIO({ t, steps, compact }: { t: Messages; steps: Step[]; compact: boolean }) {
+export function AtlasIO({ t, steps }: { t: Messages; steps: Step[] }) {
   return (
-    <section aria-label="Atlas I/O" className={compact ? "atlas-io compact" : "atlas-io"}>
+    <section aria-label="Atlas I/O" className="atlas-io compact">
       <h2>
         Atlas I/O {steps.length > 0 && <span className="meta">{t.lastAnswer(steps.length, totalMs(steps))}</span>}
       </h2>
       {steps.length === 0 && <p className="io-empty">{t.emptyIO}</p>}
-      {compact ? <PhoneSteps t={t} steps={steps} /> : <ProjectorSteps steps={steps} />}
-      {!compact && <p className="io-footer">{t.ioFooter}</p>}
+      <PhoneSteps t={t} steps={steps} />
     </section>
   );
 }
@@ -42,30 +41,5 @@ function PhoneSteps({ t, steps }: { t: Messages; steps: Step[] }) {
         </button>
       )}
     </>
-  );
-}
-
-function ProjectorSteps({ steps }: { steps: Step[] }) {
-  const [openRow, setOpenRow] = useState<number | null>(null);
-  return (
-    <ol className="io-rows">
-      {steps.map((step, index) => {
-        const open = openRow === index;
-        return (
-          <li key={index} className={`op-${step.op.toLowerCase()}`}>
-            <button type="button" aria-expanded={open} onClick={() => setOpenRow(open ? null : index)}>
-              <span className="op">{step.op}</span>
-              <span className="target">
-                {step.target} <span className="node">· {step.node}</span>
-              </span>
-              <span className="ms">
-                {step.ms} ms <span aria-hidden="true">{open ? "▾" : "▸"}</span>
-              </span>
-            </button>
-            {open && <p className="detail">{step.detail}</p>}
-          </li>
-        );
-      })}
-    </ol>
   );
 }

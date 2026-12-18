@@ -37,6 +37,18 @@ export interface Turn {
   role: Role;
   facts: Record<string, string>;
   trace: TraceEvent[];
+  thread_id?: string; // short-term memory key: "customerId:sessionId"
+}
+/** The compiled graph as /api/graph serves it: the code is the source of the drawing's check. */
+export interface GraphEdge {
+  source: string;
+  target: string;
+  conditional: boolean;
+}
+export interface GraphStructure {
+  mermaid: string;
+  nodes: string[];
+  edges: GraphEdge[];
 }
 
 export interface Offer {
@@ -170,6 +182,7 @@ export const api = {
   startSession: (accessCode: string, customerId: string) =>
     post<Session>("/api/session", { access_code: accessCode, customer_id: customerId }),
   version: () => call<AppVersion>("/api/version"),
+  graph: () => call<GraphStructure>("/api/graph"),
   signIn: (sessionId: string, customerId: string) =>
     post<Session>("/api/session/sign-in", { session_id: sessionId, customer_id: customerId }),
   switchCustomer: (sessionId: string, customerId: string) =>

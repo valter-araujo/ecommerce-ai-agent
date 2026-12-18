@@ -26,7 +26,7 @@ export function totalMs(steps: Step[]): number {
   return steps.reduce((sum, step) => sum + step.ms, 0);
 }
 
-function describe(event: TraceEvent): string {
+export function describe(event: TraceEvent): string {
   const detail = event.detail;
   if (event.node === "retrieve" && Array.isArray(detail.hits)) {
     const hits = detail.hits as { kept: boolean }[];
