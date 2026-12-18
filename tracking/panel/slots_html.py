@@ -119,9 +119,9 @@ def _stopped_cause(ci) -> str:
     """Which part of the CI runner is off, as measured (ci_runner.CiRunner)."""
     parts = []
     if ci.vm != ci_runner.RUNNING:
-        parts.append(f"VM {ci_runner.VM_NAME} {ci.vm or 'not found'}")
+        parts.append(f"VM {ci_runner.VM_NAME} {(ci.vm or 'not found').lower()}")
     if not ci.loop:
-        parts.append(f"loop (tmux {ci_runner.TMUX_SESSION}) off")
+        parts.append(f"loop off (tmux {ci_runner.TMUX_SESSION})")
     if ci.variable != ci_runner.VM_NAME:
         parts.append(f"{ci_runner.VARIABLE} not set")
     return " · ".join(parts)
@@ -160,11 +160,13 @@ def _queue(reading, local) -> str:
     jobs, runs = sum(len(w.jobs) for w in reading.queue), len(reading.queue)
     rows = "".join(
         f'<tr><td class="nowrap">#{w.run} · {h(w.branch)}{h(f" · PR #{w.pull_request}" if w.pull_request else "")}</td>'
-        f'<td class="jobs">{h(", ".join(w.jobs) if w.jobs else "no job yet (same concurrency group waits)")}</td>'
+        f'<td class="jobs">{h(", ".join(w.jobs) if w.jobs else "none yet")}</td>'
         f'<td>{int((reading.read_at - w.since).total_seconds() // 60) if w.since else "?"} min</td></tr>'
         for w in reading.queue[:QUEUE_SHOWN])
     more = f'<tr class="sub"><td colspan="3">+{len(reading.queue) - QUEUE_SHOWN} more</td></tr>' if len(reading.queue) > QUEUE_SHOWN else ""
-    return (f'<div class="queue"><p class="sub"><b>Queue</b> · {runs} run{"" if runs == 1 else "s"} waiting for s1 ({jobs} job{"" if jobs == 1 else "s"}) · oldest {minutes} min</p>'
+    jobs_word = f"{jobs} job{'' if jobs == 1 else 's'}" if jobs else "no job yet (waits for its concurrency group)"
+    age = f"{minutes} min" if minutes else "<1 min"
+    return (f'<div class="queue"><p class="sub"><b>Queue</b> · {runs} run{"" if runs == 1 else "s"} waiting for s1 · {h(jobs_word)} · oldest {h(age)}</p>'
             f'<table><tr><th>Run · branch</th><th class="jobs">Jobs</th><th>Waiting</th></tr>{rows}{more}</table></div>')
 
 
@@ -216,5 +218,6 @@ CSS = """
 @media (min-width:641px) { .vm-slots .slot-head { flex-wrap:nowrap } .vm-slots .slot-head > span:first-child { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap } }
 .cells.slots i.warn { background:var(--warn); border-color:var(--warn) }
 @media (max-width:640px) { .slot-bands, .vm-slots > li { grid-template-columns:minmax(0, 1fr) } .pace-band { display:none } .narrow-only { display:inline }
-  .dial { display:flex; align-items:center; gap:10px; margin-top:4px } .dial svg { width:56px; height:28px; margin:0 } .dial .mid { display:none } .queue .jobs { display:none } .queue td.nowrap { white-space:normal } }
+  .dial { display:flex; align-items:center; gap:10px; margin-top:4px } .dial svg { width:56px; height:28px; margin:0 } .dial .mid { display:none } .dial figcaption { font-size:var(--t-xs) } .queue .jobs { display:none }
+  .slot-foot { flex-wrap:nowrap } .slot-foot > span:first-child { flex:1; min-width:0 } .queue td.nowrap { white-space:normal } }
 """

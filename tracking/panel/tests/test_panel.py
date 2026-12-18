@@ -624,8 +624,8 @@ class CiSlotsLikeReferenceTests(unittest.TestCase):
         self.assertEqual([w.run for w in reading.queue], [141, 145])
         ci = CiRunner(vm="Stopped", loop=False, variable="retail-ci")
         html = slots_html.slots_block(reading, ci, lambda at: "12:55:00")
-        self.assertIn("VM retail-ci Stopped · loop (tmux retail-ci) off", html)
-        self.assertIn("2 runs waiting for s1 (1 job) · oldest 36 min", html)
+        self.assertIn("VM retail-ci stopped · loop off (tmux retail-ci)", html)
+        self.assertIn("2 runs waiting for s1 · 1 job · oldest 36 min", html)
         self.assertIn('class="dial"', html)
         self.assertEqual(slots_html.slot_cell(reading), ("off", "stopped · 1 queued"))
 
