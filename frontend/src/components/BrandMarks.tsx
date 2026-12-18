@@ -21,8 +21,32 @@ export function OpenAIMark({ x, y, size }: MarkProps) {
   return <path className="openai-mark" d={OPENAI} transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true" />;
 }
 
-/** The same marks as small inline icons, for HTML (the legend). */
-export function BrandIcon({ brand, size = 16 }: { brand: "mongodb" | "openai"; size?: number }) {
+// Our own mark for a step the backend's code decided by rule, with no model: «</>», drawn in the text colour.
+const BACKEND = ["m18 16 4-4-4-4", "m6 8-4 4 4 4", "m14.5 4-5 16"];
+
+/** The backend mark, in SVG coordinates. */
+export function BackendMark({ x, y, size }: MarkProps) {
+  return (
+    <g className="backend-mark" transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true">
+      {BACKEND.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </g>
+  );
+}
+
+type Brand = "mongodb" | "openai" | "backend";
+
+/** The same marks as small inline icons, for HTML (the legend, the Atlas I/O rows). */
+export function BrandIcon({ brand, size = 16 }: { brand: Brand; size?: number }) {
+  if (brand === "backend")
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="backend-mark">
+        {BACKEND.map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+    );
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={brand === "mongodb" ? "mongo-leaf" : "openai-mark"}>
       <path d={brand === "mongodb" ? LEAF : OPENAI} />

@@ -1,6 +1,6 @@
 // "See the graph" (projector, support agent only): the graph drawn with this answer's path lit and numbered.
 // It reads /api/graph on open and warns in amber if the drawing no longer matches the compiled graph.
-import { BrandIcon, MongoLeaf, OpenAIMark } from "./BrandMarks";
+import { BackendMark, BrandIcon, MongoLeaf, OpenAIMark } from "./BrandMarks";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import {
@@ -18,7 +18,7 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { collectionMs, formatMs, type LastTurn, type NodeRow, stepsTotalMs, toNodeRows } from "../graphTurn";
+import { collectionMs, formatMs, type LastTurn, type NodeRow, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 14; // a walked node shows each collection's time under it
@@ -100,6 +100,9 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
           </span>
           <span>
             <BrandIcon brand="openai" /> {t.graphOpenAI}
+          </span>
+          <span>
+            <BrandIcon brand="backend" /> {t.graphBackend}
           </span>
           <a href="/api/graph" target="_blank" rel="noreferrer" title={check.kind === "match" ? check.title : check.kind === "failed" ? t.graphUnchecked : undefined}>
             {t.graphOpenApi}
@@ -188,7 +191,10 @@ function NodeBox({ t, node, box, row, number, taken }: {
   const inline = io.map(([verb, collection]) => !answer && fitsOnOneLine(`${verbOf(verb)} ${collection}`, box.width));
   const offsets = io.map((_, index) => inline.slice(0, index).reduce((y, fits) => y + (taken && !fits ? IO_LINE_WITH_MS : IO_LINE), 0));
   const ioHeight = io.reduce((y, _, index) => y + (taken && !inline[index] ? IO_LINE_WITH_MS : IO_LINE), 0);
-  const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight;
+  // A walked step that touched no collection says what it decided («→ orders_lookup», «nada a guardar»).
+  const decided = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
+  const note = decided && row?.next && !row.llm ? `${t.graphRule} ${decided}` : decided;
+  const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
   const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
   return (
     <g className={taken ? "node taken" : "node"}>
@@ -226,6 +232,14 @@ function NodeBox({ t, node, box, row, number, taken }: {
           </g>
         );
       })}
+      {note && (
+        <g>
+          {!row?.llm && <BackendMark x={box.x + 14} y={box.y + 50} size={15} />}
+          <text className="node-note" x={box.x + 16 + (row?.llm ? 0 : LEAF_ROOM)} y={box.y + 62}>
+            {note}
+          </text>
+        </g>
+      )}
       {answer && taken && llmMs > 0 && (
         <text className="io-ms" x={box.x + 12} y={box.y + 62 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}

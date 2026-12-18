@@ -235,6 +235,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-total { margin-left: auto; margin-right: 16px; color: var(--muted); font-size: var(--size-sm); }
 .graph-total .sum-check { font-size: 13px; }
 .graph-total b { font-family: var(--font-mono); font-weight: 500; }
+.graph-drawing .node-note { font-family: var(--font-mono); font-size: 13px; fill: var(--muted); }
 .graph-drawing .node-io.narrow { font-size: 11px; }
 .graph-drawing .io-ms.end { text-anchor: end; }
 .graph-drawing .io-ms { font-family: var(--font-mono); font-size: 13px; fill: var(--muted); }
@@ -249,6 +250,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .mongo-leaf { fill: #00ED64; }
 [data-theme="light"] .mongo-leaf { fill: #00684A; }
 .openai-mark { fill: var(--text); }
+.backend-mark { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .graph-legend svg { vertical-align: -3px; }
 .graph-drawing .step-number circle { fill: var(--read); }
 .graph-drawing .step-number text { font-family: var(--font-body); font-weight: 700; font-size: 15px; fill: var(--bg); text-anchor: middle; }

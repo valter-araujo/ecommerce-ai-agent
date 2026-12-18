@@ -77,6 +77,11 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
               <BrandIcon brand="mongodb" size={18} />
             </span>
           )}
+          {!row.llm && row.reads.length + row.writes.length === 0 && (
+            <span title={t.graphBackend}>
+              <BrandIcon brand="backend" size={18} />
+            </span>
+          )}
           {row.llm && (
             <span title={t.graphOpenAI}>
               <BrandIcon brand="openai" size={18} />
