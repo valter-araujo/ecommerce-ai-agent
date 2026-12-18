@@ -16,6 +16,7 @@ import { MiraPanel } from "./MiraPanel";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
 import { LanguageMenu } from "./LanguageMenu";
+import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
 import { ShopperSwitch } from "./ShopperSwitch";
 import { WhatsAppLogo } from "./WhatsAppLogo";
@@ -25,6 +26,8 @@ import {
   clearedFilters,
   EMPTY_FILTERS,
   mySize,
+  narrowed,
+  NO_NARROWING,
   sizeLabel,
   sizeToAdd,
   soldOutLast,
@@ -35,7 +38,6 @@ import { REGION_PLACE, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
 
 const MODES: SearchMode[] = ["exact", "smart", "combined"];
-const CATEGORIES = ["outerwear", "footwear", "tops", "bottoms", "accessories"];
 const EMPTY_FACETS: Facets = { category: {}, color: {}, size: {}, material: {} };
 const TOAST_MS = 3500;
 const HINT_MS = 6000; // the Mira hint greets once, then gets out of the way
@@ -57,6 +59,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [typed, setTyped] = useState("");
   const [mode, setMode] = useState<SearchMode>("combined");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [narrowing, setNarrowing] = useState(NO_NARROWING);
   const [result, setResult] = useState<SearchResult | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -76,6 +79,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [profile, setProfile] = useState<ShopperProfile>(NO_PROFILE);
   const conversation = useConversation(session, prefs.locale);
   const toastTimer = useRef<number>(undefined);
+  const resultsTitle = useRef<HTMLHeadingElement>(null);
 
   // Search as the shopper types, after a short pause.
   useEffect(() => {
@@ -120,6 +124,22 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS);
   }
 
+  /** A menu choice starts a fresh browse: no typed words, no other filters (the in-stock switch stays). */
+  function pickFromMenu(pick: MenuPick) {
+    setText("");
+    setTyped("");
+    setFilters({
+      ...clearedFilters(filters),
+      in_stock: pick.soldOutOnly ? false : filters.in_stock,
+      category: pick.category ? [pick.category] : [],
+      material: pick.material ? [pick.material] : [],
+      waterproof: pick.waterproof ?? null,
+    });
+    setNarrowing({ type: pick.type ?? null, soldOutOnly: pick.soldOutOnly ?? false });
+    setOpen(null);
+    requestAnimationFrame(() => resultsTitle.current?.focus({ preventScroll: true })); // keyboard users land on what they chose
+  }
+
   function openProduct(productId: string) {
     setOpen(productId);
     window.scrollTo({ top: 0 });
@@ -129,7 +149,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const trust = trustLines(s, session.customer.region, prefs.locale);
   const facets = result?.facets ?? EMPTY_FACETS;
   const answeredMode = result?.atlas.mode;
-  const shelves = result ? soldOutLast(result.products) : null;
+  const shown = result ? narrowed(result.products, narrowing) : null;
+  const shelves = shown ? soldOutLast(shown) : null;
   const tile = (card: ProductCard) => {
     const size = sizeToAdd(card, filters, mySize(card, profile.sizes));
     return (
@@ -225,24 +246,16 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           {cart.length > 0 && <span className="badge">{itemCount(cart)}</span>}
         </button>
       </header>
-      <nav className="catbar" aria-label={s.category}>
-        <button type="button" className={filters.category.length === 0 ? "on" : ""} onClick={() => setFilters({ ...filters, category: [] })}>
-          {s.all}
-        </button>
-        {CATEGORIES.map((category) => (
-          <button
-            key={category}
-            type="button"
-            className={filters.category.length === 1 && filters.category[0] === category ? "on" : ""}
-            onClick={() => {
-              setFilters({ ...filters, category: [category] });
-              setOpen(null);
-            }}
-          >
-            {s.categories[category]}
-          </button>
-        ))}
-      </nav>
+      <MegaMenu
+        s={s}
+        session={session}
+        locale={prefs.locale}
+        place={place}
+        filters={filters}
+        narrowing={narrowing}
+        onPick={pickFromMenu}
+        onOpenProduct={openProduct}
+      />
       <div className="trust">
         {(["truck", "refresh-ccw", "credit-card", "shield-check"] as const).map((icon, i) => (
           <span key={icon}>
@@ -279,11 +292,11 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             filters={filters}
             place={place}
             onChange={setFilters}
-            sheet={{ open: filtersOpen, results: result?.products.length ?? 0, onClose: () => setFiltersOpen(false) }}
+            sheet={{ open: filtersOpen, results: shown?.length ?? 0, onClose: () => setFiltersOpen(false) }}
           />
           <main className="results">
             <div className="results-head">
-              <h2>{result ? s.results(result.products.length) : s.loading}</h2>
+              <h2 ref={resultsTitle} tabIndex={-1}>{shown ? s.results(shown.length) : s.loading}</h2>
               <button type="button" className="filters-button" onClick={() => setFiltersOpen(true)}>
                 <Icon name="sliders-horizontal" size={16} />
                 {s.filters}
@@ -298,8 +311,23 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                   </button>
                 );
               })}
-              {chips.length > 0 && (
-                <button type="button" className="clear" onClick={() => setFilters(clearedFilters(filters))}>
+              {narrowing.type && (
+                <button type="button" className="chip-x" aria-label={s.remove(s.menu.types[narrowing.type] ?? narrowing.type)} onClick={() => setNarrowing({ ...narrowing, type: null })}>
+                  {s.menu.types[narrowing.type] ?? narrowing.type}
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+              {narrowing.soldOutOnly && (
+                <button type="button" className="chip-x" aria-label={s.remove(s.menu.soldOut)} onClick={() => setNarrowing({ ...narrowing, soldOutOnly: false })}>
+                  {s.menu.soldOut}
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+              {(chips.length > 0 || narrowing.type || narrowing.soldOutOnly) && (
+                <button type="button" className="clear" onClick={() => {
+                  setFilters(clearedFilters(filters));
+                  setNarrowing(NO_NARROWING);
+                }}>
                   <Icon name="rotate-ccw" size={15} />
                   {s.clearAll}
                 </button>
@@ -309,7 +337,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                 {s.sortBy} <b>{s.relevance}</b>
               </span>
             </div>
-            {!typed && <ForYou s={s} profile={profile} />}
+            {!typed && filters.category.length === 0 && !narrowing.type && !narrowing.soldOutOnly && <ForYou s={s} profile={profile} />}
             {result && (
               <details className="atlas-strip">
                 <summary>
@@ -322,7 +350,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             )}
             {typed && answeredMode && answeredMode !== mode && <p className="store-note">{s.wordsOnly}</p>}
             {failed && <p className="store-note">{s.storeError}</p>}
-            {result && result.products.length === 0 && <p className="store-note">{s.noResults}</p>}
+            {shown && shown.length === 0 && <p className="store-note">{s.noResults}</p>}
             {shelves && (
               <div className="grid">
                 {shelves.inStock.map(tile)}

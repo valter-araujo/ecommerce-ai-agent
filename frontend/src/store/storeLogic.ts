@@ -120,3 +120,17 @@ export function sizeRows(sizes: string[]): string[][] {
 export function soldOutLast(cards: ProductCard[]): { inStock: ProductCard[]; soldOut: ProductCard[] } {
   return { inStock: cards.filter((card) => card.units > 0), soldOut: cards.filter((card) => card.units <= 0) };
 }
+
+/** What the menu narrows on the screen, beyond the search filters: one product type, or only the sold-out shelf. */
+export interface MenuNarrowing {
+  type: string | null;
+  soldOutOnly: boolean;
+}
+export const NO_NARROWING: MenuNarrowing = { type: null, soldOutOnly: false };
+
+/** The cards the menu leaves on screen. The type is the product's picture (wool-coat, puffer…), as in the catalog. */
+export function narrowed(cards: ProductCard[], narrowing: MenuNarrowing): ProductCard[] {
+  return cards.filter(
+    (card) => (narrowing.type === null || card.image === narrowing.type) && (!narrowing.soldOutOnly || card.units <= 0),
+  );
+}
