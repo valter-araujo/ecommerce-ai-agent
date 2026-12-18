@@ -16,3 +16,12 @@ class Role:
 ACCESS_CODE_SECRET = {Role.AGENT: "access_code_agent", Role.CUSTOMER: "access_code_customer"}
 # Live purchases one session may make (DIF-10): no real cap on demo day, only a guard against a runaway script.
 PURCHASES_PER_SESSION = {Role.AGENT: 200, Role.CUSTOMER: 200}
+
+
+class Channel:
+    """Where a turn came from. Recorded in agent_traces; the WhatsApp channels also shape the reply as WhatsApp text."""
+
+    WEB = "web"  # the store's Mira and the projector
+    WHATSAPP = "whatsapp"  # the real WhatsApp channel (webhook)
+    WHATSAPP_SIM = "whatsapp_sim"  # the store's simulated WhatsApp: same agent, nothing leaves the screen
+    FROM_SCREEN = f"^({WEB}|{WHATSAPP_SIM})$"  # a screen can never claim to be the real WhatsApp

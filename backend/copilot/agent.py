@@ -18,7 +18,7 @@ from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
 from copilot.metrics import AgentMetrics
 from copilot.replay import LLMMode, build_providers
-from copilot.roles import Role
+from copilot.roles import Channel, Role
 from copilot.trace_store import Build, LlmPrice, Outcome, SavedTrace, Source, TraceStore, Turn, trace_document
 from copilot.tracing import elapsed_ms
 
@@ -62,6 +62,7 @@ class Agent:
         locale: str = DEFAULT_LOCALE,
         role: str = Role.CUSTOMER,
         visitor_id: str | None = None,
+        channel: str = Channel.WEB,
     ) -> dict:
         """One turn. Channel-independent: the web API and the WhatsApp channel call it.
 
@@ -75,7 +76,7 @@ class Agent:
             "visitor_id": visitor_id,
         }
         config = {"configurable": configurable}
-        turn = Turn(self.settings.tenant_id, customer_id, session_id, role, locale)
+        turn = Turn(self.settings.tenant_id, customer_id, session_id, role, locale, channel)
         started = time.perf_counter()
         try:
             state = self.graph.invoke({"messages": [HumanMessage(text)], "locale": locale}, config)

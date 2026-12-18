@@ -13,7 +13,7 @@ from copilot.checkout import Offer, Purchase
 from copilot.config import Settings
 from copilot.demo_reset import ResetResult
 from copilot.graph.nodes import UnknownCustomer
-from copilot.roles import PURCHASES_PER_SESSION, Role
+from copilot.roles import PURCHASES_PER_SESSION, Channel, Role
 from copilot.spend import PAUSED_DETAIL
 from copilot.store_feedback import UnknownVariant, Variant
 
@@ -127,7 +127,7 @@ def test_only_the_agent_gets_the_qr_address(client):
 class EchoAgent:
     COST_USD = 0.002
 
-    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None, channel="web"):
         return {"reply": text, "role": role, "cost_usd": self.COST_USD}
 
 
@@ -137,7 +137,7 @@ class VisitorAgent:
     def __init__(self):
         self.visitors = []
 
-    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None, channel="web"):
         self.visitors.append(visitor_id)
         return {"reply": text, "role": role, "cost_usd": 0.0}
 
@@ -177,6 +177,45 @@ def test_the_session_role_reaches_the_agent(client):
     assert turn["role"] == Role.AGENT
 
 
+class ChannelAgent:
+    """Answers in Markdown and remembers the channel of each turn."""
+
+    def __init__(self):
+        self.channels = []
+
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None, channel="web"):
+        self.channels.append(channel)
+        return {"reply": "## Order\n**ORD-100006** is in transit", "role": role, "cost_usd": 0.0}
+
+
+def ask_on(client, channel: str | None):
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    body = {"session_id": session_id, "message": "where is my order?"}
+    if channel is not None:
+        body["channel"] = channel
+    return client.post("/api/chat", json=body)
+
+
+def test_the_store_chat_is_the_web_channel_and_keeps_markdown(client):
+    api.app.state.agent = ChannelAgent()
+    turn = ask_on(client, None).json()
+    assert api.app.state.agent.channels == [Channel.WEB]
+    assert turn["reply"].startswith("## Order")
+
+
+def test_the_simulated_whatsapp_gets_the_text_the_real_channel_would_send(client):
+    api.app.state.agent = ChannelAgent()
+    turn = ask_on(client, Channel.WHATSAPP_SIM).json()
+    assert api.app.state.agent.channels == [Channel.WHATSAPP_SIM]
+    assert turn["reply"] == "Order\n*ORD-100006* is in transit"
+
+
+def test_a_screen_cannot_claim_to_be_the_real_whatsapp(client):
+    api.app.state.agent = ChannelAgent()
+    assert ask_on(client, Channel.WHATSAPP).status_code == 422
+    assert api.app.state.agent.channels == []
+
+
 def send(client, session_id: str):
     return client.post("/api/chat", json={"session_id": session_id, "message": "hi"})
 
@@ -205,7 +244,7 @@ def test_the_support_agent_is_never_paused(client):
 
 
 class AgentWithoutCustomer:
-    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None, channel="web"):
         raise UnknownCustomer(customer_id)
 
 
@@ -220,7 +259,7 @@ def test_chat_for_a_customer_missing_from_the_data_is_404(client):
 class ElectionAgent:
     """An agent whose turn fails as if Atlas had no primary for longer than the driver's retry."""
 
-    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None):
+    def ask(self, customer_id, session_id, text, locale, role, visitor_id=None, channel="web"):
         raise AutoReconnect("no primary")
 
 
