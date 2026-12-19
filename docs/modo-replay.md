@@ -1,6 +1,6 @@
 # Modo replay (reserva sem LLM)
 
-Se a OpenAI ou a rede até ela falhar na banca, a API responde com o que foi gravado no ensaio.
+Se a OpenAI ou a rede até ela falhar durante uma apresentação, a API responde com o que foi gravado no ensaio.
 O Atlas continua sendo usado de verdade (busca vetorial, pedidos, memória); só o LLM e o vetor da
 pergunta vêm do arquivo `backend/data/replay.json`. A escolha é a variável `LLM_MODE` no `.env`:
 

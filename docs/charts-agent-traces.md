@@ -1,6 +1,6 @@
 # Atlas Charts sobre `agent_traces` (DIF-09)
 
-Cada pergunta ao agente grava um documento em `retail_demo.agent_traces`. Este guia monta 6 gráficos no Atlas Charts a partir dele. Quem cria os gráficos é o Valter, no Atlas; o repositório só deixa os dados prontos.
+Cada pergunta ao agente grava um documento em `retail_demo.agent_traces`. Este guia monta 6 gráficos no Atlas Charts a partir dele. Os gráficos são criados à mão, no Atlas; o repositório só deixa os dados prontos.
 
 Os nomes dos menus vêm da documentação do Atlas Charts (lida em 17/12/2026), não de uma tela aberta. Se algum nome estiver diferente na tela, vale o que a tela mostra.
 
@@ -43,7 +43,7 @@ Conferido na tela do Atlas em 17/12/2026: o Charts não fica mais numa aba no to
 1. ONDE: Atlas, projeto `ecommerce-ai-agent`, menu lateral → **SERVICES** → **Visualization**. Na primeira vez ele mostra «Where would you like to start?»: escolha **Chart builder**.
 2. ONDE: Visualization → **Project Dashboards** → **Add Dashboard**. NOME: `Agent traces`. (Um dashboard vazio «<nome>'s Dashboard» é criado sozinho na ativação e pode ser ignorado.)
 3. ONDE: no dashboard, **Add Chart** → **Select Data Source** → aba **Project** → `retail-demo (Cluster)` → `retail_demo` → `agent_traces` → **Select**. Nos gráficos seguintes a fonte aparece na aba **Suggested**.
-4. ONDE: no dashboard, ícone de funil → **Edit Filters** → arraste `source` para o painel e deixe marcado só `synthetic` → **Apply Filters**. Assim um clique troca entre tráfego fabricado (`synthetic`) e real (`live`). Na banca, diga qual está ligado.
+4. ONDE: no dashboard, ícone de funil → **Edit Filters** → arraste `source` para o painel e deixe marcado só `synthetic` → **Apply Filters**. Assim um clique troca entre tráfego fabricado (`synthetic`) e real (`live`). Na apresentação, diga qual está ligado.
 
 Modo **NATURAL LANGUAGE** do construtor: funciona, mas no teste de 17/12 errou o gráfico 1 (fez barras por idioma e ignorou a hora). Se usar, confira sempre na aba **CLASSIC**. Ele envia ao Azure OpenAI o texto pedido, os nomes e tipos dos campos e valores de exemplo ([AI and Data Usage](https://www.mongodb.com/docs/charts/ai-and-data-usage-information/)).
 
@@ -58,7 +58,7 @@ Para cada gráfico abaixo: no dashboard, **Add Chart**, fonte `agent_traces`, es
 | 3 | Rota por idioma | Stacked Column | X: `locale` · Y: `_id`, **count** · Series: `route` | O que cada idioma pergunta |
 | 4 | «Não encontrei» por idioma | 100% Stacked Column | X: `locale` · Y: `_id`, **count** · Series: `outcome` | Onde a base de conhecimento falha |
 | 5 | Custo por dia | Grouped Column | X: `at`, Binning **Date of the Month**, **Periodic** desligado · Y: `llm.costUsd`, **sum** | Quanto o LLM custa |
-| 6 | Tempo total | Number | Value: `totalMs`, **median** | O número de topo para a banca |
+| 6 | Tempo total | Number | Value: `totalMs`, **median** | O número de topo do painel |
 
 Observações:
 

@@ -4,7 +4,7 @@
 
 Mapa de capacidades de um e-commerce tradicional, genérico (sem nada da demo): os domínios de
 negócio de uma loja on-line, com Interoperabilidade, Dados e Analytics e Segurança como faixas
-transversais. Serve para mostrar à banca onde a solução entra no mapa do cliente.
+transversais. Serve para mostrar em que capacidades o assistente e o MongoDB Atlas entram.
 
 Quando aprovado, os arquivos entram aqui com estes nomes:
 
