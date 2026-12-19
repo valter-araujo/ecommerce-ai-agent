@@ -414,6 +414,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           onAskMira={askMira}
           isFavorite={favorites.has}
           onToggleFavorite={(card) => toggleFavorite(favoriteOf(card))}
+          onBrowse={(category) => pickFromMenu({ category })}
         />
       ) : page === "account" && guest ? (
         <OrdersPage
