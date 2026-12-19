@@ -14,6 +14,7 @@
 > Dec 17: panel review (20:00 BRT). Store sprint L added (owner, 15:54 BRT, store is a main deliverable, "vamos fazer tudo"; preview v2 approved 17:00 BRT).
 > DIF-07 closed as presentation only (owner, 18:42 BRT: no number bought, no more spending). DIF-08 split: backend done, screen and Mira voice in DIF-11.
 > FIM-02 rewritten to what its PRs did (Clean Code review); the line-by-line README moved to FIM-07. Added KB-01, CI-01, CI-02, CHARTS-01, UI-04, DECK-01.
+> Dec 19: panel check. CI stays on until demo day (owner, Dec 18: "Pode ligar o CI."), so CI-02 moves to Dec 23. DIF-07: the real WhatsApp number was dropped; the simulated WhatsApp in the store stays. DECK-01: deck v25 delivered, v26 waits for the store QR with the access code.
 
 ## Sprints
 
@@ -61,7 +62,6 @@
 | L | **STORE-05** each region priced in its own currency | prices match the region of the customer | STORE-04 | agent | 19/12 |
 | L | **STORE-06** order confirmation with the price breakdown | the receipt adds up | STORE-02 | agent | 19/12 |
 | L | **STORE-07** store QR code for the presentation and release version in the footer | QR opens the store | STORE-01 | agent | 18/12 |
-| D | **CI-02** turn the CI off before the dry run (delete `CI_RUNNER`, close tmux `retail-ci`, stop the VM); again on Dec 23 | Machines shows the CI runner off | CI-01 | agent + owner | 18/12 |
 | D | **DRY-01** dry run with MongoDB people | list of adjustments written down | AGT-06, UI-02 | owner | 18/12 |
 | 3 | **DIF-01** dry run adjustments | list items closed | DRY-01 | agent | 20/12 |
 | 3 | **DIF-02** Grafana Cloud in three bands, with synthetic traffic | Grafana dashboard live | AGT-06 | agent | 20/12 |
@@ -69,7 +69,7 @@
 | 3 | **DIF-04** live failure (primary election) | app keeps answering | AGT-06 | agent | 20/12 |
 | 3 | **DIF-05** execution plan (`explain`) in Atlas | query uses an index | AGT-04 | agent | 20/12 |
 | 3 | **DIF-06** LLM replay mode | demo runs without calling the LLM | AGT-06 | agent | 20/12 |
-| 3 | **DIF-07** WhatsApp channel: presentation only (decided Dec 17); webhook code and runbook `docs/whatsapp.md` stay in the repository | channel explained in the presentation | PUB-02 | agent + owner | 20/12 |
+| 3 | **DIF-07** WhatsApp: simulated phone in the store, Mira answers there; the real WhatsApp number was dropped; webhook code and `docs/whatsapp.md` stay | simulated WhatsApp answers in the store | PUB-02 | agent + owner | 20/12 |
 | 3 | **DIF-08** voice input backend: `POST /api/voice`, cloud transcription (OpenAI), editable text, no audio kept | the endpoint returns the text | PUB-02, UI-01 | agent | 20/12 |
 | 3 | **DIF-11** microphone on the screen and in the store's Mira (voice preview approved) | a spoken question gets the agent's answer on a phone | DIF-08 | agent | 20/12 |
 | 3 | **DIF-09** agent trace stored in Atlas (`agent_traces`, one document per question) and shown in Atlas I/O; schema and screen preview approved first | each answer has its trace document in Atlas | AGT-06, UI-01 | agent | 20/12 |
@@ -84,6 +84,7 @@
 | 4 | **FIM-07** line-by-line README | README reviewed by the owner | FIM-02 | agent | 21/12 |
 | 4 | **FIM-03** objection handling sheet | short file in the repository | — | agent | 21/12 |
 | 4 | **FIM-04** plan B video and screenshots | files in `fallback/` | DIF-01 | agent + owner | 21/12 |
-| 4 | **DECK-01** presentation deck and business case (deck v21 delivered, v22 in preparation; `business-case-2026-12-17-v10.xlsx`) | deck approved by the owner | — | agent + owner | 22/12 |
+| 4 | **DECK-01** presentation deck and business case (deck v25 delivered; v26 waits for the store QR with the access code; `business-case-2026-12-17-v10.xlsx`) | deck approved by the owner | — | agent + owner | 22/12 |
 | 4 | **FIM-06** timed from-scratch rehearsal and code freeze | full rehearsal, no change after it | FIM-07, FIM-04, DECK-01 | owner | 22/12 |
+| X | **CI-02** turn the CI off on demo day (delete `CI_RUNNER`, close tmux `retail-ci`, stop the VM); it stays on until then | Machines shows the CI runner off | CI-01 | agent + owner | 23/12 |
 | X | **DEMO-01** live demo, Dec 23 at 2 pm BRT | — | FIM-06 | owner | 23/12 |

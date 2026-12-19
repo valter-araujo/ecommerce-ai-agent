@@ -12,16 +12,19 @@
 - [x] Vector and text indexes Ready (`make check` 26/26 and `make smoke` 9/9 on the M10, 17:31 and 17:36 BRT)
 - [x] Auto-scaling off, cluster stays at M10 (Atlas Overview: Tier M10, Auto-scaling OFF; owner screenshot Dec 16 18:24 BRT)
 - [x] Always M10: no M30 and no sharding in the demo, sharding only as a presentation proposal (owner, Dec 17 11:07 BRT)
+- [x] Orders schema validator applied in Atlas, title "Order schema: required fields" (PR 181, PR 195)
+- [x] seed_admin has clusterMonitor (PR 196)
 
 ## LLM
-- [ ] Key with a spending limit, only in secrets/ (`make secret NAME=openai_api_key`)
+- [x] Key only in secrets/ and a daily spending cap in the app for phone visitors (PR 132)
+- [ ] Spending limit on the OpenAI project itself (owner, in the OpenAI dashboard; not verified)
 - [ ] Model checked active on the day
 - [x] Embeddings cache committed (PR 30)
 
 ## Network and plan B
 - [ ] Connection test at the venue or on the hotspot
 - [x] VPS with HTTPS and its IP in the Atlas list (the public domain (PUBLIC_HOST), certificate valid to Mar 16 2027, /api/health mongodb ok, 18:30 BRT; IP /32 in the list, screenshot 14:27)
-- [ ] QR code with access code and limits
+- [x] QR code with access code; no per-visitor limits, a daily spending cap instead (owner decision Dec 17, PR 132)
 - [x] LLM replay mode (DIF-06: PR 56, smoke scenarios recorded on the M10 in PR 97)
 - [ ] Plan B video and screenshots
 - [ ] Store purchase from a real phone through the QR code on the VPS
@@ -29,8 +32,8 @@
 
 ## CI
 - [x] CI runner in the Lima VM retail-ci on the Mac; first run green (Dec 17 13:15 BRT)
-- [ ] CI off before the dry run, Dec 18 08:00 BRT (delete CI_RUNNER, close tmux retail-ci, stop the VM)
-- [ ] CI off on demo day, Dec 23
+- [x] CI kept on until the demo (owner Dec 18, "Pode ligar o CI.")
+- [ ] CI off on demo day, Dec 23 morning (CI-02)
 
 ## Rehearsals
 - [ ] Friday Dec 18 dry run
