@@ -76,6 +76,6 @@ host name of each Atlas node; no person.
 
 ## Every series
 
-The collector adds `project="retail-copilot"`: the Grafana Cloud stack is shared with Ravis, so every panel filters on
+The collector adds `project="retail-copilot"`: the Grafana Cloud stack is shared with another project, so every panel filters on
 it. Measured end to end on 17/12 (agent with 4 turns + local replica set, through Alloy v1.22.0 to a remote-write
 receiver): 107 series. Free plan: 10,000 active series, 14 days.

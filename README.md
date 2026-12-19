@@ -221,8 +221,3 @@ Os testes pulados precisam de `LOCAL_ATLAS_URI` (imagem `mongodb/mongodb-atlas-l
 | [`docs/ci-runner-mac.md`](docs/ci-runner-mac.md) | CI com runner no Mac |
 | [`atlas/triggers/README.md`](atlas/triggers/README.md) | Atlas Triggers do status do pedido |
 | [`brand/README.md`](brand/README.md) | Logo e cores |
-
-## Inspirado em
-
-Leitura (sem cópia de código) de `brvieira/mg-ecommerce-demo` (domínio de varejo) e
-`brvieira/mg-clara-demo` (arquitetura do agente).
