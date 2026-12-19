@@ -53,3 +53,35 @@ def test_wrong_password_names_the_secret_to_save_again():
     status, check, detail = results[-1]
     assert not connected and status == "FAIL" and check == "Atlas connection (retail_ro)"
     assert "make secret NAME=mongodb_retail_ro_password" in detail and "retail_ro" in detail
+
+
+class RefusingSearchIndexList:
+    """copilot_app without listSearchIndexes, as the server answers it."""
+
+    def __init__(self, *_):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def __getitem__(self, _):
+        return self
+
+    def list_search_indexes(self):
+        raise OperationFailure("not authorized on retail_demo to execute command { aggregate: ... }", code=13)
+
+
+def test_listing_search_indexes_refused_to_copilot_app_fails_the_check(monkeypatch):
+    from scripts import check_env
+
+    monkeypatch.setattr(check_env, "memory_embeddings", lambda settings: object())
+    monkeypatch.setattr(check_env.db, "connect", RefusingSearchIndexList)
+
+    check_env.check_memory_search_listing(Settings(_env_file=None))
+
+    status, check, detail = results[-1]
+    assert status == "FAIL" and check == "listSearchIndexes as copilot_app"
+    assert "LIST_SEARCH_INDEXES@retail_demo.agent_memories" in detail
