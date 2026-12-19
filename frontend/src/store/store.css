@@ -20,6 +20,8 @@
 .mode-tip code, .mode-help-card code { font: 500 11px var(--font-mono); color: var(--muted); }
 @media (hover: hover) { .modes button:hover .mode-tip { display: block; transition-delay: .3s; } }
 .modes button:focus-visible .mode-tip { display: block; }
+/* The last mode sits at the right edge of the header: its tip opens inward so it never leaves the screen. */
+.modes button[aria-describedby="mode-tip-combined"] .mode-tip { left: auto; right: 0; transform: none; }
 .mode-help { position: relative; display: inline-flex; }
 .mode-help-button { width: 28px; min-height: 28px; align-self: center; margin: 0 2px; padding: 0; justify-content: center; border-radius: 50% !important; color: var(--muted); }
 .mode-help-card { position: absolute; top: calc(100% + 10px); right: 0; z-index: 9; width: 300px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 12px; font-size: 12px; line-height: 1.4; box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
@@ -282,7 +284,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .filter-foot .primary { flex: 1; min-height: 48px; }
   .filters-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-left: auto; padding: 0 12px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 10px; font-weight: 600; font-size: var(--size-sm); }
   .filters-button .badge { position: static; min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 5px; border-radius: 10px; background: var(--action); color: var(--onAction); font-size: 12px; }
-  .tile .stock { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tile .stock { display: block; line-height: 1.3; } /* wraps to a second line instead of «São Pa…» (visual audit 19/12) */
   .tile .stock .icon { display: none; }
   .tile-add { min-height: 40px; padding: 0 6px; font-size: 13px; white-space: nowrap; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -327,7 +329,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .cart-totals dd { margin: 0; text-align: right; }
 .cart-totals .grand { margin-top: 4px; font-size: 18px; font-weight: 700; color: var(--text); }
 .cart-totals .installments-total { grid-column: 1 / -1; }
-.drawer-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.drawer-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); box-shadow: 0 -10px 18px -12px rgb(0 0 0 / .45); } /* hints that the receipt goes on above it */
 .drawer-foot .primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; }
 .drawer-foot .primary:disabled { opacity: .6; cursor: not-allowed; }
 .drawer-foot .primary[aria-busy="true"] { cursor: progress; }
@@ -438,9 +440,12 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .wa-device .bubble { padding: 7px 10px; font-size: 14px; line-height: 1.4; }
 .wa-device .suggestions { padding: 6px 12px 0; gap: 6px; }
 .wa-device .suggestions button { min-height: 36px; padding: 0 12px; font-size: 13px; }
-.wa-device .composer { padding: 6px 12px 12px; }
-.wa-device .composer textarea { min-height: 40px; padding: 9px 12px; font-size: 14px; }
-.wa-device .composer button { width: 40px; height: 40px; }
+.wa-device .composer { gap: 4px; padding: 6px 6px 10px; }
+.wa-device .composer textarea { min-height: 36px; padding: 8px; font-size: 14px; }
+.wa-device .composer button { width: 36px; height: 36px; }
+.wa-device .composer button svg { width: 18px; height: 18px; }
+/* Like a phone chat: once there is text, the mic steps aside so the message gets the room. */
+.wa-device .composer:has(textarea:not(:placeholder-shown)) .mic { display: none; }
 .wa-note { font-size: 13px; color: var(--muted); }
 .wa-journey { gap: 10px; padding: 14px 20px; }
 .wa-journey-top h3 { font-size: 16px; }
@@ -558,12 +563,15 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .theme-row-name { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .wa-journey-open { white-space: nowrap; }
 .wa-device .composer textarea:focus-visible { outline: none; border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 18%, transparent); }
-@media (max-width: 860px) {
-  .wa-journey-open { font-size: 13px; padding: 0 12px; }
-  .mira-fab-wrap { transition: transform .2s; }
-  .mira-fab-wrap.tucked { transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom))); }
-}
-@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .mira-fab-wrap { transition: none; } }
+@media (max-width: 860px) { .wa-journey-open { font-size: 13px; padding: 0 12px; } }
+/* Visual audit 19/12: on every width the floating buttons step aside while the page scrolls down
+   (they covered price, stock and «Adicionar»), and come back on the way up. */
+.mira-fab-wrap { transition: transform .2s; }
+.mira-fab-wrap.tucked { transform: translateY(calc(100% + 40px + env(safe-area-inset-bottom))); visibility: hidden; pointer-events: none; transition: transform .2s, visibility 0s .2s; }
+@media (prefers-reduced-motion: reduce) { .mira-fab-wrap, .mira-fab-wrap.tucked { transition: none; } }
+/* Phone product page: the buy bar keeps room for one round button only, so WhatsApp steps out there
+   (it covered the installments line); Mira stays. */
+@media (max-width: 860px) { .store:has(.buy-row) .whatsapp-fab { display: none; } }
 /* «Meus pedidos» (option A, approved 18/12): one card per order, steps, items and next actions. */
 .orders-page { max-width: 1040px; margin: 0 auto; padding: 24px 28px 140px; display: flex; flex-direction: column; gap: 14px; }
 .orders-head { display: flex; align-items: center; gap: 16px; }

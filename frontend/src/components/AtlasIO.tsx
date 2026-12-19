@@ -27,7 +27,7 @@ function PhoneSteps({ t, steps }: { t: Messages; steps: Step[] }) {
       <ol>
         {shown.map((step, index) => (
           <li key={index} className={`step op-${step.op.toLowerCase()}`}>
-            <span className="op">{step.op}</span>
+            <span className="op">{opLabel(t, step.op)}</span>
             <span className="what">
               <span className="target">{step.target}</span>
               <span className="detail">{step.detail}</span>
@@ -42,4 +42,10 @@ function PhoneSteps({ t, steps }: { t: Messages; steps: Step[] }) {
       )}
     </>
   );
+}
+
+/** The verb in the screen's language: «lê» / «lee» / «reads», never the raw READ. */
+function opLabel(t: Messages, op: string): string {
+  const verbs: Record<string, string> = { READ: t.readVerb, WRITE: t.writeVerb, DECIDE: t.decidedVerb };
+  return verbs[op] ?? op;
 }

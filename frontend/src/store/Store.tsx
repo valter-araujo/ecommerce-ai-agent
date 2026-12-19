@@ -600,7 +600,7 @@ function StoreFooter({ s, locale }: { s: StoreText; locale: string }) {
   );
 }
 
-/** Phone: the floating buttons step aside while the list scrolls down, and come back on the way up. */
+/** The floating buttons step aside while the page scrolls down, and come back on the way up. */
 function useTuckedOnScrollDown(): boolean {
   const [tucked, setTucked] = useState(false);
   useEffect(() => {
