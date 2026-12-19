@@ -10,5 +10,6 @@ langgraph-checkpoint-mongodb==0.5.1
 langgraph-store-mongodb==0.4.1
 langchain-openai==1.8.10
 langchain-voyageai==0.4.1  # long-term memory embeddings: Voyage AI through Atlas (checked on PyPI 2026-12-19)
+tokenizers==0.23.3  # voyageai 0.6.1 breaks with tokenizers 1.0 (Tokenizer has no no_truncation), measured 2026-12-19
 httpx==0.29.0  # WhatsApp channel (DIF-07): replies through the Meta Graph API (already pinned by openai)
 prometheus-client==0.27.0
