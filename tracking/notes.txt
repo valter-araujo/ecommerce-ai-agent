@@ -2,7 +2,7 @@
 # Tags: YOU (only Valter can do it; needs WHERE and SAY), NEXT, HOLD, DONE, DECIDED.
 # Modifiers: @YYYY-MM-DDTHH:MMZ (time written, UTC) and ttl=Nh.
 # Always write through a temp file + rename.
-YOU DRY: Tell the time and format of Friday's dry run | WHERE: MongoDB SA Challenge project chat | SAY: "dry run Friday at HH:MM, in person" (or "by video") @2026-12-16T16:25Z ttl=72h
+YOU DRY: Tell the time and format of Friday's dry run | WHERE: project chat | SAY: "dry run Friday at HH:MM, in person" (or "by video") @2026-12-16T16:25Z ttl=72h
 DONE ATLAS-01: cluster retail-demo ACTIVE (M10, AWS, project ecommerce-ai-agent); IP list VPS + laptop /32, no 0.0.0.0/0; users copilot_app, retail_ro, seed_admin with custom roles (Valter screenshots 14:20-16:03 BRT) @2026-12-16T19:35Z
 DONE ATLAS-02: data loaded on the M10, `make check` 26/26 at 17:31 BRT; `make smoke` 9/9 at 17:36 (main 67e0e79) @2026-12-16T21:05Z
 DONE LLM-01: OpenAI key and credit in place at 17:09 BRT, used by check and smoke; spending limit not verified @2026-12-16T21:05Z

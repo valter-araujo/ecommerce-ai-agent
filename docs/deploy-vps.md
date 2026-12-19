@@ -1,7 +1,7 @@
 # Publicar na VPS (PUB-02)
 
-VPS Hostinger `189.11.188.159`, usuário `deploy` (chave `~/.ssh/retail_demo_vps`), ufw só com 22/80/443.
-Domínio: `retail-demo.logusconsultoria.com.br` (registro A para a VPS).
+VPS Hostinger (endereço em `VPS_SSH`, padrão no `deploy/vps.sh`), usuário `deploy` (chave `~/.ssh/retail_demo_vps`), ufw só com 22/80/443.
+Domínio: `PUBLIC_HOST` no `.env` (registro A para a VPS).
 Tudo roda do Mac, na pasta do repositório, pelo script `deploy/vps.sh` (atalhos `make vps-*`).
 
 ## O que sobe
@@ -48,7 +48,7 @@ Quando um código aparece numa captura de tela ou no chat:
 
 ```
 cd ~/Developer/ecommerce-ai-agent && make vps-rotate-codes
-cd ~/Developer/ecommerce-ai-agent && PUBLIC_URL=https://retail-demo.logusconsultoria.com.br make agent-link
+cd ~/Developer/ecommerce-ai-agent && PUBLIC_URL=https://<domínio da demo> make agent-link
 ```
 
 O primeiro gera os dois códigos novos no Mac, leva à VPS e recria só o `retail-copilot-api`. Links antigos e o QR antigo param de funcionar; o QR do projetor se atualiza ao recarregar a página. O segundo copia o link novo do projetor para o clipboard, sem mostrar.
@@ -58,7 +58,7 @@ O primeiro gera os dois códigos novos no Mac, leva à VPS e recria só o `retai
 As imagens antigas ficam na VPS. Ver a anterior e voltar:
 
 ```
-cd ~/Developer/ecommerce-ai-agent && ssh -i ~/.ssh/retail_demo_vps deploy@189.11.188.159 cat retail-copilot/RELEASE.previous
+cd ~/Developer/ecommerce-ai-agent && ssh -i ~/.ssh/retail_demo_vps deploy@<ip da vps> cat retail-copilot/RELEASE.previous
 cd ~/Developer/ecommerce-ai-agent && make vps-rollback TAG=<commit curto>
 ```
 

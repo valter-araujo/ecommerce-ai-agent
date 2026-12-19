@@ -51,17 +51,17 @@ Papel exigido: Project Owner ou Project Cluster Manager.
 
 | # | Quem | Onde | O quê | Fala |
 |---|---|---|---|---|
-| 1 | Valter | Terminal do notebook, ao lado da tela | `cd ~/Developer/ecommerce-ai-agent && make failover-watch` (5 min, cobre os ~2 min entre o clique e a eleição) | «Isto é a API falando com o Atlas: uma leitura e uma escrita por segundo, e quem é o primário.» |
-| 2 | Valter | Atlas → Database → Clusters → `retail-demo` → `...` → **Test Resilience** → aba **Primary Failover** → **Restart Primary** | Dispara a troca | «Agora eu derrubo o primário, de verdade, no cluster de produção da demo.» |
-| 2b | Valter | — | Enquanto o Atlas agenda a troca (~2 min) | «O Atlas não derruba na hora: ele confere a saúde do cluster e só então desliga o primário. Enquanto isso, o driver já sabe quem são os 3 nós pelo registro SRV.» |
-| 3 | Valter | Tela da demo (projetor) | Manda uma pergunta («Where is my order ORD-100001?») | «Enquanto o Atlas elege outro primário, o cliente continua conversando.» |
+| 1 | Apresentador | Terminal do notebook, ao lado da tela | `cd ~/Developer/ecommerce-ai-agent && make failover-watch` (5 min, cobre os ~2 min entre o clique e a eleição) | «Isto é a API falando com o Atlas: uma leitura e uma escrita por segundo, e quem é o primário.» |
+| 2 | Apresentador | Atlas → Database → Clusters → `retail-demo` → `...` → **Test Resilience** → aba **Primary Failover** → **Restart Primary** | Dispara a troca | «Agora eu derrubo o primário, de verdade, no cluster de produção da demo.» |
+| 2b | Apresentador | — | Enquanto o Atlas agenda a troca (~2 min) | «O Atlas não derruba na hora: ele confere a saúde do cluster e só então desliga o primário. Enquanto isso, o driver já sabe quem são os 3 nós pelo registro SRV.» |
+| 3 | Apresentador | Tela da demo (projetor) | Manda uma pergunta («Where is my order ORD-100001?») | «Enquanto o Atlas elege outro primário, o cliente continua conversando.» |
 | 4 | — | Terminal | Linha `primary change … -> None`, depois `None -> <novo nó>` e o resumo `0 writes lost` | «Eleição em poucos segundos, nenhuma escrita perdida, e o código da aplicação não tem nada especial: é o driver com retryable writes.» |
-| 5 | Valter | Terminal | `Ctrl-C` (ou espera os 180 s) | — |
+| 5 | Apresentador | Terminal | `Ctrl-C` (ou espera os 180 s) | — |
 
 Plano B: se o Atlas recusar o teste (cluster não saudável, mudança pendente), mostrar a gravação do
 ensaio e o resumo medido acima. Não repetir o teste duas vezes seguidas no palco.
 
-## Ensaio no M10 (precisa da palavra do Valter)
+## Ensaio no M10 (precisa da autorização do dono do cluster)
 
 O teste reinicia o primário do cluster `retail-demo` de verdade. Não roda sem a frase
 **«pode rodar o failover no M10»**. Primeiro ensaio feito em 17/12 (resultado acima).
