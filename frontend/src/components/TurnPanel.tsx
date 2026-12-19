@@ -8,7 +8,6 @@ import {
   formatMs,
   type LastTurn,
   llmCalls,
-  llmModel,
   memoryNode,
   RAG_NODE,
   type NodeRow,
@@ -31,7 +30,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   return (
     <section aria-label={t.answerPath} className="turn-panel">
       <p className="turn-summary">{summarySentence(t, turn.route, turn.trace)}</p>
-      <p className="turn-meta">{t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)), llmModel(turn.trace))}</p>
+      <p className="turn-meta">{t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)))}</p>
       <div className="memory-chips">
         <button type="button" className="memory-chip read" title={t.memShortHint} onClick={() => toggle("load_memory")}>
           <Hint text={t.memShortHint} focusable={false} align="start">

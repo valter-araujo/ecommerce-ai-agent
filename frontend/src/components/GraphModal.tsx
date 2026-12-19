@@ -19,7 +19,7 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { collectionMs, formatMs, type LastTurn, type NodeRow, RAG_NODE, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
+import { collectionMs, formatMs, type LastTurn, modelName, type NodeRow, RAG_NODE, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
@@ -251,6 +251,7 @@ function NodeBox({ t, node, box, row, number, taken }: {
   // The </> mark already says «a rule decided», so the line only says what it decided.
   const note = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
   const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
+  const model = row ? modelName(row.events) : null;
   const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
   return (
     <g className={taken ? "node taken" : "node"}>
@@ -308,6 +309,11 @@ function NodeBox({ t, node, box, row, number, taken }: {
       {answer && taken && llmMs > 0 && (
         <text className="io-ms" x={box.x + 12} y={box.y + 58 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
+          {modelLines(model).map((line) => (
+            <tspan key={line} className="llm-model" x={box.x + 12} dy={15}>
+              {line}
+            </tspan>
+          ))}
         </text>
       )}
       {taken && row && <MsBadge right={box.x + box.width - 12} y={box.y} text={formatMs(Math.round(row.ms))} />}
@@ -374,4 +380,11 @@ function GraphIcon() {
       <path d="M6 9h3M9 4v10M9 4h3M9 14h3" />
     </svg>
   );
+}
+
+/** The answer box is narrow: a dated model («gpt-4o-mini-2024-07-18») goes on two lines, name then date. */
+function modelLines(model: string | null): string[] {
+  if (!model) return [];
+  const dated = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(model);
+  return dated ? [dated[1], dated[2]] : [model];
 }

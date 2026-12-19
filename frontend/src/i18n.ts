@@ -79,8 +79,8 @@ const en = {
   seePath: "See the path",
   graphSwipe: "Swipe sideways to see the whole path →",
   graphTitle: "Answer path",
-  graphMeta: (steps: number, llm: number, ms: string, model: string | null) =>
-    `${steps} steps · ${llm === 0 ? "no LLM call" : `${llm === 1 ? "1 LLM call" : `${llm} LLM calls`}${model ? ` (${model})` : ""}`} · ${ms}`,
+  graphMeta: (steps: number, llm: number, ms: string) =>
+    `${steps} steps · ${llm === 0 ? "no LLM call" : llm === 1 ? "1 LLM call" : `${llm} LLM calls`} · ${ms}`,
   memConversation: "short-term memory · 7 days · read",
   memShortHint: "MongoDB Atlas: short-term memory is this conversation (short_term_memory), erased after 7 days",
   memLongHint: "MongoDB Atlas: long-term memory keeps the customer's facts (agent_memories), erased if not confirmed for 180 days",
@@ -271,8 +271,8 @@ const ptBR: Messages = {
   seePath: "Ver o caminho",
   graphSwipe: "Arraste para o lado para ver o caminho todo →",
   graphTitle: "Caminho da resposta",
-  graphMeta: (steps, llm, ms, model) =>
-    `${steps} passos · ${llm === 0 ? "nenhuma chamada ao LLM" : `${llm === 1 ? "1 chamada ao LLM" : `${llm} chamadas ao LLM`}${model ? ` (${model})` : ""}`} · ${ms}`,
+  graphMeta: (steps, llm, ms) =>
+    `${steps} passos · ${llm === 0 ? "nenhuma chamada ao LLM" : llm === 1 ? "1 chamada ao LLM" : `${llm} chamadas ao LLM`} · ${ms}`,
   memConversation: "memória curta · 7 dias · lida",
   memShortHint: "MongoDB Atlas: memória curta é esta conversa (short_term_memory), apagada após 7 dias",
   memLongHint: "MongoDB Atlas: memória longa guarda os fatos do cliente (agent_memories), apagados se não forem confirmados em 180 dias",
@@ -461,8 +461,8 @@ const es: Messages = {
   seePath: "Ver el camino",
   graphSwipe: "Desliza hacia el lado para ver todo el camino →",
   graphTitle: "Camino de la respuesta",
-  graphMeta: (steps, llm, ms, model) =>
-    `${steps} pasos · ${llm === 0 ? "ninguna llamada al LLM" : `${llm === 1 ? "1 llamada al LLM" : `${llm} llamadas al LLM`}${model ? ` (${model})` : ""}`} · ${ms}`,
+  graphMeta: (steps, llm, ms) =>
+    `${steps} pasos · ${llm === 0 ? "ninguna llamada al LLM" : llm === 1 ? "1 llamada al LLM" : `${llm} llamadas al LLM`} · ${ms}`,
   memConversation: "memoria a corto plazo · 7 días · leída",
   memShortHint: "MongoDB Atlas: la memoria a corto plazo es esta conversación (short_term_memory), se borra a los 7 días",
   memLongHint: "MongoDB Atlas: la memoria a largo plazo guarda los datos del cliente (agent_memories), se borran si no se confirman en 180 días",
