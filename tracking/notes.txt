@@ -2,7 +2,6 @@
 # Tags: YOU (only the owner can do it; needs WHERE and SAY), NEXT, HOLD, DONE, DECIDED.
 # Modifiers: @YYYY-MM-DDTHH:MMZ (time written, UTC) and ttl=Nh.
 # Always write through a temp file + rename.
-YOU DRY: Tell the time and format of Friday's dry run | WHERE: project chat | SAY: "dry run Friday at HH:MM, in person" (or "by video") @2026-12-16T16:25Z ttl=72h
 DONE ATLAS-01: cluster retail-demo ACTIVE (M10, AWS, project ecommerce-ai-agent); IP list VPS + laptop /32, no 0.0.0.0/0; users copilot_app, retail_ro, seed_admin with custom roles (owner screenshots 14:20-16:03 BRT) @2026-12-16T19:35Z
 DONE ATLAS-02: data loaded on the M10, `make check` 26/26 at 17:31 BRT; `make smoke` 9/9 at 17:36 (main 67e0e79) @2026-12-16T21:05Z
 DONE LLM-01: OpenAI key and credit in place at 17:09 BRT, used by check and smoke; spending limit not verified @2026-12-16T21:05Z
@@ -22,3 +21,14 @@ DONE STORE-02: cart of N items bought in one Atlas transaction, /api/store/check
 DONE STORE-03: window by memory, customer switch, visitor entry and sign in from the header (#120, #123) @2026-12-17T22:26Z
 DONE STORE-07: make store-qr and the release version in the store footer (#124, #125) @2026-12-17T22:51Z
 DONE CHARTS-01: Atlas Charts store and agent-trace dashboards in the brand frame at /insights, synthetic data to today (#72, #82, #91, #109, #114) @2026-12-17T18:24Z
+YOU DECK-01: Approve the store QR code with the access code for deck v26 (the store thread makes it) | WHERE: project chat | SAY: "QR aprovado" @2026-12-19T21:00Z ttl=72h
+DECIDED CI: the CI stays on until demo day (owner Dec 18, "Pode ligar o CI."); turning it off is CI-02 on Dec 23 @2026-12-19T21:00Z
+DECIDED DIF-07: the real WhatsApp number was dropped; the simulated WhatsApp in the store stays (#159, #165, #167, #170) @2026-12-19T21:00Z
+DONE DIF-11: microphone in the chat on the phone, the projector and the store's Mira (#130) @2026-12-17T23:05Z
+DONE FIM-07: README rewritten for the current demo, with memory, how the agent decides, Vector Search map and suggested sharding (#174, #176, #177, #178) @2026-12-19T05:47Z
+DONE ORDERS-SCHEMA: orders validator applied in Atlas, title "Order schema: required fields" (#181, #195) @2026-12-19T19:39Z
+DONE SEED-ADMIN: seed_admin has clusterMonitor, documented (#196) @2026-12-19T20:41Z
+DONE STORE-US: an anonymous visitor shops from the US store; the cart follows the shopper's currency (#191) @2026-12-19T18:50Z
+DONE MEMORY-DAYS: the answer path shows 7 / 180 days on the memory collections (#197) @2026-12-19T20:46Z
+DONE MENU-OFFER: the menu offer's name follows the screen language (#198) @2026-12-19T20:52Z
+DONE NO-HOST: no domain, IP or repository name left in the code; deploy reads them from the local .env (#193) @2026-12-19T18:58Z
