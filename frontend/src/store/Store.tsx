@@ -377,7 +377,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             setToast(null);
             setCartOpen(true);
           }}>
-          <Icon name="shopping-bag" size={20} />
+          <Icon name="handbag" size={20} />
           <span className="cart-word">{s.cart}</span>
           {cart.length > 0 && <span className="badge">{itemCount(cart)}</span>}
         </button>
