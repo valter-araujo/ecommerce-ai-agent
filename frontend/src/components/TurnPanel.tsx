@@ -79,7 +79,6 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
               <BrandIcon brand={brand} size={18} />
             </Hint>
           ))}
-          <span className="visually-hidden">{marks.map((brand) => t.markHints[brand]).join(". ")}</span>
         </span>
         <span className="io" title={io.text}>
           {io.verb && <b className={io.verb}>{io.verb === "read" ? t.readVerb : t.writeVerb}</b>}{" "}
