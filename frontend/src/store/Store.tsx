@@ -1,5 +1,6 @@
 // The store window (/loja): search in three modes, filters, product page, similar products and Mira.
 // The cart drawer places the order in one Atlas transaction (CartDrawer).
+import { BrandIcon } from "../components/BrandMarks";
 import { useEffect, useRef, useState } from "react";
 import { api, type AppVersion, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
@@ -418,7 +419,10 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             {result && (
               <details className="atlas-strip">
                 <summary>
-                  <span className="atlas-k">Atlas I/O</span>
+                  <span className="atlas-k">
+            <BrandIcon brand="mongodb" size={14} />
+            {s.queryPath}
+          </span>
                   <span className="atlas-stage">{answeredMode ? MODE_STAGE[answeredMode] : "$match"}</span>
                   <span className="muted">{result.atlas.ms} ms · {result.products.length} docs</span>
                 </summary>

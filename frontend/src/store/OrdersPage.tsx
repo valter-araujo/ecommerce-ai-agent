@@ -1,6 +1,7 @@
 // «My orders» (approved option A, like a big store's «Your orders»): one card per order with the
 // header line, the status in words, the four delivery steps, the items and what can be done next.
 // Read from Atlas in one aggregation (orders + shipments + products); the strip at the end shows it.
+import { BrandIcon } from "../components/BrandMarks";
 import { useEffect, useState } from "react";
 import { api, type MyOrder, type MyOrders, type Session } from "../api";
 import type { Locale } from "../i18n";
@@ -96,7 +97,10 @@ export function OrdersPage({ s, session, locale, guest, onSignIn, onShop, onOpen
       )}
       <details className="atlas-strip">
         <summary>
-          <span className="atlas-k">Atlas I/O</span>
+          <span className="atlas-k">
+            <BrandIcon brand="mongodb" size={14} />
+            {s.queryPath}
+          </span>
           <span className="atlas-stage">orders + $lookup</span>
           <span className="muted">{data.atlas.ms} ms · {data.orders.length} docs</span>
         </summary>

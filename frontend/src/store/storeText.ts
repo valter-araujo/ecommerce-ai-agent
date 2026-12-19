@@ -217,6 +217,7 @@ const en = {
   syntheticDemo: "demo with synthetic data",
   release: (version: string, when: string) => `version ${version} · published ${when}`,
   returnsOrders: ["Returns", "& Orders"],
+  queryPath: "Query path", // the dashed strip under results, orders and account: the Atlas query behind them
   signInToFinish: "Sign in to check out",
   signInForMira: "Sign in to talk to Mira about your orders.",
   pickHint: "Who is shopping? The region sets the currency, stock and delivery.",
@@ -548,6 +549,7 @@ const ptBR: StoreText = {
   syntheticDemo: "demo com dados sintéticos",
   release: (version, when) => `versão ${version} · publicada ${when}`,
   returnsOrders: ["Devoluções", "e Pedidos"],
+  queryPath: "Caminho da consulta", // the dashed strip under results, orders and account: the Atlas query behind them
   signInToFinish: "Entrar para finalizar",
   signInForMira: "Entre para a Mira ver seus pedidos.",
   pickHint: "Quem está comprando? A região define a moeda, o estoque e a entrega.",
@@ -875,6 +877,7 @@ const es: StoreText = {
   syntheticDemo: "demo con datos sintéticos",
   release: (version, when) => `versión ${version} · publicada ${when}`,
   returnsOrders: ["Devoluciones", "y Pedidos"],
+  queryPath: "Camino de la consulta", // the dashed strip under results, orders and account: the Atlas query behind them
   signInToFinish: "Entrar para finalizar",
   signInForMira: "Entra para que Mira vea tus pedidos.",
   pickHint: "¿Quién está comprando? La región define la moneda, el stock y la entrega.",

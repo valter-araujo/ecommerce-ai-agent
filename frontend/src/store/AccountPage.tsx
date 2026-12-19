@@ -1,6 +1,7 @@
 // «Minha conta» (approved 18/12): what the store knows of the customer, in four cards. Only what exists in
 // Atlas: the customer's card (customers), the preferences Mira keeps (agent_memories, deletable and audited),
 // the «Avise-me» list (restock_requests) and the latest orders. No e-mail, phone or address: there are none.
+import { BrandIcon } from "../components/BrandMarks";
 import { useEffect, useState } from "react";
 import { api, type MyAccount, type MyOrder, type Session, storeFeedback } from "../api";
 import { LOCALE_NAME, type Locale } from "../i18n";
@@ -190,7 +191,10 @@ export function AccountPage({ s, session, locale, onOrders, onSoldOut, onOpenPro
         </div>
         <details className="atlas-strip">
           <summary>
-            <span className="atlas-k">Atlas I/O</span>
+            <span className="atlas-k">
+            <BrandIcon brand="mongodb" size={14} />
+            {s.queryPath}
+          </span>
             <span className="atlas-stage">{(account.atlas?.sources ?? []).join(" · ")}</span>
             <span className="muted">{account.atlas?.ms ?? 0} ms</span>
           </summary>
