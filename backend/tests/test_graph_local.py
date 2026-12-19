@@ -23,6 +23,7 @@ from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes, tra
 from copilot.knowledge import embedding_input, load_chunks
 from copilot.memory.checkpointer import build_checkpointer
 from copilot.memory.long_term import LongTermMemory
+from copilot.my_account import account_card
 from copilot.replay import Recording, RecordingLLM, ReplayLLM, recording_embedder, replay_embedder
 from copilot.routes import Route
 from scripts.create_indexes import create_regular, create_search, wait_queryable
@@ -189,6 +190,30 @@ def test_demo_customers_one_per_country(stack):
     cards = first_customer_per_country(database[db.CUSTOMERS], "myonlineretail")
     assert [card["country"] for card in cards.values()] == ["BR", "MX", "ES", "US", "SG"]
     assert cards["CUS-0020"]["name"] == "Ana Souza"
+
+
+def test_each_demo_customer_shops_from_a_region_with_its_own_stock(stack):
+    """Mexico is served by the US warehouses: no customer outside Brazil sees the São Paulo stock."""
+    from copilot.api import first_customer_per_country
+
+    _, database = stack
+    cards = first_customer_per_country(database[db.CUSTOMERS], "myonlineretail")
+    regions = {card["country"]: card["region"] for card in cards.values()}
+    assert regions == {"BR": "LATAM", "MX": "US", "ES": "EU", "US": "US", "SG": "APAC"}
+    mexican = next(card["id"] for card in cards.values() if card["country"] == "MX")
+    markets = {card["country"]: card["market"] for card in cards.values()}
+    assert markets == {"BR": "LATAM", "MX": "LATAM", "ES": "EU", "US": "US", "SG": "APAC"}
+    assert account_card(database, "myonlineretail", mexican)["region"] == "LATAM"
+
+
+def test_mira_answers_a_mexican_customer_with_the_us_policies(stack):
+    agent, database = stack
+    mexican = database[db.CUSTOMERS].find_one({"country": "MX"}, sort=[("_id", 1)])["_id"]
+    turn = agent.ask(mexican, "it-mexico", "How long does shipping take?", locale="es")
+    scope = next(item for item in turn["trace"] if item["node"] == "resolve_scope")
+    assert scope["detail"]["region"] == "US"
+    retrieval = [item for item in turn["trace"] if item["collection"] == db.KNOWLEDGE]
+    assert all(item["detail"]["filter"]["region"] == ["US", "GLOBAL"] for item in retrieval)
 
 
 def test_europe_latin_america_scene_offline(stack):

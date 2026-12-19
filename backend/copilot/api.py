@@ -42,6 +42,7 @@ from copilot.memory.policy import ALLOWED as PREFERENCE_TYPES
 from copilot.metrics import AgentMetrics, serve
 from copilot.my_account import account_card, preference_rows, restock_alerts
 from copilot.my_orders import as_json, find_my_orders, my_orders_pipeline
+from copilot.regions import shopping_region
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
@@ -69,7 +70,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 # A store visitor who has not said who they are yet: browses as Brazil, signs in to buy or talk to Mira.
 GUEST_ID = "GUEST"
-GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "name": None, "country": "BR", "tier": None}
+GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "market": "LATAM", "name": None, "country": "BR", "tier": None}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 VISITOR_ID = r"^[A-Za-z0-9-]{8,64}$"  # chosen by the browser, kept across reloads
@@ -303,7 +304,7 @@ def first_customer_per_country(customers, tenant_id: str) -> dict[str, dict]:
         query = {"tenantId": tenant_id, "country": country}
         customer = customers.find_one(query, CUSTOMER_CARD_FIELDS, sort=[("_id", 1)])
         if customer:
-            picked[customer["_id"]] = customer_card(customer, customer["region"])
+            picked[customer["_id"]] = customer_card(customer, shopping_region(customer))
     position = {country: index for index, country in enumerate(DEMO_COUNTRIES)}
     ordered = sorted(picked.values(), key=lambda card: position.get(card["country"], len(position)))
     return {card["id"]: card for card in ordered}
@@ -313,7 +314,8 @@ def customer_card(customer: dict | None, region: str) -> dict:
     customer = customer or {}
     return {
         "id": customer.get("_id"),
-        "region": region,
+        "region": region,  # where they shop from: prices, stock, policies
+        "market": customer.get("region", region),  # the customer's own region, shown on their chip
         "name": customer.get("displayName"),
         "country": customer.get("country"),
         "tier": customer.get("tier"),

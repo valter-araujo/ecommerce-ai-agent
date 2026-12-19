@@ -8,6 +8,7 @@ import { DisplaySheet } from "../components/DisplaySheet";
 import { Logo } from "../components/Logo";
 import { useConversation } from "../conversation";
 import { storyFor } from "../demoStories";
+import { marketName } from "../store/storeText";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
@@ -30,7 +31,7 @@ export function PhoneChat({ t, prefs, session, onChangeCustomer }: {
         </div>
         <button type="button" className="pill" aria-label={t.youAre(name)} onClick={onChangeCustomer}>
           <strong>{name.split(" ")[0]}</strong>
-          <span className="region">{session.customer.region}</span>
+          <span className="region">{marketName(session.customer, prefs.locale)}</span>
         </button>
         <button type="button" className="round" aria-label={t.display} aria-expanded={sheetOpen} onClick={() => setSheetOpen(!sheetOpen)}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

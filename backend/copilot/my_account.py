@@ -22,7 +22,7 @@ def account_card(database: Database, tenant_id: str, customer_id: str) -> dict:
         "id": customer_id,
         "name": found.get("displayName"),
         "country": found.get("country"),
-        "region": found.get("region"),
+        "region": found.get("region"),  # the customer's own region (Mexico: LATAM, though it ships from the US)
         "locale": found.get("locale"),
         "since": iso(found.get("createdAt")),
     }

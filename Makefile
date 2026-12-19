@@ -2,7 +2,7 @@
 PY := ../.venv/bin/python
 STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test validation validation-check validation-demo acid-demo
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -44,6 +44,9 @@ store-qr:           ## QR Code of the store (customer code inside) for the pitch
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data
 
+price-catalog:      ## every product x currency: price, tax, order (frontend/src/store/pricing.catalog.json, tested both sides)
+	cd backend && $(PY) -m scripts.price_catalog
+
 seed:               ## load synthetic data and the knowledge base into Atlas
 	cd backend && $(PY) -m scripts.seed
 
@@ -70,6 +73,18 @@ fusion-measure:     ## combined search by rank vs by score on the cluster (as re
 
 explain:            ## execution plan of the order tool's reads (as retail_ro, read-only): do they use an index?
 	cd backend && $(PY) -m scripts.explain_queries
+
+validation:         ## turn on the JSON Schema validator of orders (as seed_admin; stops if any order fails). WARN=1: log only
+	cd backend && $(PY) -m scripts.apply_validation $(if $(WARN),--warn)
+
+validation-check:   ## how many orders fail the schema (as retail_ro, read-only); exit 1 if any
+	cd backend && $(PY) -m scripts.validation_check
+
+validation-demo:    ## MongoDB refuses three bad orders (as checkout_app, aborted transaction: writes nothing)
+	cd backend && $(PY) -m scripts.validation_demo
+
+acid-demo:          ## all or nothing: a cart whose 2nd line runs out; the 1st line's unit comes back (writes nothing)
+	cd backend && $(PY) -m scripts.acid_demo $(REGION)
 
 test:               ## unit tests (no Atlas, no LLM)
 	cd backend && $(PY) -m pytest -q
