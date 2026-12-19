@@ -796,3 +796,26 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
    sneaker, rain, clock, chat) at 7% so the bubbles read as before. Original drawing, not WhatsApp's. */
 .wa-device .messages { background-image: url("./assets/wa-doodles-dark.svg"); background-size: 300px 300px; }
 [data-theme="light"] .wa-device .messages { background-image: url("./assets/wa-doodles-light.svg"); }
+/* Demo mode and «Combinar por: Posição | Nota» (approved 19/12), under the query strip. Secondary look:
+   the search modes in the header stay the strong control. */
+.demo-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin: -4px 0 12px; font-size: 12px; color: var(--muted); }
+.demo-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.demo-toggle input { width: 28px; height: 16px; margin: 0; appearance: none; border-radius: 8px; background: var(--line); border: 1px solid var(--inputLine); position: relative; cursor: pointer; transition: background .15s; }
+.demo-toggle input::after { content: ""; position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+.demo-toggle input:checked { background: color-mix(in srgb, var(--action) 30%, transparent); border-color: var(--action); }
+.demo-toggle input:checked::after { transform: translateX(12px); background: var(--action); }
+.demo-toggle input:focus-visible, .fusion-switch button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.fusion-switch { display: inline-flex; align-items: center; gap: 2px; }
+.fusion-switch-label { margin-right: 6px; }
+.fusion-switch button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: none; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
+.fusion-switch button.on { background: color-mix(in srgb, var(--action) 16%, transparent); color: var(--action); box-shadow: inset 0 0 0 1px var(--action); font-weight: 700; }
+.why-moved { margin-left: 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.why-moved.up { color: var(--action); }
+.why-moved.down { color: var(--muted); }
+.why-formula .atlas-k { flex-wrap: nowrap; white-space: nowrap; }
+.why-method { color: var(--muted); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .demo-toggle input, .demo-toggle input::after { transition: none; } }
+@media (max-width: 860px) {
+  .demo-row { justify-content: flex-start; }
+  .demo-toggle, .fusion-switch button { min-height: 40px; }
+}

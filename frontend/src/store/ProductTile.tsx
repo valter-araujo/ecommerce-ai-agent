@@ -81,7 +81,7 @@ export function ProductTile({ card, s, locale, place, onOpen, add, why }: TilePr
         </div>
         <span className="muted small installments">{s.installmentsWithTax(formatMoney(installment(priceWithTax(card.price)), card.currency, locale))}</span>
         <StockLine units={card.units} place={place} s={s} />
-        {why && <WhyLine s={s} why={why} name={card.name} />}
+        {why && <WhyLine s={s} why={why} name={card.name} locale={locale} />}
         {add && soldOut && (
           <button type="button" className="tile-add notify" onClick={onOpen}>
             <Icon name="bell" size={16} />

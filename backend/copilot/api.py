@@ -45,7 +45,7 @@ from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
 from copilot.spend import PAUSED_DETAIL, DailySpend, recording_cost_usd
-from copilot.store import Filters, Mode, StoreQuery, StoreWindow
+from copilot.store import Filters, Fusion, Mode, StoreQuery, StoreWindow
 from copilot.store_feedback import (
     MAX_REPORT_CHARS,
     NoticeChannel,
@@ -720,6 +720,7 @@ def store_search(
     session_id: str,
     q: str = Query("", max_length=MAX_MESSAGE_CHARS),
     mode: Mode = Mode.COMBINED,
+    fusion: Fusion = Fusion.RANK,
     locale: str = "en",
     category: list[str] | None = Query(None),
     color: list[str] | None = Query(None),
@@ -748,6 +749,7 @@ def store_search(
         locale,
         filters,
         prefer=listed(prefer)[:MAX_PREFERRED],
+        fusion=fusion,
     )
     started = time.perf_counter()
     answer = store_or_503().search(query)
@@ -757,6 +759,7 @@ def store_search(
         "atlas": {
             "mode": answer.mode,
             "fusion": answer.fusion,
+            "fused_by": query.fusion if answer.mode == Mode.COMBINED else None,
             "pipeline": answer.pipeline,
             "ms": round((time.perf_counter() - started) * 1000),
         },

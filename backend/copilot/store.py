@@ -3,7 +3,7 @@
 Read-only, as retail_ro. One search box, three ways to search the same catalog:
 - exact     ($search): words and typos, with language analyzers (English, Portuguese, Spanish)
 - smart     ($vectorSearch): meaning, from the embedding of the product description
-- combined  ($rankFusion): both lists merged by rank
+- combined  ($rankFusion or $scoreFusion): both lists merged by rank, or by their normalized scores
 Each result carries its stock in the shopper's region, read from inventory in the same pipeline.
 """
 
@@ -43,6 +43,17 @@ class Mode(StrEnum):
     COMBINED = "combined"
 
 
+class Fusion(StrEnum):
+    """How the combined mode merges its two lists («Combinar por: Posição | Nota», approved 19/12)."""
+
+    RANK = "rank"  # $rankFusion: 1/(60 + rank) per list, scores ignored
+    SCORE = "score"  # $scoreFusion: each list's score squeezed to 0..1 by a sigmoid, then averaged
+
+
+# Measured on the M10 (19/12, 8 queries): sigmoid keeps every hit; minMaxScaler gave 0 to a lone meaning hit.
+SCORE_NORMALIZATION = "sigmoid"
+
+
 def product_embedding_input(product: dict) -> str:
     """What the vector of a product means: its name, what it is for, category and material."""
     material = product.get("attributes", {}).get("material", "")
@@ -73,6 +84,7 @@ class StoreQuery:
     limit: int = DEFAULT_LIMIT
     # The shopper's categories, most bought first (their orders): the window without words opens on them.
     prefer: tuple[str, ...] = ()
+    fusion: Fusion = Fusion.RANK
 
     @property
     def text_locale(self) -> str:
@@ -189,18 +201,25 @@ def search_stages(query: StoreQuery, vector: list[float] | None, close: list[str
         meaning.append({"$match": {"_id": {"$in": close}}})
     if query.mode == Mode.SMART:
         return [meaning[0], {"$set": {"score": {"$meta": "vectorSearchScore"}}}, *meaning[1:]]
-    fused = {
-        "$rankFusion": {
-            "input": {
-                "pipelines": {
-                    "words": [text_stage(query), {"$limit": query.limit}],
-                    "meaning": meaning,
-                }
-            },
-            "scoreDetails": True,  # each product's rank in each search: «Por que este resultado?»
+    pipelines = {"words": [text_stage(query), {"$limit": query.limit}], "meaning": meaning}
+    return [
+        fusion_stage(pipelines, query.fusion),
+        {"$limit": query.limit},
+        {"$set": {"score": {"$meta": "score"}, "why": {"$meta": "scoreDetails"}}},
+    ]
+
+
+def fusion_stage(pipelines: dict, fusion: Fusion) -> dict:
+    """The stage that merges the two searches; scoreDetails feeds «Por que este resultado?»."""
+    if fusion == Fusion.SCORE:
+        return {
+            "$scoreFusion": {
+                "input": {"pipelines": pipelines, "normalization": SCORE_NORMALIZATION},
+                "combination": {"method": "avg"},
+                "scoreDetails": True,  # each product's normalized score in each search
+            }
         }
-    }
-    return [fused, {"$limit": query.limit}, {"$set": {"score": {"$meta": "score"}, "why": {"$meta": "scoreDetails"}}}]
+    return {"$rankFusion": {"input": {"pipelines": pipelines}, "scoreDetails": True}}  # each product's rank
 
 
 def stock_stages(region: str) -> list[dict]:
@@ -259,7 +278,8 @@ class Card:
     units: int  # in the shopper's region, all variants
     units_by_variant: dict[str, int]  # "color/size" -> units in the region
     score: float | None
-    ranks: dict[str, int | None] | None = None  # combined mode: rank in the words and in the meaning search
+    ranks: dict[str, int | None] | None = None  # combined by rank: rank in the words and in the meaning search
+    notes: dict[str, float | None] | None = None  # combined by score: normalized score (0..1) in each search
 
     @property
     def low_stock(self) -> bool:
@@ -295,6 +315,7 @@ def card_from(doc: dict, region: str, locale: str) -> Card:
         units_by_variant={f"{v['color']}/{v['size']}": units_by_sku.get(v["sku"], 0) for v in variants},
         score=doc.get("score"),
         ranks=fusion_ranks(doc.get("why")),
+        notes=fusion_notes(doc.get("why")),
     )
 
 
@@ -303,19 +324,30 @@ FUSED_SEARCHES = ("words", "meaning")
 
 def fusion_ranks(details: dict | None) -> dict[str, int | None] | None:
     """$rankFusion's scoreDetails -> {"words": 1, "meaning": None}: the 1-based rank in each search, None if absent."""
-    if not details:
+    if not details or "normalization" in details:
         return None
     ranks = {row.get("inputPipelineName"): row.get("rank") for row in details.get("details", [])}
     return {name: ranks.get(name) if isinstance(ranks.get(name), int) else None for name in FUSED_SEARCHES}
 
 
+def fusion_notes(details: dict | None) -> dict[str, float | None] | None:
+    """$scoreFusion's scoreDetails -> {"words": 0.94, "meaning": None}: the normalized score in each search.
+
+    A search that did not return the product still has a row, with value 0 and no "details" of its own.
+    """
+    if not details or "normalization" not in details:
+        return None
+    found = {row.get("inputPipelineName"): row.get("value") for row in details.get("details", []) if "details" in row}
+    return {name: float(found[name]) if name in found else None for name in FUSED_SEARCHES}
+
+
 def fusion_counts(cards: list[Card]) -> dict[str, int] | None:
     """How many shown products each search found, and how many both did: the strip's «5 in both»."""
-    ranked = [card.ranks for card in cards if card.ranks]
-    if not ranked:
+    found_by = [card.ranks or card.notes for card in cards if card.ranks or card.notes]
+    if not found_by:
         return None
-    found = {name: sum(1 for ranks in ranked if ranks[name] is not None) for name in FUSED_SEARCHES}
-    return {**found, "both": sum(1 for ranks in ranked if all(ranks[name] is not None for name in FUSED_SEARCHES))}
+    found = {name: sum(1 for each in found_by if each[name] is not None) for name in FUSED_SEARCHES}
+    return {**found, "both": sum(1 for each in found_by if all(each[name] is not None for name in FUSED_SEARCHES))}
 
 
 def facet_counts(cards: list[Card]) -> dict[str, dict[str, int]]:

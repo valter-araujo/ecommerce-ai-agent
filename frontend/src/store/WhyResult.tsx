@@ -1,34 +1,51 @@
 // «Por que este resultado?» (approved 19/12): in the combined search, each card says where it came in the
-// Exact and the Smart search; a tap opens the explanation, with the $rankFusion formula on the query strip.
-import { useEffect, useRef } from "react";
+// Exact and the Smart search; a tap opens the explanation, with the fusion formula on the query strip.
+// «Combinar por: Posição | Nota» (approved 19/12) switches the merge between $rankFusion and $scoreFusion.
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from "react";
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
-import type { FusedSearch, FusionCounts } from "../api";
+import type { Fusion, FusedSearch, FusionCounts } from "../api";
 import { Icon } from "./Icon";
 import type { StoreText } from "./storeText";
-import { foundBy, fusionFormula, type Ranks, rankBar } from "./whyResult";
+import { type FoundBy, foundBy, fusionFormula, noteBar, noteText, rankBar, scoreFormula } from "./whyResult";
 
 const SEARCH_LABEL: Record<FusedSearch, "exact" | "smart"> = { words: "exact", meaning: "smart" };
+const FUSIONS: Fusion[] = ["rank", "score"];
+export const FUSION_STAGE: Record<Fusion, string> = { rank: "$rankFusion", score: "$scoreFusion" };
 
 export interface WhyProps {
-  ranks: Ranks;
+  by: Fusion;
+  found: FoundBy; // per search: the rank (by rank) or the normalized score (by score)
   position: number; // 1-based, in the shown results
   total: number;
   fusion: FusionCounts | null;
+  moved: number; // places gained (+) or lost (-) when the merge just changed; 0 otherwise
+  flat: FusedSearch | null; // the search whose scores barely differ, by score: the other one decides
   open: boolean;
   onToggle: () => void;
 }
 
-/** The line on the card: «Por que aqui? › Exata 1º · Inteligente 2º». */
-export function WhyLine({ s, why, name }: { s: StoreText; why: WhyProps; name: string }) {
-  const rank = (search: FusedSearch) => (why.ranks[search] === null ? s.why.missing : s.why.rank(why.ranks[search]!));
+/** One search's value on the card: «2º» by rank, «0,94» by score, «–» when it did not find the product. */
+function valueOf(s: StoreText, why: WhyProps, search: FusedSearch, locale: string): string {
+  const value = why.found[search];
+  if (value === null) return s.why.missing;
+  return why.by === "score" ? noteText(value, locale) : s.why.rank(value);
+}
+
+/** The line on the card: «Por que aqui? › Exata 1º · Inteligente 2º», with ↑2 for a moment after a switch. */
+export function WhyLine({ s, why, name, locale }: { s: StoreText; why: WhyProps; name: string; locale: string }) {
   return (
     <button type="button" className={why.open ? "why-line open" : "why-line"} aria-expanded={why.open} aria-label={`${s.why.title} ${name}`} onClick={why.onToggle}>
       <span className="why-link">
         {s.why.link} <Icon name="chevron-right" size={12} />
+        {why.moved !== 0 && (
+          <span className={why.moved > 0 ? "why-moved up" : "why-moved down"} aria-hidden="true">
+            {why.moved > 0 ? `↑${why.moved}` : `↓${-why.moved}`}
+          </span>
+        )}
       </span>
       <span className="why-ranks">
-        {s.modes.exact} <b>{rank("words")}</b> · {s.modes.smart} <b>{rank("meaning")}</b>
+        {s.modes.exact} <b>{valueOf(s, why, "words", locale)}</b> · {s.modes.smart} <b>{valueOf(s, why, "meaning", locale)}</b>
       </span>
     </button>
   );
@@ -44,7 +61,9 @@ export function WhyPanel({ s, locale, why, name }: { s: StoreText; locale: strin
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
   }, [onToggle]);
+  const byScore = why.by === "score";
   const totals: Record<FusedSearch, number> = { words: why.fusion?.words ?? why.total, meaning: why.fusion?.meaning ?? why.total };
+  const decider = why.flat && foundBy(why.found) === "both" ? (why.flat === "meaning" ? "words" : "meaning") : null;
   return (
     <>
     {/* Phone: the sheet dims the grid behind it; a tap there closes it. */}
@@ -60,19 +79,22 @@ export function WhyPanel({ s, locale, why, name }: { s: StoreText; locale: strin
         </button>
       </div>
       <p className="why-lead">
-        {s.why.placed(why.position, why.total)}
-        {s.why.lead[foundBy(why.ranks)]}
+        {why.moved === 0 ? s.why.placed(why.position, why.total) : s.why.movedTo(why.position + why.moved, why.position)}
+        {byScore ? s.why.byScoreLead : s.why.lead[foundBy(why.found)]}
+        {decider && ` ${s.why.decides(s.modes[SEARCH_LABEL[why.flat!]], s.modes[SEARCH_LABEL[decider]])}`}
       </p>
       {(["words", "meaning"] as const).map((search) => {
-        const rank = why.ranks[search];
-        const found = rank !== null;
+        const value = why.found[search];
+        const found = value !== null;
+        const bar = byScore ? noteBar(value) : rankBar(value, totals[search]);
+        const label = !found ? (byScore ? s.why.notInZero : s.why.notIn) : byScore ? s.why.note(noteText(value, locale)) : s.why.rankOf(value, totals[search]);
         return (
           <div key={search} className="why-search">
             <span className="why-name">{s.modes[SEARCH_LABEL[search]]}</span>
             <span className="why-bar" aria-hidden="true">
-              <i style={{ width: `${rankBar(rank, totals[search]) * 100}%` }} />
+              <i style={{ width: `${bar * 100}%` }} />
             </span>
-            <span className={found ? "why-rank" : "why-rank muted"}>{found ? s.why.rankOf(rank, totals[search]) : s.why.notIn}</span>
+            <span className={found ? "why-rank" : "why-rank muted"}>{label}</span>
             <small>{search === "words" ? (found ? s.why.wordsYes : s.why.wordsNo) : found ? s.why.meaningYes : s.why.meaningNo}</small>
           </div>
         );
@@ -82,13 +104,50 @@ export function WhyPanel({ s, locale, why, name }: { s: StoreText; locale: strin
           <Hint text={s.atlasHint} align="start">
             <BrandIcon brand="mongodb" size={14} />
           </Hint>
-          {s.queryPath} <code>$rankFusion</code>
+          <code>{FUSION_STAGE[why.by]}</code>
+          {byScore && <span className="why-method">· sigmoid · {s.why.average}</span>}
         </span>
         <code>
-          {s.why.score} {fusionFormula(why.ranks, locale)}
+          {s.why.score} {byScore ? scoreFormula(why.found, locale) : fusionFormula(why.found, locale)}
         </code>
       </div>
     </div>
     </>
+  );
+}
+
+/** «Combinar por: Posição | Nota»: radio buttons with arrow keys, only the chosen one in the Tab order. */
+export function FusionSwitch({ s, value, onChange }: { s: StoreText; value: Fusion; onChange: (fusion: Fusion) => void }) {
+  const buttons = useRef<Record<Fusion, HTMLButtonElement | null>>({ rank: null, score: null });
+  const onKey = (event: ReactKeyboardEvent) => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const next = value === "rank" ? "score" : "rank";
+    onChange(next);
+    buttons.current[next]?.focus();
+  };
+  return (
+    <span className="fusion-switch" role="radiogroup" aria-label={s.why.combineBy} onKeyDown={onKey}>
+      <span className="fusion-switch-label" aria-hidden="true">
+        {s.why.combineBy}
+      </span>
+      {FUSIONS.map((fusion) => (
+        <button
+          key={fusion}
+          ref={(button) => {
+            buttons.current[fusion] = button;
+          }}
+          type="button"
+          role="radio"
+          aria-checked={value === fusion}
+          tabIndex={value === fusion ? 0 : -1}
+          className={value === fusion ? "on" : ""}
+          title={FUSION_STAGE[fusion]}
+          onClick={() => onChange(fusion)}
+        >
+          {fusion === "rank" ? s.why.byRank : s.why.byScore}
+        </button>
+      ))}
+    </span>
   );
 }

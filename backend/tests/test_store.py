@@ -13,6 +13,7 @@ from copilot.store import (
     PRODUCTS_VECTOR_INDEX,
     Card,
     Filters,
+    Fusion,
     Mode,
     StoreQuery,
     StoreWindow,
@@ -20,6 +21,7 @@ from copilot.store import (
     close_ids,
     facet_counts,
     fusion_counts,
+    fusion_notes,
     fusion_ranks,
     in_stock_for,
     preference_stages,
@@ -203,6 +205,8 @@ def test_store_search_reads_the_region_from_the_session(monkeypatch):
         params = {"session_id": session_id, "q": "rain", "mode": "smart", "color": ["navy", "red"], "in_stock": True}
         answer = client.get("/api/store/search", params=params).json()
         assert client.get("/api/store/search", params={"session_id": "nope"}).status_code == 401
+        client.get("/api/store/search", params={"session_id": session_id, "q": "rain", "fusion": "score"})
+    assert store.queries[1].fusion == Fusion.SCORE and store.queries[0].fusion == Fusion.RANK
     sent = store.queries[0]
     assert sent.region == api.app.state.demo_customers["CUS-0001"]["region"]
     assert sent.filters.colors == ("navy", "red") and sent.filters.in_stock and sent.mode == Mode.SMART
@@ -267,3 +271,33 @@ def test_fusion_counts_say_how_many_each_search_found_and_both_did():
 
     assert fusion_counts([card(1, 2), card(None, 1), card(2, None)]) == {"words": 2, "meaning": 2, "both": 1}
     assert fusion_counts([card_from(doc_with_stock({}), "LATAM", "pt-BR")]) is None
+
+
+def test_combined_by_score_merges_the_same_two_searches_with_score_fusion_and_a_sigmoid():
+    by_rank = search_pipeline(query(Mode.COMBINED), VECTOR)[0]["$rankFusion"]["input"]["pipelines"]
+    stage = search_pipeline(replace(query(Mode.COMBINED), fusion=Fusion.SCORE), VECTOR)[0]["$scoreFusion"]
+    assert stage["input"]["pipelines"] == by_rank
+    assert stage["input"]["normalization"] == "sigmoid"
+    assert stage["combination"] == {"method": "avg"} and stage["scoreDetails"] is True
+
+
+def test_fusion_notes_read_each_searchs_normalized_score_and_none_where_it_did_not_find_it():
+    details = {  # as $scoreFusion returned it on Atlas 9.0: the missing search has value 0 and no details
+        "value": 0.45,
+        "normalization": "sigmoid",
+        "combination": {"method": "average"},
+        "details": [
+            {"inputPipelineName": "meaning", "inputPipelineRawScore": 0, "weight": 1.0, "value": 0},
+            {"inputPipelineName": "words", "inputPipelineRawScore": 2.2, "weight": 1.0, "value": 0.9, "details": []},
+        ],
+    }
+    assert fusion_notes(details) == {"words": 0.9, "meaning": None}
+    assert fusion_ranks(details) is None
+    assert fusion_notes({"value": 0.03, "details": []}) is None
+
+
+def test_fusion_counts_also_count_the_searches_of_a_merge_by_score():
+    def card(words, meaning):
+        return replace(card_from(doc_with_stock({}), "LATAM", "pt-BR"), notes={"words": words, "meaning": meaning})
+
+    assert fusion_counts([card(0.9, 0.6), card(None, 0.6)]) == {"words": 1, "meaning": 2, "both": 1}

@@ -121,9 +121,13 @@ export interface ProductCard {
   score: number | null;
   /** Combined mode: the product's 1-based rank in the words and the meaning search, null where it was not found. */
   ranks?: Record<FusedSearch, number | null> | null;
+  /** Combined by score: the product's normalized score (0..1) in each search, null where it was not found. */
+  notes?: Record<FusedSearch, number | null> | null;
   low_stock: boolean;
 }
 export type FusedSearch = "words" | "meaning";
+/** How the combined search merges its two lists: by rank ($rankFusion) or by score ($scoreFusion). */
+export type Fusion = "rank" | "score";
 export type Facets = Record<"category" | "color" | "size" | "material", Record<string, number>>;
 export interface StoreFilters {
   category: string[];
@@ -136,7 +140,7 @@ export interface StoreFilters {
 export interface SearchResult {
   products: ProductCard[];
   facets: Facets;
-  atlas: { mode: SearchMode | null; pipeline: unknown[]; ms: number; fusion?: FusionCounts | null };
+  atlas: { mode: SearchMode | null; pipeline: unknown[]; ms: number; fusion?: FusionCounts | null; fused_by?: Fusion | null };
 }
 /** Combined mode: how many shown products each search found, and how many both did. */
 export interface FusionCounts {
@@ -157,8 +161,9 @@ export function searchQuery(
   locale: Locale,
   filters: StoreFilters,
   prefer: string[] = [],
+  fusion: Fusion = "rank",
 ): string {
-  const params = new URLSearchParams({ session_id: sessionId, q: text, mode, locale });
+  const params = new URLSearchParams({ session_id: sessionId, q: text, mode, locale, fusion });
   for (const category of prefer) params.append("prefer", category);
   for (const key of ["category", "color", "size", "material"] as const) {
     for (const value of filters[key]) params.append(key, value);
@@ -227,8 +232,15 @@ export const api = {
   resetPreview: (sessionId: string) =>
     call<{ live_purchases: number }>(`/api/reset?session_id=${encodeURIComponent(sessionId)}`).then((r) => r.live_purchases),
   resetDemo: (sessionId: string) => post<ResetResult>("/api/reset", { session_id: sessionId }),
-  search: (sessionId: string, text: string, mode: SearchMode, locale: Locale, filters: StoreFilters, prefer: string[] = []) =>
-    call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters, prefer)}`),
+  search: (
+    sessionId: string,
+    text: string,
+    mode: SearchMode,
+    locale: Locale,
+    filters: StoreFilters,
+    prefer: string[] = [],
+    fusion: Fusion = "rank",
+  ) => call<SearchResult>(`/api/store/search?${searchQuery(sessionId, text, mode, locale, filters, prefer, fusion)}`),
   account: (sessionId: string) => call<MyAccount>(`/api/store/account?session_id=${encodeURIComponent(sessionId)}`),
   forgetPreference: (sessionId: string, factType: string) =>
     call<{ deleted: boolean }>(
