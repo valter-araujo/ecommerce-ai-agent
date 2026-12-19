@@ -67,7 +67,7 @@ def build(plan: Plan, reading: Reading, judged: list[Judged], refused: list[str]
     for n in live_notes:
         if n.tag == "YOU":
             attention.append(Attention(f"#A-{n.subject or 'X'}", "waits for you", n.what,
-                                       "ask to Valter", n.where, n.say))
+                                       "ask the owner", n.where, n.say))
     for pr in reading.prs:
         if pr.state != "OPEN":
             continue

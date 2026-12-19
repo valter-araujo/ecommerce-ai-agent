@@ -1,4 +1,4 @@
-"""panel.html in the format of Valter's reference panel: boxed one-line bands, cells, tables,
+"""panel.html in the format of the reference panel: boxed one-line bands, cells, tables,
 collapsible blocks. Every value is escaped. No network, no secrets."""
 import math
 from dataclasses import replace
@@ -581,9 +581,9 @@ def _ready_line(st, plan) -> str:
     """Waiting tasks whose dependencies are all merged: they can start now, in parallel."""
     ready, blocked = ready_tasks(st, plan)
     agent = [t for t, _ in ready if "agent" in t.owner.lower()]
-    valter = [t for t, _ in ready if "agent" not in t.owner.lower()]
+    owner = [t for t, _ in ready if "agent" not in t.owner.lower()]
     ids = lambda ts: ", ".join(t.id for t in ts)
-    sub = " · ".join(x for x in (f"agent: {ids(agent)}" if agent else "", f"Valter: {ids(valter)}" if valter else "") if x)
+    sub = " · ".join(x for x in (f"agent: {ids(agent)}" if agent else "", f"owner: {ids(owner)}" if owner else "") if x)
     detail = "".join(f'<p class="sub"><b>{h(t.id)}</b> {h(t.text)} · {h(t.owner)} · due {t.due:%b %d}</p>' if t.due else
                      f'<p class="sub"><b>{h(t.id)}</b> {h(t.text)} · {h(t.owner)}</p>' for t, _ in ready)
     waits = " · ".join(f"{t.id} waits for {', '.join(m)}" for t, m in blocked)

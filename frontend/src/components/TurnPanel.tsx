@@ -58,7 +58,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
           />
         ))}
       </ol>
-      {/* What the marks of the rows mean, in the words of the «Ver o caminho» legend (Valter, 19/12). */}
+      {/* What the marks of the rows mean, in the words of the «Ver o caminho» legend. */}
       <p className="turn-legend">
         {ROW_MARKS.map(([brand, label]) => (
           <Hint key={brand} text={t.markHints[brand]} focusable={false}>

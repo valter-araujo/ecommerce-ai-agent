@@ -1,7 +1,7 @@
 """Build the Grafana dashboard of the demo (DIF-02) as JSON, from the approved preview (17/12, «Aprovada»).
 
 Three rows, the bands of docs/metrics.md: business (synthetic + live), agent, Atlas platform.
-Every query filters project="retail-copilot" (the Grafana Cloud stack is shared with Ravis) and
+Every query filters project="retail-copilot" (the Grafana Cloud stack is shared with another project) and
 uses only series the collector keeps (infra/alloy/config.alloy); tests/test_dashboard.py checks it.
 Colors are the MyOnlineRetail palette (brand/): teal = read/action, amber = write/region,
 red = below the business goal.

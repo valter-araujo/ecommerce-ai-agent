@@ -41,9 +41,9 @@ store-link:         ## copy the public store address (/loja, customer code) to t
 	$(NEED_DOMAIN)
 	cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | pbcopy && echo "store address copied; paste it in the browser"
 
-store-qr:           ## QR Code of the store (customer code inside) for the presentation: pitch-assets/qr-loja.png + .svg, not committed
+store-qr:           ## QR Code of the store (customer code inside) for the presentation: presentation-assets/qr-loja.png + .svg, not committed
 	$(NEED_DOMAIN)
-	mkdir -p pitch-assets && cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | (cd ../frontend && node scripts/store-qr.mjs ../pitch-assets/qr-loja)
+	mkdir -p presentation-assets && cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | (cd ../frontend && node scripts/store-qr.mjs ../presentation-assets/qr-loja)
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data

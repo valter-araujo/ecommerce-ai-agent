@@ -1,4 +1,4 @@
-// The store's QR Code for the pitch: reads the full address (with the customer code) on stdin and
+// The store's QR Code for the presentation: reads the full address (with the customer code) on stdin and
 // writes <out>.png (plain, scans anywhere) and <out>.svg (brand card: icon in the middle, short address
 // below). Never prints the address. Usage: make store-link-stdout | node scripts/store-qr.mjs <out-path>
 import { readFileSync, writeFileSync } from "node:fs";

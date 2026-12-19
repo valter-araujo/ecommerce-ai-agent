@@ -231,7 +231,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .mira-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .mira-head .ghost-x { margin-left: auto; width: var(--touch); min-height: var(--touch); border: 0; }
 .mira-panel .messages { flex: 1; }
-/* A side panel, read at arm's length: smaller type than the phone chat (Valter, 18/12). */
+/* A side panel, read at arm's length: smaller type than the phone chat. */
 .mira-head b { font-size: 15px; }
 .mira-head .muted { font-size: var(--size-sm); }
 .mira-head .small { font-size: var(--size-xs); }
@@ -434,7 +434,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .wa-journey-close { display: block; min-height: var(--touch); padding: 0 14px; background: none; border: 1.5px solid var(--action); border-radius: 10px; color: var(--action); font-weight: 600; }
   .wa-journey .graph-button { display: none; }
 }
-/* WhatsApp simulado: letra de celular, não de telão (Valter 18/12: «fontes gigantescas»). */
+/* WhatsApp simulado: letra de celular, não de telão. */
 .wa-sim { font-size: 14px; }
 .wa-title h2 { font-size: 17px; }
 .wa-title p { font-size: 13px; }
@@ -743,7 +743,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 }
 .account-page .atlas-k { white-space: nowrap; }
 .account-row > small { flex: none; }
-/* Computer: smaller floating buttons (Valter 18/12, «bem grande»): 40 px tall, 14 px text. */
+/* Computer: smaller floating buttons: 40 px tall, 14 px text. */
 @media (min-width: 861px) {
   .mira-fab-wrap { right: 24px; bottom: 24px; gap: 8px; }
   .mira-fab { min-height: 40px; gap: 8px; padding: 0 16px 0 8px; border-radius: 20px; font-size: 14px; }
