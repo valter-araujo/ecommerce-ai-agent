@@ -782,7 +782,9 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .why-formula { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--action); }
 .why-formula code { font: 500 11px var(--font-mono); color: var(--muted); }
 .why-formula .atlas-k code { color: var(--action); }
-.fusion-note { margin-left: auto; font-size: 12px; }
+/* The sentence wraps to its own line, right-aligned, when the stage and timing leave no room. */
+.atlas-strip summary:has(.fusion-note) { flex-wrap: wrap; row-gap: 2px; }
+.fusion-note { margin-left: auto; font-size: 12px; white-space: normal !important; text-align: right; }
 .why-scrim { display: none; }
 .atlas-strip summary .muted { white-space: nowrap; }
 @media (max-width: 860px) {
@@ -792,7 +794,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .tile.why-open { z-index: 90; }
   .why-scrim { display: block; position: fixed; inset: 0; z-index: 79; background: rgb(0 0 0 / .5); }
   .atlas-strip summary { flex-wrap: wrap; row-gap: 2px; }
-  .fusion-note { flex-basis: 100%; margin-left: 0; white-space: normal !important; }
+  .fusion-note { flex-basis: 100%; margin-left: 0; text-align: left; }
 }
 /* Chat wallpaper (19/12): our own outline doodles of the store (bag, hanger, box, truck, heart, star, tag, coat,
    sneaker, rain, clock, chat) at 7% so the bubbles read as before. Original drawing, not WhatsApp's. */
