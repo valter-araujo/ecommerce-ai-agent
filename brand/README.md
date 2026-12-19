@@ -1,6 +1,6 @@
 # Marca MyOnlineRetail
 
-Loja fictícia do SA Challenge. Um logo só, usado em todo o projeto (tela da demo, painel de sprints, slides).
+Loja fictícia da demo. Um logo só, usado em todo o projeto (tela da demo, painel de sprints, slides).
 
 | Arquivo | Uso |
 |---|---|

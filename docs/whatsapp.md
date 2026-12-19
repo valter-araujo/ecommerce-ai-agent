@@ -1,6 +1,6 @@
 # Canal WhatsApp pela Meta Cloud API (DIF-07)
 
-> **Estado em 18/12/2026: código pronto, canal desligado até existirem o Phone number ID e os três segredos da Meta.** Decisão do Valter (18/12, «pode construir o WhatsApp pela Meta»): número de **teste** da Meta no lugar do Twilio. O histórico do Twilio está no fim.
+> **Estado em 18/12/2026: código pronto, canal desligado até existirem o Phone number ID e os três segredos da Meta.** Decisão de 18/12: número de **teste** da Meta no lugar do Twilio. O histórico do Twilio está no fim.
 
 Um agente, dois canais: a mensagem do WhatsApp passa pelo **mesmo grafo**, com os mesmos guardrails, a mesma memória no Atlas e o mesmo rastreio em `agent_traces`. No WhatsApp a pessoa é sempre **cliente** (nunca atendente).
 
@@ -39,7 +39,7 @@ Um agente, dois canais: a mensagem do WhatsApp passa pelo **mesmo grafo**, com o
 
 Sem qualquer um deles, a API sobe igual, o log diz o que falta e o webhook responde 503. O `deploy/vps.sh` copia os três segredos quando existem e só então inclui `docker-compose.whatsapp.yml`.
 
-## Roteiro do Valter (uns 15 min)
+## Roteiro de configuração (uns 15 min)
 
 1. **Onde:** https://developers.facebook.com/apps → **Create app** → caso de uso **«Connect with customers through WhatsApp»** → escolher ou criar o portfólio de negócios. A Meta cria sozinha a conta WhatsApp de teste e o número de teste.
 2. **Onde:** no app, **WhatsApp → API Setup** → campo **To** → **Manage phone number list** → adicionar o seu número; chega um código no seu WhatsApp; digitar o código. Depois **Send message** (modelo `hello_world`) e responder qualquer coisa pelo celular.
@@ -61,10 +61,10 @@ Sem qualquer um deles, a API sobe igual, o log diz o que falta e o webhook respo
    ```bash
    cd ~/Developer/ecommerce-ai-agent && make whatsapp-verify-token
    ```
-   **Onde:** no app, **WhatsApp → Configuration → Webhook → Edit**: Callback URL `https://retail-demo.logusconsultoria.com.br/api/whatsapp/webhook`, Verify token = Cmd+V → **Verify and save**. Em **Webhook fields**, assinar **messages**.
+   **Onde:** no app, **WhatsApp → Configuration → Webhook → Edit**: Callback URL `https://<domínio da demo>/api/whatsapp/webhook`, Verify token = Cmd+V → **Verify and save**. Em **Webhook fields**, assinar **messages**.
 8. Mandar uma pergunta do seu celular para o número de teste.
 
-**Banca:** até 5 destinatários no total (você + 4). Cada um entra pelo passo 2 com o próprio celular (código no WhatsApp dele). Fazer no começo da reunião ou pedir os números antes.
+**Convidados:** até 5 destinatários no total (você + 4). Cada um entra pelo passo 2 com o próprio celular (código no WhatsApp dele). Fazer no começo da reunião ou pedir os números antes.
 
 ## Testes
 
@@ -91,4 +91,4 @@ Sem qualquer um deles, a API sobe igual, o log diz o que falta e o webhook respo
 
 ## Histórico: Twilio (16 e 17/12/2026)
 
-O primeiro adaptador (PR 101) usava o Twilio Sandbox. Medido em 17/12: o webhook na VPS recebeu mensagens reais e a assinatura conferiu, mas o envio pela conta trial foi recusado (erro 21654, trial só envia modelos) e, depois do upgrade, o sandbox sumiu do console. O Valter trocou para a Meta em 18/12; o código da Twilio e a dependência `twilio` saíram neste PR.
+O primeiro adaptador (PR 101) usava o Twilio Sandbox. Medido em 17/12: o webhook na VPS recebeu mensagens reais e a assinatura conferiu, mas o envio pela conta trial foi recusado (erro 21654, trial só envia modelos) e, depois do upgrade, o sandbox sumiu do console. A troca para a Meta foi em 18/12; o código da Twilio e a dependência `twilio` saíram neste PR.

@@ -1,6 +1,6 @@
 # CI com runner no Mac (VM Lima própria)
 
-Atualizado em 17/12/2026, depois da escolha do Valter: «VM Lima própria (padrão Ravis)». Sem usuário novo no macOS e sem sudo no Mac. A VM se chama `retail-ci` e é **separada** da VM do Ravis (`ravis-ci`), que não é tocada.
+Atualizado em 17/12/2026, com a escolha «VM Lima própria». Sem usuário novo no macOS e sem sudo no Mac. A VM se chama `retail-ci` e é **separada** de qualquer outra VM do Mac, que não é tocada.
 
 Marcas: **[M]** medido, **[I]** inferido (não executado), **[S]** suposição.
 
@@ -11,9 +11,9 @@ Marcas: **[M]** medido, **[I]** inferido (não executado), **[S]** suposição.
 | `.github/workflows/ci.yml` | repositório | `backend` (make install, make lint, make test, testes contra Atlas local 9, replay sem OpenAI) e `frontend` (npm ci, tsc --noEmit, vitest) |
 | variável `CI_RUNNER` | GitHub → Settings → Secrets and variables → Actions → Variables | rótulo do runner: `retail-ci`. Vazia ou apagada = **jobs pulados** |
 | VM `retail-ci` | Lima no Mac (Ubuntu 24.04 arm64, 2 vCPU, 4 GB, disco 30 GB) | onde o job roda. Sem pastas compartilhadas, sem portas para o Mac, sem agente SSH |
-| `.github/scripts/runner-vm/create-vm.sh` | Mac, conta do Valter | cria, liga e provisiona a VM (lê a versão e o SHA-256 do runner na release, na hora) |
+| `.github/scripts/runner-vm/create-vm.sh` | Mac, conta do desenvolvedor | cria, liga e provisiona a VM (lê a versão e o SHA-256 do runner na release, na hora) |
 | `.github/scripts/runner-vm/vm/` | dentro da VM | `provision.sh` (Python 3.12, Node 22 com SHA-256, Docker, usuário `runner` sem sudo), guarda de rede, unit de um job, limpeza |
-| `.github/scripts/runner-vm/loop.sh` | Mac, conta do Valter, num tmux | pede ao GitHub **um runner efêmero JIT por job** e entrega à VM |
+| `.github/scripts/runner-vm/loop.sh` | Mac, conta do desenvolvedor, num tmux | pede ao GitHub **um runner efêmero JIT por job** e entrega à VM |
 | `.github/scripts/atlas-local.sh` | job | sobe `mongodb/mongodb-atlas-local:9` numa porta escolhida pelo Docker e apaga no fim |
 
 Por que nunca gasta minutos pagos: todo job pede `runs-on: [self-hosted, <CI_RUNNER>]`, então nunca cai num runner hospedado; com `CI_RUNNER` vazia os jobs saem *skipped* [M: PR 81, 17/12]. A tarifa de US$ 0,002/min para runner próprio anunciada em 16/12/2025 foi adiada e não está em vigor [I: fontes de terceiros, lidas em 17/12].
@@ -22,15 +22,15 @@ Por que nunca gasta minutos pagos: todo job pede `runs-on: [self-hosted, <CI_RUN
 
 | Regra | Como fica |
 |---|---|
-| Código do PR fora da conta do Valter | o job roda como `runner` dentro da VM, que não vê arquivos do Mac (`--mount-none`) |
+| Código do PR fora da conta do desenvolvedor | o job roda como `runner` dentro da VM, que não vê arquivos do Mac (`--mount-none`) |
 | Sem acesso ao Mac nem à rede local | guarda nftables na VM: bloqueia o Mac (gateway do Lima, exceto DNS) e faixas privadas, para a VM e para os containers; internet pública liberada |
 | Sem credencial na VM | o `gh` logado fica no Mac. A VM só recebe um config JIT de uso único, em tmpfs, apagado antes do job começar |
 | Runner efêmero | um runner por job; o GitHub remove ao fim; depois de cada job a VM apaga containers, volumes, `_work` e os arquivos do runner |
 | Sem PR de fork | o workflow só roda PR cujo `head.repo` é este repositório (repo privado [M]) |
 | Sem segredos no CI | o workflow não lê secret, não tem chave OpenAI e não fala com o M10 |
-| Nada do Ravis | VM, laço, rótulo, tmux e arquivos têm nomes `retail-ci`; nenhuma chave ou runner do Ravis é usado |
+| Nada de outros projetos | VM, laço, rótulo, tmux e arquivos têm nomes `retail-ci`; nenhuma chave ou runner de outro projeto é usado |
 
-## Montar (sem sudo; eu rodo no Mac por Remote Control, o Valter só aprova)
+## Montar (sem sudo; roda no Mac, com aprovação do dono da conta)
 
 **1. Criar e provisionar a VM** (uns 5 a 10 min [S]):
 
@@ -47,7 +47,7 @@ cd ~/Developer/ecommerce-ai-agent && tmux new -d -s retail-ci 'caffeinate -ims .
 **3. Ligar o CI e provar com um run na main:**
 
 ```bash
-cd ~/Developer/ecommerce-ai-agent && gh variable set CI_RUNNER --body retail-ci && gh workflow run ci.yml --ref main && sleep 30 && gh api repos/valter-araujo/ecommerce-ai-agent/actions/runners --jq '.runners[] | "\(.name) \(.status) busy=\(.busy)"'
+cd ~/Developer/ecommerce-ai-agent && gh variable set CI_RUNNER --body retail-ci && gh workflow run ci.yml --ref main && sleep 30 && gh api repos/{owner}/{repo}/actions/runners --jq '.runners[] | "\(.name) \(.status) busy=\(.busy)"'
 ```
 
 ## Desligar (obrigatório no ensaio de 18/12 e na demo de 23/12)
@@ -72,7 +72,7 @@ cd ~/Developer/ecommerce-ai-agent && limactl list && tmux ls && limactl shell re
 
 | Risco | Efeito | Mitigação |
 |---|---|---|
-| RAM do Mac (16 GB) | VM do Ravis (6 GB) + `retail-ci` (4 GB) + Docker Desktop não cabem juntos sob carga | `limactl stop retail-ci` quando não usar; nunca nos dias de ensaio e demo |
+| RAM do Mac (16 GB) | Outra VM Lima (6 GB) + `retail-ci` (4 GB) + Docker Desktop não cabem juntos sob carga | `limactl stop retail-ci` quando não usar; nunca nos dias de ensaio e demo |
 | Mac dormindo, fechado ou em deslocamento | jobs ficam na fila; o GitHub cancela depois de 24 h [I] | `caffeinate -ims`; desligar a variável ao sair |
 | Um runner só | jobs em série (backend e depois frontend) | `concurrency` cancela runs velhos de PR |
 | Laço morto com `kill -9` | runner não usado fica *offline* no GitHub até expirar | parar com Ctrl-C ou `tmux kill-session -t =retail-ci` |
@@ -88,5 +88,5 @@ cd ~/Developer/ecommerce-ai-agent && limactl list && tmux ls && limactl shell re
 | Passos do CI na nuvem (PR 81): make test 151 ok; Atlas local 18 ok; replay 1 ok; frontend 16 ok; `actionlint` sem erros | [M] |
 | Sem `CI_RUNNER`, os 2 jobs saem *skipped* | [M] |
 | Imagem `mongodb/mongodb-atlas-local:9` tem `linux/arm64` | [M] |
-| Mac: macOS 27.4, arm64, 16 GB, 10 núcleos; Lima já instalado (usado pelo Ravis) | [M, 17/12] |
+| Mac: macOS 27.4, arm64, 16 GB, 10 núcleos; Lima já instalado | [M, 17/12] |
 | `limactl create` com estas opções, systemd na VM, guarda ativa, laço JIT de ponta a ponta | [I] até o primeiro run no Mac |
