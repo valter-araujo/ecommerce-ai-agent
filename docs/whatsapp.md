@@ -41,10 +41,10 @@ Sem qualquer um deles, a API sobe igual, o log diz o que falta e o webhook respo
 
 ## Roteiro de configuração (uns 15 min)
 
-1. **Onde:** https://developers.facebook.com/apps → **Create app** → caso de uso **«Connect with customers through WhatsApp»** → escolher ou criar o portfólio de negócios. A Meta cria sozinha a conta WhatsApp de teste e o número de teste.
+1. **Onde:** entrar primeiro em https://developers.facebook.com/async/registration/ (sem login, a página /apps mostra «link may be broken»); depois https://developers.facebook.com/apps → **Create app** → caso de uso **«Connect with customers through WhatsApp»** → escolher ou criar o portfólio de negócios. A Meta cria sozinha a conta WhatsApp de teste e o número de teste.
 2. **Onde:** no app, **WhatsApp → API Setup** → campo **To** → **Manage phone number list** → adicionar o seu número; chega um código no seu WhatsApp; digitar o código. Depois **Send message** (modelo `hello_world`) e responder qualquer coisa pelo celular.
 3. **Onde:** mesma tela, copiar o **Phone number ID** (não é segredo) e pôr no `.env`: `META_PHONE_NUMBER_ID=<número>`.
-4. **Onde:** https://business.facebook.com/settings → **Users → System users** → **Add** (papel Admin) → **Assign assets**: o app (Manage app) e a conta WhatsApp (Manage WhatsApp Business accounts) → **Generate token**, validade **Never**, permissões `whatsapp_business_messaging` e `whatsapp_business_management` → copiar (Cmd+C) e gravar:
+4. **Onde:** https://business.facebook.com/latest/settings → **Users → System users** → **Add** (papel Admin) → **Assign assets**: o app (Manage app) e a conta WhatsApp (Manage WhatsApp Business accounts) → **Generate token**, validade **Never**, permissões `business_management`, `whatsapp_business_messaging` e `whatsapp_business_management` → copiar (Cmd+C) e gravar:
    ```bash
    cd ~/Developer/ecommerce-ai-agent && make secret NAME=meta_whatsapp_token
    ```
