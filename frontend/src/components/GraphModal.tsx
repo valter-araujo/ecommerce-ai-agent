@@ -24,6 +24,8 @@ import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
 const LEAF_ROOM = 18; // the MongoDB leaf before each collection line
+const IO_RIGHT_PAD = 10; // a collection line stops this far from the box's right border
+const MIN_IO_SCALE = 0.78; // a long line («reads short_term_memory») shrinks, never below ~9 px
 const IO_LINE_ANSWER = 44; // verb, collection and time on three short lines
 // The memory collections show, small at the end of their time line, how long Atlas keeps them (TTL index).
 const RETENTION_HINT = { short_term_memory: "memShortHint", agent_memories: "memLongHint" } as const;
@@ -271,7 +273,7 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
   // A step that turned the question into a vector (Voyage AI) hangs a small box under it with the model and time.
   const embedding = taken && row ? embeddingCall(row.events) : null;
   // A step that ran $vectorSearch (retrieve on the knowledge base, load_memory on agent_memories) wears a small badge.
-  const vectorSearch = taken && row ? row.events.some((event) => event.detail.stage === "$vectorSearch" || (event.node === RAG_NODE && Array.isArray(event.detail.hits))) : false;
+  const vectorSearch = taken && row ? row.events.some((event) => (event.detail.stage === "$vectorSearch" && event.detail.semantic === "on") || (event.node === RAG_NODE && Array.isArray(event.detail.hits))) : false;
   const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
   const model = row ? modelName(row.events) : null;
   const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
@@ -297,7 +299,7 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
           <g key={`${verb}-${collection}`}>
             {/* The answer box is narrow: there the collection goes under the verb, in a smaller type. */}
             <MongoLeaf hint={t.markHints.mongodb} x={box.x + (answer ? 8 : 14)} y={y - (answer ? 10 : 12)} size={answer ? 12 : 14} />
-            <text className={answer ? "node-io narrow" : "node-io"} x={box.x + (answer ? 10 : 16) + (answer ? 12 : LEAF_ROOM)} y={y}>
+            <FitText className={answer ? "node-io narrow" : "node-io"} x={box.x + (answer ? 10 : 16) + (answer ? 12 : LEAF_ROOM)} y={y} right={box.x + box.width - IO_RIGHT_PAD}>
               <tspan className={verb}>{verbOf(verb)}</tspan>
               {answer ? (
                 <tspan x={box.x + 10} dy={14}>
@@ -306,7 +308,7 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
               ) : (
                 ` ${collection}`
               )}
-            </text>
+            </FitText>
             {ms && inline[index] && (
               <text className="io-ms end" x={box.x + box.width - 14} y={y}>
                 {ms}
@@ -444,6 +446,27 @@ function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: Embeddin
         </text>
       </g>
     </HintedGroup>
+  );
+}
+
+/** One line that must stay inside its box: when it is wider (a long collection name, a longer verb in English),
+ *  its type shrinks just enough to fit. jsdom cannot measure text, so there the line is left as it is. */
+function FitText({ x, y, right, className, children }: { x: number; y: number; right: number; className: string; children: React.ReactNode }) {
+  const ref = useRef<SVGTextElement>(null);
+  useLayoutEffect(() => {
+    const text = ref.current;
+    if (!text || typeof text.getComputedTextLength !== "function") return;
+    text.style.fontSize = ""; // measure at the size the stylesheet gives
+    const width = text.getComputedTextLength();
+    const room = right - x;
+    if (width <= room) return;
+    const size = parseFloat(getComputedStyle(text).fontSize);
+    text.style.fontSize = `${Math.max(MIN_IO_SCALE, room / width) * size}px`;
+  });
+  return (
+    <text ref={ref} className={className} x={x} y={y}>
+      {children}
+    </text>
   );
 }
 

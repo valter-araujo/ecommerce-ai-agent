@@ -115,6 +115,10 @@ class LongTermMemory:
         self.semantic, self.semantic_status = semantic_store(collection, embeddings, dimensions)
         self.embedding_model = getattr(embeddings, "model", None)
 
+    @property
+    def semantic_on(self) -> bool:
+        return self.semantic is not None
+
     def load(self, owner: MemoryOwner) -> dict[str, str]:
         return {item.key: item.value["value"] for item in self.store.search(owner.namespace(), limit=FACTS_LIMIT)}
 

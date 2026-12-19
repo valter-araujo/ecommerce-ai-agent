@@ -112,7 +112,7 @@ class CopilotNodes:
         store = event("load_memory", "read", db.MEMORIES, {"namespace": namespace, "facts": facts})
         store["ms"] = listed_ms
         reads = [thread, store]
-        if facts:
+        if facts or self.deps.memory.semantic_on:  # with Voyage on, the search runs even on an empty memory (0 hits)
             recall = self.deps.memory.recall(owner, last_user_text(state), self.settings.memory_recall_limit)
             facts = most_relevant_first(facts, recall.facts)
             reads.append(recall_event(namespace, recall))
