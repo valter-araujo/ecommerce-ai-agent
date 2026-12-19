@@ -2,7 +2,8 @@
 // Sentence, meta, two memory chips, rows; technical details only in the drawer of a clicked row.
 import { useState } from "react";
 import {
-  customerChip,
+  channelName,
+  customerChipWithChannel,
   customerMemory,
   drawerLines,
   formatMs,
@@ -26,25 +27,15 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   const rows = toNodeRows(turn.trace);
   const memory = customerMemory(turn.trace);
   const toggle = (node: string) => setOpenNode(openNode === node ? null : node);
+  // The two memories as small tags in the step that read or wrote them (Valter, 19/12: no big boxes).
+  const tags: Record<string, MemoryTag[]> = { load_memory: [{ text: t.memConversation, hint: t.memShortHint, kind: "read" }] };
+  const longTag = { text: customerChipWithChannel(t, memory, turn.trace), hint: t.memLongHint, kind: memory.kind };
+  tags[memoryNode(memory)] = [...(tags[memoryNode(memory)] ?? []), longTag];
 
   return (
     <section aria-label={t.answerPath} className="turn-panel">
       <p className="turn-summary">{summarySentence(t, turn.route, turn.trace)}</p>
-      <p className="turn-meta">{t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)))}</p>
-      <div className="memory-chips">
-        <button type="button" className="memory-chip read" title={t.memShortHint} onClick={() => toggle("load_memory")}>
-          <Hint text={t.memShortHint} focusable={false} align="start">
-            <BrandIcon brand="mongodb" size={14} />
-          </Hint>
-          {t.memConversation}
-        </button>
-        <button type="button" className={`memory-chip ${memory.kind}`} title={t.memLongHint} onClick={() => toggle(memoryNode(memory))}>
-          <Hint text={t.memLongHint} focusable={false} align="start">
-            <BrandIcon brand="mongodb" size={14} />
-          </Hint>
-          {customerChip(t, memory)}
-        </button>
-      </div>
+      <p className="turn-meta">{turnMeta(t, turn, rows)}</p>
       <ol className="node-rows">
         {rows.map((row, index) => (
           <NodeLine
@@ -54,6 +45,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
             number={index + 1}
             open={openNode === row.node}
             threadId={turn.threadId}
+            tags={tags[row.node] ?? []}
             onToggle={() => toggle(row.node)}
           />
         ))}
@@ -62,7 +54,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
       <p className="turn-legend">
         {ROW_MARKS.map(([brand, label]) => (
           <Hint key={brand} text={t.markHints[brand]} focusable={false}>
-            <BrandIcon brand={brand} size={14} /> {t[label]}
+            <BrandIcon brand={brand} size={11} /> {t[label]}
           </Hint>
         ))}
       </p>
@@ -71,12 +63,26 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   );
 }
 
-function NodeLine({ t, row, number, open, threadId, onToggle }: {
+/** Steps, LLM calls, time and, when known, the channel the question came from. */
+function turnMeta(t: Messages, turn: LastTurn, rows: NodeRow[]): string {
+  const meta = t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)));
+  const channel = channelName(t, turn.trace);
+  return channel ? `${meta} · ${t.channelMeta(channel)}` : meta;
+}
+
+interface MemoryTag {
+  text: string;
+  hint: string;
+  kind: string; // read, or the CustomerMemory kind: its colour
+}
+
+function NodeLine({ t, row, number, open, threadId, tags, onToggle }: {
   t: Messages;
   row: NodeRow;
   number: number;
   open: boolean;
   threadId?: string;
+  tags: MemoryTag[];
   onToggle: () => void;
 }) {
   const io = rowIO(t, row);
@@ -98,13 +104,18 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
         <span className="marks">
           {marks.map((brand) => (
             <Hint key={brand} text={t.markHints[brand]} focusable={false} side="right">
-              <BrandIcon brand={brand} size={18} />
+              <BrandIcon brand={brand} size={14} />
             </Hint>
           ))}
         </span>
         <span className="io" title={io.text}>
           {io.verb && <b className={io.verb}>{io.verb === "read" ? t.readVerb : t.writeVerb}</b>}{" "}
           <span className={io.verb ? undefined : "note"}>{io.text}</span>
+          {tags.map((tag) => (
+            <span key={tag.text} className={`mem-tag ${tag.kind}`} title={tag.hint}>
+              {tag.text}
+            </span>
+          ))}
         </span>
         <span className="ms">{formatMs(row.ms)}</span>
       </button>

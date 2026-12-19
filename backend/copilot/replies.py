@@ -125,6 +125,13 @@ TOPIC_TEXT = {
         },
         "order": "order {ref}",
         "repeated": "{count} times, last on {day}",
+        "via": {
+            "web": "in the store",
+            "website": "on the website",
+            "whatsapp_sim": "on WhatsApp (simulated)",
+            "whatsapp": "on WhatsApp",
+            "app": "in the app",
+        },
         "and": " and ",
     },
     "pt-BR": {
@@ -141,6 +148,13 @@ TOPIC_TEXT = {
         },
         "order": "o pedido {ref}",
         "repeated": "{count} vezes, a última em {day}",
+        "via": {
+            "web": "na loja",
+            "website": "no site",
+            "whatsapp_sim": "no WhatsApp simulado",
+            "whatsapp": "no WhatsApp",
+            "app": "no app",
+        },
         "and": " e ",
     },
     "es": {
@@ -157,6 +171,13 @@ TOPIC_TEXT = {
         },
         "order": "el pedido {ref}",
         "repeated": "{count} veces, la última el {day}",
+        "via": {
+            "web": "en la tienda",
+            "website": "en el sitio web",
+            "whatsapp_sim": "en WhatsApp simulado",
+            "whatsapp": "en WhatsApp",
+            "app": "en la app",
+        },
         "and": " y ",
     },
 }
@@ -191,7 +212,8 @@ def earlier_visits_sentence(locale: str | None, topics: list[dict]) -> str:
 
 
 def topic_phrase(language: str, entry: dict) -> str:
-    """One topic with its count and day: "prazo de entrega (3 vezes, a última em 19/12)" or "o pedido ORD-1 (18/12)"."""
+    """One topic with its count, day and channel: "prazo de entrega (3 vezes, a última em 19/12, na loja)" or
+    "o pedido ORD-1 (18/12)" (topics saved before the channel was recorded say none)."""
     text = TOPIC_TEXT[language]
     name = (
         text["order"].format(ref=entry["ref"])
@@ -200,7 +222,8 @@ def topic_phrase(language: str, entry: dict) -> str:
     )
     day = short_day(language, entry["last"])
     when = text["repeated"].format(count=entry["count"], day=day) if entry["count"] > 1 else day
-    return f"{name} ({when})"
+    where = text["via"].get(entry.get("channel"))
+    return f"{name} ({when}, {where})" if where else f"{name} ({when})"
 
 
 def short_day(language: str, iso_day: str) -> str:

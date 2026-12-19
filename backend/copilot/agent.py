@@ -75,6 +75,7 @@ class Agent:
             "customer_id": customer_id,
             "role": role,
             "visitor_id": visitor_id,
+            "channel": channel,
         }
         config = {"configurable": configurable}
         turn = Turn(self.settings.tenant_id, customer_id, session_id, role, locale, channel)

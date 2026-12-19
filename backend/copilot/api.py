@@ -37,7 +37,7 @@ from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.favorites import Favorites, UnknownProduct, favorite_view
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
-from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
+from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner, Origin
 from copilot.memory.policy import ALLOWED as PREFERENCE_TYPES
 from copilot.metrics import AgentMetrics, serve
 from copilot.my_account import account_card, preference_rows, restock_alerts
@@ -433,7 +433,7 @@ def switch_customer(body: SwitchCustomerRequest) -> dict:
         before=session.customer_id,
         after=body.customer_id,
         reason="support agent switched customer",
-        thread_id=body.session_id,
+        origin=Origin(body.session_id, Channel.WEB),
     )
     app.state.mongo[app.state.settings.mongodb_db][db.MEMORY_AUDIT].insert_one(entry.document())
     session.customer_id = body.customer_id
@@ -1013,7 +1013,7 @@ def store_forget_preference(fact_type: str, session_id: str) -> dict:
     owner = MemoryOwner(app.state.settings.tenant_id, session.customer_id, session.visitor_id)
     memory = LongTermMemory(app.state.mongo[app.state.settings.mongodb_db])
     started = time.perf_counter()
-    deleted = memory.forget(owner, fact_type, thread_id=f"{session.customer_id}:account")
+    deleted = memory.forget(owner, fact_type, Origin(f"{session.customer_id}:account", Channel.WEB))
     ms = round((time.perf_counter() - started) * 1000)
     return {"deleted": deleted, "atlas": {"ms": ms, "write": f"{db.MEMORIES}.deleteOne + {db.MEMORY_AUDIT}.insertOne"}}
 

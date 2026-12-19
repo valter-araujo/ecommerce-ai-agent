@@ -4,8 +4,9 @@ import pytest
 from langgraph.store.memory import InMemoryStore
 
 from copilot.graph.nodes import context_block
-from copilot.memory.long_term import LongTermMemory, MemoryOwner
+from copilot.memory.long_term import LongTermMemory, MemoryOwner, Origin
 from copilot.memory.topics import RECENT_TOPICS, TOPICS_LIMIT, Topic, topic_of, with_topic
+from copilot.roles import Channel, known_channel
 from copilot.routes import Route
 from copilot.tools.guardrails import RECALL_REASON, route_by_rules
 
@@ -55,27 +56,27 @@ def test_refusals_and_questions_about_the_conversation_have_no_topic():
 
 
 def test_a_repeated_topic_is_counted_and_moves_first():
-    topics = with_topic([], Topic("returns"), "2026-12-18")
-    topics = with_topic(topics, Topic("order", "ORD-1"), "2026-12-18")
-    topics = with_topic(topics, Topic("returns"), "2026-12-19")
+    topics = with_topic([], Topic("returns"), "2026-12-18", Channel.WEB)
+    topics = with_topic(topics, Topic("order", "ORD-1"), "2026-12-18", Channel.WEB)
+    topics = with_topic(topics, Topic("returns"), "2026-12-19", Channel.WHATSAPP_SIM)
 
-    assert topics[0] == {"topic": "returns", "ref": None, "count": 2, "last": "2026-12-19"}
+    assert topics[0] == {"topic": "returns", "ref": None, "count": 2, "last": "2026-12-19", "channel": "whatsapp_sim"}
     assert [entry["topic"] for entry in topics] == ["returns", "order"]
 
 
 def test_only_the_latest_topics_are_kept():
     topics = []
     for number in range(TOPICS_LIMIT + 2):
-        topics = with_topic(topics, Topic("order", f"ORD-{number}"), "2026-12-19")
+        topics = with_topic(topics, Topic("order", f"ORD-{number}"), "2026-12-19", Channel.WEB)
 
     assert len(topics) == TOPICS_LIMIT
     assert topics[0]["ref"] == f"ORD-{TOPICS_LIMIT + 1}"
 
 
 def test_topics_live_beside_the_facts_but_are_not_facts(memory):
-    memory.remember(ANA, "contact_channel", "whatsapp", "t1")
-    assert memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1") == "create"
-    assert memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t2") == "update"
+    memory.remember(ANA, "contact_channel", "whatsapp", Origin("t1", Channel.WEB))
+    assert memory.note_topic(ANA, Topic("returns"), "2026-12-19", Origin("t1", Channel.WEB)) == "create"
+    assert memory.note_topic(ANA, Topic("returns"), "2026-12-19", Origin("t2", Channel.WEB)) == "update"
 
     assert memory.load(ANA) == {"contact_channel": "whatsapp"}
     assert memory.recent_topics(ANA)[0]["count"] == 2
@@ -83,25 +84,25 @@ def test_topics_live_beside_the_facts_but_are_not_facts(memory):
 
 
 def test_only_the_first_time_of_a_topic_is_audited(memory):
-    memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1")
-    memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1")
+    memory.note_topic(ANA, Topic("returns"), "2026-12-19", Origin("t1", Channel.WEB))
+    memory.note_topic(ANA, Topic("returns"), "2026-12-19", Origin("t1", Channel.WEB))
 
     audited = [entry for entry in memory.audit.documents if entry["key"] == RECENT_TOPICS]
     assert [(entry["op"], entry["after"], entry["reason"]) for entry in audited] == [("create", "returns", "episode")]
 
 
 def test_forget_deletes_the_topics_and_counts_only_the_preferences(memory):
-    memory.remember(ANA, "contact_channel", "whatsapp", "t1")
-    memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1")
+    memory.remember(ANA, "contact_channel", "whatsapp", Origin("t1", Channel.WEB))
+    memory.note_topic(ANA, Topic("returns"), "2026-12-19", Origin("t1", Channel.WEB))
 
-    forgotten = memory.forget_all(ANA, "t2")
+    forgotten = memory.forget_all(ANA, Origin("t2", Channel.WEB))
 
     assert forgotten.count == 1
     assert memory.recent_topics(ANA) == []
 
 
 def test_each_visitor_has_topics_of_their_own(memory):
-    memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1")
+    memory.note_topic(ANA, Topic("returns"), "2026-12-19", Origin("t1", Channel.WEB))
 
     assert memory.recent_topics(MemoryOwner("myonlineretail", "CUS-0020", "visitor-b")) == []
 
@@ -129,3 +130,73 @@ def test_the_count_of_a_topic_never_reads_like_a_size():
 
     assert "sizing (asked 1 time, last 2026-12-19)" in block
     assert "1x" not in block
+
+
+# Omnichannel (Valter, 19/12): one memory per customer, and each fact, topic and audit entry says its channel.
+
+
+def test_a_fact_and_its_audit_entry_say_the_channel_it_was_said_in(memory):
+    memory.remember(ANA, "contact_channel", "whatsapp", Origin("CUS-0020:s1", Channel.WHATSAPP_SIM))
+
+    saved = memory.store.get(ANA.namespace(), "contact_channel").value
+    assert saved == {"value": "whatsapp", "source_thread": "CUS-0020:s1", "channel": "whatsapp_sim"}
+    assert memory.audit.documents[-1]["channel"] == "whatsapp_sim"
+
+
+def test_the_store_and_the_simulated_whatsapp_count_on_one_topic_list(memory):
+    memory.note_topic(ANA, Topic("sizing"), "2026-12-19", Origin("CUS-0020:s1", Channel.WEB))
+    memory.note_topic(ANA, Topic("sizing"), "2026-12-19", Origin("CUS-0020:s1", Channel.WHATSAPP_SIM))
+
+    assert memory.recent_topics(ANA) == [
+        {"topic": "sizing", "ref": None, "count": 2, "last": "2026-12-19", "channel": "whatsapp_sim"}
+    ]
+    assert [entry["channel"] for entry in memory.audit.documents] == ["web"]  # only the first time is audited
+
+
+@pytest.mark.parametrize(
+    "name, recorded",
+    [
+        ("web", "web"),
+        ("whatsapp_sim", "whatsapp_sim"),
+        ("whatsapp", "whatsapp"),
+        ("website", "website"),
+        ("app", "app"),
+        ("fax", "unknown"),
+        (None, "unknown"),
+    ],
+)
+def test_channels_are_a_list_of_known_names_that_grows_without_migration(name, recorded):
+    assert known_channel(name) == recorded
+
+
+def test_the_llm_reads_the_channel_of_the_question_and_of_each_topic():
+    state = {
+        "customer": {"_id": "CUS-0003", "displayName": "Ethan Carter", "region": "US", "tier": "standard"},
+        "channel": Channel.WHATSAPP_SIM,
+        "route": Route.DIRECT,
+        "topics": [
+            {"topic": "sizing", "ref": None, "count": 1, "last": "2026-12-19", "channel": "web"},
+            {"topic": "returns", "ref": None, "count": 1, "last": "2026-12-18"},  # saved before 19/12: no channel
+        ],
+    }
+
+    block = context_block(state)
+
+    assert "Channel of this question: whatsapp_sim" in block
+    assert "sizing (asked 1 time, last 2026-12-19, via web); returns (asked 1 time, last 2026-12-18)" in block
+
+
+@pytest.mark.parametrize(
+    "locale, phrase",
+    [
+        ("en", "sizing (Dec 19, in the store)"),
+        ("pt-BR", "tamanhos (19/12, na loja)"),
+        ("es", "tallas (19/12, en la tienda)"),
+    ],
+)
+def test_the_reply_about_earlier_visits_says_where_each_topic_was_asked(locale, phrase):
+    from copilot.graph.nodes import nothing_earlier_reply
+
+    topics = [{"topic": "sizing", "ref": None, "count": 1, "last": "2026-12-19", "channel": "web"}]
+
+    assert phrase in nothing_earlier_reply(locale, {}, topics)

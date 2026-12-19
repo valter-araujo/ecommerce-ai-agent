@@ -9,6 +9,7 @@ can build on earlier visits and notice a question that keeps coming back.
 import re
 from dataclasses import dataclass
 
+from copilot.roles import Channel
 from copilot.routes import Route
 from copilot.tools.guardrails import ORDER_ID, PREFERENCE_REASON
 
@@ -45,11 +46,12 @@ def topic_of(route: str, route_reason: str, text: str) -> Topic | None:
     return None
 
 
-def with_topic(topics: list[dict], topic: Topic, day: str) -> list[dict]:
-    """The topics after one more question on `topic`: counted, moved first, the oldest dropped past the limit."""
+def with_topic(topics: list[dict], topic: Topic, day: str, channel: str) -> list[dict]:
+    """The topics after one more question on `topic`: counted, moved first, the oldest dropped past the limit.
+    `channel` is where it was asked last (copilot.roles.Channel)."""
     earlier = next((entry for entry in topics if same_topic(entry, topic)), None)
     count = earlier["count"] + 1 if earlier else 1
-    noted = {"topic": topic.name, "ref": topic.ref, "count": count, "last": day}
+    noted = {"topic": topic.name, "ref": topic.ref, "count": count, "last": day, "channel": channel}
     others = [entry for entry in topics if entry is not earlier]
     return [noted, *others][:TOPICS_LIMIT]
 
@@ -61,7 +63,13 @@ def same_topic(entry: dict, topic: Topic) -> bool:
 def context_line(topics: list[dict]) -> str:
     """How the LLM reads the topics, e.g. "returns (asked 3 times, last 2026-12-19); order ORD-100006 (asked 1 time,
     last 2026-12-18)". The count is spelled out: gpt-4o-mini read "sizing 1x" as the customer's size (19/12)."""
-    return "; ".join(f"{label(entry)} ({asked(entry['count'])}, last {entry['last']})" for entry in topics)
+    return "; ".join(f"{label(entry)} ({asked(entry['count'])}, last {entry['last']}{via(entry)})" for entry in topics)
+
+
+def via(entry: dict) -> str:
+    """ ", via whatsapp_sim"; nothing for topics saved before the channel was recorded."""
+    channel = entry.get("channel", Channel.UNKNOWN)
+    return "" if channel == Channel.UNKNOWN else f", via {channel}"
 
 
 def asked(count: int) -> str:

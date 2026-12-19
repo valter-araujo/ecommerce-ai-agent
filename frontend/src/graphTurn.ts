@@ -151,6 +151,25 @@ export function memoryNode(memory: CustomerMemory): string {
   return memory.kind === "untouched" ? "load_memory" : "memory_policy";
 }
 
+/** The channel of the question as the screen names it ("loja", "WhatsApp simulado"), or null when unknown. */
+export function channelName(t: Messages, trace: TraceEvent[]): string | null {
+  const scope = trace.find((event) => event.node === "resolve_scope" && typeof event.detail.channel === "string");
+  return t.channels[String(scope?.detail.channel)] ?? null;
+}
+
+/** The long-term chip. When this turn changed nothing but read topics asked in another channel, it names that
+ * channel (omnichannel); what a turn writes comes from its own channel, already on the meta line. */
+export function customerChipWithChannel(t: Messages, memory: CustomerMemory, trace: TraceEvent[]): string {
+  const chip = customerChip(t, memory);
+  const scope = trace.find((event) => event.node === "resolve_scope" && typeof event.detail.channel === "string");
+  const read = trace.find((event) => event.node === "load_memory" && Array.isArray(event.detail.topic_channels));
+  const others = ((read?.detail.topic_channels ?? []) as string[])
+    .filter((channel) => channel !== scope?.detail.channel)
+    .map((channel) => t.channels[channel])
+    .filter(Boolean);
+  return memory.kind === "untouched" && others.length > 0 ? t.memCustomerRecalled(others.join(", ")) : chip;
+}
+
 export function customerChip(t: Messages, memory: CustomerMemory): string {
   switch (memory.kind) {
     case "untouched":

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { TraceEvent } from "./api";
 import {
+  channelName,
   customerChip,
+  customerChipWithChannel,
   customerMemory,
   embeddingCall,
   drawerLines,
@@ -255,5 +257,43 @@ describe("embeddingCall", () => {
 
   it("is null when the step embedded nothing", () => {
     expect(embeddingCall([event({ stage: "$vectorSearch", semantic: "off: no Voyage key" })])).toBeNull();
+  });
+});
+
+describe("channel of the question (omnichannel)", () => {
+  const from = (channel: string, trace: TraceEvent[]) =>
+    trace.map((event) => (event.node === "resolve_scope" ? { ...event, detail: { ...event.detail, channel } } : event));
+
+  it("names the channel in each language, and nothing for unknown or old turns", () => {
+    expect(channelName(MESSAGES["pt-BR"], from("whatsapp_sim", RETRIEVE))).toBe("WhatsApp simulado");
+    expect(channelName(MESSAGES.en, from("web", RETRIEVE))).toBe("store");
+    expect(channelName(MESSAGES.es, from("app", RETRIEVE))).toBe("app");
+    expect(channelName(t, from("unknown", RETRIEVE))).toBeNull();
+    expect(channelName(t, RETRIEVE)).toBeNull(); // a trace from before 19/12 has no channel
+  });
+  const reading = (channels: string[], trace: TraceEvent[]) =>
+    trace.map((event) =>
+      event.node === "load_memory" && "namespace" in event.detail
+        ? { ...event, detail: { ...event.detail, topic_channels: channels } }
+        : event,
+    );
+  it("names the channel the remembered topics came from when it is another one", () => {
+    const whatsappRecall = from("whatsapp_sim", reading(["web"], RETRIEVE));
+    expect(customerChipWithChannel(t, customerMemory(whatsappRecall), whatsappRecall)).toBe(
+      "memória longa · 180 dias · lida (loja)",
+    );
+    expect(customerChipWithChannel(MESSAGES.en, customerMemory(whatsappRecall), whatsappRecall)).toBe(
+      "long-term memory · 180 days · read (store)",
+    );
+    const storeRecall = from("web", reading(["web", "whatsapp_sim"], RETRIEVE));
+    expect(customerChipWithChannel(MESSAGES.es, customerMemory(storeRecall), storeRecall)).toBe(
+      "memoria a largo plazo · 180 días · leída (WhatsApp simulado)",
+    );
+  });
+  it("adds nothing when the memory came from this same channel: the meta line already says it", () => {
+    const sameChannel = from("web", reading(["web"], TOPIC_NOTED));
+    expect(customerChipWithChannel(t, customerMemory(sameChannel), sameChannel)).toBe(
+      customerChip(t, customerMemory(sameChannel)),
+    );
   });
 });

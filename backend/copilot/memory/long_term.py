@@ -30,6 +30,7 @@ from pymongo.errors import PyMongoError
 from copilot import db
 from copilot.memory.semantic import MEMORY_VECTOR_INDEX, TEXT_FIELD, fact_text, memory_index_config
 from copilot.memory.topics import RECENT_TOPICS, Topic, same_topic, with_topic
+from copilot.roles import Channel
 from copilot.tracing import elapsed_ms
 
 log = logging.getLogger(__name__)
@@ -59,6 +60,15 @@ class MemoryOwner:
         return (self.tenant_id, self.customer_id, VISITORS, self.visitor_id, "facts")
 
 
+@dataclass(frozen=True)
+class Origin:
+    """Where a memory write came from: the conversation (customer:session) and the channel of the question.
+    One memory per customer serves every channel; the channel says where each fact and topic was said."""
+
+    thread_id: str
+    channel: str = Channel.UNKNOWN
+
+
 @dataclass
 class AuditEntry:
     """One memory decision, as written to memory_audit (insert only)."""
@@ -69,7 +79,7 @@ class AuditEntry:
     before: str | None
     after: str | None
     reason: str
-    thread_id: str
+    origin: Origin
 
     def document(self) -> dict:
         return {
@@ -80,7 +90,8 @@ class AuditEntry:
             "before": self.before,
             "after": self.after,
             "reason": self.reason,
-            "threadId": self.thread_id,
+            "threadId": self.origin.thread_id,
+            "channel": self.origin.channel,
         }
 
 
@@ -132,16 +143,16 @@ class LongTermMemory:
         item = self.store.get(owner.namespace(), RECENT_TOPICS)
         return item.value["value"] if item else []
 
-    def note_topic(self, owner: MemoryOwner, topic: Topic, day: str, thread_id: str) -> str:
+    def note_topic(self, owner: MemoryOwner, topic: Topic, day: str, origin: Origin) -> str:
         """Counts one more question on `topic`. Returns create (first time, audited) | update."""
         topics = self.recent_topics(owner)
         first_time = not any(same_topic(entry, topic) for entry in topics)
-        noted = {"value": with_topic(topics, topic, day), "source_thread": thread_id}
+        noted = {"value": with_topic(topics, topic, day, origin.channel), **source(origin)}
         self.store.put(owner.namespace(), RECENT_TOPICS, noted)
         if not first_time:
             return "update"
         after = f"{topic.name} {topic.ref}" if topic.ref else topic.name
-        self.write_audit(AuditEntry("create", owner.namespace(), RECENT_TOPICS, None, after, "episode", thread_id))
+        self.write_audit(AuditEntry("create", owner.namespace(), RECENT_TOPICS, None, after, "episode", origin))
         return "create"
 
     def recall(self, owner: MemoryOwner, question: str, limit: int) -> Recall:
@@ -157,16 +168,16 @@ class LongTermMemory:
         facts = [RelevantFact(item.key, item.value["value"], round(item.score, 3)) for item in items]
         return Recall(facts, "on", elapsed_ms(started), self.embedding_model)
 
-    def remember(self, owner: MemoryOwner, fact_type: str, value: str, thread_id: str) -> str:
+    def remember(self, owner: MemoryOwner, fact_type: str, value: str, origin: Origin) -> str:
         """Returns the operation: create | supersede | unchanged."""
         facts_namespace = owner.namespace()
         current = self.store.get(facts_namespace, fact_type)
         before = current.value["value"] if current else None
         if before == value:
             return "unchanged"
-        self.save(facts_namespace, fact_type, {"value": value, "source_thread": thread_id})
+        self.save(facts_namespace, fact_type, {"value": value, **source(origin)})
         operation = "supersede" if current else "create"
-        self.write_audit(AuditEntry(operation, facts_namespace, fact_type, before, value, "allowed", thread_id))
+        self.write_audit(AuditEntry(operation, facts_namespace, fact_type, before, value, "allowed", origin))
         return operation
 
     def save(self, facts_namespace: tuple[str, ...], fact_type: str, fact: dict) -> None:
@@ -185,7 +196,7 @@ class LongTermMemory:
         rows = [(item.key, item.value["value"], item.updated_at) for item in items if item.key != RECENT_TOPICS]
         return sorted(rows, key=lambda row: row[2], reverse=True)
 
-    def forget(self, owner: MemoryOwner, fact_type: str, thread_id: str) -> bool:
+    def forget(self, owner: MemoryOwner, fact_type: str, origin: Origin) -> bool:
         """Deletes one fact of the owner, audited as the user's request; False when there was none."""
         facts_namespace = owner.namespace()
         current = self.store.get(facts_namespace, fact_type)
@@ -193,11 +204,11 @@ class LongTermMemory:
             return False
         self.store.delete(facts_namespace, fact_type)
         self.write_audit(
-            AuditEntry("delete", facts_namespace, fact_type, current.value["value"], None, "user_request", thread_id)
+            AuditEntry("delete", facts_namespace, fact_type, current.value["value"], None, "user_request", origin)
         )
         return True
 
-    def forget_all(self, owner: MemoryOwner, thread_id: str) -> "Forgotten":
+    def forget_all(self, owner: MemoryOwner, origin: Origin) -> "Forgotten":
         """Deletes every fact of the owner (never another visitor's), auditing each one.
         Times the store and the audit apart, so each Atlas I/O row shows its own time."""
         facts_namespace = owner.namespace()
@@ -211,17 +222,22 @@ class LongTermMemory:
             store_ms += elapsed_ms(started)
             started = time.perf_counter()
             self.write_audit(
-                AuditEntry("delete", facts_namespace, item.key, item.value["value"], None, "user_request", thread_id)
+                AuditEntry("delete", facts_namespace, item.key, item.value["value"], None, "user_request", origin)
             )
             audit_ms += elapsed_ms(started)
         facts = sum(1 for item in items if item.key != RECENT_TOPICS)  # the reply counts preferences only
         return Forgotten(count=facts, store_ms=round(store_ms, 1), audit_ms=round(audit_ms, 1))
 
-    def reject(self, owner: MemoryOwner, fact_type: str, value: str, reason: str, thread_id: str) -> None:
-        self.write_audit(AuditEntry("reject", owner.namespace(), fact_type, None, value, reason, thread_id))
+    def reject(self, owner: MemoryOwner, fact_type: str, value: str, reason: str, origin: Origin) -> None:
+        self.write_audit(AuditEntry("reject", owner.namespace(), fact_type, None, value, reason, origin))
 
     def write_audit(self, entry: AuditEntry) -> None:
         self.audit.insert_one(entry.document())
+
+
+def source(origin: Origin) -> dict:
+    """The fields that say where a fact or the topics came from."""
+    return {"source_thread": origin.thread_id, "channel": origin.channel}
 
 
 def semantic_store(collection, embeddings: Embeddings | None, dimensions: int) -> tuple[MongoDBStore | None, str]:
