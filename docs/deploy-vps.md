@@ -1,7 +1,7 @@
 # Publicar na VPS
 
-VPS Hostinger (endereço em `VPS_SSH`, padrão no `deploy/vps.sh`), usuário `deploy` (chave `~/.ssh/retail_demo_vps`), ufw só com 22/80/443.
-Domínio: `PUBLIC_HOST` no `.env` (registro A para a VPS).
+VPS Hostinger (endereço em `VPS_SSH` no `.env`, sem valor padrão), usuário `deploy` (chave `~/.ssh/retail_demo_vps`), ufw só com 22/80/443.
+Domínio: `PUBLIC_HOST` no `.env` (registro A para a VPS). Sem as duas linhas, `deploy/vps.sh`, `make store-link` e `make store-qr` param com uma mensagem clara.
 Tudo roda do Mac, na pasta do repositório, pelo script `deploy/vps.sh` (atalhos `make vps-*`).
 
 ## O que sobe
