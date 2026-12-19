@@ -44,4 +44,5 @@ def test_api_graph_returns_mermaid_nodes_and_edges(monkeypatch):
     with TestClient(api.app) as client:
         api.app.state.agent = GraphAgent()
         body = client.get("/api/graph").json()
-    assert body == {"mermaid": "graph TD;", **GraphAgent().structure()}
+    retention = {"short_term_memory": 7, "agent_memories": 180}
+    assert body == {"mermaid": "graph TD;", **GraphAgent().structure(), "retention_days": retention}
