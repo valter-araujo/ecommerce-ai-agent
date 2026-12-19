@@ -23,8 +23,7 @@ COPILOT_APP = {
         db.KNOWLEDGE: {"find"},
         db.CHECKPOINTS: READ_WRITE | CHECKPOINT_EXTRA,
         db.CHECKPOINT_WRITES: READ_WRITE | CHECKPOINT_EXTRA,
-        # listSearchIndexes: MongoDBStore checks the vector index exists on start (semantic recall, Voyage).
-        db.MEMORIES: READ_WRITE | {"listSearchIndexes"},
+        db.MEMORIES: READ_WRITE,  # $vectorSearch needs only find; the store does not list search indexes
         db.MEMORY_AUDIT: {"insert"},
         db.AGENT_TRACES: {"insert", "find"},
     },
