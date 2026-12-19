@@ -248,7 +248,7 @@ export function ProductPage(props: PageProps) {
             )}
             {!soldOut && (
               <button type="button" className="primary" onClick={() => (size ? onAdd(card, size, color ?? undefined) : askForSize())}>
-                <Icon name="shopping-bag" />
+                <Icon name="handbag" />
                 {s.addToCart}
               </button>
             )}

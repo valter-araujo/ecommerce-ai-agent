@@ -100,7 +100,7 @@ export function ProductTile({ card, s, locale, place, onOpen, add, why, favorite
         )}
         {add && !soldOut && (
           <button type="button" className="tile-add" onClick={add.size === null ? onOpen : add.onAdd}>
-            <Icon name={add.size === null ? "ruler" : "shopping-bag"} size={16} />
+            <Icon name={add.size === null ? "ruler" : "handbag"} size={16} />
             {add.size === null ? s.chooseSize : s.addSize(sizeLabel(add.size, s))}
           </button>
         )}

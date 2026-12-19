@@ -77,7 +77,7 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
       <div className="drawer-scrim" aria-hidden="true" onClick={onClose} />
       <aside className="cart-drawer" aria-label={s.yourCart}>
         <header className="drawer-head">
-          <Icon name="shopping-bag" />
+          <Icon name="handbag" />
           <h2>{stage.kind === "placed" ? s.orderPlacedTitle : s.yourCart}</h2>
           {stage.kind !== "placed" && <span className="muted">{s.itemCount(itemCount(cart))}</span>}
           <button type="button" className="square ghost-x" aria-label={s.close} onClick={onClose}>
