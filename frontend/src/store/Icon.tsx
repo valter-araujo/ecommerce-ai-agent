@@ -2,7 +2,7 @@
 import type { JSX } from "react";
 
 const PATHS: Record<string, JSX.Element> = {
-  // Lucide «handbag»: the store's cart, add-to-cart and checkout mark.
+  // Lucide «handbag»: the store's cart and add-to-cart mark.
   handbag: <><path d="M2.048 18.566A2 2 0 0 0 4 21h16a2 2 0 0 0 1.952-2.434l-2-9A2 2 0 0 0 18 8H6a2 2 0 0 0-1.952 1.566z"/> <path d="M8 11V6a4 4 0 0 1 8 0v5"/></>,
   "menu": <><path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/></>,
   "chevron-down": <><path d="m6 9 6 6 6-6"/></>,

@@ -373,7 +373,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             <b>{s.returnsOrders[1]}</b>
           </span>
         </button>
-        <button type="button" className="cart-button" aria-label={s.cartCount(itemCount(cart))} onClick={() => {
+        <button type="button" className="cart-button" title={s.cart} aria-label={s.cartCount(itemCount(cart))} onClick={() => {
             setToast(null);
             setCartOpen(true);
           }}>
