@@ -10,7 +10,6 @@ from datetime import datetime
 from pymongo.database import Database
 
 from copilot import db
-from copilot.regions import shopping_region
 
 MAX_ALERTS = 20
 CUSTOMER_FIELDS = {"displayName": 1, "country": 1, "region": 1, "locale": 1, "createdAt": 1}
@@ -23,7 +22,7 @@ def account_card(database: Database, tenant_id: str, customer_id: str) -> dict:
         "id": customer_id,
         "name": found.get("displayName"),
         "country": found.get("country"),
-        "region": shopping_region(found) if found else None,
+        "region": found.get("region"),  # the customer's own region (Mexico: LATAM, though it ships from the US)
         "locale": found.get("locale"),
         "since": iso(found.get("createdAt")),
     }
