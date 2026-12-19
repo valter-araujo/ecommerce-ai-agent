@@ -7,6 +7,7 @@ Run from the repository root:  python3 docs/tools/build_readme_diagrams.py
 - sharding-*.svg         suggested sharded architecture: a proposal, not implemented
 
 Same drawing kit, colors and fonts as the architecture diagram (build_architecture.py, brand/tokens.json).
+world_dots.txt is a land mask on a dot grid, made from Natural Earth 110m land (public domain).
 Edit the coordinates here, never the SVG files.
 """
 
@@ -27,7 +28,7 @@ def markers(t) -> str:
     return "".join(
         f'<marker id="a{c.lstrip("#")}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
         f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>'
-        for c in {t[k] for k in ("line", "read", "write", "sub", "text")}
+        for c in sorted({t[k] for k in ("line", "read", "write", "sub", "text")})
     )
 
 
@@ -54,15 +55,15 @@ def header(s: Svg, t, width: int, heading: str, note: str) -> None:
 ANIMATED_PATH = ["start", "resolve_scope", "load_memory", "route", "memory_policy", "retrieve", "answer", "end"]
 
 FLOW_NODES = {  # name: (x, y, sub-lines, calls the LLM)
-    "resolve_scope": (170, 80, ["customer from the server session", "never from the message"], False),
+    "resolve_scope": (170, 80, ["customer from the server session", "· never from the message"], False),
     "load_memory": (430, 80, ["this conversation + the customer's", "long-term facts (Atlas)"], False),
-    "route": (690, 80, ["rules first", "the LLM only breaks a tie"], True),
-    "memory_policy": (950, 80, ["the LLM proposes facts", "code decides what is kept"], True),
+    "route": (690, 80, ["rules first", "· the LLM only breaks a tie"], True),
+    "memory_policy": (950, 80, ["the LLM proposes facts", "· code decides what is kept"], True),
     "retrieve": (40, 300, ["$vectorSearch, knowledge base", "keeps score ≥ 0.72"], False),
     "orders_lookup": (290, 300, ["the customer's own orders", "read-only user"], False),
     "refuse": (790, 300, ["write request or injection", "fixed reply, no LLM"], False),
     "forget": (1040, 300, ["deletes the customer's facts", "and writes the audit"], False),
-    "answer": (290, 430, ["writes from the context given", "«not found» below the floor"], True),
+    "answer": (290, 430, ["writes from the context given", "· 'not found' when score < 0.72"], True),
 }
 START = (60, 96, 90)  # x, y, width of the pill
 END = (860, 446, 90)
@@ -73,7 +74,8 @@ DIRECT = (560, 316, 150)  # the branch with no lookup, drawn as a label
 def glow_css() -> str:
     """One keyframe per step: the step is lit only during its slice of the cycle."""
     slice_pct = 100 / len(ANIMATED_PATH)
-    rules = [".flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}"]
+    flowing_dashes = ".flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}"
+    rules = [flowing_dashes + "@keyframes dash{to{stroke-dashoffset:-12}}"]
     for i, _ in enumerate(ANIMATED_PATH):
         on, off = i * slice_pct, (i + 1) * slice_pct
         rules.append(
@@ -120,7 +122,7 @@ def agent_flow(t) -> str:
     dx, dy = DIAMOND
     s.add(f'<path d="M{dx},{dy - 16} L{dx + 16},{dy} L{dx},{dy + 16} L{dx - 16},{dy} Z" fill="{t["chip"]}" '
           f'stroke="{t["text"]}" stroke-width="1.2"/>')
-    s.text(dx + 26, dy + 4, "conditional edge", "lg", t["sub"], "start")
+    s.text(dx + 26, dy + 4, "branch chosen by route", "lg", t["sub"], "start")
 
     bus_y = 260
     s.line([(dx, dy + 16), (dx, bus_y)], arrow=False)
@@ -137,8 +139,9 @@ def agent_flow(t) -> str:
     s.line([(900, 364), (900, 446)])
     s.line([(1150, 364), (1150, 452), (950, 452)])
 
-    s.text(40, 530, "Animated: «Can I return a coat bought 40 days ago?» goes START → resolve_scope → load_memory → "
-                    "route → memory_policy → retrieve ($vectorSearch) → answer → END (moving line)", "lg", t["sub"], "start")
+    s.text(40, 530, "Highlighted path: 'Can I return a coat bought 40 days ago?' goes START → resolve_scope → "
+                    "load_memory → route → memory_policy → retrieve ($vectorSearch) → answer → END",
+           "lg", t["sub"], "start")
     desc = ("How the agent decides each turn. START, resolve_scope (customer from the server session), load_memory, "
             "route (rules first, the LLM only breaks a tie), memory_policy (the LLM proposes facts, code decides), "
             "then a conditional edge to one branch: retrieve ($vectorSearch on the knowledge base) or orders_lookup, "
@@ -165,15 +168,17 @@ SCREENS = [  # (y, height, screen): the store search box serves the first two us
 def vector_search(t) -> str:
     width, height = 1300, 470
     s = Svg(t)
-    header(s, t, width, "Where Atlas Vector Search is used", "all four run on the M10 behind the store")
+    header(s, t, width, "Where Atlas Vector Search is used", "all four run on the same Atlas cluster")
     s.text(40, 82, "Screen", "ct", t["text"], "start")
     s.text(460, 82, "Use", "ct", t["text"], "start")
-    s.text(940, 82, "Atlas", "ct", t["text"], "start")
+    s.text(940, 82, "Atlas (and the embedding model)", "ct", t["text"], "start")
     s.node(940, 100, 320, 64, "products · products_vector", ["50 products, 1536-dim embedding, cosine"],
            stroke=t["read"])
     s.node(940, 300, 320, 64, "knowledge_documents · knowledge_vector", ["70 chunks in en + 70 in pt-BR"],
            stroke=t["read"])
-    s.node(940, 200, 320, 64, "OpenAI text-embedding-3-small", ["vector of the shopper's words:", "smart, combined, knowledge base"])
+    s.node(940, 200, 320, 64, "OpenAI text-embedding-3-small", ["outside Atlas: turns the shopper's words",
+                                                               "into a vector (smart, combined, knowledge)"],
+           dashed=True)
     for i, (title, lines) in enumerate(VECTOR_USES):
         y = 100 + i * 90
         s.node(460, y, 380, 64, title, lines, stroke=t["read"], sw=1.8, badge="$vectorSearch")
@@ -192,37 +197,88 @@ def vector_search(t) -> str:
 
 # ---------------------------------------------------------------- suggested sharded architecture
 
-ZONES = [("Zone Europe", "eu-west-1", "ES, DE, FR…"), ("Zone Latin America", "sa-east-1", "BR, MX, AR…"),
-         ("Zone United States", "us-east-1", "US"), ("Zone Asia Pacific", "ap-southeast-1", "SG, AU…")]
+WORLD_DOTS = (Path(__file__).resolve().parent / "world_dots.txt").read_text(encoding="utf-8").split()
+MAP_LON_LAT = (-180, 72, 360, 130)  # the dot grid covers lon -180..180 and lat 72..-58 (Natural Earth land)
+ZONES = [  # (zone, cloud region, longitude, latitude, bubble radius)
+    ("US", "us-east-1", -98, 39, 26),
+    ("EU", "eu-west-1", 10, 50, 26),
+    ("LATAM", "sa-east-1", -55, -15, 16),
+    ("APAC", "ap-southeast-1", 110, 2, 16),
+]
+SHARDED = ["orders", "checkout_events", "agent_traces"]
+UNSHARDED = ["products", "knowledge_documents", "customers", "inventory", "fx_rates"]
+
+
+def world_map(s: Svg, t, x: float, y: float, step: float) -> None:
+    """Land as dots, from a fixed grid (docs/tools/world_dots.txt), plus one bubble per zone."""
+    for row, line in enumerate(WORLD_DOTS):
+        for col, land in enumerate(line):
+            if land == "1":
+                s.add(f'<circle cx="{x + col * step:.1f}" cy="{y + row * step:.1f}" r="{step * 0.3:.2f}" '
+                      f'fill="{t["border"]}" opacity="0.55"/>')
+    lon0, lat0, lon_span, lat_span = MAP_LON_LAT
+    cols, rows = len(WORLD_DOTS[0]), len(WORLD_DOTS)
+    for zone, _, lon, lat, radius in ZONES:
+        cx = x + (lon - lon0) / lon_span * cols * step
+        cy = y + (lat0 - lat) / lat_span * rows * step
+        s.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{radius}" fill="{t["read"]}" fill-opacity="0.22" '
+              f'stroke="{t["read"]}" stroke-width="1.5"/>')
+        s.add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" fill="{t["read"]}"/>')
+        s.text(cx, cy - radius - 6, zone, "nt", t["text"])
+
+
+def shard_card(s: Svg, t, x: float, y: float, zone: str, region: str) -> None:
+    s.rect(x, y, 176, 190, stroke=t["read"])
+    s.text(x + 88, y + 22, f"Shard {zone}", "nt", t["text"])
+    s.text(x + 88, y + 38, region, "ns")
+    for i, member in enumerate(("primary", "secondary", "secondary")):
+        top = y + 50 + i * 28
+        strong = i == 0
+        s.add(f'<rect x="{x + 14}" y="{top}" width="148" height="22" rx="11" '
+              f'fill="{t["read"] if strong else t["box"]}" fill-opacity="{0.22 if strong else 1}" '
+              f'stroke="{t["read"] if strong else t["border"]}" stroke-width="1"/>')
+        s.text(x + 88, top + 15, member, "ns", t["text"] if strong else t["sub"])
+    for i, name in enumerate(SHARDED):
+        s.text(x + 88, y + 148 + i * 14, name, "mo", t["sub"])
 
 
 def sharding(t) -> str:
-    width, height = 1300, 470
+    width, height = 1300, 560
     s = Svg(t)
-    header(s, t, width, "Suggested sharded architecture", "proposed · not implemented · the demo runs on one M10")
-    s.node(40, 90, 230, 64, "api (FastAPI + agent)", ["same code, same users"])
-    s.node(40, 200, 230, 64, "mongos routers", ["route by the shard key", "search: scatter-gather"])
-    s.line([(155, 154), (155, 200)])
-    s.line([(270, 232), (320, 232)])
-    s.rect(320, 80, 940, 256, fill=t["band"], dashed=True)
-    s.text(340, 104, "Global Cluster · shard key { location: 1, customerId: 1 }", "ct", t["text"], "start")
-    s.text(1240, 104, "location = ISO country code", "lg", t["sub"], "end")
-    for i, (zone, region, countries) in enumerate(ZONES):
-        x = 340 + i * 228
-        s.node(x, 124, 212, 236 - 44, zone, [f"cloud region {region}", f"countries {countries}", "",
-                                        "replica set, 3 members", "", "sharded here:", "orders",
-                                        "checkout_events", "agent_traces", "+ their Search indexes"],
-               stroke=t["read"])
-    s.rect(320, 356, 940, 90, dashed=True)
-    s.text(340, 380, "Primary shard · unsharded collections", "ct", t["text"], "start")
-    s.text(340, 404, "products, knowledge_documents, customers, inventory, fx_rates: small or read everywhere",
-           "lg", t["sub"], "start")
-    s.text(340, 424, "their Atlas Search and Vector Search indexes stay with them", "lg", t["sub"], "start")
-    desc = ("Proposal, not implemented: a Global Cluster with zones by region and the shard key "
-            "{ location, customerId }, where location is the customer's ISO country code. orders, checkout_events "
-            "and agent_traces are sharded and live in their zone; products, knowledge_documents and the other small "
-            "collections stay unsharded on the primary shard. mongos routers send writes to the zone and run "
-            "search queries on every shard.")
+    header(s, t, width, "Suggested sharded architecture", "")
+    s.add(f'<rect x="640" y="18" width="250" height="26" rx="13" fill="{t["chip"]}" stroke="{t["text"]}" '
+          'stroke-width="1"/>')
+    s.text(765, 36, "PROPOSED · NOT IMPLEMENTED", "el", t["text"])
+    s.text(24, 84, "Shard key { location: 1, customerId: 1 } · location = the customer's ISO country code",
+           "ct", t["text"], "start")
+
+    s.rect(24, 104, 500, 300, fill=t["band"], dashed=True)
+    s.text(274, 128, "Global sharding · one zone per region", "zt", t["text"])
+    world_map(s, t, 40, 150, 3.6)
+    s.text(274, 390, "each customer's orders stay in their region", "lg", t["sub"])
+
+    s.node(780, 104, 240, 44, "API (FastAPI + agent)", ["same code, same database users"])
+    s.line([(900, 148), (900, 166)])
+    s.pill(760, 166, 280, "mongos router")
+    bus_y, first_x, gap = 204, 548, 188
+    s.line([(900, 190), (900, bus_y)], arrow=False)
+    s.line([(first_x + 88, bus_y), (first_x + 3 * gap + 88, bus_y)], arrow=False)
+    for i, (zone, region, *_rest) in enumerate(ZONES):
+        x = first_x + i * gap
+        s.line([(x + 88, bus_y), (x + 88, 214)])
+        shard_card(s, t, x, 214, zone, region)
+    s.text(916, 422, "each shard is a replica set: 1 primary + 2 secondaries, automatic failover", "lg", t["sub"])
+
+    s.rect(24, 440, 1252, 96, dashed=True)
+    s.text(44, 466, "Not sharded · primary shard", "ct", t["text"], "start")
+    s.text(44, 488, ", ".join(UNSHARDED) + ": small, or read by every region", "mo", t["sub"], "start")
+    s.text(44, 512, "Atlas Search and Vector Search indexes stay with their collection; on a sharded collection each "
+                    "shard indexes its own documents and mongos merges the results", "lg", t["sub"], "start")
+    desc = ("Proposal, not implemented: a Global Cluster with one zone per region (US, EU, LATAM, APAC) and the "
+            "shard key { location, customerId }, where location is the customer's ISO country code. Each zone is a "
+            "replica set shard holding orders, checkout_events and agent_traces for its customers; a mongos router "
+            "sends each write to its zone. products, knowledge_documents, customers, inventory and fx_rates stay "
+            "unsharded on the primary shard, with their search indexes.")
     return document(t, width, height, "Suggested sharded architecture", desc, "\n".join(s.parts))
 
 

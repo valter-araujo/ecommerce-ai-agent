@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 560" width="1300" height="560" role="img" aria-labelledby="title desc">
 <title id="title">How the agent decides</title>
 <desc id="desc">How the agent decides each turn. START, resolve_scope (customer from the server session), load_memory, route (rules first, the LLM only breaks a tie), memory_policy (the LLM proposes facts, code decides), then a conditional edge to one branch: retrieve ($vectorSearch on the knowledge base) or orders_lookup, both followed by answer; direct to answer; refuse or forget, which end the turn. Only route, memory_policy and answer call the LLM. The animation follows one return-policy question.</desc>
-<defs><marker id="a7B8594" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7B8594"/></marker><marker id="aB45309" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker><marker id="a12161C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#12161C"/></marker><marker id="a4A5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A5563"/></marker><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker></defs><style>text{font-family:Inter, system-ui, sans-serif}.hd{font-family:'Space Grotesk', sans-serif;font-size:24px;font-weight:700}.ct{font-family:'Space Grotesk', sans-serif;font-size:15px;font-weight:700}.zt{font-family:'Space Grotesk', sans-serif;font-size:13px;font-weight:700}.nt{font-size:14px;font-weight:600}.ns{font-size:11.5px}.lg{font-size:12px}.el{font-size:11px;font-weight:600}.bd{font-size:9.5px;font-weight:700}.mo{font-family:'JetBrains Mono', monospace;font-size:11.5px}.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}.g0{opacity:0;animation:k0 9s linear infinite}@keyframes k0{0%,0.0%{opacity:0}0.5%,12.5%{opacity:1}13.0%,100%{opacity:0}}.g1{opacity:0;animation:k1 9s linear infinite}@keyframes k1{0%,12.5%{opacity:0}13.0%,25.0%{opacity:1}25.5%,100%{opacity:0}}.g2{opacity:0;animation:k2 9s linear infinite}@keyframes k2{0%,25.0%{opacity:0}25.5%,37.5%{opacity:1}38.0%,100%{opacity:0}}.g3{opacity:0;animation:k3 9s linear infinite}@keyframes k3{0%,37.5%{opacity:0}38.0%,50.0%{opacity:1}50.5%,100%{opacity:0}}.g4{opacity:0;animation:k4 9s linear infinite}@keyframes k4{0%,50.0%{opacity:0}50.5%,62.5%{opacity:1}63.0%,100%{opacity:0}}.g5{opacity:0;animation:k5 9s linear infinite}@keyframes k5{0%,62.5%{opacity:0}63.0%,75.0%{opacity:1}75.5%,100%{opacity:0}}.g6{opacity:0;animation:k6 9s linear infinite}@keyframes k6{0%,75.0%{opacity:0}75.5%,87.5%{opacity:1}88.0%,100%{opacity:0}}.g7{opacity:0;animation:k7 9s linear infinite}@keyframes k7{0%,87.5%{opacity:0}88.0%,100.0%{opacity:1}100.5%,100%{opacity:0}}</style>
+<defs><marker id="a0F766E" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0F766E"/></marker><marker id="a12161C" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#12161C"/></marker><marker id="a4A5563" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4A5563"/></marker><marker id="a7B8594" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7B8594"/></marker><marker id="aB45309" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker></defs><style>text{font-family:Inter, system-ui, sans-serif}.hd{font-family:'Space Grotesk', sans-serif;font-size:24px;font-weight:700}.ct{font-family:'Space Grotesk', sans-serif;font-size:15px;font-weight:700}.zt{font-family:'Space Grotesk', sans-serif;font-size:13px;font-weight:700}.nt{font-size:14px;font-weight:600}.ns{font-size:11.5px}.lg{font-size:12px}.el{font-size:11px;font-weight:600}.bd{font-size:9.5px;font-weight:700}.mo{font-family:'JetBrains Mono', monospace;font-size:11.5px}.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-12}}.g0{opacity:0;animation:k0 9s linear infinite}@keyframes k0{0%,0.0%{opacity:0}0.5%,12.5%{opacity:1}13.0%,100%{opacity:0}}.g1{opacity:0;animation:k1 9s linear infinite}@keyframes k1{0%,12.5%{opacity:0}13.0%,25.0%{opacity:1}25.5%,100%{opacity:0}}.g2{opacity:0;animation:k2 9s linear infinite}@keyframes k2{0%,25.0%{opacity:0}25.5%,37.5%{opacity:1}38.0%,100%{opacity:0}}.g3{opacity:0;animation:k3 9s linear infinite}@keyframes k3{0%,37.5%{opacity:0}38.0%,50.0%{opacity:1}50.5%,100%{opacity:0}}.g4{opacity:0;animation:k4 9s linear infinite}@keyframes k4{0%,50.0%{opacity:0}50.5%,62.5%{opacity:1}63.0%,100%{opacity:0}}.g5{opacity:0;animation:k5 9s linear infinite}@keyframes k5{0%,62.5%{opacity:0}63.0%,75.0%{opacity:1}75.5%,100%{opacity:0}}.g6{opacity:0;animation:k6 9s linear infinite}@keyframes k6{0%,75.0%{opacity:0}75.5%,87.5%{opacity:1}88.0%,100%{opacity:0}}.g7{opacity:0;animation:k7 9s linear infinite}@keyframes k7{0%,87.5%{opacity:0}88.0%,100.0%{opacity:1}100.5%,100%{opacity:0}}</style>
 <rect width="1300" height="560" fill="#F6F7F9"/>
 <svg x="24" y="16" width="188.7" height="28" viewBox="-4.0 -144.0 1293.71 192.0" aria-hidden="true">
   
@@ -17,7 +17,7 @@
 <rect x="170" y="80" width="220" height="64" rx="8" fill="#F6F7F9" stroke="#7B8594" stroke-width="1.2"/>
 <text x="280.0" y="100" class="nt" fill="#12161C" text-anchor="middle">resolve_scope</text>
 <text x="280.0" y="117" class="ns" fill="#4A5563" text-anchor="middle">customer from the server session</text>
-<text x="280.0" y="132" class="ns" fill="#4A5563" text-anchor="middle">never from the message</text>
+<text x="280.0" y="132" class="ns" fill="#4A5563" text-anchor="middle">· never from the message</text>
 <rect class="g2" x="426" y="76" width="228" height="72" rx="12" fill="none" stroke="#0F766E" stroke-width="3"/>
 <rect x="430" y="80" width="220" height="64" rx="8" fill="#F6F7F9" stroke="#7B8594" stroke-width="1.2"/>
 <text x="540.0" y="100" class="nt" fill="#12161C" text-anchor="middle">load_memory</text>
@@ -27,14 +27,14 @@
 <rect x="690" y="80" width="220" height="64" rx="8" fill="#F6F7F9" stroke="#7B8594" stroke-width="1.2"/>
 <text x="800.0" y="100" class="nt" fill="#12161C" text-anchor="middle">route</text>
 <text x="800.0" y="117" class="ns" fill="#4A5563" text-anchor="middle">rules first</text>
-<text x="800.0" y="132" class="ns" fill="#4A5563" text-anchor="middle">the LLM only breaks a tie</text>
+<text x="800.0" y="132" class="ns" fill="#4A5563" text-anchor="middle">· the LLM only breaks a tie</text>
 <rect x="873" y="86" width="31" height="16" rx="8" fill="#E9EDF2" stroke="#12161C" stroke-width="0.8"/>
 <text x="888.5" y="98" class="bd" fill="#12161C" text-anchor="middle">LLM</text>
 <rect class="g4" x="946" y="76" width="228" height="72" rx="12" fill="none" stroke="#0F766E" stroke-width="3"/>
 <rect x="950" y="80" width="220" height="64" rx="8" fill="#F6F7F9" stroke="#7B8594" stroke-width="1.2"/>
 <text x="1060.0" y="100" class="nt" fill="#12161C" text-anchor="middle">memory_policy</text>
 <text x="1060.0" y="117" class="ns" fill="#4A5563" text-anchor="middle">the LLM proposes facts</text>
-<text x="1060.0" y="132" class="ns" fill="#4A5563" text-anchor="middle">code decides what is kept</text>
+<text x="1060.0" y="132" class="ns" fill="#4A5563" text-anchor="middle">· code decides what is kept</text>
 <rect x="1133" y="86" width="31" height="16" rx="8" fill="#E9EDF2" stroke="#12161C" stroke-width="0.8"/>
 <text x="1148.5" y="98" class="bd" fill="#12161C" text-anchor="middle">LLM</text>
 <rect class="g5" x="36" y="296" width="228" height="72" rx="12" fill="none" stroke="#0F766E" stroke-width="3"/>
@@ -58,7 +58,7 @@
 <rect x="290" y="430" width="220" height="64" rx="8" fill="#F6F7F9" stroke="#7B8594" stroke-width="1.2"/>
 <text x="400.0" y="450" class="nt" fill="#12161C" text-anchor="middle">answer</text>
 <text x="400.0" y="467" class="ns" fill="#4A5563" text-anchor="middle">writes from the context given</text>
-<text x="400.0" y="482" class="ns" fill="#4A5563" text-anchor="middle">«not found» below the floor</text>
+<text x="400.0" y="482" class="ns" fill="#4A5563" text-anchor="middle">· 'not found' when score &lt; 0.72</text>
 <rect x="473" y="436" width="31" height="16" rx="8" fill="#E9EDF2" stroke="#12161C" stroke-width="0.8"/>
 <text x="488.5" y="448" class="bd" fill="#12161C" text-anchor="middle">LLM</text>
 <rect class="g0" x="56" y="92" width="98" height="32" rx="16" fill="none" stroke="#0F766E" stroke-width="3"/>
@@ -73,7 +73,7 @@
 <path class="flow" d="M910,112 L950,112" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#a0F766E)"/>
 <path class="flow" d="M1060,144 L1060,189" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#a0F766E)"/>
 <path d="M1060,189 L1076,205 L1060,221 L1044,205 Z" fill="#E9EDF2" stroke="#12161C" stroke-width="1.2"/>
-<text x="1086" y="209" class="lg" fill="#4A5563" text-anchor="start">conditional edge</text>
+<text x="1086" y="209" class="lg" fill="#4A5563" text-anchor="start">branch chosen by route</text>
 <path d="M1060,221 L1060,260" fill="none" stroke="#7B8594" stroke-width="1.6"/>
 <path d="M150,260 L1150,260" fill="none" stroke="#7B8594" stroke-width="1.6"/>
 <path class="flow" d="M1060,260 L150,260 L150,300" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#a0F766E)"/>
@@ -89,5 +89,5 @@
 <path class="flow" d="M510,458 L860,458" fill="none" stroke="#0F766E" stroke-width="2" marker-end="url(#a0F766E)"/>
 <path d="M900,364 L900,446" fill="none" stroke="#7B8594" stroke-width="1.6" marker-end="url(#a7B8594)"/>
 <path d="M1150,364 L1150,452 L950,452" fill="none" stroke="#7B8594" stroke-width="1.6" marker-end="url(#a7B8594)"/>
-<text x="40" y="530" class="lg" fill="#4A5563" text-anchor="start">Animated: «Can I return a coat bought 40 days ago?» goes START → resolve_scope → load_memory → route → memory_policy → retrieve ($vectorSearch) → answer → END (moving line)</text>
+<text x="40" y="530" class="lg" fill="#4A5563" text-anchor="start">Highlighted path: 'Can I return a coat bought 40 days ago?' goes START → resolve_scope → load_memory → route → memory_policy → retrieve ($vectorSearch) → answer → END</text>
 </svg>
