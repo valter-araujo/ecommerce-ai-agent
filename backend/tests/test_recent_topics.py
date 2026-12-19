@@ -113,6 +113,19 @@ def test_the_llm_reads_the_topics_in_the_context():
         "topics": [{"topic": "returns", "ref": None, "count": 3, "last": "2026-12-19"}],
     }
 
-    assert "Earlier topics of this customer, this and previous visits: returns 3x (last 2026-12-19)" in context_block(
-        state
-    )
+    expected = "Earlier topics of this customer, this and previous visits: returns (asked 3 times, last 2026-12-19)"
+    assert expected in context_block(state)
+
+
+def test_the_count_of_a_topic_never_reads_like_a_size():
+    """gpt-4o-mini read "sizing 1x" as «your size is 1x» in 8 answers of 18 (Mac, 19/12)."""
+    state = {
+        "customer": {"_id": "CUS-0003", "displayName": "Ethan Carter", "region": "US", "tier": "standard"},
+        "route": Route.DIRECT,
+        "topics": [{"topic": "sizing", "ref": None, "count": 1, "last": "2026-12-19"}],
+    }
+
+    block = context_block(state)
+
+    assert "sizing (asked 1 time, last 2026-12-19)" in block
+    assert "1x" not in block

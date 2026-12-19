@@ -59,8 +59,13 @@ def same_topic(entry: dict, topic: Topic) -> bool:
 
 
 def context_line(topics: list[dict]) -> str:
-    """How the LLM reads the topics, e.g. "returns 3x (last 2026-12-19); order ORD-100006 1x (last 2026-12-18)"."""
-    return "; ".join(f"{label(entry)} {entry['count']}x (last {entry['last']})" for entry in topics)
+    """How the LLM reads the topics, e.g. "returns (asked 3 times, last 2026-12-19); order ORD-100006 (asked 1 time,
+    last 2026-12-18)". The count is spelled out: gpt-4o-mini read "sizing 1x" as the customer's size (19/12)."""
+    return "; ".join(f"{label(entry)} ({asked(entry['count'])}, last {entry['last']})" for entry in topics)
+
+
+def asked(count: int) -> str:
+    return "asked 1 time" if count == 1 else f"asked {count} times"
 
 
 def label(entry: dict) -> str:
