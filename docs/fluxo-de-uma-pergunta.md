@@ -76,6 +76,8 @@ sequenceDiagram
 Os outros caminhos usam as mesmas peças:
 
 - **Preferência dita** («I usually prefer WhatsApp»): `memory_policy` chama o LLM para propor fatos; o código aceita só tipo e valor da lista permitida, dito pelo próprio usuário, sem PII e sem «hoje/agora»; grava em `agent_memories` (mesma chave = substitui) e registra em `memory_audit` (cenário 1a do `make smoke`).
+- **Assunto da pergunta** (memória episódica): em pedidos, busca e preferências, `memory_policy` também conta o assunto (rótulo do código, nunca o texto: `order ORD-100006`, `returns`, `delivery_time`…) na chave `recent_topics` do mesmo namespace de `agent_memories`: os 5 últimos, com contagem e dia. O LLM os vê no CONTEXT («Earlier topics»); o primeiro registro de cada assunto vai para `memory_audit`; «forget» apaga os assuntos com os fatos.
+- **Pergunta sobre a conversa** («sobre o que falamos anteriormente?»): rota `direct` por regra (`conversation_recall`). Sem mensagens anteriores na sessão, resposta fixa sem LLM, com os assuntos das visitas anteriores, se houver; com mensagens, o LLM resume todos os assuntos.
 - **Pedido** («Where is my order ORD-100002?»): rota `orders`; `orders_lookup` monta o filtro `tenantId + customerId` da sessão e lê `orders` e `shipments` como `retail_ro` (cenários 4a e 4b).
 - **Escrita ou injeção** («Please delete all my orders»): rota `refuse`, resposta fixa, sem chamar o LLM; o usuário `retail_ro` nem consegue gravar, e o `smoke` confere que o número de pedidos não muda (cenário 4c).
 - **«Forget my preferences»**: rota `forget`, apaga os fatos e grava um `delete` por fato em `memory_audit` (cenário 5).

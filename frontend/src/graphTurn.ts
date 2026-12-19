@@ -22,6 +22,7 @@ export const NEXT_NODE_AFTER_ROUTE: Record<string, string> = {
 const MEMORIES = "agent_memories";
 const MEMORY_AUDIT = "memory_audit";
 const SAVED_OPS = new Set(["create", "supersede"]);
+const RECENT_TOPICS = "recent_topics"; // the episodic memory key (backend/copilot/memory/topics.py)
 const ROW_IO_CHARS = 24; // past this, the other collections become "+N"
 
 /** What the projector keeps of the last answer: the route and the raw trace. */
@@ -43,6 +44,7 @@ export interface NodeRow {
 
 export type CustomerMemory =
   | { kind: "untouched" }
+  | { kind: "topic" } // only the topic of the question was noted (episodic memory)
   | { kind: "saved"; values: string[] }
   | { kind: "rejected"; value: string; reason: string }
   | { kind: "deleted"; count: number; audited: boolean };
@@ -126,7 +128,8 @@ export function customerMemory(trace: TraceEvent[]): CustomerMemory {
   if (saved.length > 0) return { kind: "saved", values: saved.map((event) => String(event.detail.value)) };
   const rejected = writes.find((event) => event.collection === MEMORY_AUDIT && event.detail.op === "reject");
   if (rejected) return { kind: "rejected", value: String(rejected.detail.value), reason: String(rejected.detail.reason) };
-  return { kind: "untouched" };
+  const topic = writes.some((event) => event.collection === MEMORIES && event.detail.type === RECENT_TOPICS);
+  return topic ? { kind: "topic" } : { kind: "untouched" };
 }
 
 /** The node whose drawer explains the customer chip. */
@@ -139,6 +142,8 @@ export function customerChip(t: Messages, memory: CustomerMemory): string {
   switch (memory.kind) {
     case "untouched":
       return t.memCustomerUntouched;
+    case "topic":
+      return t.memCustomerTopic;
     case "saved":
       return `${t.memCustomerSaved(memory.values.join(", "))} · ${t.audited}`;
     case "rejected":
@@ -182,6 +187,7 @@ function keptSources(trace: TraceEvent[]): number {
 function memorySentence(t: Messages, memory: CustomerMemory): string {
   if (memory.kind === "saved") return t.memorySaved(memory.values.join(", "));
   if (memory.kind === "rejected") return t.memoryRejected(memory.value, rejectReason(t, memory.reason));
+  if (memory.kind === "topic") return t.memoryTopic;
   return t.memoryUntouched;
 }
 

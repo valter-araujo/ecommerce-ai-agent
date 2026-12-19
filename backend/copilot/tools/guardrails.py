@@ -5,6 +5,7 @@ import re
 from copilot.routes import Route
 
 RECALL_REASON = "conversation_recall"  # the route reason of a question about this conversation
+PREFERENCE_REASON = "conversation_or_preference"  # the route reason of a question about the customer's preferences
 
 ORDER_ID = re.compile(r"\bORD-\d{6}\b", re.I)
 # A write intent against store data is refused: the agent is read-only (en, pt-BR, es).
@@ -76,7 +77,7 @@ def route_by_rules(text: str) -> tuple[str | None, str]:
     if CONVERSATION_RECALL.search(text):
         return Route.DIRECT, RECALL_REASON
     if MEMORY_CUES.search(text):
-        return Route.DIRECT, "conversation_or_preference"
+        return Route.DIRECT, PREFERENCE_REASON
     if POLICY_QUESTION.search(text) and POLICY_CUES.search(text):
         return Route.RETRIEVE, "policy_question"
     if ORDER_CUES.search(text):

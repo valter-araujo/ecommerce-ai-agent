@@ -50,6 +50,13 @@ const RETRIEVE = [
   SAVED,
 ];
 
+// a2: the same question, with its topic noted in the episodic memory
+const TOPIC_NOTED = [
+  ...RETRIEVE.slice(0, -1),
+  ev("memory_policy", "write", "agent_memories", { type: "recent_topics", topic: "returns", op: "topic_update" }, 3, 3),
+  SAVED,
+];
+
 // b: a preference saved, then an order looked up
 const SAVE_AND_ORDER = [
   ...START,
@@ -132,6 +139,14 @@ describe("customer memory", () => {
     expect(customerMemory(SAVE_AND_ORDER)).toEqual({ kind: "saved", values: ["whatsapp"] });
     expect(customerMemory(REJECTED)).toEqual({ kind: "rejected", value: "email", reason: "temporary_statement" });
     expect(customerMemory(FORGET)).toEqual({ kind: "deleted", count: 2, audited: true });
+    expect(customerMemory(TOPIC_NOTED)).toEqual({ kind: "topic" });
+  });
+  it("says when only the topic of the question was noted", () => {
+    expect(customerChip(t, customerMemory(TOPIC_NOTED))).toBe("memória longa · 180 dias · assunto anotado");
+    expect(summarySentence(t, "retrieve", TOPIC_NOTED)).toBe(
+      "Achou 3 trechos da política por significado no MongoDB Atlas. Anotou o assunto na memória do cliente.",
+    );
+    expect(memoryNode(customerMemory(TOPIC_NOTED))).toBe("memory_policy");
   });
   it("labels the chip and opens the node that explains it", () => {
     expect(customerChip(t, customerMemory(RETRIEVE))).toBe("memória longa · 180 dias · nada novo");
