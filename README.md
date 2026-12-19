@@ -21,7 +21,7 @@ Marcas: **[M]** medido · **[I]** inferido do código, não executado · **[N]**
 | Testes do back-end | 450 passam, 38 pulados (os que pedem Atlas local ou LLM) | [M] `make test` num contêiner limpo, 19/12 |
 | Atlas | Um cluster **M10** (`retail-demo`, AWS sa-east-1, MongoDB 9.0.9, replica set de 3 membros); não haverá M30 nem shards | [M] `make check` 42/42 em 19/12 (relatado) |
 | Cenários do agente | `make smoke` 9/9 no M10 | [M] relatado em 17/12; não rodado de novo nesta revisão |
-| Loja `/loja` | Busca Exata, Inteligente e Combinada; Mira; WhatsApp simulado; carrinho e compra ao vivo; Minha conta | [M] no ar; [N] outros celulares além de um iPhone |
+| Loja `/loja` | Busca Exata, Inteligente e Combinada; Mira; WhatsApp simulado; carrinho e compra ao vivo; Minha conta | [M] no ar; [N] em celulares reais (iPhone e Android) |
 | Painel de operações | Conversa do atendente, «Atlas I/O», aba «Ao vivo» (change streams), QR Code, Reiniciar demo | [M] no ar |
 | Grafana Cloud | Três faixas (negócio, agente, plataforma Atlas) pelo Grafana Alloy na VPS | [M] 204 séries em 17/12; [N] hoje |
 | WhatsApp real (Meta Cloud API) | Código pronto, **desligado** (faltam número e segredos da Meta) | [I] [`docs/whatsapp.md`](docs/whatsapp.md) |
