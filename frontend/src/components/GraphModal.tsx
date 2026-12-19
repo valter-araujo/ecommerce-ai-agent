@@ -309,11 +309,11 @@ function NodeBox({ t, node, box, row, number, taken }: {
       {answer && taken && llmMs > 0 && (
         <text className="io-ms" x={box.x + 12} y={box.y + 58 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
-          {modelLines(model).map((line) => (
-            <tspan key={line} className="llm-model" x={box.x + 12} dy={15}>
-              {line}
+          {model && (
+            <tspan className="llm-model" x={box.x + 12} dy={15} fontSize={modelFontSize(model, box.width - 24)}>
+              {model}
             </tspan>
-          ))}
+          )}
         </text>
       )}
       {taken && row && <MsBadge right={box.x + box.width - 12} y={box.y} text={formatMs(Math.round(row.ms))} />}
@@ -382,9 +382,8 @@ function GraphIcon() {
   );
 }
 
-/** The answer box is narrow: a dated model («gpt-4o-mini-2024-07-18») goes on two lines, name then date. */
-function modelLines(model: string | null): string[] {
-  if (!model) return [];
-  const dated = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(model);
-  return dated ? [dated[1], dated[2]] : [model];
+/** The answer box is narrow: a long model name («gpt-4o-mini-2024-07-18») shrinks to stay on one line. */
+function modelFontSize(model: string, width: number): number {
+  const MONO_CHAR = 0.6; // a monospace glyph is about 0.6 of its font size wide
+  return Math.min(11, Math.floor((width / (model.length * MONO_CHAR)) * 10) / 10);
 }
