@@ -175,7 +175,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-button { min-height: 40px; display: flex; align-items: center; gap: var(--space-sm); padding: 0 14px; background: none; border: 1.5px solid var(--action); border-radius: var(--radius-md); color: var(--action); font-weight: 600; font-size: var(--size-sm); cursor: pointer; }
 .turn-panel { display: flex; flex-direction: column; gap: 12px; }
 .turn-summary { margin: 0; padding-left: 14px; border-left: 2px solid var(--action); font-size: 15px; line-height: 1.45; }
-.turn-meta, .turn-footer { margin: 0; font-size: 13px; color: var(--muted); }
+.turn-meta { margin: 0; font-size: 13px; color: var(--muted); }
+.turn-footer { margin: 0; font-size: 10px; color: var(--muted); }
 .node-rows .mem-tag { display: block; margin-top: 1px; font-family: var(--font-body); font-size: 9px; line-height: 1.25; color: var(--read); }
 .node-rows .mem-tag.saved, .node-rows .mem-tag.deleted { color: var(--write); }
 .node-rows .mem-tag.rejected { color: var(--muted); }
@@ -352,7 +353,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .node-rows .rag-tag { margin-left: 3px; font-size: 9px; font-weight: 500; color: var(--muted); }
 .graph-drawing .rag-tag { font-size: 12px; font-weight: 500; fill: var(--muted); }
 /* Legend of the row marks under «Caminho da resposta» (19/12): one small line, same words as «Ver o caminho». */
-.turn-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+.turn-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin: 6px 0 0; font-size: 10px; color: var(--muted); }
 .turn-legend .hint { display: inline-flex; align-items: center; gap: 5px; cursor: help; }
 /* A new fact in the long-term memory: the amber chip flashes once (prévia 19/12). */
 .node-rows .mem-tag.saved { animation: memory-saved 1.2s ease-out 1; }

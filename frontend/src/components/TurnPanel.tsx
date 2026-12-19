@@ -54,7 +54,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
       <p className="turn-legend">
         {ROW_MARKS.map(([brand, label]) => (
           <Hint key={brand} text={t.markHints[brand]} focusable={false}>
-            <BrandIcon brand={brand} size={14} /> {t[label]}
+            <BrandIcon brand={brand} size={11} /> {t[label]}
           </Hint>
         ))}
       </p>
