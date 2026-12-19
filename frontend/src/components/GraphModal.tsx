@@ -2,6 +2,7 @@
 // It reads /api/graph on open and warns in amber if the drawing no longer matches the compiled graph.
 import { BrandIcon, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
 import { useEffect, useRef, useState } from "react";
+import { Hint, MarkHintContext, type MarkHints } from "./Hint";
 import { api } from "../api";
 import {
   ANSWER_HEIGHT,
@@ -21,9 +22,17 @@ import {
 import { collectionMs, formatMs, type LastTurn, type NodeRow, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
-const IO_LINE_WITH_MS = IO_LINE + 14; // a walked node shows each collection's time under it
+const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
 const LEAF_ROOM = 18; // the MongoDB leaf before each collection line
-const IO_LINE_ANSWER = 52; // verb, collection and time on three short lines
+const IO_LINE_ANSWER = 44; // verb, collection and time on three short lines
+
+const LEGEND_MARKS = [
+  ["frontend", "graphFrontend"],
+  ["agent", "graphAgent"],
+  ["mongodb", "graphMongo"],
+  ["openai", "graphOpenAI"],
+  ["backend", "graphBackend"],
+] as const;
 
 type Check = { kind: "pending" } | { kind: "match"; title: string } | { kind: "differs"; changes: string[] } | { kind: "failed" };
 
@@ -56,6 +65,18 @@ export function GraphButton({ t, turn, small = false }: { t: Messages; turn: Las
 function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const check = useGraphCheck(t);
+  const dialog = useRef<HTMLDivElement>(null);
+  const [markHint, setMarkHint] = useState<{ text: string; left: number; top: number } | null>(null);
+  const markHints: MarkHints = {
+    show: (text, mark) => {
+      if (!dialog.current) return;
+      const box = dialog.current.getBoundingClientRect();
+      const at = mark.getBoundingClientRect();
+      const left = at.left + at.width / 2 - box.left;
+      setMarkHint({ text, left, top: at.top - box.top + dialog.current.scrollTop });
+    },
+    hide: () => setMarkHint(null),
+  };
   useEffect(() => {
     closeButton.current?.focus();
     const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -65,7 +86,14 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
 
   return (
     <div className="scrim" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="graph-title" className="graph-dialog" onClick={(event) => event.stopPropagation()}>
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="graph-title"
+        className="graph-dialog"
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="graph-head">
           <h2 id="graph-title">{t.graphTitle}</h2>
           {rows.length > 0 && (
@@ -85,31 +113,28 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
         {/* On a phone the drawing keeps a readable size and scrolls sideways. */}
         <p className="graph-swipe" aria-hidden="true">{t.graphSwipe}</p>
         <div className="graph-scroll">
-          <GraphDrawing t={t} rows={rows} />
+          <MarkHintContext.Provider value={markHints}>
+            <GraphDrawing t={t} rows={rows} />
+          </MarkHintContext.Provider>
         </div>
+        {markHint && (
+          <span role="tooltip" className="hint-tip mark-tip" style={{ left: markHint.left, top: markHint.top }}>
+            {markHint.text}
+          </span>
+        )}
         <div className="graph-legend">
-          <span>
+          <Hint text={t.markHints.read} align="start">
             <i className="swatch read" /> {t.readVerb}
-          </span>
-          <span>
+          </Hint>
+          <Hint text={t.markHints.write} align="start">
             <i className="swatch write" /> {t.writeVerb}
-          </span>
-          <span>◇ {t.graphConditional}</span>
-          <span>
-            <BrandIcon brand="frontend" /> {t.graphFrontend}
-          </span>
-          <span>
-            <BrandIcon brand="agent" /> {t.graphAgent}
-          </span>
-          <span>
-            <BrandIcon brand="mongodb" /> {t.graphMongo}
-          </span>
-          <span>
-            <BrandIcon brand="openai" /> {t.graphOpenAI}
-          </span>
-          <span>
-            <BrandIcon brand="backend" /> {t.graphBackend}
-          </span>
+          </Hint>
+          <Hint text={t.markHints.conditional}>◇ {t.graphConditional}</Hint>
+          {LEGEND_MARKS.map(([brand, label]) => (
+            <Hint key={brand} text={t.markHints[brand]}>
+              <BrandIcon brand={brand} /> {t[label]}
+            </Hint>
+          ))}
           <a href="/api/graph" target="_blank" rel="noreferrer" title={check.kind === "match" ? check.title : check.kind === "failed" ? t.graphUnchecked : undefined}>
             {t.graphOpenApi}
           </a>
@@ -146,8 +171,7 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
   const taken = new Set(path);
   const ended = path.at(-1) === "refuse" || path.at(-1) === "forget";
   return (
-    <svg className="graph-drawing" viewBox={VIEW_BOX} role="img" aria-labelledby="graph-alt">
-      <title id="graph-alt">{path.join(" → ")}</title>
+    <svg className="graph-drawing" viewBox={VIEW_BOX} role="img" aria-label={path.join(" → ")}>
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0,0 L10,5 L0,10 z" className="arrow-head" />
@@ -156,8 +180,8 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
           <path d="M0,0 L10,5 L0,10 z" className="arrow-head hot" />
         </marker>
       </defs>
-      <Pill box={QUESTION_PILL} height={56} text={t.graphQuestion} lit={path.length > 0} />
-      <LayerMark layer="frontend" x={QUESTION_PILL.x + QUESTION_PILL.width / 2 - 11} y={QUESTION_PILL.y - 30} size={22} />
+      <Pill box={QUESTION_PILL} height={48} text={t.graphQuestion} lit={path.length > 0} />
+      <LayerMark hint={t.markHints.frontend} layer="frontend" x={QUESTION_PILL.x + QUESTION_PILL.width / 2 - 11} y={QUESTION_PILL.y - 28} size={20} />
       {DRAWN_EDGES.filter((edge) => edge.path).map((edge) => {
         const hot = isWalked(walked, edge);
         return (
@@ -174,12 +198,12 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
       <g className={path.length > 4 ? "edge hot" : "edge"}>
         <path d={`M${BOXES.memory_policy.x + BOXES.memory_policy.width},${DIAMOND.y} L${DIAMOND.x - 11},${DIAMOND.y}`} />
       </g>
-      <LayerMark layer="agent" x={DIAMOND.x - 11} y={DIAMOND.y - 44} size={22} />
+      <LayerMark hint={t.markHints.agent} layer="agent" x={DIAMOND.x - 11} y={DIAMOND.y - 40} size={20} />
       <rect className="diamond" x={DIAMOND.x - 11} y={DIAMOND.y - 11} width={22} height={22} transform={`rotate(45 ${DIAMOND.x} ${DIAMOND.y})`} />
       {Object.entries(BOXES).map(([node, box]) => (
         <NodeBox key={node} t={t} node={node} box={box} row={rows.find((row) => row.node === node)} number={path.indexOf(node) + 1} taken={taken.has(node)} />
       ))}
-      <Pill box={FIXED_PILL} height={70} text={t.graphFixedReply} lit={ended} />
+      <Pill box={FIXED_PILL} height={56} text={t.graphFixedReply} lit={ended} />
     </svg>
   );
 }
@@ -207,20 +231,20 @@ function NodeBox({ t, node, box, row, number, taken }: {
   return (
     <g className={taken ? "node taken" : "node"}>
       <rect x={box.x} y={box.y} width={box.width} height={height} rx={12} />
-      <text className="node-name" x={box.x + 16} y={box.y + 35}>
+      <text className="node-name" x={box.x + 16} y={box.y + 33}>
         {node}
       </text>
       {io.map(([verb, collection], index) => {
-        const y = box.y + 62 + (answer ? index * IO_LINE_ANSWER : offsets[index]);
+        const y = box.y + 58 + (answer ? index * IO_LINE_ANSWER : offsets[index]);
         const ms = taken && row ? formatMs(collectionMs(row, verb, collection)) : null;
         return (
           <g key={`${verb}-${collection}`}>
             {/* The answer box is narrow: there the collection goes under the verb, in a smaller type. */}
-            <MongoLeaf x={box.x + (answer ? 8 : 14)} y={y - (answer ? 11 : 13)} size={answer ? 12 : 15} />
+            <MongoLeaf hint={t.markHints.mongodb} x={box.x + (answer ? 8 : 14)} y={y - (answer ? 10 : 12)} size={answer ? 12 : 14} />
             <text className={answer ? "node-io narrow" : "node-io"} x={box.x + (answer ? 10 : 16) + (answer ? 12 : LEAF_ROOM)} y={y}>
               <tspan className={verb}>{verbOf(verb)}</tspan>
               {answer ? (
-                <tspan x={box.x + 10} dy={15}>
+                <tspan x={box.x + 10} dy={14}>
                   {collection}
                 </tspan>
               ) : (
@@ -233,7 +257,7 @@ function NodeBox({ t, node, box, row, number, taken }: {
               </text>
             )}
             {ms && !inline[index] && (
-              <text className="io-ms" x={box.x + (answer ? 10 : 16 + LEAF_ROOM)} y={y + (answer ? 30 : 16)}>
+              <text className="io-ms" x={box.x + (answer ? 10 : 16 + LEAF_ROOM)} y={y + (answer ? 28 : 15)}>
                 {ms}
               </text>
             )}
@@ -242,14 +266,14 @@ function NodeBox({ t, node, box, row, number, taken }: {
       })}
       {note && (
         <g>
-          {!row?.llm && <LayerMark layer="backend" x={box.x + 14} y={box.y + 50} size={15} />}
-          <text className="node-note" x={box.x + 16 + (row?.llm ? 0 : LEAF_ROOM)} y={box.y + 62}>
+          {!row?.llm && <LayerMark hint={t.markHints.backend} layer="backend" x={box.x + 14} y={box.y + 47} size={14} />}
+          <text className="node-note" x={box.x + 16 + (row?.llm ? 0 : LEAF_ROOM)} y={box.y + 58}>
             {note}
           </text>
         </g>
       )}
       {answer && taken && llmMs > 0 && (
-        <text className="io-ms" x={box.x + 12} y={box.y + 62 + io.length * IO_LINE_ANSWER}>
+        <text className="io-ms" x={box.x + 12} y={box.y + 58 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
         </text>
       )}
@@ -257,17 +281,17 @@ function NodeBox({ t, node, box, row, number, taken }: {
       {row?.llm && (
         <g className="llm-badge">
           {/* On the bottom border: the top one carries the step's time. */}
-          <rect x={box.x + box.width - 72} y={box.y + height - 12} width={64} height={24} rx={12} />
-          <OpenAIMark x={box.x + box.width - 64} y={box.y + height - 7} size={14} />
-          <text x={box.x + box.width - 30} y={box.y + height + 5}>
+          <rect x={box.x + box.width - 62} y={box.y + height - 10} width={54} height={20} rx={10} />
+          <OpenAIMark hint={t.markHints.openai} x={box.x + box.width - 55} y={box.y + height - 6} size={12} />
+          <text x={box.x + box.width - 26} y={box.y + height + 4}>
             LLM
           </text>
         </g>
       )}
       {taken && (
         <g className="step-number">
-          <circle cx={box.x} cy={box.y} r={14} />
-          <text x={box.x} y={box.y + 5}>
+          <circle cx={box.x} cy={box.y} r={11} />
+          <text x={box.x} y={box.y + 4}>
             {number}
           </text>
         </g>
@@ -276,7 +300,7 @@ function NodeBox({ t, node, box, row, number, taken }: {
   );
 }
 
-const MONO_CHAR = 8.4; // JetBrains Mono at 14 px
+const MONO_CHAR = 7.2; // JetBrains Mono at 12 px
 const MS_ROOM = 8; // " 123 ms" and a margin, in characters
 
 function fitsOnOneLine(text: string, width: number): boolean {
@@ -286,11 +310,11 @@ function fitsOnOneLine(text: string, width: number): boolean {
 
 /** The step's own time, small, on the top border of every walked node. */
 function MsBadge({ right, y, text }: { right: number; y: number; text: string }) {
-  const width = text.length * 8 + 14;
+  const width = text.length * 6.6 + 12;
   return (
     <g className="ms-badge">
-      <rect x={right - width} y={y - 10} width={width} height={20} rx={10} />
-      <text x={right - width / 2} y={y + 4}>
+      <rect x={right - width} y={y - 9} width={width} height={18} rx={9} />
+      <text x={right - width / 2} y={y + 3.5}>
         {text}
       </text>
     </g>
@@ -301,7 +325,7 @@ function Pill({ box, height, text, lit }: { box: Box; height: number; text: stri
   return (
     <g className={lit ? "pill-end lit" : "pill-end"}>
       <rect x={box.x} y={box.y} width={box.width} height={height} rx={height / 2} />
-      <text x={box.x + box.width / 2} y={box.y + height / 2 + 6}>
+      <text x={box.x + box.width / 2} y={box.y + height / 2 + 5}>
         {text}
       </text>
     </g>

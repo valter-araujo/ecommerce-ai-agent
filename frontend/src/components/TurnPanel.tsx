@@ -17,6 +17,7 @@ import {
 } from "../graphTurn";
 import type { Messages } from "../i18n";
 import { BrandIcon } from "./BrandMarks";
+import { Hint } from "./Hint";
 
 export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   const [openNode, setOpenNode] = useState<string | null>(null);
@@ -65,6 +66,7 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
 }) {
   const io = rowIO(t, row);
   const lines = drawerLines(t, row, threadId);
+  const marks = rowMarks(row);
   return (
     <li className={open ? "open" : undefined}>
       <button type="button" aria-expanded={open} onClick={onToggle}>
@@ -72,21 +74,12 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
         <span className="node">{row.node}</span>
         {/* Who did the work: the MongoDB leaf when the step touched a collection, the OpenAI mark when it called the model. */}
         <span className="marks">
-          {row.reads.length + row.writes.length > 0 && (
-            <span title={t.graphMongo}>
-              <BrandIcon brand="mongodb" size={18} />
-            </span>
-          )}
-          {!row.llm && row.reads.length + row.writes.length === 0 && (
-            <span title={t.graphBackend}>
-              <BrandIcon brand="backend" size={18} />
-            </span>
-          )}
-          {row.llm && (
-            <span title={t.graphOpenAI}>
-              <BrandIcon brand="openai" size={18} />
-            </span>
-          )}
+          {marks.map((brand) => (
+            <Hint key={brand} text={t.markHints[brand]} focusable={false} side="right">
+              <BrandIcon brand={brand} size={18} />
+            </Hint>
+          ))}
+          <span className="visually-hidden">{marks.map((brand) => t.markHints[brand]).join(". ")}</span>
         </span>
         <span className="io" title={io.text}>
           {io.verb && <b className={io.verb}>{io.verb === "read" ? t.readVerb : t.writeVerb}</b>}{" "}
@@ -96,6 +89,12 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
       </button>
       {open && (
         <div className="drawer">
+          {/* On a phone there is no hover: the open row says what its marks mean. */}
+          {marks.map((brand) => (
+            <p key={brand} className="drawer-hint">
+              <BrandIcon brand={brand} size={14} /> {t.markHints[brand]}
+            </p>
+          ))}
           {lines.map((line, index) => (
             <p key={index} title={line}>
               {line}
@@ -105,4 +104,14 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
       )}
     </li>
   );
+}
+
+/** Who did the step's work: Atlas when it touched a collection, the model when it called it, else a backend rule. */
+function rowMarks(row: NodeRow): ("mongodb" | "openai" | "backend")[] {
+  const touchedAtlas = row.reads.length + row.writes.length > 0;
+  const marks: ("mongodb" | "openai" | "backend")[] = [];
+  if (touchedAtlas) marks.push("mongodb");
+  if (row.llm) marks.push("openai");
+  if (!touchedAtlas && !row.llm) marks.push("backend");
+  return marks;
 }
