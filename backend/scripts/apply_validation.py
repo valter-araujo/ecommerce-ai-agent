@@ -27,7 +27,8 @@ def main() -> None:
             rules = current_rules(database, validator.collection)
             print(
                 f"server     {validator.collection:<12} level={rules.get('validationLevel')} "
-                f"action={rules.get('validationAction')}"
+                f"action={rules.get('validationAction')} "
+                f"title={rules.get('validator', {}).get('$jsonSchema', {}).get('title')!r}"
             )
 
 

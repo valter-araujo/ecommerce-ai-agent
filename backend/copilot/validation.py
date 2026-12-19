@@ -39,7 +39,7 @@ ORDER_ITEM = {
 
 ORDER_SCHEMA = {
     "bsonType": "object",
-    "title": "orders: what every order must have",
+    "title": "Order schema: required fields",
     "required": ["tenantId", "customerId", "region", "status", "placedAt", "items", "totals", "statusHistory"],
     "properties": {
         "_id": {"bsonType": "string", "pattern": "^ORD-[0-9]+$"},
