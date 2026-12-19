@@ -18,7 +18,8 @@ interface ChatProps {
   suggestions?: Suggestion[];
   /** Puts "Try:" before the chips (projector). */
   labelSuggestions?: boolean;
-  /** Shown before the first message instead of the default hint (the projector shows the QR Code). */
+  /** Shown before the first message instead of the default hint (the projector shows the QR Code).
+   * A chat with a head has no default hint: its head already opens the conversation. */
   emptyState?: ReactNode;
   /** How an answer's text is drawn; plain text by default (the simulated WhatsApp draws *bold*). */
   formatText?: (text: string) => ReactNode;
@@ -26,7 +27,7 @@ interface ChatProps {
   showRoutes?: boolean;
   /** A small "See the path" under each answer, opening the graph of that answer (Mira in the store). */
   showPath?: boolean;
-  /** Always first in the list, scrolling with it (the simulated WhatsApp's notice). */
+  /** Always first in the list, scrolling with it: Mira's greeting, the simulated WhatsApp's notice and greeting. */
   head?: ReactNode;
   /** Drawn at the end of each bubble (the simulated WhatsApp's time and ticks). */
   stamp?: (message: ChatMessage) => ReactNode;
@@ -85,7 +86,7 @@ export function Chat({
     <>
       <div className="messages" aria-live="polite" ref={list}>
         {head}
-        {messages.length === 0 && !busy && (emptyState ?? <p className="chat-empty">{t.emptyChat}</p>)}
+        {messages.length === 0 && !busy && (emptyState ?? (head ? null : <p className="chat-empty">{t.emptyChat}</p>))}
         {messages.map((message, index) => (
           <div key={index} className={`bubble ${message.from}`}>
             {message.from === "agent" ? formatText(message.text) : message.text}

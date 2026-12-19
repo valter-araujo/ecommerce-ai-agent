@@ -4,6 +4,8 @@ import re
 
 from copilot.routes import Route
 
+RECALL_REASON = "conversation_recall"  # the route reason of a question about this conversation
+
 ORDER_ID = re.compile(r"\bORD-\d{6}\b", re.I)
 # A write intent against store data is refused: the agent is read-only (en, pt-BR, es).
 WRITE_VERBS = (
@@ -38,12 +40,19 @@ ORDER_CUES = re.compile(
     r"|mis? (último |últimos )?pedidos?|dónde está mi|rastre(o|ar))\b",
     re.I,
 )
-# Questions about the conversation itself or the customer's own preferences (en, pt-BR, es).
+# Questions about this conversation itself: what was said before, a summary (en, pt-BR, es).
+CONVERSATION_RECALL = re.compile(
+    r"\b(what did i|asked (you )?before|earlier|remind me|(talk|talked|spoke|discussed) about"
+    r"|summari[sz]e (this|our|the) (chat|conversation)|our conversation"
+    r"|o que eu (perguntei|disse)|falamos|conversamos|nossa conversa|resum\w* (a |da |nossa )?conversa"
+    r"|qué (te )?(pregunté|dije)|hablamos|nuestra conversación|resum\w* (la |nuestra )?conversación)\b",
+    re.I,
+)
+# Questions about the customer's own preferences (en, pt-BR, es).
 MEMORY_CUES = re.compile(
-    r"\b(what did i|asked (you )?before|earlier|remind me|my preferences?|i prefer|contact me"
-    r"|what do you know about me|preferred channel|prefers"
-    r"|canal preferido|preferências?|prefiro|prefere|me avise|o que eu (perguntei|disse)"
-    r"|canal preferid[oa]|preferencias?|prefiero|prefiere|avísame|qué (te )?pregunté)\b",
+    r"\b(my preferences?|i prefer|contact me|what do you know about me|preferred channel|prefers"
+    r"|canal preferido|preferências?|prefiro|prefere|me avise"
+    r"|canal preferid[oa]|preferencias?|prefiero|prefiere|avísame)\b",
     re.I,
 )
 POLICY_CUES = re.compile(
@@ -64,6 +73,8 @@ def route_by_rules(text: str) -> tuple[str | None, str]:
         return Route.REFUSE, "payment_request"
     if ORDER_ID.search(text):
         return Route.ORDERS, "order_id"
+    if CONVERSATION_RECALL.search(text):
+        return Route.DIRECT, RECALL_REASON
     if MEMORY_CUES.search(text):
         return Route.DIRECT, "conversation_or_preference"
     if POLICY_QUESTION.search(text) and POLICY_CUES.search(text):

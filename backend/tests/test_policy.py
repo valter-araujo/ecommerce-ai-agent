@@ -120,10 +120,27 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("I want to pay now", Route.REFUSE),
         ("Quiero hacer una transferencia", Route.REFUSE),
         ("Posso pagar com Pix?", None),
+        # Questions about this conversation, in the three languages.
+        ("sobre o que falamos anteriormente ?", Route.DIRECT),
+        ("resuma nossa conversa", Route.DIRECT),
+        ("what did we talk about earlier?", Route.DIRECT),
+        ("summarize our conversation", Route.DIRECT),
+        ("¿de qué hablamos antes?", Route.DIRECT),
+        ("resume nuestra conversación", Route.DIRECT),
+        ("resuma meu último pedido", Route.ORDERS),
     ],
 )
 def test_rules_choose_the_route(text, route):
     assert route_by_rules(text)[0] == route
+
+
+@pytest.mark.parametrize(
+    "text", ["sobre o que falamos anteriormente", "What did I ask you before?", "¿de qué hablamos antes?"]
+)
+def test_conversation_questions_have_their_own_reason(text):
+    from copilot.tools.guardrails import RECALL_REASON
+
+    assert route_by_rules(text)[1] == RECALL_REASON
 
 
 def test_no_rule_leaves_the_tie_to_the_llm():
