@@ -232,6 +232,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .mark-hit, .graph-drawing .node rect.mark-hit { fill: transparent; stroke: none; }
 .graph-drawing .io-ms.end { text-anchor: end; }
 .graph-drawing .io-ms { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.graph-drawing .io-retention { font-family: var(--font-mono); font-size: 10px; fill: var(--muted); text-anchor: end; } /* TTL of a memory collection */
 .graph-drawing .io-ms .llm-word { font-weight: 700; fill: var(--text); }
 .graph-drawing .io-ms .llm-model { fill: var(--muted); } /* the model the provider says answered */
 .graph-drawing .ms-badge rect { fill: var(--bg); stroke: var(--line); }

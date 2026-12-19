@@ -702,7 +702,16 @@ def cluster(session_id: str) -> dict:
 def graph() -> dict:
     if app.state.agent is None:
         raise HTTPException(503, "agent not available")
-    return {"mermaid": app.state.agent.mermaid(), **app.state.agent.structure()}
+    return {
+        "mermaid": app.state.agent.mermaid(),
+        **app.state.agent.structure(),
+        "retention_days": memory_retention_days(app.state.settings),
+    }
+
+
+def memory_retention_days(settings) -> dict[str, int]:
+    """How long each memory collection keeps a document: the same days its TTL index is built with."""
+    return {db.CHECKPOINTS: settings.short_term_ttl_days, db.MEMORIES: settings.long_term_ttl_days}
 
 
 def store_or_503() -> StoreWindow:

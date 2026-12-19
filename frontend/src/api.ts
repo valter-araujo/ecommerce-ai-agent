@@ -53,7 +53,10 @@ export interface GraphStructure {
   mermaid: string;
   nodes: string[];
   edges: GraphEdge[];
+  retention_days?: Retention; // TTL of each memory collection, from the backend settings
 }
+/** Days a memory collection keeps a document before its TTL index removes it. */
+export type Retention = Record<string, number>;
 
 export interface Offer {
   product_id: string;

@@ -3,7 +3,7 @@
 import { BrandIcon, HintedGroup, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Hint, MarkHintContext, type MarkHints } from "./Hint";
-import { api } from "../api";
+import { api, type Retention } from "../api";
 import {
   ANSWER_HEIGHT,
   BOX_HEIGHT,
@@ -25,6 +25,8 @@ import type { Messages } from "../i18n";
 const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
 const LEAF_ROOM = 18; // the MongoDB leaf before each collection line
 const IO_LINE_ANSWER = 44; // verb, collection and time on three short lines
+// The memory collections show, small at the end of their time line, how long Atlas keeps them (TTL index).
+const RETENTION_HINT = { short_term_memory: "memShortHint", agent_memories: "memLongHint" } as const;
 
 const LEGEND_MARKS = [
   ["frontend", "graphFrontend"],
@@ -73,7 +75,7 @@ const TIP_MARGIN = 8;
 
 function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
-  const check = useGraphCheck(t);
+  const { check, retention } = useGraph(t);
   const dialog = useRef<HTMLDivElement>(null);
   const [markHint, setMarkHint] = useState<MarkTip | null>(null);
   const tip = useRef<HTMLSpanElement>(null);
@@ -133,7 +135,7 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
         <p className="graph-swipe" aria-hidden="true">{t.graphSwipe}</p>
         <div className="graph-scroll">
           <MarkHintContext.Provider value={markHints}>
-            <GraphDrawing t={t} rows={rows} />
+            <GraphDrawing t={t} rows={rows} retention={retention} />
           </MarkHintContext.Provider>
         </div>
         {markHint && (
@@ -168,14 +170,17 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
   );
 }
 
-function useGraphCheck(t: Messages): Check {
+/** /api/graph once per opening: the drawing's check against the code and each memory's retention days. */
+function useGraph(t: Messages): { check: Check; retention: Retention } {
   const [check, setCheck] = useState<Check>({ kind: "pending" });
+  const [retention, setRetention] = useState<Retention>({});
   useEffect(() => {
     let current = true;
     api
       .graph()
       .then((graph) => {
         if (!current) return;
+        setRetention(graph.retention_days ?? {});
         const changes = differences(graph);
         const conditional = graph.edges.filter((edge) => edge.conditional).length;
         const title = t.graphChecked(graph.nodes.length - 2, graph.edges.length, conditional); // without start and end
@@ -186,10 +191,10 @@ function useGraphCheck(t: Messages): Check {
       current = false;
     };
   }, [t]);
-  return check;
+  return { check, retention };
 }
 
-function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
+function GraphDrawing({ t, rows, retention }: { t: Messages; rows: NodeRow[]; retention: Retention }) {
   const path = rows.map((row) => row.node);
   const walked = walkedEdges(path);
   const taken = new Set(path);
@@ -225,26 +230,39 @@ function GraphDrawing({ t, rows }: { t: Messages; rows: NodeRow[] }) {
       <LayerMark hint={t.markHints.agent} layer="agent" x={DIAMOND.x - 11} y={DIAMOND.y - 40} size={20} />
       <rect className="diamond" x={DIAMOND.x - 11} y={DIAMOND.y - 11} width={22} height={22} transform={`rotate(45 ${DIAMOND.x} ${DIAMOND.y})`} />
       {Object.entries(BOXES).map(([node, box]) => (
-        <NodeBox key={node} t={t} node={node} box={box} row={rows.find((row) => row.node === node)} number={path.indexOf(node) + 1} taken={taken.has(node)} />
+        <NodeBox
+          key={node}
+          t={t}
+          node={node}
+          box={box}
+          row={rows.find((row) => row.node === node)}
+          number={path.indexOf(node) + 1}
+          taken={taken.has(node)}
+          retention={retention}
+        />
       ))}
       <Pill box={FIXED_PILL} height={56} text={t.graphFixedReply} lit={ended} />
     </svg>
   );
 }
 
-function NodeBox({ t, node, box, row, number, taken }: {
+function NodeBox({ t, node, box, row, number, taken, retention }: {
   t: Messages;
   node: string;
   box: Box;
   row?: NodeRow;
   number: number;
   taken: boolean;
+  retention: Retention;
 }) {
   const io = row ? [...row.reads.map((name) => ["read", name]), ...row.writes.map((name) => ["write", name])] : [];
   const answer = node === "answer";
   const verbOf = (verb: string) => (verb === "read" ? t.readVerb : t.writeVerb);
   // A collection's time goes at the end of its line when it fits, else on a small line under it.
-  const inline = io.map(([verb, collection]) => !answer && fitsOnOneLine(`${verbOf(verb)} ${collection}`, box.width));
+  // A memory collection always takes the small line: its retention goes at that line's end.
+  const inline = io.map(
+    ([verb, collection]) => !answer && !(collection in retention) && fitsOnOneLine(`${verbOf(verb)} ${collection}`, box.width),
+  );
   const offsets = io.map((_, index) => inline.slice(0, index).reduce((y, fits) => y + (taken && !fits ? IO_LINE_WITH_MS : IO_LINE), 0));
   const ioHeight = io.reduce((y, _, index) => y + (taken && !inline[index] ? IO_LINE_WITH_MS : IO_LINE), 0);
   // A walked step that touched no collection says what it decided («→ orders_lookup», «nada a guardar»).
@@ -295,6 +313,7 @@ function NodeBox({ t, node, box, row, number, taken }: {
                 {ms}
               </text>
             )}
+            {taken && <RetentionNote t={t} collection={collection} days={retention[collection]} right={box.x + box.width - 14} y={y + 15} />}
           </g>
         );
       })}
@@ -346,6 +365,24 @@ function fitsOnOneLine(text: string, width: number): boolean {
   return (text.length + MS_ROOM) * MONO_CHAR <= width - 32 - LEAF_ROOM;
 }
 
+
+/** «7 dias» / «180 dias», tiny at the end of a memory collection's time line; the hint says what it means. */
+function RetentionNote({ t, collection, days, right, y }: {
+  t: Messages;
+  collection: string;
+  days?: number;
+  right: number;
+  y: number;
+}) {
+  if (days === undefined || !(collection in RETENTION_HINT)) return null;
+  return (
+    <HintedGroup hint={t[RETENTION_HINT[collection as keyof typeof RETENTION_HINT]]}>
+      <text className="io-retention" x={right} y={y}>
+        {t.retentionDays(days)}
+      </text>
+    </HintedGroup>
+  );
+}
 
 /** The step's own time, small, on the top border of every walked node. */
 function MsBadge({ right, y, text }: { right: number; y: number; text: string }) {

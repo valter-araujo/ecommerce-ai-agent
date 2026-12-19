@@ -136,6 +136,7 @@ const en = {
   ragHint: "RAG: finds passages in MongoDB Atlas (Vector Search) so the model answers from them",
   graphTotal: "Total time",
   graphSumOf: (steps: number) => `sum of the ${steps} steps`,
+  retentionDays: (days: number) => (days === 1 ? "1 day" : `${days} days`),
   graphTotalCheck: (steps: number) => `Sum of the ${steps} steps shown, checked (<1 ms counts as 0)`,
   graphOpenApi: "Open /api/graph ↗",
   graphChecked: (nodes: number, edges: number, conditional: number) =>
@@ -327,6 +328,7 @@ const ptBR: Messages = {
   ragHint: "RAG: busca trechos no MongoDB Atlas (Vector Search) e entrega ao modelo para responder com base neles",
   graphTotal: "Tempo total",
   graphSumOf: (steps) => `soma dos ${steps} passos`,
+  retentionDays: (days) => (days === 1 ? "1 dia" : `${days} dias`),
   graphTotalCheck: (steps) => `Soma dos ${steps} passos mostrados, conferida (<1 ms conta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
   graphChecked: (nodes, edges, conditional) =>
@@ -517,6 +519,7 @@ const es: Messages = {
   ragHint: "RAG: busca fragmentos en MongoDB Atlas (Vector Search) y se los pasa al modelo para que responda basándose en ellos",
   graphTotal: "Tiempo total",
   graphSumOf: (steps) => `suma de los ${steps} pasos`,
+  retentionDays: (days) => (days === 1 ? "1 día" : `${days} días`),
   graphTotalCheck: (steps) => `Suma de los ${steps} pasos mostrados, verificada (<1 ms cuenta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
   graphChecked: (nodes, edges, conditional) =>
