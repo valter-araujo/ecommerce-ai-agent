@@ -3,7 +3,7 @@
 Run from the repository root:  python3 docs/tools/build_architecture.py
 
 Solid lines and boxes = running on main and on the VPS. Dashed = planned. The diagram is shown
-to the audience: no task ids and no cluster that will not run (the demo is always one M10).
+to readers: no task ids and no cluster that will not run (the demo is always one M10).
 Colors and fonts come from brand/tokens.json (no color outside it): teal = read, amber = write.
 The logo is the file in brand/, embedded as is.
 Edit the coordinates here, never the SVG files.
@@ -29,7 +29,7 @@ DESC = (
     "code, with a Buy card for a live purchase), the projector (support-agent mode, with the «Atlas I/O» and "
     "«Live» tabs and the Reset demo button), WhatsApp through the Twilio Sandbox (planned), Grafana Cloud "
     "(business, agent and Atlas platform dashboards), the OpenAI API (gpt-4o-mini, text-embedding-3-small and, "
-    "planned, Whisper for voice input; the LLM never calls tools and never touches the database) and Valter's "
+    "planned, Whisper for voice input; the LLM never calls tools and never touches the database) and the developer's "
     "laptop, which runs the seed and index scripts with the seed_admin user and the same Compose file as a "
     "fallback. Left: the Hostinger VPS running Docker Compose: Caddy is the only public entry (HTTPS 443), the "
     "web container serves the React screen and forwards /api to the api container (FastAPI + LangGraph); "
@@ -39,7 +39,7 @@ DESC = (
     "retrieve, orders_lookup, refuse, forget or straight to answer; retrieve and orders_lookup go to answer; "
     "answer goes to memory_policy (the LLM proposes facts, code decides); refuse, forget and memory_policy end "
     "the turn. One agent, two modes: the access code sets the role. Right: MongoDB Atlas M10 (the only "
-    "cluster: sharding is explained in the pitch, not run), a three-node replica set, database retail_demo, "
+    "cluster: sharding by region is planned, not run), a three-node replica set, database retail_demo, "
     "with collections by capability: knowledge_documents with the vector index, the retail collections (read "
     "only by retail_ro; the live purchase writes one order in a transaction with checkout_app), short-term "
     "memory (checkpoints, TTL 7 days), long-term memory (agent_memories, TTL 180 days, and the append-only "
@@ -166,7 +166,7 @@ def draw(t) -> str:
             "text-embedding-3-small: 1536 dims, cosine",
             "no tool-calling: the graph calls the tools, not the LLM",
             "whisper: voice input, text stays editable (planned)"], stroke=t["text"], sw=1.6)
-    s.node(1220, by, 356, 80, "Valter's laptop",
+    s.node(1220, by, 356, 80, "Developer's laptop",
            ["make seed · indexes · check · smoke (user seed_admin)",
             "make vps-deploy · images tagged with the commit",
             "same Compose file = fallback if the VPS fails"])
@@ -175,7 +175,7 @@ def draw(t) -> str:
     vy = 244
     s.rect(20, vy, 930, 1010, fill=t["band"], r=10)
     s.text(34, vy + 22, "Hostinger VPS · Docker Compose", "ct", t["text"], "start")
-    s.text(296, vy + 22, "retail-demo.logusconsultoria.com.br · ufw 22 / 80 / 443", "lg", t["sub"], "start")
+    s.text(296, vy + 22, "public HTTPS domain · ufw 22 / 80 / 443", "lg", t["sub"], "start")
 
     s.node(36, 310, 210, 80, "proxy · Caddy", ["only public entry: HTTPS 443", "Let's Encrypt certificate",
                                                 "HSTS · nosniff · no-referrer"])
@@ -328,7 +328,7 @@ def draw(t) -> str:
            "TTL 30 days · read by Atlas Charts · no Langfuse, no LangSmith"], t["write"])
     group(1168, 76, "Future scale · planned", "",
           ["Online Archive: orders older than 30 days to cheap storage",
-           "sharding by region: explained in the pitch, not on this cluster"], t["border"], dashed=True)
+           "sharding by region: planned, not on this cluster"], t["border"], dashed=True)
 
     # api <-> Atlas
     s.line([(R + nw, 400), (ax, 400)], color=t["read"])

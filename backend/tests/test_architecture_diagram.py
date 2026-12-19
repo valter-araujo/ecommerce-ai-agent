@@ -11,7 +11,7 @@ TOOLS = REPO_ROOT / "docs" / "tools"
 ASSETS = REPO_ROOT / "docs" / "assets"
 THEMES = ("light", "dark")
 TASK_ID = re.compile(r"\b[A-Z]{2,5}-\d{2}\b")
-WORDS_THE_AUDIENCE_MUST_NOT_SEE = re.compile(r"M30|challenge", re.IGNORECASE)
+WORDS_THE_AUDIENCE_MUST_NOT_SEE = re.compile(r"M30|challenge|banca|pitch|valter|ravis|logusconsultoria", re.IGNORECASE)
 
 
 def visible_text(name: str) -> str:
