@@ -5,7 +5,7 @@ import { createContext, type KeyboardEvent, type ReactNode, useId, useState } fr
 interface HintProps {
   text: string;
   children: ReactNode;
-  /** Off inside a button: the button takes the focus, shows the hint itself and reads it from its own text. */
+  /** Off inside a button or summary: that control takes the focus, shows the hint and reads it with its text. */
   focusable?: boolean;
   side?: "top" | "right";
   /** "start" for an item at the left edge, so the hint is not cut. */
@@ -33,6 +33,8 @@ export function Hint({ text, children, focusable = true, side = "top", align = "
       <span id={id} role="tooltip" className="hint-tip" aria-hidden={focusable ? undefined : true}>
         {text}
       </span>
+      {/* Not focusable: the control around it (a row, a summary) reads the hint as part of its own text. */}
+      {!focusable && <span className="visually-hidden">{text}</span>}
     </span>
   );
 }

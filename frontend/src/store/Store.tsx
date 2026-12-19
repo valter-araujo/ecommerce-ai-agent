@@ -1,6 +1,7 @@
 // The store window (/loja): search in three modes, filters, product page, similar products and Mira.
 // The cart drawer places the order in one Atlas transaction (CartDrawer).
 import { BrandIcon } from "../components/BrandMarks";
+import { Hint } from "../components/Hint";
 import { useEffect, useRef, useState } from "react";
 import { api, type AppVersion, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
@@ -56,7 +57,7 @@ interface StoreProps {
   onSignIn: (customerId: string) => void; // the visitor says who they are: same session, cart kept
 }
 
-type StorePage = "shop" | "orders" | "account";
+type StorePage = "shop" | "account";
 
 export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const s = STORE_TEXT[prefs.locale];
@@ -75,7 +76,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
   const [page, setPage] = useState<StorePage>("shop");
-  const ordersOpen = page === "orders";
+  const [section, setSection] = useState<AccountSection>("orders");
+  const ordersOpen = page === "account" && section === "orders";
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   const whatsAppButton = useRef<HTMLButtonElement>(null);
   const [shopperOpen, setShopperOpen] = useState(false);
@@ -151,19 +153,15 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     requestAnimationFrame(() => resultsTitle.current?.focus({ preventScroll: true })); // keyboard users land on what they chose
   }
 
-  function showOrders() {
+  /** «Minha conta» at one section, each its own screen; «Meus pedidos» is also the header's «Devoluções e Pedidos». */
+  function showAccount(section: AccountSection) {
     setOpen(null);
-    setPage("orders");
+    setSection(section);
+    setPage("account");
     window.scrollTo({ top: 0 });
   }
 
-  /** «Minha conta», scrolled to the section picked in the header menu (orders open their own page). */
-  function showAccount(section: AccountSection) {
-    if (section === "orders") return showOrders();
-    setOpen(null);
-    setPage("account");
-    requestAnimationFrame(() => document.getElementById(`account-${section}`)?.scrollIntoView({ block: "start" }));
-  }
+  const showOrders = () => showAccount("orders");
 
   function askMira(text: string) {
     signedInOr(() => {
@@ -248,7 +246,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                 className={mode === value ? "on" : ""}
                 onClick={() => setMode(value)}
               >
-                {value === "smart" && <Icon name="sparkles" size={15} />}
+                {value === "smart" && <Icon name="sparkles" size={13} />}
                 {s.modes[value]}
                 <ModeTip s={s} mode={value} />
               </button>
@@ -314,6 +312,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           </>
         )}
       />
+      {page === "shop" && (
       <div className="trust">
         {(["truck", "refresh-ccw", "credit-card", "shield-check"] as const).map((icon, i) => (
           <span key={icon}>
@@ -322,6 +321,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           </span>
         ))}
       </div>
+      )}
 
       {open ? (
         <ProductPage
@@ -337,25 +337,28 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           signedInOr={signedInOr}
           onAskMira={askMira}
         />
-      ) : ordersOpen ? (
+      ) : page === "account" && guest ? (
         <OrdersPage
           s={s}
           session={session}
           locale={prefs.locale}
-          guest={guest}
+          guest
           onSignIn={() => setShopperOpen(true)}
           onShop={() => setPage("shop")}
           onOpenProduct={openProduct}
           onAskMira={askMira}
         />
-      ) : page === "account" && !guest ? (
+      ) : page === "account" ? (
         <AccountPage
           s={s}
           session={session}
           locale={prefs.locale}
-          onOrders={showOrders}
+          section={section}
+          onSection={showAccount}
+          onShop={() => setPage("shop")}
           onSoldOut={() => pickFromMenu({ category: null, soldOutOnly: true })}
           onOpenProduct={openProduct}
+          onAskMira={askMira}
           onSwitch={() => {
             window.scrollTo({ top: 0 });
             setSwitching(true);
@@ -420,7 +423,9 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
               <details className="atlas-strip">
                 <summary>
                   <span className="atlas-k">
-            <BrandIcon brand="mongodb" size={14} />
+            <Hint text={s.atlasHint} focusable={false} align="start">
+              <BrandIcon brand="mongodb" size={14} />
+            </Hint>
             {s.queryPath}
           </span>
                   <span className="atlas-stage">{answeredMode ? MODE_STAGE[answeredMode] : "$match"}</span>

@@ -23,7 +23,7 @@ interface SwitchProps {
 }
 
 export type AccountSection = "orders" | "preferences" | "alerts" | "profile";
-const SECTIONS: AccountSection[] = ["orders", "preferences", "alerts", "profile"];
+export const ACCOUNT_SECTIONS: AccountSection[] = ["orders", "preferences", "alerts", "profile"];
 
 export function ShopperSwitch({ s, me, locale, open, onOpen, onPick, onAccount, listFirst = false }: SwitchProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);
@@ -83,7 +83,7 @@ export function ShopperSwitch({ s, me, locale, open, onOpen, onPick, onAccount, 
             </span>
           </div>
           <ul>
-            {SECTIONS.map((section) => (
+            {ACCOUNT_SECTIONS.map((section) => (
               <li key={section}>
                 <button
                   type="button"

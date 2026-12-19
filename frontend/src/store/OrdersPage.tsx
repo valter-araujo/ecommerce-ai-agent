@@ -2,6 +2,7 @@
 // header line, the status in words, the four delivery steps, the items and what can be done next.
 // Read from Atlas in one aggregation (orders + shipments + products); the strip at the end shows it.
 import { BrandIcon } from "../components/BrandMarks";
+import { Hint } from "../components/Hint";
 import { useEffect, useState } from "react";
 import { api, type MyOrder, type MyOrders, type Session } from "../api";
 import type { Locale } from "../i18n";
@@ -98,7 +99,9 @@ export function OrdersPage({ s, session, locale, guest, onSignIn, onShop, onOpen
       <details className="atlas-strip">
         <summary>
           <span className="atlas-k">
-            <BrandIcon brand="mongodb" size={14} />
+            <Hint text={s.atlasHint} focusable={false} align="start">
+              <BrandIcon brand="mongodb" size={14} />
+            </Hint>
             {s.queryPath}
           </span>
           <span className="atlas-stage">orders + $lookup</span>

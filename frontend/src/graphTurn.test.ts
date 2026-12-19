@@ -146,7 +146,7 @@ describe("customer memory", () => {
 describe("summarySentence", () => {
   it("says what the answer did, then what the customer's memory got", () => {
     expect(summarySentence(t, "retrieve", RETRIEVE)).toBe(
-      "Achou 3 trechos da política por significado no Atlas. Não mexeu na memória do cliente.",
+      "Achou 3 trechos da política por significado no MongoDB Atlas. Não mexeu na memória do cliente.",
     );
     expect(summarySentence(t, "orders", SAVE_AND_ORDER)).toBe(
       "Consultou o pedido ORD-199001 só para leitura. Guardou «whatsapp» na memória do cliente.",

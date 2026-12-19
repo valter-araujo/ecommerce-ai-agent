@@ -138,18 +138,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .columns { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .conversation { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 .conversation .messages { flex: 1; padding: 28px var(--space-xxl); }
-<<<<<<< HEAD
 .conversation .notice, .conversation .composer { padding-left: var(--space-xxl); padding-right: var(--space-xxl); }
-=======
-.conversation .notice, .conversation .composer { padding-left: var(--space-xxl); padding-right: var(--space-xxl); }
-/* Projector: voice readable from the back of the room. */
-.conversation .voice-notice { padding-left: var(--space-xxl); padding-right: var(--space-xxl); font-size: var(--size-lg); color: var(--text); }
-.conversation .voice-alert { margin-left: var(--space-xxl); margin-right: var(--space-xxl); }
-.conversation .rec-time { font-size: var(--size-xxl); }
-.conversation .composer textarea { min-height: 56px; padding-top: 12px; padding-bottom: 12px; font-size: 24px; }
-.conversation .composer button, .conversation .recording { min-height: 56px; height: 56px; }
-.conversation .composer button { width: 56px; }
->>>>>>> origin/main
 .projector aside { background: var(--surface); padding: var(--space-xl) 28px; overflow-y: auto; }
 .qr-anchor { position: relative; }
 .qr-popover { position: absolute; top: calc(100% + 12px); right: 0; z-index: 3; width: 460px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: var(--space-xl); background: var(--surface); border: 1px solid var(--inputLine); border-radius: var(--radius-lg); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
@@ -342,7 +331,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .hint-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 30; transform: translateX(-50%); width: max-content; max-width: 260px; padding: 5px 9px; border-radius: 6px; background: var(--text); color: var(--bg); font: 500 12px/1.35 var(--font-body); text-align: left; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.12s; }
 .hint.start .hint-tip { left: 0; transform: none; }
 .hint.right .hint-tip { left: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); }
-.hint:hover .hint-tip, .hint:focus .hint-tip, button:focus-visible .hint .hint-tip { opacity: 1; visibility: visible; }
+.hint:hover .hint-tip, .hint:focus .hint-tip, button:focus-visible .hint .hint-tip, summary:focus-visible .hint .hint-tip { opacity: 1; visibility: visible; }
 .hint.dismissed .hint-tip { opacity: 0; visibility: hidden; }
 .hint:focus { outline: none; }
 .hint:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
