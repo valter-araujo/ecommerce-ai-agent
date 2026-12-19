@@ -21,7 +21,7 @@ from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, MemoryOwner
 from copilot.regions import shopping_region
-from copilot.replies import fixed_reply
+from copilot.replies import fixed_reply, saved_facts_sentence
 from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
@@ -181,10 +181,10 @@ class CopilotNodes:
 
     @traced
     def answer(self, state):
-        """No source above the floor means a fixed "not found", without calling the LLM."""
-        if state["route"] == Route.RETRIEVE and state["no_context"]:
-            decided = event("answer", "decide", None, {"reason": "below_score_floor"})
-            return reply_update(state, fixed_reply(state.get("locale"), "not_found"), decided)
+        """Some turns have a fixed reply and skip the LLM; the others are written by the LLM."""
+        fixed = fixed_answer(state)
+        if fixed is not None:
+            return fixed
         started = time.perf_counter()
         style = AnswerStyle(role=state["role"], locale=state.get("locale"))
         result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], style)
@@ -257,6 +257,29 @@ class CopilotNodes:
             return self.deps.memory.remember(owner, decision.type, decision.value, thread_id)
         self.deps.memory.reject(owner, decision.type, decision.value, decision.reason, thread_id)
         return "reject"
+
+
+def fixed_answer(state) -> dict | None:
+    """The reply that needs no LLM, or None: no source above the floor, or nothing earlier to recall."""
+    locale = state.get("locale")
+    if state["route"] == Route.RETRIEVE and state["no_context"]:
+        decided = event("answer", "decide", None, {"reason": "below_score_floor"})
+        return reply_update(state, fixed_reply(locale, "not_found"), decided)
+    if asks_to_recall_an_empty_conversation(state):
+        decided = event("answer", "decide", None, {"reason": "no_earlier_messages"})
+        return reply_update(state, nothing_earlier_reply(locale, state.get("facts", {})), decided)
+    return None
+
+
+def asks_to_recall_an_empty_conversation(state) -> bool:
+    """A question about this conversation when the question itself is its only message."""
+    return state["route_reason"] == guardrails.RECALL_REASON and len(state["messages"]) == 1
+
+
+def nothing_earlier_reply(locale: str | None, facts: dict[str, str]) -> str:
+    """Says the conversation just started, then lists the saved preferences, if any."""
+    sentences = [fixed_reply(locale, "nothing_earlier"), saved_facts_sentence(locale, facts)]
+    return " ".join(sentence for sentence in sentences if sentence)
 
 
 def route_by_rules(text: str) -> tuple[str | None, str]:

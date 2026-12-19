@@ -1,4 +1,5 @@
 // Mira's side panel in the store: the same agent and conversation as the phone chat, with her face.
+// Her greeting stays first in the conversation, as in a real chat.
 import { Chat } from "../components/Chat";
 import type { Conversation } from "../conversation";
 import type { Messages } from "../i18n";
@@ -36,7 +37,7 @@ export function MiraPanel({ t, s, conversation, suggestions, shopperName, onClos
           conversation={conversation}
           placeholder={t.customerPlaceholder}
           suggestions={suggestions}
-          emptyState={greeting}
+          head={greeting}
           showPath
         />
       </aside>

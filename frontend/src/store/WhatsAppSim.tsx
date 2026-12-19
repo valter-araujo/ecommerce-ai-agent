@@ -96,15 +96,15 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
                 placeholder={w.message}
                 suggestions={suggestions}
                 head={
-                  <p className="wa-system">
-                    <b>{w.strip}</b> · {w.stripNote}
-                  </p>
-                }
-                emptyState={
-                  <div className="bubble agent">
-                    {w.hello(name.split(" ")[0])}
-                    <Stamp locale={locale} at={openedAt} />
-                  </div>
+                  <>
+                    <p className="wa-system">
+                      <b>{w.strip}</b> · {w.stripNote}
+                    </p>
+                    <div className="bubble agent">
+                      {w.hello(name.split(" ")[0])}
+                      <Stamp locale={locale} at={openedAt} />
+                    </div>
+                  </>
                 }
                 stamp={(message) => <Stamp locale={locale} at={message.at} sent={message.from === "user"} />}
                 formatText={asWhatsApp}

@@ -9,6 +9,10 @@ LANGUAGE_NAME = {"en": "English", "pt-BR": "Brazilian Portuguese", "es": "Spanis
 
 REPLIES = {
     "en": {
+        "nothing_earlier": "This conversation just started, so there is nothing earlier to recall yet. "
+        "I remember the conversation while this session is open; preferences you ask me to keep, "
+        "like contact channel or size, I remember on your next visits.",
+        "saved_facts": "I have saved: {facts}.",
         "write_request": "I can only read information. I cannot change, cancel or delete orders or customer data. "
         "A support agent can do that in the back office.",
         "payment_request": "I can't take payments or transfers in the chat, and I never ask for card details. "
@@ -26,6 +30,10 @@ REPLIES = {
         "whatsapp_unavailable": "The assistant is unavailable right now. Please try again in a few minutes.",
     },
     "pt-BR": {
+        "nothing_earlier": "Esta conversa começou agora, então ainda não temos um assunto anterior. "
+        "Eu lembro da conversa enquanto esta sessão estiver aberta; preferências que você me pedir para guardar, "
+        "como canal de contato ou tamanho, eu lembro nas próximas visitas.",
+        "saved_facts": "Tenho salvo: {facts}.",
         "write_request": "Eu só consigo ler informações. Não posso alterar, cancelar nem apagar pedidos ou dados "
         "de clientes. Um atendente pode fazer isso no sistema interno.",
         "payment_request": "Não recebo pagamentos nem transferências pelo chat, e nunca peço dados de cartão. "
@@ -44,6 +52,10 @@ REPLIES = {
         "whatsapp_unavailable": "O assistente está indisponível agora. Tente de novo em alguns minutos.",
     },
     "es": {
+        "nothing_earlier": "Esta conversación acaba de empezar, así que todavía no hay un tema anterior. "
+        "Recuerdo la conversación mientras esta sesión esté abierta; las preferencias que me pidas guardar, "
+        "como canal de contacto o talla, las recuerdo en tus próximas visitas.",
+        "saved_facts": "Tengo guardado: {facts}.",
         "write_request": "Solo puedo leer información. No puedo cambiar, cancelar ni borrar pedidos o datos "
         "de clientes. Un agente de soporte puede hacerlo en el sistema interno.",
         "payment_request": "No recibo pagos ni transferencias por el chat, y nunca pido datos de tarjeta. "
@@ -65,6 +77,32 @@ REPLIES = {
 }
 
 
+# How a saved fact reads in a reply: its type in the screen's language, its value as stored.
+FACT_LABELS = {
+    "en": {
+        "contact_channel": "contact channel",
+        "preferred_language": "language",
+        "clothing_size": "clothing size",
+        "shoe_size": "shoe size",
+        "delivery_preference": "delivery",
+    },
+    "pt-BR": {
+        "contact_channel": "canal de contato",
+        "preferred_language": "idioma",
+        "clothing_size": "tamanho de roupa",
+        "shoe_size": "número do calçado",
+        "delivery_preference": "entrega",
+    },
+    "es": {
+        "contact_channel": "canal de contacto",
+        "preferred_language": "idioma",
+        "clothing_size": "talla de ropa",
+        "shoe_size": "número de calzado",
+        "delivery_preference": "entrega",
+    },
+}
+
+
 def fixed_reply(locale: str | None, key: str, **values) -> str:
     """The reply `key` in the screen's language (English if the language is not offered)."""
     table = REPLIES.get(locale or DEFAULT_LOCALE, REPLIES[DEFAULT_LOCALE])
@@ -73,3 +111,12 @@ def fixed_reply(locale: str | None, key: str, **values) -> str:
 
 def language_name(locale: str | None) -> str:
     return LANGUAGE_NAME.get(locale or DEFAULT_LOCALE, LANGUAGE_NAME[DEFAULT_LOCALE])
+
+
+def saved_facts_sentence(locale: str | None, facts: dict[str, str]) -> str:
+    """One sentence listing the saved preferences, e.g. "I have saved: contact channel whatsapp."; "" when none."""
+    if not facts:
+        return ""
+    labels = FACT_LABELS.get(locale or DEFAULT_LOCALE, FACT_LABELS[DEFAULT_LOCALE])
+    listed = ", ".join(f"{labels.get(fact_type, fact_type)} {value}" for fact_type, value in facts.items())
+    return fixed_reply(locale, "saved_facts", facts=listed)
