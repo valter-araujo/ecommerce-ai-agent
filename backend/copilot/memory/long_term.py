@@ -9,17 +9,27 @@ namespace = (tenantId, customerId, "facts") for the projector,
 key = fact type. One key holds one value, so a new value for the same key supersedes the old one.
 A search on the projector's namespace never reaches a visitor's: MongoDBStore matches the
 namespace element by element.
+
+With a Voyage key, each fact is also embedded when saved and the facts most related to the question
+come first (semantic retrieval, copilot/memory/semantic.py). Without one, or if Voyage or the vector
+index fails, the facts are only listed: the memory never stops the answer.
 """
 
+import logging
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
+from langchain_core.embeddings import Embeddings
 from langgraph.store.mongodb import MongoDBStore
 from pymongo.database import Database
+from pymongo.errors import PyMongoError
 
 from copilot import db
+from copilot.memory.semantic import TEXT_FIELD, fact_text, memory_index_config
 from copilot.tracing import elapsed_ms
+
+log = logging.getLogger(__name__)
 
 # Upper bound when listing a customer's facts; the policy allows only a handful of types.
 FACTS_LIMIT = 20
@@ -72,6 +82,22 @@ class AuditEntry:
 
 
 @dataclass(frozen=True)
+class RelevantFact:
+    key: str
+    value: str
+    score: float  # vectorSearchScore: cosine mapped to 0..1
+
+
+@dataclass(frozen=True)
+class Recall:
+    """The facts related to one question, or why semantic retrieval did not run."""
+
+    facts: list[RelevantFact]
+    status: str  # on | off: <reason>
+    ms: float
+
+
+@dataclass(frozen=True)
 class Forgotten:
     count: int
     store_ms: float  # search + deletes in agent_memories
@@ -79,14 +105,29 @@ class Forgotten:
 
 
 class LongTermMemory:
-    def __init__(self, database: Database):
-        # Indexes (unique namespace+key, TTL on updated_at) are created by
+    def __init__(self, database: Database, embeddings: Embeddings | None = None, dimensions: int = 0):
+        # Indexes (unique namespace+key, TTL on updated_at, the vector index) are created by
         # scripts/create_indexes.py with the admin user, not here.
-        self.store = MongoDBStore(collection=database[db.MEMORIES])
+        collection = database[db.MEMORIES]
+        self.store = MongoDBStore(collection=collection)
         self.audit = database[db.MEMORY_AUDIT]
+        self.semantic, self.semantic_status = semantic_store(collection, embeddings, dimensions)
 
     def load(self, owner: MemoryOwner) -> dict[str, str]:
         return {item.key: item.value["value"] for item in self.store.search(owner.namespace(), limit=FACTS_LIMIT)}
+
+    def recall(self, owner: MemoryOwner, question: str, limit: int) -> Recall:
+        """The owner's facts closest in meaning to the question ($vectorSearch on agent_memories)."""
+        if self.semantic is None:
+            return Recall([], self.semantic_status, 0.0)
+        started = time.perf_counter()
+        try:
+            items = self.semantic.search(owner.namespace(), query=question, limit=limit)
+        except Exception as error:  # Voyage or Atlas Search down: the turn goes on with the listed facts
+            log.warning("semantic recall failed: %s", type(error).__name__)
+            return Recall([], f"off: {type(error).__name__}", elapsed_ms(started))
+        facts = [RelevantFact(item.key, item.value["value"], round(item.score, 3)) for item in items]
+        return Recall(facts, "on", elapsed_ms(started))
 
     def remember(self, owner: MemoryOwner, fact_type: str, value: str, thread_id: str) -> str:
         """Returns the operation: create | supersede | unchanged."""
@@ -95,10 +136,20 @@ class LongTermMemory:
         before = current.value["value"] if current else None
         if before == value:
             return "unchanged"
-        self.store.put(facts_namespace, fact_type, {"value": value, "source_thread": thread_id})
+        self.save(facts_namespace, fact_type, {"value": value, "source_thread": thread_id})
         operation = "supersede" if current else "create"
         self.write_audit(AuditEntry(operation, facts_namespace, fact_type, before, value, "allowed", thread_id))
         return operation
+
+    def save(self, facts_namespace: tuple[str, ...], fact_type: str, fact: dict) -> None:
+        """Embeds the fact when semantic retrieval is on; if that fails the fact is still saved, unembedded."""
+        if self.semantic is not None:
+            try:
+                self.semantic.put(facts_namespace, fact_type, {**fact, TEXT_FIELD: fact_text(fact_type, fact["value"])})
+                return
+            except Exception as error:  # Voyage down: keep the fact, lose only its vector
+                log.warning("fact saved without embedding: %s", type(error).__name__)
+        self.store.put(facts_namespace, fact_type, fact)
 
     def dated(self, owner: MemoryOwner) -> list[tuple[str, str, datetime]]:
         """Each fact with when it was last said, newest first (the account page lists them)."""
@@ -142,3 +193,19 @@ class LongTermMemory:
 
     def write_audit(self, entry: AuditEntry) -> None:
         self.audit.insert_one(entry.document())
+
+
+def semantic_store(collection, embeddings: Embeddings | None, dimensions: int) -> tuple[MongoDBStore | None, str]:
+    """A second MongoDBStore on the same collection, with the vector index config; (None, reason) when off.
+
+    The package lists the collection's search indexes on start (copilot_app needs listSearchIndexes);
+    without the index it would try to create it, which only seed_admin may do.
+    """
+    if embeddings is None:
+        return None, "off: no Voyage key"
+    try:
+        store = MongoDBStore(collection=collection, index_config=memory_index_config(embeddings, dimensions))
+    except PyMongoError as error:
+        log.warning("semantic recall off: %s", error)
+        return None, f"off: {type(error).__name__}"
+    return store, "on"

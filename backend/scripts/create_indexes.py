@@ -14,6 +14,7 @@ from copilot import db
 from copilot.config import get_settings
 from copilot.indexes import REGULAR_INDEXES, memory_indexes, search_indexes, store_search_indexes, trace_indexes
 from copilot.memory.checkpointer import build_checkpointer
+from copilot.memory.semantic import memory_search_indexes
 
 WAIT_SECONDS = 300
 POLL_SECONDS = 5
@@ -82,6 +83,7 @@ def main() -> None:
     searched = [
         (database[db.KNOWLEDGE], search_indexes(settings.embedding_dimensions)),
         (database[db.PRODUCTS], store_search_indexes(settings.embedding_dimensions)),
+        (database[db.MEMORIES], memory_search_indexes(settings.memory_embedding_dimensions)),
     ]
     for collection, wanted in searched:
         create_search(collection, wanted)
