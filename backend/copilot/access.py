@@ -27,7 +27,7 @@ COPILOT_APP = {
         db.MEMORY_AUDIT: {"insert"},
         db.AGENT_TRACES: {"insert", "find"},
     },
-    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE, db.CHECKOUT_EVENTS] + db.STORE_FEEDBACK,
+    "must_not_write": db.RETAIL_COLLECTIONS + [db.KNOWLEDGE, db.CHECKOUT_EVENTS] + db.SHOPPER_WRITES,
 }
 
 # retail_ro: resolves the session's customer and looks up orders and shipments; follows
@@ -46,7 +46,7 @@ RETAIL_RO = {
     },
     "must_not_write": db.RETAIL_COLLECTIONS
     + [db.KNOWLEDGE, db.CHECKOUT_EVENTS]
-    + db.STORE_FEEDBACK
+    + db.SHOPPER_WRITES
     + MEMORY
     + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }
@@ -54,7 +54,8 @@ RETAIL_RO = {
 # checkout_app: the live purchase only (DIF-10). One transaction takes one unit of stock and
 # writes the order; every shopper step is appended to checkout_events. It cannot change or
 # delete an order, nor read customers, memory or the agent's data. It also keeps what shoppers tell
-# the store: restock requests (asked, asked again, cancelled) and product reports (append-only).
+# the store: restock requests (asked, asked again, cancelled), product reports (append-only) and
+# favorites (saved, removed; insert only, so saving twice keeps the first).
 CHECKOUT_APP = {
     "needs": {
         db.PRODUCTS: {"find"},
@@ -63,6 +64,7 @@ CHECKOUT_APP = {
         db.CHECKOUT_EVENTS: {"insert"},
         db.RESTOCK_REQUESTS: {"find", "insert", "update", "remove"},
         db.PRODUCT_REPORTS: {"insert"},
+        db.FAVORITES: {"find", "insert", "remove"},
     },
     "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.SHIPMENTS, db.KNOWLEDGE]
     + MEMORY
@@ -70,7 +72,7 @@ CHECKOUT_APP = {
 }
 
 # demo_reset: the "Reset demo" button of the projector (TRG-08). Deletes what the audience bought
-# live (with the restock requests and product reports of the audience) and puts the stock and the
+# live (with the restock requests, product reports and favorites of the audience) and puts the stock and the
 # rehearsal order back. Roles cannot filter by field, so the
 # filter source="live-demo" lives in copilot/demo_reset.py; the API cannot use this user for
 # anything else.
@@ -82,6 +84,7 @@ DEMO_RESET = {
         db.INVENTORY: {"insert", "update"},
         db.RESTOCK_REQUESTS: {"remove"},
         db.PRODUCT_REPORTS: {"remove"},
+        db.FAVORITES: {"remove"},
     },
     "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }

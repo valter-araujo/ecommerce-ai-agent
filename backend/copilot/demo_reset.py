@@ -27,7 +27,7 @@ class ResetResult:
     purchases_removed: int  # live orders bought by the audience (the rehearsal order not counted)
     shipments_removed: int
     events_removed: int
-    feedback_removed: int  # restock requests and product reports of the audience
+    feedback_removed: int  # restock requests, product reports and favorites of the audience
     stock_rows_restored: int
     demo_order_id: str
 
@@ -74,7 +74,7 @@ def reset_demo(database: Database, now: datetime | None = None) -> ResetResult:
     shipments = database[db.SHIPMENTS].delete_many({"$or": [{"orderId": {"$in": live_orders}}, LIVE]})
     database[db.ORDERS].delete_many(LIVE)
     events = database[db.CHECKOUT_EVENTS].delete_many(LIVE)
-    feedback = sum(database[name].delete_many(LIVE).deleted_count for name in db.STORE_FEEDBACK)
+    feedback = sum(database[name].delete_many(LIVE).deleted_count for name in db.SHOPPER_WRITES)
     now = now or datetime.now(UTC)
     stock = [shifted_document(row, days_to_today(now)) for row in load_seed_documents(db.INVENTORY)]
     _, restored, _ = upsert_all(database[db.INVENTORY], stock)

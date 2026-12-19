@@ -1,4 +1,4 @@
-"""«Avise-me», reports and the restock on stage against a local Atlas, and the reset that clears them.
+"""«Avise-me», reports, favorites and the restock on stage against a local Atlas, and the reset that clears them.
 
 Skipped unless LOCAL_ATLAS_URI is set (see tests/test_graph_local.py). Uses its own database.
 """
@@ -11,6 +11,7 @@ from pymongo import MongoClient
 from copilot import db
 from copilot.checkout import Shopper
 from copilot.demo_reset import reset_demo
+from copilot.favorites import Favorites
 from copilot.store_feedback import NoticeChannel, ReportReason, RestockRequest, StoreFeedback
 from scripts.restock import restock
 from scripts.seed import load_seed_documents, upsert_all
@@ -75,3 +76,14 @@ def test_restock_on_stage_fills_only_the_variants_shoppers_asked_for(database):
     assert restock(database, JEANS, "EU", 5) == 1
     filled = [row["sku"] for row in database[db.INVENTORY].find({"productId": JEANS, "onHand": {"$gt": 0}})]
     assert filled == [variant.sku]
+
+
+def test_saving_a_favorite_twice_keeps_one_and_reset_removes_it(database):
+    favorites = Favorites(database)
+    favorites.save(CARLA, JEANS)
+    favorites.save(CARLA, JEANS)
+    assert [doc["productId"] for doc in favorites.listed(CARLA)] == [JEANS]
+    reset_demo(database)
+    assert favorites.listed(CARLA) == []
+    favorites.save(CARLA, JEANS)
+    assert favorites.remove(CARLA, JEANS) and not favorites.remove(CARLA, JEANS)

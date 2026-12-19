@@ -341,6 +341,22 @@ export interface RestockNotice {
   channel: NoticeChannel;
   region: string;
 }
+// «Favoritos» (backend/copilot/favorites.py), written by checkout_app: the heart on each product.
+export interface Favorite {
+  product_id: string;
+  name: string;
+  image: string;
+  color: string | null;
+  saved_at: string;
+}
+export interface AtlasWrite {
+  ms: number;
+  write: string;
+}
+export interface FavoriteList {
+  favorites: Favorite[];
+  atlas: { ms: number; sources: string[] };
+}
 export type ReportReason = "missing_info" | "photos_mismatch" | "price" | "offensive" | "unsafe" | "other";
 
 const sessionQuery = (sessionId: string, locale: Locale) =>
@@ -361,4 +377,15 @@ export const storeFeedback = {
     }),
   report: (sessionId: string, locale: Locale, productId: string, reason: ReportReason, text: string) =>
     post<{ recorded: ReportReason }>("/api/store/report", { session_id: sessionId, locale, product_id: productId, reason, text }),
+};
+
+const favoritePath = (sessionId: string, productId: string, locale: Locale) =>
+  `/api/store/favorites/${encodeURIComponent(productId)}?${sessionQuery(sessionId, locale)}`;
+
+export const favorites = {
+  list: (sessionId: string, locale: Locale) => call<FavoriteList>(`/api/store/favorites?${sessionQuery(sessionId, locale)}`),
+  save: (sessionId: string, productId: string, locale: Locale) =>
+    call<{ favorite: Favorite; atlas: AtlasWrite }>(favoritePath(sessionId, productId, locale), { method: "PUT" }),
+  remove: (sessionId: string, productId: string, locale: Locale) =>
+    call<{ removed: boolean; atlas: AtlasWrite }>(favoritePath(sessionId, productId, locale), { method: "DELETE" }),
 };

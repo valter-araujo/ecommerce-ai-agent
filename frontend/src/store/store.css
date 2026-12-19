@@ -297,7 +297,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .similar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mira-fab-wrap { right: 16px; bottom: 16px; }
   .buy-row { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 92px calc(10px + env(safe-area-inset-bottom)) 16px; background: var(--bg); border-top: 1px solid var(--line); }
-  .buy-row .square { display: none; }
+  .buy-row .square:not(.fav) { display: none; }
   .mira-fab-text, .mira-hint { display: none; }
   .mira-fab { width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
   .sort { display: none; }
@@ -823,3 +823,22 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .demo-row { justify-content: flex-start; }
   .demo-toggle, .fusion-switch button { min-height: 40px; }
 }
+/* Favoritos (19/12): the heart is a real toggle now, saved in the favorites collection. Filled in the action
+   color when saved; the toast names the write in MongoDB Atlas. */
+button.tile-fav { padding: 0; border: 0; color: var(--text); cursor: pointer; }
+button.tile-fav:hover { color: var(--action); }
+.tile-fav[aria-pressed="true"], .square.fav[aria-pressed="true"] { color: var(--action); }
+.toast-atlas { display: inline-flex; align-items: center; gap: 6px; font: 12px var(--font-mono); white-space: nowrap; }
+.toast-atlas code { color: var(--write); }
+.fav-toast > span:not(.toast-atlas) { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.favorite-row { justify-content: flex-start; }
+.favorite-row > span { flex: 1; }
+.favorite-art { width: 48px; height: 48px; flex: none; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-md); background: none; cursor: pointer; }
+.favorite-art .art { width: 100%; height: 100%; }
+@media (max-width: 860px) {
+  /* Phone: the toast spans the width above the buy bar and Mira; the MongoDB Atlas line goes under the text. */
+  .fav-toast { left: 12px; right: 76px; bottom: calc(84px + env(safe-area-inset-bottom)); transform: none; flex-wrap: wrap; row-gap: 4px; }
+  .fav-toast > span:not(.toast-atlas) { flex: 1; min-width: 0; }
+  .fav-toast .toast-atlas { order: 3; flex-basis: 100%; padding-left: 28px; }
+}
+@media (max-width: 860px) { .fav-toast > span:not(.toast-atlas) { max-width: none; white-space: normal; } }

@@ -19,6 +19,7 @@ import { AccountPage } from "./AccountPage";
 import { OrdersPage } from "./OrdersPage";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
+import { type FavoriteChange, type FavoriteTarget, useFavorites } from "./useFavorites";
 import { flatSearch, movesBetween, whyOf } from "./whyResult";
 import { FUSION_STAGE, FusionSwitch } from "./WhyResult";
 import { LanguageMenu } from "./LanguageMenu";
@@ -99,6 +100,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const guest = session.customer.id === GUEST_ID;
   /** Buying and talking to Mira need a customer: a visitor is sent to the sign-in list first. */
   const signedInOr = (action: () => void) => (guest ? setShopperOpen(true) : action());
+  const favorites = useFavorites(session, prefs.locale, guest);
+  const [favoriteNote, setFavoriteNote] = useState<FavoriteChange | null>(null);
   const [hintShown, setHintShown] = useState(true);
   const tucked = useTuckedOnScrollDown();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -170,10 +173,25 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     const item = itemOf(card, color, size);
     setCart((lines) => withItem(lines, item));
     storeCart.step(session.session_id, prefs.locale, "add_to_cart", checkoutLines([item])[0]);
+    setFavoriteNote(null);
     setToast(item);
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), TOAST_MS);
   }
+
+  /** The heart, from a tile, the product page or «Minha conta»: a visitor signs in first. */
+  function toggleFavorite(target: FavoriteTarget) {
+    signedInOr(() => {
+      void favorites.toggle(target).then((change) => {
+        if (!change) return;
+        setToast(null);
+        setFavoriteNote(change);
+        window.clearTimeout(toastTimer.current);
+        toastTimer.current = window.setTimeout(() => setFavoriteNote(null), TOAST_MS);
+      });
+    });
+  }
+  const favoriteOf = (card: ProductCard): FavoriteTarget => ({ id: card.id, name: card.name, image: card.image, color: card.colors[0] ?? null });
 
   /** A menu choice starts a fresh browse: no typed words, no other filters (the in-stock switch stays). */
   function pickFromMenu(pick: MenuPick) {
@@ -250,6 +268,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         onOpen={() => openProduct(card.id)}
         add={{ size, onAdd: () => size && add(card, size) }}
         why={why}
+        favorite={{ on: favorites.has(card.id), onToggle: () => toggleFavorite(favoriteOf(card)) }}
       />
     );
   };
@@ -393,6 +412,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           onAdd={add}
           signedInOr={signedInOr}
           onAskMira={askMira}
+          isFavorite={favorites.has}
+          onToggleFavorite={(card) => toggleFavorite(favoriteOf(card))}
         />
       ) : page === "account" && guest ? (
         <OrdersPage
@@ -414,6 +435,11 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           onSection={showAccount}
           onShop={() => setPage("shop")}
           onSoldOut={() => pickFromMenu({ category: null, soldOutOnly: true })}
+          favorites={favorites.list}
+          favoritesAtlas={favorites.atlas}
+          onRemoveFavorite={(favorite) =>
+            toggleFavorite({ id: favorite.product_id, name: favorite.name, image: favorite.image, color: favorite.color })
+          }
           onOpenProduct={openProduct}
           onAskMira={askMira}
           onSwitch={() => {
@@ -534,6 +560,31 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           >
             {s.viewCart}
           </button>
+        </div>
+      )}
+      {favoriteNote && (
+        <div className="toast fav-toast" role="status">
+          <Icon name="heart" className={favoriteNote.saved ? "filled" : undefined} />
+          <span>{favoriteNote.saved ? s.savedToFavorites(favoriteNote.name) : s.removedFromFavorites(favoriteNote.name)}</span>
+          <span className="toast-atlas">
+            <Hint text={s.atlasHint} focusable={false}>
+              <BrandIcon brand="mongodb" size={13} />
+            </Hint>
+            <code>{favoriteNote.write}</code>
+            <span className="muted">{favoriteNote.ms} ms</span>
+          </span>
+          {favoriteNote.saved && (
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                setFavoriteNote(null);
+                showAccount("favorites");
+              }}
+            >
+              {s.seeFavorites}
+            </button>
+          )}
         </div>
       )}
       {cartOpen && (

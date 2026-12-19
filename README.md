@@ -57,6 +57,7 @@ a loja em inglês; um cliente que entra vê no idioma do seu país.
 | WhatsApp simulado | Mesmo agente, resposta no formato do WhatsApp, numa moldura de celular; nada sai da tela | `agent_traces.channel = whatsapp_sim` |
 | Compra | Baixa 1 unidade e grava o pedido numa transação; o pedido aparece no «Ao vivo» e anda sozinho por Atlas Triggers | `checkout_app`, change streams, Triggers |
 | Avise-me e Relatar problema | Pedido de reposição e relato de defeito, também no «Ao vivo» | `restock_requests`, `product_reports` |
+| Favoritos | O coração no produto; lista em «Minha conta» | `favorites` |
 | Minha conta | Uma tela por seção; «Meus pedidos» e «Devoluções e Pedidos» são a mesma; as preferências que a Mira guardou podem ser apagadas (fica na auditoria) | `agent_memories`, `memory_audit` |
 
 **Por que «Mira».** O nome vem do verbo *mirar*: apontar para o que o cliente quis dizer, mesmo quando
