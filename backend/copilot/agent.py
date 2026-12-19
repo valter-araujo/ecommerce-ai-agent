@@ -16,6 +16,7 @@ from copilot.graph.nodes import Deps
 from copilot.knowledge import DEFAULT_LOCALE
 from copilot.memory.checkpointer import build_checkpointer, thread_id
 from copilot.memory.long_term import LongTermMemory
+from copilot.memory.semantic import memory_embeddings
 from copilot.metrics import AgentMetrics
 from copilot.replay import LLMMode, build_providers
 from copilot.roles import Channel, Role
@@ -50,7 +51,7 @@ class Agent:
             embed_query=embed_query,
             app_db=app_db,
             retail_db=retail_client[settings.mongodb_db],
-            memory=LongTermMemory(app_db),
+            memory=LongTermMemory(app_db, memory_embeddings(settings), settings.memory_embedding_dimensions),
         )
         return cls(deps, build_checkpointer(app_client, settings), metrics)
 

@@ -44,7 +44,12 @@ METRICS_SECRET_NAMES = (
     "mongodb_metrics_ro_password",  # user metrics_ro (clusterMonitor + read on local)
     "grafana_cloud_metrics_token",  # Grafana Cloud token, metrics:write only
 )
-ALL_SECRET_NAMES = SECRET_NAMES + WHATSAPP_SECRET_NAMES + METRICS_SECRET_NAMES
+# Voyage AI model API key (created in Atlas, endpoint ai.mongodb.com) for the long-term memory's semantic
+# retrieval. The demo uses one key with Geography "Any"; the target architecture has one key per inference
+# Geography (eu.ai.mongodb.com, us.ai.mongodb.com) so a customer's text is embedded in the customer's region.
+# Optional: without it the long-term memory keeps listing the customer's facts, with no similarity search.
+VOYAGE_SECRET_NAMES = ("voyage_api_key",)
+ALL_SECRET_NAMES = SECRET_NAMES + WHATSAPP_SECRET_NAMES + METRICS_SECRET_NAMES + VOYAGE_SECRET_NAMES
 
 
 class SecretFileError(ValueError):
@@ -96,6 +101,7 @@ class Settings(BaseSettings):
     meta_app_secret: SecretStr | None = None
     meta_whatsapp_token: SecretStr | None = None
     meta_webhook_verify_token: SecretStr | None = None
+    voyage_api_key: SecretStr | None = None
     # Public address of the screen; the QR Code points here.
     public_url: str = "http://localhost:5173"
     # WhatsApp channel (DIF-07, Meta Cloud API test number), off until the id below and the three Meta secrets exist.
@@ -115,6 +121,11 @@ class Settings(BaseSettings):
     # questions pause until midnight. The support agent on the projector never pauses.
     public_daily_budget_usd: float = 3.0
     embedding_dimensions: int = 1536
+    # Long-term memory's semantic retrieval (on with voyage_api_key): Voyage AI through Atlas, ai.mongodb.com.
+    # voyage-4: USD 0.06 per million tokens after 200M free tokens (docs.voyageai.com/docs/pricing, Dec 19, 2026).
+    memory_embedding_model: str = "voyage-4"
+    memory_embedding_dimensions: int = 1024  # voyage-4 default; also 256, 512, 2048
+    memory_recall_limit: int = 3  # facts closest to the question, listed first for the LLM
 
     tenant_id: str = DEFAULT_TENANT_ID
 
@@ -189,6 +200,6 @@ class DbUser:
 
 
 def get_settings() -> Settings:
-    names = SECRET_NAMES + WHATSAPP_SECRET_NAMES
+    names = SECRET_NAMES + WHATSAPP_SECRET_NAMES + VOYAGE_SECRET_NAMES
     secrets = {name: value for name in names if (value := read_secret(name)) is not None}
     return Settings(**secrets)

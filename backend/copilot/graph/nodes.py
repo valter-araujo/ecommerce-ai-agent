@@ -20,7 +20,8 @@ from copilot import db
 from copilot.config import Settings
 from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
-from copilot.memory.long_term import LongTermMemory, MemoryOwner
+from copilot.memory.long_term import LongTermMemory, MemoryOwner, Recall, RelevantFact
+from copilot.memory.semantic import EMBEDDING_PROVIDER, MEMORY_VECTOR_INDEX
 from copilot.memory.topics import RECENT_TOPICS, context_line, topic_of
 from copilot.regions import shopping_region
 from copilot.replies import earlier_visits_sentence, fixed_reply, saved_facts_sentence
@@ -100,20 +101,25 @@ class CopilotNodes:
 
     @traced
     def load_memory(self, state, config: RunnableConfig):
-        """Short-term memory arrives with the thread; long-term facts are read from the store."""
+        """Short-term memory arrives with the thread; long-term facts are read from the store,
+        the ones closest in meaning to the question first (semantic retrieval)."""
         owner = memory_owner(state, config)
         started = time.perf_counter()
         facts = self.deps.memory.load(owner)
         topics = self.deps.memory.recent_topics(owner)
+        listed_ms = elapsed_ms(started)
         # The checkpointer read the thread before the graph started: no time is spent on it here.
         thread = event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])})
         thread["ms"] = 0.0
         namespace = "/".join(owner.namespace())
-        store = event(
-            "load_memory", "read", db.MEMORIES, {"namespace": namespace, "facts": facts, "topics": len(topics)}
-        )
-        store["ms"] = elapsed_ms(started)
+        detail = {"namespace": namespace, "facts": facts, "topics": len(topics)}
+        store = event("load_memory", "read", db.MEMORIES, detail)
+        store["ms"] = listed_ms
         reads = [thread, store]
+        if facts:
+            recall = self.deps.memory.recall(owner, last_user_text(state), self.settings.memory_recall_limit)
+            facts = most_relevant_first(facts, recall.facts)
+            reads.append(recall_event(namespace, recall))
         return {"facts": facts, "topics": topics, "trace": state["trace"] + reads}
 
     @traced
@@ -368,6 +374,30 @@ def last_status_change(order: dict) -> str:
 # The orders come newest first (orders_lookup sorts by placedAt). Without this line the model took the order
 # that had a shipment as "my last order", not the one just bought in the store.
 LATEST_ORDER_NOTE = "Orders, newest first: the first one is the customer's latest order."
+
+
+def most_relevant_first(facts: dict[str, str], relevant: list[RelevantFact]) -> dict[str, str]:
+    """The same facts, reordered: the LLM reads the ones related to the question before the rest.
+    The prompt line keeps its words, so replay recordings (semantic retrieval off) still match."""
+    first = [fact.key for fact in relevant if fact.key in facts]
+    return {key: facts[key] for key in first + [key for key in facts if key not in first]}
+
+
+def recall_event(namespace: str, recall: Recall) -> dict:
+    """The Atlas I/O row of the semantic retrieval: $vectorSearch on agent_memories, or why it did not run."""
+    detail = {
+        "stage": "$vectorSearch",
+        "index": MEMORY_VECTOR_INDEX,
+        "filter": {"namespace_prefix": namespace},
+        "semantic": recall.status,
+        "hits": [{"key": fact.key, "score": fact.score} for fact in recall.facts],
+    }
+    if recall.embedding_model:  # the path on the screen marks the step that called Voyage AI
+        detail["embedding_provider"] = EMBEDDING_PROVIDER
+        detail["embedding_model"] = recall.embedding_model
+    read = event("load_memory", "read", db.MEMORIES, detail)
+    read["ms"] = recall.ms
+    return read
 
 
 def context_block(state) -> str:

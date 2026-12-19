@@ -4,7 +4,7 @@ PY := ../.venv/bin/python
 STORE_DOMAIN ?= $(shell sed -n 's/^PUBLIC_HOST=//p' .env 2>/dev/null | tail -n 1 | tr -d '"')
 NEED_DOMAIN = @test -n "$(STORE_DOMAIN)" || { echo "missing PUBLIC_HOST: add PUBLIC_HOST=... to .env (example in .env.example)"; exit 1; }
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test validation validation-check validation-demo acid-demo
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear memory-status memory-reembed memory-synthetic stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test validation validation-check validation-demo acid-demo
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -16,7 +16,7 @@ lint:               ## check formatting and lint rules without changing files
 	cd backend && ../.venv/bin/ruff format --check . && ../.venv/bin/ruff check .
 
 secret:             ## save one secret from the clipboard (macOS), then clear it: make secret NAME=openai_api_key
-	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_demo_reset_password|mongodb_seed_admin_password|openai_api_key|meta_app_secret|meta_whatsapp_token|mongodb_metrics_ro_password|grafana_cloud_metrics_token> (access codes: make access-codes)"; exit 1; }
+	@test -n "$(NAME)" || { echo "usage: make secret NAME=<mongodb_copilot_app_password|mongodb_retail_ro_password|mongodb_checkout_app_password|mongodb_demo_reset_password|mongodb_seed_admin_password|openai_api_key|meta_app_secret|meta_whatsapp_token|mongodb_metrics_ro_password|grafana_cloud_metrics_token|voyage_api_key> (access codes: make access-codes)"; exit 1; }
 	cd backend && pbpaste | $(PY) -m scripts.manage_secrets set $(NAME) && pbcopy < /dev/null
 
 secrets-migrate:    ## old format (connection strings in .env or secrets/) -> one password per file, host in .env
@@ -56,6 +56,15 @@ seed:               ## load synthetic data and the knowledge base into Atlas
 
 indexes:            ## create regular, vector and text indexes; wait until queryable
 	cd backend && $(PY) -m scripts.create_indexes
+
+memory-status:      ## long-term facts with and without a Voyage vector, plus one semantic recall as an example
+	cd backend && $(PY) -m scripts.memory_vectors status
+
+memory-reembed:     ## give a Voyage vector to facts saved before semantic recall was on (seed_admin)
+	cd backend && $(PY) -m scripts.memory_vectors reembed
+
+memory-synthetic:   ## plan synthetic preferences for the demo customers; WRITE=1 saves them (seed_admin)
+	cd backend && $(PY) -m scripts.memory_vectors synthetic $(if $(WRITE),--write,)
 
 stock-reset:        ## demo reset: delete what the audience bought live, stock back as seeded, ORD-199001 back at placed
 	cd backend && $(PY) -m scripts.stock_reset

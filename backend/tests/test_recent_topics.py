@@ -28,6 +28,7 @@ def memory() -> LongTermMemory:
     long_term = LongTermMemory.__new__(LongTermMemory)
     long_term.store = InMemoryStore()
     long_term.audit = AuditLog()
+    long_term.semantic, long_term.semantic_status = None, "off: test"
     return long_term
 
 

@@ -112,6 +112,19 @@ export function modelName(events: TraceEvent[]): string | null {
   return unique.length > 0 ? unique.join(", ") : null;
 }
 
+/** The embedding model a step called (load_memory's semantic recall, Voyage AI through Atlas), or null. */
+export interface EmbeddingCall {
+  provider: string;
+  model: string;
+  ms: number; // the question's embedding plus $vectorSearch: part of the step's time
+}
+
+export function embeddingCall(events: TraceEvent[]): EmbeddingCall | null {
+  const event = events.find((item) => typeof item.detail.embedding_model === "string");
+  if (!event) return null;
+  return { provider: String(event.detail.embedding_provider ?? ""), model: String(event.detail.embedding_model), ms: event.ms ?? 0 };
+}
+
 export function llmCalls(trace: TraceEvent[]): number {
   return trace.filter((event) => event.op === "llm").length;
 }

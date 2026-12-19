@@ -19,7 +19,7 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { collectionMs, formatMs, type LastTurn, modelName, type NodeRow, RAG_NODE, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
+import { collectionMs, type EmbeddingCall, embeddingCall, formatMs, type LastTurn, modelName, type NodeRow, RAG_NODE, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
@@ -268,6 +268,10 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
   // A walked step that touched no collection says what it decided («→ orders_lookup», «nada a guardar»).
   // The </> mark already says «a rule decided», so the line only says what it decided.
   const note = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
+  // A step that turned the question into a vector (Voyage AI) hangs a small box under it with the model and time.
+  const embedding = taken && row ? embeddingCall(row.events) : null;
+  // A step that ran $vectorSearch (retrieve on the knowledge base, load_memory on agent_memories) wears a small badge.
+  const vectorSearch = taken && row ? row.events.some((event) => event.detail.stage === "$vectorSearch" || (event.node === RAG_NODE && Array.isArray(event.detail.hits))) : false;
   const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
   const model = row ? modelName(row.events) : null;
   const llmMs = row?.events.filter((event) => event.op === "llm").reduce((sum, event) => sum + (event.ms ?? 0), 0) ?? 0;
@@ -325,6 +329,8 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
           </text>
         </g>
       )}
+      {vectorSearch && <VectorBadge hint={embedding ? t.markHints.voyage : t.markHints.vectorSearch} right={box.x + box.width - 8} y={box.y + height - 10} />}
+      {embedding && <EmbedBox t={t} embedding={embedding} box={box} top={box.y + height} />}
       {answer && taken && llmMs > 0 && (
         <text className="io-ms" x={box.x + 12} y={box.y + 58 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
@@ -420,6 +426,42 @@ function GraphIcon() {
 }
 
 /** The answer box is narrow: a long model name («gpt-4o-mini-2024-07-18») shrinks to stay on one line. */
+/** A small box of its own under the step, joined by a dashed line: the Voyage AI call is not a LangGraph node. */
+function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: EmbeddingCall; box: Box; top: number }) {
+  const y = top + 30;
+  const x = box.x + 20;
+  const width = box.width - 40;
+  return (
+    <HintedGroup hint={t.markHints.voyage}>
+      <g className="embed-box">
+        <path className="embed-link" d={`M${box.x + box.width / 2},${top} L${box.x + box.width / 2},${y}`} />
+        <rect x={x} y={y} width={width} height={50} rx={10} />
+        <text className="embed-title" x={x + 12} y={y + 20}>
+          {embedding.provider}
+        </text>
+        <text className="io-ms" x={x + 12} y={y + 38}>
+          {embedding.model} · {formatMs(embedding.ms)}
+        </text>
+      </g>
+    </HintedGroup>
+  );
+}
+
+/** On the bottom border, like the LLM badge: this step ran Atlas Vector Search. */
+function VectorBadge({ hint, right, y }: { hint: string; right: number; y: number }) {
+  const width = 104;
+  return (
+    <HintedGroup hint={hint}>
+      <g className="llm-badge vector-badge">
+        <rect x={right - width} y={y} width={width} height={20} rx={10} />
+        <text x={right - width / 2} y={y + 14}>
+          $vectorSearch
+        </text>
+      </g>
+    </HintedGroup>
+  );
+}
+
 function modelFontSize(model: string, width: number): number {
   const MONO_CHAR = 0.6; // a monospace glyph is about 0.6 of its font size wide
   return Math.min(11, Math.floor((width / (model.length * MONO_CHAR)) * 10) / 10);

@@ -5,7 +5,14 @@ import stat
 import pytest
 
 from copilot import db
-from copilot.config import METRICS_SECRET_NAMES, SecretFileError, Settings, read_secret
+from copilot.config import (
+    METRICS_SECRET_NAMES,
+    VOYAGE_SECRET_NAMES,
+    SecretFileError,
+    Settings,
+    get_settings,
+    read_secret,
+)
 from scripts.manage_secrets import migrate, save_secret, secret_status, split_connection_string
 
 
@@ -40,6 +47,14 @@ def test_metrics_collector_secrets_are_saved_but_never_given_to_the_api(secrets_
     save_secret(secrets_folder, name, "value-for-the-collector")
     assert mode_of(secrets_folder / name) == 0o400
     assert name not in Settings.model_fields
+
+
+@pytest.mark.parametrize("name", VOYAGE_SECRET_NAMES)
+def test_voyage_keys_are_saved_and_reach_the_api(secrets_folder, monkeypatch, name):
+    monkeypatch.setenv(f"{name.upper()}_FILE", str(secrets_folder / name))
+    save_secret(secrets_folder, name, "al-test-key")
+    assert mode_of(secrets_folder / name) == 0o400
+    assert getattr(get_settings(), name).get_secret_value() == "al-test-key"
 
 
 def test_saving_again_replaces_a_read_only_file(secrets_folder):
