@@ -119,8 +119,11 @@ export interface ProductCard {
   units: number;
   units_by_variant: Record<string, number>; // "color/size" -> units in the shopper's region
   score: number | null;
+  /** Combined mode: the product's 1-based rank in the words and the meaning search, null where it was not found. */
+  ranks?: Record<FusedSearch, number | null> | null;
   low_stock: boolean;
 }
+export type FusedSearch = "words" | "meaning";
 export type Facets = Record<"category" | "color" | "size" | "material", Record<string, number>>;
 export interface StoreFilters {
   category: string[];
@@ -133,7 +136,13 @@ export interface StoreFilters {
 export interface SearchResult {
   products: ProductCard[];
   facets: Facets;
-  atlas: { mode: SearchMode | null; pipeline: unknown[]; ms: number };
+  atlas: { mode: SearchMode | null; pipeline: unknown[]; ms: number; fusion?: FusionCounts | null };
+}
+/** Combined mode: how many shown products each search found, and how many both did. */
+export interface FusionCounts {
+  words: number;
+  meaning: number;
+  both: number;
 }
 export interface ProductDetail {
   product: ProductCard;

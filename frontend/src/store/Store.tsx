@@ -19,6 +19,7 @@ import { AccountPage } from "./AccountPage";
 import { OrdersPage } from "./OrdersPage";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
+import { hasRanks } from "./whyResult";
 import { LanguageMenu } from "./LanguageMenu";
 import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
@@ -76,6 +77,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
   const [page, setPage] = useState<StorePage>("shop");
+  const [whyOpen, setWhyOpen] = useState<string | null>(null); // the card whose «Por que aqui?» is open
   const [section, setSection] = useState<AccountSection>("orders");
   const ordersOpen = page === "account" && section === "orders";
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
@@ -184,6 +186,18 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const shelves = shown ? soldOutLast(shown) : null;
   const tile = (card: ProductCard) => {
     const size = sizeToAdd(card, filters, mySize(card, profile.sizes));
+    const position = (result?.products.findIndex((product) => product.id === card.id) ?? -1) + 1;
+    const why =
+      answeredMode === "combined" && hasRanks(card) && result
+        ? {
+            ranks: card.ranks,
+            position,
+            total: result.products.length,
+            fusion: result.atlas.fusion ?? null,
+            open: whyOpen === card.id,
+            onToggle: () => setWhyOpen(whyOpen === card.id ? null : card.id),
+          }
+        : undefined;
     return (
       <ProductTile
         key={card.id}
@@ -193,6 +207,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         place={place}
         onOpen={() => openProduct(card.id)}
         add={{ size, onAdd: () => size && add(card, size) }}
+        why={why}
       />
     );
   };
@@ -430,6 +445,11 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           </span>
                   <span className="atlas-stage">{answeredMode ? MODE_STAGE[answeredMode] : "$match"}</span>
                   <span className="muted">{result.atlas.ms} ms · {result.products.length} docs</span>
+                  {answeredMode === "combined" && result.atlas.fusion && (
+                    <span className="muted fusion-note">
+                      {s.why.strip(result.atlas.fusion.words, result.atlas.fusion.meaning, result.atlas.fusion.both)}
+                    </span>
+                  )}
                 </summary>
                 <pre>{JSON.stringify(result.atlas.pipeline, null, 2)}</pre>
               </details>

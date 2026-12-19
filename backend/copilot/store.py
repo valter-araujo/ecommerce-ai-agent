@@ -196,10 +196,11 @@ def search_stages(query: StoreQuery, vector: list[float] | None, close: list[str
                     "words": [text_stage(query), {"$limit": query.limit}],
                     "meaning": meaning,
                 }
-            }
+            },
+            "scoreDetails": True,  # each product's rank in each search: «Por que este resultado?»
         }
     }
-    return [fused, {"$limit": query.limit}, {"$set": {"score": {"$meta": "score"}}}]
+    return [fused, {"$limit": query.limit}, {"$set": {"score": {"$meta": "score"}, "why": {"$meta": "scoreDetails"}}}]
 
 
 def stock_stages(region: str) -> list[dict]:
@@ -231,6 +232,7 @@ CARD_FIELDS = {
     "rating": 1,
     "regionAvailability": 1,
     "score": 1,
+    "why": 1,
     "stock": 1,
 }
 
@@ -257,6 +259,7 @@ class Card:
     units: int  # in the shopper's region, all variants
     units_by_variant: dict[str, int]  # "color/size" -> units in the region
     score: float | None
+    ranks: dict[str, int | None] | None = None  # combined mode: rank in the words and in the meaning search
 
     @property
     def low_stock(self) -> bool:
@@ -291,7 +294,28 @@ def card_from(doc: dict, region: str, locale: str) -> Card:
         units=sum(units_by_sku.values()),
         units_by_variant={f"{v['color']}/{v['size']}": units_by_sku.get(v["sku"], 0) for v in variants},
         score=doc.get("score"),
+        ranks=fusion_ranks(doc.get("why")),
     )
+
+
+FUSED_SEARCHES = ("words", "meaning")
+
+
+def fusion_ranks(details: dict | None) -> dict[str, int | None] | None:
+    """$rankFusion's scoreDetails -> {"words": 1, "meaning": None}: the 1-based rank in each search, None if absent."""
+    if not details:
+        return None
+    ranks = {row.get("inputPipelineName"): row.get("rank") for row in details.get("details", [])}
+    return {name: ranks.get(name) if isinstance(ranks.get(name), int) else None for name in FUSED_SEARCHES}
+
+
+def fusion_counts(cards: list[Card]) -> dict[str, int] | None:
+    """How many shown products each search found, and how many both did: the strip's «5 in both»."""
+    ranked = [card.ranks for card in cards if card.ranks]
+    if not ranked:
+        return None
+    found = {name: sum(1 for ranks in ranked if ranks[name] is not None) for name in FUSED_SEARCHES}
+    return {**found, "both": sum(1 for ranks in ranked if all(ranks[name] is not None for name in FUSED_SEARCHES))}
 
 
 def facet_counts(cards: list[Card]) -> dict[str, dict[str, int]]:
@@ -339,6 +363,7 @@ class SearchAnswer:
     facets: dict[str, dict[str, int]]
     pipeline: list[dict]  # shown on the Atlas I/O strip, with the query vector cut short
     mode: Mode | None = None  # the mode that answered (exact when the meaning search was unavailable)
+    fusion: dict[str, int] | None = None  # combined mode: products found by each search and by both
 
 
 def preference_stages(prefer: tuple[str, ...]) -> list[dict]:
@@ -377,7 +402,13 @@ def search_products(products: Collection, query: StoreQuery, vector: list[float]
     close = close_ids(list(products.aggregate(meaning_scores(query, vector)))) if vector is not None else None
     pipeline = search_pipeline(query, vector, close)
     cards = shown_cards(products.aggregate(pipeline), query)
-    return SearchAnswer(cards=cards, facets=facet_counts(cards), pipeline=short_pipeline(pipeline), mode=query.mode)
+    return SearchAnswer(
+        cards=cards,
+        facets=facet_counts(cards),
+        pipeline=short_pipeline(pipeline),
+        mode=query.mode,
+        fusion=fusion_counts(cards),
+    )
 
 
 @dataclass
