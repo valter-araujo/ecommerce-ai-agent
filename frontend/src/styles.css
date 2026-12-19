@@ -63,7 +63,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .bubble.agent { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
 .bubble.thinking { color: var(--muted); }
 .bubble.error { border-color: var(--danger); color: var(--danger); }
-.chip { display: block; width: fit-content; margin-top: var(--space-sm); padding: 2px var(--space-sm); border-radius: var(--radius-sm); background: var(--chip); font-size: var(--size-xs); }
+.chip { display: block; width: fit-content; margin-top: var(--space-sm); padding: 2px var(--space-sm); border-radius: var(--radius-sm); background: var(--chip); font-size: var(--size-xs); white-space: nowrap; }
 .conversation .chip { font-size: 13px; }
 /* Example questions: one row that scrolls on the phone, wrapped rows on the projector. */
 .suggestions { display: flex; align-items: center; gap: 6px; padding: 6px var(--space-md) 0; overflow-x: auto; scrollbar-width: none; }
