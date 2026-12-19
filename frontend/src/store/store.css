@@ -226,7 +226,6 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .results { padding-bottom: 24px; }
 @media (max-width: 860px) { .results { padding-bottom: calc(140px + env(safe-area-inset-bottom)); } }
 .mira-fab-wrap { position: fixed; right: 28px; bottom: 28px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.mira-hint { padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 4px 14px; font-size: var(--size-sm); box-shadow: 0 8px 24px rgb(0 0 0 / .35); }
 .mira-fab { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px 0 11px; background: var(--action); color: var(--onAction); border: 0; border-radius: 28px; font-weight: 700; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
 .mira-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 7; width: min(420px, 100vw); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgb(0 0 0 / .4); }
 .mira-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
@@ -304,7 +303,7 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .mira-fab-wrap { right: 16px; bottom: 16px; }
   .buy-row { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 92px calc(10px + env(safe-area-inset-bottom)) 16px; background: var(--bg); border-top: 1px solid var(--line); }
   .buy-row .square:not(.fav) { display: none; }
-  .mira-fab-text, .mira-hint { display: none; }
+  .mira-fab-text { display: none; }
   .mira-fab { width: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 50%; }
   .sort { display: none; }
 }
@@ -750,7 +749,6 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
   .mira-fab { min-height: 40px; gap: 8px; padding: 0 16px 0 8px; border-radius: 20px; font-size: 14px; }
   .whatsapp-fab { min-height: 40px; gap: 8px; padding: 0 14px 0 10px; border-radius: 20px; font-size: 14px; }
   .whatsapp-fab .whatsapp-logo { width: 20px; height: 20px; }
-  .mira-hint { padding: 8px 12px; font-size: 13px; }
 }
 /* Option C, desktop: shortcuts in one sliding row and a lighter simulation notice, as in the approved preview. */
 @media (min-width: 861px) {
