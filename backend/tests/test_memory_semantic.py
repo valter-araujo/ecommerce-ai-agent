@@ -125,3 +125,23 @@ def test_the_atlas_io_row_shows_the_vector_search():
 def test_without_voyage_the_row_names_no_embedding_model():
     row = recall_event("myonlineretail/CUS-0020/facts", Recall([], "off: no Voyage key", 0.0))
     assert "embedding_model" not in row["detail"]
+
+
+def test_semantic_store_starts_without_listing_search_indexes():
+    """Atlas refuses $listSearchIndexes to copilot_app: the store must start without asking."""
+    from unittest.mock import MagicMock
+
+    from pymongo.errors import OperationFailure
+
+    from copilot.memory.long_term import semantic_store
+
+    collection = MagicMock()
+    collection.list_indexes.return_value = []
+    collection.find.return_value = []
+    collection.list_search_indexes.side_effect = OperationFailure("not authorized", code=13)
+    embeddings = MagicMock()
+
+    store, status = semantic_store(collection, embeddings, 1024)
+
+    assert status == "on" and store is not None
+    collection.list_search_indexes.assert_not_called()

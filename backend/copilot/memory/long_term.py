@@ -28,7 +28,7 @@ from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
 from copilot import db
-from copilot.memory.semantic import TEXT_FIELD, fact_text, memory_index_config
+from copilot.memory.semantic import MEMORY_VECTOR_INDEX, TEXT_FIELD, fact_text, memory_index_config
 from copilot.memory.topics import RECENT_TOPICS, Topic, same_topic, with_topic
 from copilot.tracing import elapsed_ms
 
@@ -225,16 +225,33 @@ class LongTermMemory:
 
 
 def semantic_store(collection, embeddings: Embeddings | None, dimensions: int) -> tuple[MongoDBStore | None, str]:
-    """A second MongoDBStore on the same collection, with the vector index config; (None, reason) when off.
-
-    The package lists the collection's search indexes on start (copilot_app needs listSearchIndexes);
-    without the index it would try to create it, which only seed_admin may do.
-    """
+    """A second MongoDBStore on the same collection, with the vector index config; (None, reason) when off."""
     if embeddings is None:
         return None, "off: no Voyage key"
     try:
-        store = MongoDBStore(collection=collection, index_config=memory_index_config(embeddings, dimensions))
+        store = MongoDBStore(
+            collection=IndexCreatedByAdmin(collection), index_config=memory_index_config(embeddings, dimensions)
+        )
     except PyMongoError as error:
         log.warning("semantic recall off: %s", error)
         return None, f"off: {type(error).__name__}"
     return store, "on"
+
+
+class IndexCreatedByAdmin:
+    """agent_memories as the store sees it, except for one question it asks on start.
+
+    MongoDBStore lists the collection's search indexes to create the vector index when it is missing.
+    copilot_app may not create it (scripts/create_indexes.py does, as seed_admin), and Atlas M10 refuses
+    $listSearchIndexes to a collection-level custom role, so the answer is the index make indexes created;
+    make check runs a real $vectorSearch on it as copilot_app.
+    """
+
+    def __init__(self, collection):
+        self._collection = collection
+
+    def __getattr__(self, name):
+        return getattr(self._collection, name)
+
+    def list_search_indexes(self, *_, **__):
+        return iter([{"name": MEMORY_VECTOR_INDEX}])

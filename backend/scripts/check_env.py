@@ -24,7 +24,13 @@ from copilot.indexes import (
     store_search_indexes,
     trace_indexes,
 )
-from copilot.memory.semantic import MEMORY_VECTOR_INDEX, memory_embeddings, memory_search_indexes
+from copilot.memory.semantic import (
+    EMBEDDING_FIELD,
+    MEMORY_VECTOR_INDEX,
+    NAMESPACE_FILTER,
+    memory_embeddings,
+    memory_search_indexes,
+)
 from copilot.replay import LLMMode, Recording, Section
 from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from scripts.explain_queries import agent_reads_without_index, demo_customer, explain_all, order_tool_reads
@@ -295,25 +301,39 @@ def check_memory_embeddings(settings) -> None:
     report("PASS" if ok else "FAIL", "memory embeddings", detail)
 
 
-def check_memory_search_listing(settings) -> None:
-    """What MongoDBStore runs on start, as copilot_app: $listSearchIndexes on agent_memories.
-    connectionStatus can list the right while the server still refuses it, so the command itself is run."""
-    check = "listSearchIndexes as copilot_app"
+def check_memory_vector_query(settings) -> None:
+    """The memory's own search, as copilot_app: a stored fact's vector must find that fact first."""
+    check = "memory $vectorSearch as copilot_app"
     if memory_embeddings(settings) is None:
         report("SKIP", check, "no voyage_api_key: semantic recall off")
         return
     with db.connect(settings, settings.app_user) as client:
-        try:
-            names = [index["name"] for index in client[settings.mongodb_db][db.MEMORIES].list_search_indexes()]
-        except OperationFailure as error:
-            report(
-                "FAIL",
-                check,
-                f"refused ({error.code}): copilotAppRole needs LIST_SEARCH_INDEXES@{settings.mongodb_db}.{db.MEMORIES}",
-            )
+        memories = client[settings.mongodb_db][db.MEMORIES]
+        probe = memories.find_one({EMBEDDING_FIELD: {"$exists": True}}, {EMBEDDING_FIELD: 1, NAMESPACE_FILTER: 1})
+        if probe is None:
+            report("FAIL", check, "no fact with a vector; run make memory-reembed")
             return
-    found = MEMORY_VECTOR_INDEX in names
-    report("PASS" if found else "FAIL", check, f"{MEMORY_VECTOR_INDEX} {'listed' if found else 'not on the server'}")
+        hits = list(memories.aggregate(memory_vector_probe(probe)))
+    found_itself = bool(hits) and hits[0]["_id"] == probe["_id"]
+    detail = f"top hit score {hits[0]['score']:.3f}" if hits else "no hits"
+    report("PASS" if found_itself else "FAIL", check, detail)
+
+
+def memory_vector_probe(probe: dict) -> list[dict]:
+    """$vectorSearch on memory_vector with the probe's own vector, inside its namespace."""
+    return [
+        {
+            "$vectorSearch": {
+                "index": MEMORY_VECTOR_INDEX,
+                "path": EMBEDDING_FIELD,
+                "queryVector": probe[EMBEDDING_FIELD],
+                "filter": {NAMESPACE_FILTER: probe[NAMESPACE_FILTER]},
+                "numCandidates": 20,
+                "limit": 1,
+            }
+        },
+        {"$project": {"score": {"$meta": "vectorSearchScore"}}},
+    ]
 
 
 def check_replay(settings) -> None:
@@ -365,7 +385,7 @@ def main() -> int:
         run("data and indexes", lambda: check_cluster_contents(settings))
     run("LLM provider", lambda: check_llm(settings))
     run("memory embeddings", lambda: check_memory_embeddings(settings))
-    run("listSearchIndexes as copilot_app", lambda: check_memory_search_listing(settings))
+    run("memory $vectorSearch as copilot_app", lambda: check_memory_vector_query(settings))
     run("LLM replay recording", lambda: check_replay(settings))
     return print_summary()
 
