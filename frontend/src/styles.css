@@ -212,8 +212,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .node-rows .drawer p { margin: 4px 0; font-family: var(--font-mono); font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .graph-dialog { width: min(1420px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 16px; background: var(--bg); border: 1px solid var(--inputLine); border-radius: 18px; }
 .graph-head { display: flex; align-items: center; }
-.graph-head h2 { font-size: 26px; }
-.graph-close { margin-left: auto; width: 48px; height: 48px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 24px; cursor: pointer; }
+.graph-head h2 { font-size: 20px; }
+.graph-close { margin-left: auto; width: 40px; height: 40px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); font-size: 20px; cursor: pointer; }
 .graph-warning { margin: 0; padding: 10px 14px; border: 1.5px solid var(--write); border-radius: var(--radius-md); color: var(--write); font-size: var(--size-md); }
 .graph-drawing { width: 100%; height: auto; }
 .graph-swipe { display: none; }
@@ -231,22 +231,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .node { opacity: 0.45; }
 .graph-drawing .node.taken { opacity: 1; }
 .graph-drawing .node.taken > rect { stroke: var(--read); stroke-width: 2; }
-.graph-drawing .node-name { font-family: var(--font-mono); font-weight: 700; font-size: 18px; fill: var(--text); }
-.graph-drawing .node-io { font-family: var(--font-mono); font-size: 14px; fill: var(--text); }
+.graph-drawing .node-name { font-family: var(--font-mono); font-weight: 700; font-size: 14px; fill: var(--text); }
+.graph-drawing .node-io { font-family: var(--font-mono); font-size: 12px; fill: var(--text); }
 .graph-total { margin-left: auto; margin-right: 16px; color: var(--muted); font-size: var(--size-sm); }
 .graph-total .sum-check { font-size: 13px; }
 .graph-total b { font-family: var(--font-mono); font-weight: 500; }
-.graph-drawing .node-note { font-family: var(--font-mono); font-size: 13px; fill: var(--muted); }
+.graph-drawing .node-note { font-family: var(--font-mono); font-size: 12px; fill: var(--muted); }
 .graph-drawing .node-io.narrow { font-size: 11px; }
+.graph-drawing .mongo-leaf, .graph-drawing .openai-mark, .graph-drawing .layer-mark { cursor: help; }
+.graph-drawing .mark-hit, .graph-drawing .node rect.mark-hit { fill: transparent; stroke: none; }
 .graph-drawing .io-ms.end { text-anchor: end; }
-.graph-drawing .io-ms { font-family: var(--font-mono); font-size: 13px; fill: var(--muted); }
+.graph-drawing .io-ms { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
 .graph-drawing .io-ms .llm-word { font-weight: 700; fill: var(--text); }
 .graph-drawing .ms-badge rect { fill: var(--bg); stroke: var(--line); }
-.graph-drawing .ms-badge text { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; fill: var(--muted); text-anchor: middle; }
+.graph-drawing .ms-badge text { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; fill: var(--muted); text-anchor: middle; }
 .graph-drawing .node-io .read { font-family: var(--font-body); font-weight: 700; fill: var(--read); }
 .graph-drawing .node-io .write { font-family: var(--font-body); font-weight: 700; fill: var(--write); }
 .graph-drawing .llm-badge rect { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
-.graph-drawing .llm-badge text { font-family: var(--font-body); font-size: 14px; font-weight: 600; fill: var(--text); text-anchor: middle; }
+.graph-drawing .llm-badge text { font-family: var(--font-body); font-size: 12px; font-weight: 600; fill: var(--text); text-anchor: middle; }
 /* Vendor marks keep their own colours: MongoDB green leaf, OpenAI monochrome. */
 .mongo-leaf { fill: #00ED64; }
 [data-theme="light"] .mongo-leaf { fill: #00684A; }
@@ -254,10 +256,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .layer-mark { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .graph-legend svg { vertical-align: -3px; }
 .graph-drawing .step-number circle { fill: var(--read); }
-.graph-drawing .step-number text { font-family: var(--font-body); font-weight: 700; font-size: 15px; fill: var(--bg); text-anchor: middle; }
+.graph-drawing .step-number text { font-family: var(--font-body); font-weight: 700; font-size: 12px; fill: var(--bg); text-anchor: middle; }
 .graph-drawing .edge path { fill: none; stroke: var(--muted); stroke-width: 2; opacity: 0.45; }
 .graph-drawing .edge.hot path { stroke: var(--read); stroke-width: 3; opacity: 1; }
-.graph-drawing .edge text { font-family: var(--font-mono); font-weight: 700; font-size: 15px; fill: var(--muted); }
+.graph-drawing .edge text { font-family: var(--font-mono); font-weight: 600; font-size: 12px; fill: var(--muted); }
 .graph-drawing .edge.hot text { fill: var(--text); }
 .graph-drawing .arrow-head { fill: var(--muted); }
 .graph-drawing .arrow-head.hot { fill: var(--read); }
@@ -266,15 +268,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .pill-end.lit { opacity: 1; }
 .graph-drawing .pill-end rect { fill: var(--surface); stroke: var(--inputLine); }
 .graph-drawing .pill-end.lit rect { fill: var(--read); }
-.graph-drawing .pill-end text { font-family: var(--font-heading); font-weight: 700; font-size: 17px; fill: var(--text); text-anchor: middle; }
+.graph-drawing .pill-end text { font-family: var(--font-heading); font-weight: 700; font-size: 14px; fill: var(--text); text-anchor: middle; }
 .graph-drawing .pill-end.lit text { fill: var(--bg); }
-.graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: var(--size-md); color: var(--muted); }
-.graph-legend span { display: flex; align-items: center; gap: 6px; }
-.graph-legend .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.graph-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 13px; color: var(--muted); }
+.graph-legend .hint { display: flex; align-items: center; gap: 6px; border-radius: 6px; cursor: help; }
+.graph-legend .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .graph-legend .swatch.read { background: var(--read); }
 .graph-legend .swatch.write { background: var(--write); }
 .graph-legend .graph-unchecked { color: var(--write); }
-.graph-legend a { margin-left: auto; color: var(--action); font-weight: 600; text-decoration: none; }
+.graph-legend a { margin-left: auto; color: var(--action); font-weight: 600; font-size: 14px; text-decoration: none; }
 /* Live purchase (DIF-10): projector tabs and feed, phone buy card */
 .tabs { display: flex; gap: var(--space-sm); margin: calc(-1 * var(--space-md)) 0 var(--space-lg); border-bottom: 1px solid var(--line); }
 .tabs button { min-height: var(--touch); display: flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-md); background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; font-size: var(--size-md); cursor: pointer; }
@@ -334,3 +336,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .insights-footer .mono { font-family: var(--font-mono); }
 .insights-footer .end { margin-left: auto; }
 .welcome.no-access { min-height: 70vh; justify-content: center; align-items: center; text-align: center; }
+
+/* Hint on a mark (Hint.tsx): over it on hover, keyboard focus or tap; beside it in the answer-path rows. */
+.hint { position: relative; display: inline-flex; }
+.hint-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 30; transform: translateX(-50%); width: max-content; max-width: 260px; padding: 5px 9px; border-radius: 6px; background: var(--text); color: var(--bg); font: 500 12px/1.35 var(--font-body); text-align: left; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.12s; }
+.hint.start .hint-tip { left: 0; transform: none; }
+.hint.right .hint-tip { left: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); }
+.hint:hover .hint-tip, .hint:focus .hint-tip, button:focus-visible .hint .hint-tip { opacity: 1; visibility: visible; }
+.hint.dismissed .hint-tip { opacity: 0; visibility: hidden; }
+.hint:focus { outline: none; }
+.hint:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.graph-dialog { position: relative; }
+.mark-tip { transform: translate(-50%, calc(-100% - 6px)); bottom: auto; opacity: 1; visibility: visible; }
+.graph-drawing g[tabindex]:focus { outline: none; }
+.graph-drawing g[tabindex]:focus-visible .mark-hit { stroke: var(--action); stroke-width: 3; }
+.node-rows .drawer .drawer-hint { display: flex; align-items: center; gap: 6px; font-family: var(--font-body); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .hint-tip { transition: none; } }

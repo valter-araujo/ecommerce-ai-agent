@@ -8,7 +8,7 @@ export const END = "__end__";
 export const BOX_WIDTH = 186;
 export const BRANCH_WIDTH = 200;
 export const BOX_HEIGHT = 56;
-export const IO_LINE = 24;
+export const IO_LINE = 20;
 
 export interface Box {
   x: number;
@@ -18,8 +18,9 @@ export interface Box {
 
 const MAIN_Y = 210;
 const BRANCH_X = 1036;
-const ANSWER: Box = { x: 1252, y: 30, width: 126 };
-export const ANSWER_HEIGHT = 262;
+// answer starts level with orders_lookup and ends under the «direct» line: no taller than its three ways in.
+const ANSWER: Box = { x: 1252, y: 120, width: 126 };
+export const ANSWER_HEIGHT = 172;
 export const DIAMOND = { x: 982, y: MAIN_Y + BOX_HEIGHT / 2 };
 export const QUESTION_PILL: Box = { x: 0, y: MAIN_Y, width: 120 };
 /** The pill that closes refuse and forget: a fixed reply, no model. */
@@ -53,6 +54,10 @@ function fromDiamond(targetY: number, targetX: number): string {
   return `M${x},${DIAMOND.y} C${x + 13},${DIAMOND.y} ${x + 13},${targetY} ${x + 29},${targetY} L${targetX - 3},${targetY}`;
 }
 
+function intoAnswer(from: Box, answerY: number): string {
+  return `M${right(from)},${mid(from)} C${right(from) + 10},${mid(from)} ${ANSWER.x - 10},${answerY} ${ANSWER.x - 3},${answerY}`;
+}
+
 function intoFixedReply(from: Box, pillY: number): string {
   return `M${right(from)},${mid(from)} C${right(from) + 16},${mid(from)} ${FIXED_PILL.x - 20},${pillY} ${FIXED_PILL.x - 3},${pillY}`;
 }
@@ -72,11 +77,12 @@ export const DRAWN_EDGES: DrawnEdge[] = [
     target: "answer",
     conditional: true,
     path: fromDiamond(DIRECT_Y, answer.x),
-    label: { text: "direct", x: BRANCH_X + 70, y: DIRECT_Y - 8 },
+    // Under its line: a walked orders_lookup grows down and would hide a label above it.
+    label: { text: "direct", x: BRANCH_X + 70, y: DIRECT_Y + 15 },
   },
   { source: "memory_policy", target: "refuse", conditional: true, path: fromDiamond(mid(refuse), refuse.x) },
   { source: "memory_policy", target: "forget", conditional: true, path: fromDiamond(mid(forget), forget.x) },
-  { source: "retrieve", target: "answer", conditional: false, path: straight(retrieve, answer) },
+  { source: "retrieve", target: "answer", conditional: false, path: intoAnswer(retrieve, ANSWER.y + 30) },
   { source: "orders_lookup", target: "answer", conditional: false, path: `M${right(orders_lookup)},168 L${answer.x - 3},168` },
   { source: "answer", target: END, conditional: false, path: "" },
   { source: "refuse", target: END, conditional: false, path: intoFixedReply(refuse, FIXED_PILL.y + 20) },

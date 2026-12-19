@@ -1,3 +1,6 @@
+import { type KeyboardEvent, useContext } from "react";
+import { MarkHintContext } from "./Hint";
+
 // The two vendors' marks in the graph: the MongoDB leaf where a step touches Atlas and the OpenAI mark where it
 // calls the model. Official shapes (leaf from Simple Icons, CC0; OpenAI mark as in the pitch), never recoloured:
 // the leaf keeps MongoDB green, the OpenAI mark is monochrome in the text colour.
@@ -9,16 +12,50 @@ interface MarkProps {
   x: number;
   y: number; // top edge
   size: number;
+  /** What the mark means, shown on hover, focus or tap (inside the graph dialog). */
+  hint?: string;
 }
 
 /** MongoDB's leaf, in SVG coordinates (inside the graph drawing). */
-export function MongoLeaf({ x, y, size }: MarkProps) {
-  return <path className="mongo-leaf" d={LEAF} transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true" />;
+export function MongoLeaf({ x, y, size, hint }: MarkProps) {
+  return <VendorMark className="mongo-leaf" d={LEAF} x={x} y={y} size={size} hint={hint} />;
 }
 
 /** OpenAI's mark, in SVG coordinates. */
-export function OpenAIMark({ x, y, size }: MarkProps) {
-  return <path className="openai-mark" d={OPENAI} transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true" />;
+export function OpenAIMark({ x, y, size, hint }: MarkProps) {
+  return <VendorMark className="openai-mark" d={OPENAI} x={x} y={y} size={size} hint={hint} />;
+}
+
+function VendorMark({ className, d, x, y, size, hint }: MarkProps & { className: string; d: string }) {
+  return (
+    <g className={className} transform={`translate(${x} ${y}) scale(${size / 24})`} {...useMarkHint(hint)}>
+      {/* A clear square under the shape, so the hint shows anywhere on the mark, not only on its ink. */}
+      <rect className="mark-hit" width="24" height="24" />
+      <path d={d} />
+    </g>
+  );
+}
+
+/** With a hint, the mark can take the focus and shows its hint on hover, focus or tap; Esc hides it. */
+function useMarkHint(hint?: string) {
+  const hints = useContext(MarkHintContext);
+  if (!hint || !hints) return { "aria-hidden": true };
+  const show = (event: { currentTarget: Element }) => hints.show(hint, event.currentTarget);
+  return {
+    tabIndex: 0,
+    role: "img",
+    "aria-label": hint,
+    onMouseEnter: show,
+    onFocus: show,
+    onClick: show,
+    onMouseLeave: hints.hide,
+    onBlur: hints.hide,
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      hints.hide();
+      event.stopPropagation();
+    },
+  };
 }
 
 // Our own marks for the layers that are not vendors, drawn as outlines in the text colour:
@@ -31,9 +68,10 @@ const OUTLINES = {
 type Layer = keyof typeof OUTLINES;
 
 /** A layer's mark, in SVG coordinates. */
-export function LayerMark({ layer, x, y, size }: MarkProps & { layer: Layer }) {
+export function LayerMark({ layer, x, y, size, hint }: MarkProps & { layer: Layer }) {
   return (
-    <g className="layer-mark" transform={`translate(${x} ${y}) scale(${size / 24})`} aria-hidden="true">
+    <g className="layer-mark" transform={`translate(${x} ${y}) scale(${size / 24})`} {...useMarkHint(hint)}>
+      <rect className="mark-hit" width="24" height="24" />
       {OUTLINES[layer].map((d) => (
         <path key={d} d={d} />
       ))}
