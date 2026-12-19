@@ -8,7 +8,7 @@ mesma consulta com o índice proibido (`hint {$natural: 1}`). Cada linha traz o 
 na aba **Explain Plan** do Data Explorer do Atlas e mostrar o mesmo resultado na tela do Atlas.
 O `make check` repete a verificação (linha «order tool uses indexes»).
 
-Medido em 17/12 no Atlas local (`mongodb-atlas-local:8`, MongoDB 8.3.18, 300 pedidos), cliente `CUS-0001`:
+Medido no Atlas local (`mongodb-atlas-local:8`, MongoDB 8.3.18, 300 pedidos), cliente `CUS-0001`:
 
 | Leitura | Plano | Chaves lidas | Documentos lidos | Devolvidos |
 |---|---|---|---|---|

@@ -1,4 +1,4 @@
-# Atlas Triggers: order status moves on its own (TRG-01, TRG-02)
+# Atlas Triggers: order status moves on its own
 
 Two Triggers, same writes, both limited to `source: "live-demo"`:
 
@@ -22,7 +22,7 @@ otherwise fails with a message that points here.
 2. Sidebar **Linked Data Sources** → **Link a Data Source** → Atlas Cluster `retail-demo`,
    service name `mongodb-atlas` → **Save** (and **Deploy**, if a «Review Draft & Deploy» bar shows).
 
-## Scheduled Trigger (TRG-01)
+## Scheduled Trigger
 
 A **Scheduled Trigger** runs [`advance_order_status.js`](advance_order_status.js) every minute.
 It moves each order with `source: "live-demo"` one step, after 60 s in the current step:
@@ -70,7 +70,7 @@ orders and non-status updates do not fire it, and a duplicate event moves the or
 
 To stop it: **Triggers → advanceOrderStatus → Enabled off → Save**.
 
-## Database Trigger (TRG-02)
+## Database Trigger
 
 Not verified in Atlas: the 10 s wait uses the Node `timers` module, which the Atlas Functions
 JavaScript support page lists as «Fully Supported»; global `setTimeout` is not listed. If the

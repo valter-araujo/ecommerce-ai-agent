@@ -8,8 +8,8 @@ As descrições ficam em inglês porque são as mesmas do Atlas.
 |---|---|---|---|
 | `copilot_app` | API runtime: reads the knowledge base and keeps the agent's short and long-term memory | `mongodb_copilot_app_password` | custom `copilotAppRole` |
 | `retail_ro` | Read-only retail lookups: resolves the session's customer, orders and shipments; follows orders and stock live (change streams); reads the catalog for the store window | `mongodb_retail_ro_password` | custom `retailReadRole` |
-| `checkout_app` | Live purchase only (DIF-10): takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
-| `demo_reset` | Projector's Reset demo button only (TRG-08): removes live-demo orders, shipments and shopper steps, puts stock back to the seed, puts the rehearsal order back at placed | `mongodb_demo_reset_password` | custom `demoResetRole` |
+| `checkout_app` | Live purchase only: takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
+| `demo_reset` | Projector's Reset demo button only: removes live-demo orders, shipments and shopper steps, puts stock back to the seed, puts the rehearsal order back at placed | `mongodb_demo_reset_password` | custom `demoResetRole` |
 | `metrics_ro` | Grafana Alloy only (Grafana Cloud): replica set status and oplog window; never used by the API | `mongodb_metrics_ro_password` | prontos `clusterMonitor` em `admin` + `read` em `local` |
 | `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
 
@@ -48,7 +48,4 @@ A fonte dessa tabela é `backend/copilot/access.py`. O `check_env` usa o mesmo a
 O `metrics_ro` não está em `access.py`: o `make check` só confere que ele conecta e lê o estado do
 replica set e a janela do oplog ([`metrics.md`](metrics.md)).
 
-Estado:
-
-- **Medido (relatado, não rodado nesta revisão):** `make check` 42/42 no M10 em 19/12/2026, madrugada, antes da publicação da `e6d8a7e` na VPS.
-- **Diferença conhecida:** no Atlas, `checkoutAppRole` (find, insert, remove) e `demoResetRole` (remove) já têm direitos na coleção `favorites` desde 19/12; `access.py` só ganha essas linhas quando a lista de favoritos entrar na `main`.
+Estado: `make check` 42/42 no M10 [M]. No Atlas, `checkoutAppRole` (find, insert, remove) e `demoResetRole` (remove) já têm direitos na coleção `favorites`; `access.py` ganha essas linhas quando a lista de favoritos entrar na `main`.

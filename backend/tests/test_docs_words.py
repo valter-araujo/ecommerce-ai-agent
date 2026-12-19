@@ -18,8 +18,9 @@ PROTOCOL_TERMS = re.compile(r"hub\.challenge")
 EVALUATION = ["challenge", "banca", "avaliador", "entrevista", "processo seletivo", "role play"]
 PEOPLE_AND_OTHER_PROJECTS = ["valter", "ravis", "brvieira"]
 PRIVATE_ADDRESSES = ["logusconsultoria", "/Users/", r"189\.11\."]
+PROJECT_HISTORY = ["twilio", r"\b\d{1,2}/12\b", r"\b(DIF|PUB|TRG|FIM)-\d{2}\b"]
 WORDS_READERS_MUST_NOT_SEE = re.compile(
-    "|".join(EVALUATION + PEOPLE_AND_OTHER_PROJECTS + PRIVATE_ADDRESSES), re.IGNORECASE
+    "|".join(EVALUATION + PEOPLE_AND_OTHER_PROJECTS + PRIVATE_ADDRESSES + PROJECT_HISTORY), re.IGNORECASE
 )
 
 
