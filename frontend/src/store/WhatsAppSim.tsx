@@ -68,7 +68,14 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
         </header>
         <div className="wa-body">
           <section className="wa-stage" aria-label={w.title}>
+            {/* Option C (19/12): a realistic phone, metal rim and side buttons, phone-shaped (about 9:19.5). */}
+            <div className="wa-frame">
+            <span className="wa-key wa-key-action" aria-hidden="true" />
+            <span className="wa-key wa-key-up" aria-hidden="true" />
+            <span className="wa-key wa-key-down" aria-hidden="true" />
+            <span className="wa-key wa-key-side" aria-hidden="true" />
             <div className="wa-device">
+              <span className="wa-glass" aria-hidden="true" />
               <StatusBar locale={locale} />
               <div className="wa-head">
                 <button type="button" className="wa-head-back" aria-label={w.backToStore} onClick={onClose}>
@@ -104,6 +111,7 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
                 showRoutes={false}
               />
             </div>
+            </div>
             <p className="wa-note">{w.sameCustomer(name, session.customer.id)}</p>
           </section>
           {journeyOpen && <div className="wa-drawer-scrim" aria-hidden="true" onClick={closeJourney} />}
@@ -137,7 +145,7 @@ function StatusBar({ locale }: { locale: Locale }) {
   return (
     <div className="wa-status" aria-hidden="true">
       <span>{clock(locale, Date.now())}</span>
-      <span className="wa-camera" />
+      <span className="wa-island" />
       <span className="wa-status-icons">
         <span className="wa-bars">
           <i />
