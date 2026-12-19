@@ -62,8 +62,8 @@ export function withoutItem(cart: CartItem[], item: Pick<CartItem, "productId" |
 
 /** The same line priced for the shopper's region now: a cart kept across a sign-in keeps its sizes and quantities. */
 export function repriced(line: CartItem, card: ProductCard): CartItem {
-  const item = { ...itemOf(card, line.color, line.size), qty: line.qty };
-  return { ...item, qty: Math.min(item.qty, MAX_QTY, Math.max(item.units, 1)) };
+  const item = itemOf(card, line.color, line.size);
+  return { ...item, qty: Math.min(line.qty, MAX_QTY, Math.max(item.units, 1)) };
 }
 
 export function itemCount(cart: CartItem[]): number {
