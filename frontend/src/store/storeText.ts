@@ -275,6 +275,7 @@ const en = {
   release: (version: string, when: string) => `version ${version} · published ${when}`,
   returnsOrders: ["Returns", "& Orders"],
   atlasHint: "MongoDB Atlas: reads or writes a collection", // hint on the green leaf, wherever it shows
+  demoOnly: "For demo purposes only", // small line in the search-mode and query-path hints: they stay visible for the demo
   queryPath: "Query path", // the dashed strip under results, orders and account: the Atlas query behind them
   signInToFinish: "Sign in to check out",
   signInForMira: "Sign in to talk to Mira about your orders.",
@@ -645,6 +646,7 @@ const ptBR: StoreText = {
   release: (version, when) => `versão ${version} · publicada ${when}`,
   returnsOrders: ["Devoluções", "e Pedidos"],
   atlasHint: "MongoDB Atlas: lê ou grava numa coleção", // hint on the green leaf, wherever it shows
+  demoOnly: "Só para fins de demonstração", // small line in the search-mode and query-path hints: they stay visible for the demo
   queryPath: "Caminho da consulta", // the dashed strip under results, orders and account: the Atlas query behind them
   signInToFinish: "Entrar para finalizar",
   signInForMira: "Entre para a Mira ver seus pedidos.",
@@ -1011,6 +1013,7 @@ const es: StoreText = {
   release: (version, when) => `versión ${version} · publicada ${when}`,
   returnsOrders: ["Devoluciones", "y Pedidos"],
   atlasHint: "MongoDB Atlas: lee o escribe en una colección", // hint on the green leaf, wherever it shows
+  demoOnly: "Solo para fines de demostración", // small line in the search-mode and query-path hints: they stay visible for the demo
   queryPath: "Camino de la consulta", // the dashed strip under results, orders and account: the Atlas query behind them
   signInToFinish: "Entrar para finalizar",
   signInForMira: "Entra para que Mira vea tus pedidos.",

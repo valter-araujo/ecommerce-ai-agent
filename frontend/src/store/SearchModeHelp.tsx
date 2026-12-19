@@ -12,6 +12,8 @@ export function ModeTip({ s, mode }: { s: StoreText; mode: SearchMode }) {
   return (
     <span id={`mode-tip-${mode}`} className="mode-tip" aria-hidden="true">
       {s.modeHints[mode]} <code>{MODE_STAGE[mode]}</code>
+      {". "}
+      <small className="demo-note">{s.demoOnly}</small>
     </span>
   );
 }
@@ -55,6 +57,7 @@ export function SearchModeHelp({ s, current }: { s: StoreText; current: SearchMo
               </div>
             ))}
           </dl>
+          <small className="demo-note">{s.demoOnly}</small>
         </div>
       )}
     </span>
