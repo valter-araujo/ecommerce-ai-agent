@@ -3,9 +3,9 @@ export type Locale = "en" | "pt-BR" | "es";
 
 // The graph's routes (backend/copilot/routes.py) as the audience reads them.
 const ROUTE_NAMES: Record<Locale, Record<string, string>> = {
-  en: { retrieve: "knowledge base", orders: "orders", direct: "memory", refuse: "refused", forget: "forget" },
-  "pt-BR": { retrieve: "base de conhecimento", orders: "pedidos", direct: "memória", refuse: "recusa", forget: "esquecer" },
-  es: { retrieve: "base de conocimiento", orders: "pedidos", direct: "memoria", refuse: "rechazo", forget: "olvidar" },
+  en: { retrieve: "knowledge base (RAG)", orders: "orders", direct: "memory", refuse: "refused", forget: "forget" },
+  "pt-BR": { retrieve: "base de conhecimento (RAG)", orders: "pedidos", direct: "memória", refuse: "recusa", forget: "esquecer" },
+  es: { retrieve: "base de conocimiento (RAG)", orders: "pedidos", direct: "memoria", refuse: "rechazo", forget: "olvidar" },
 };
 export const LOCALES: Locale[] = ["pt-BR", "en", "es"];
 export const LOCALE_LABEL: Record<Locale, string> = { "pt-BR": "PT-BR", en: "EN", es: "ES" };
