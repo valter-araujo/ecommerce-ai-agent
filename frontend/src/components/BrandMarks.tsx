@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useContext } from "react";
+import { type KeyboardEvent, type ReactNode, useContext } from "react";
 import { MarkHintContext } from "./Hint";
 
 // The two vendors' marks in the graph: the MongoDB leaf where a step touches Atlas and the OpenAI mark where it
@@ -34,6 +34,11 @@ function VendorMark({ className, d, x, y, size, hint }: MarkProps & { className:
       <path d={d} />
     </g>
   );
+}
+
+/** SVG content that shows a hint like the marks do (the «(RAG)» on the retrieve node). */
+export function HintedGroup({ hint, children }: { hint: string; children: ReactNode }) {
+  return <g {...useMarkHint(hint)}>{children}</g>;
 }
 
 /** With a hint, the mark can take the focus and shows its hint on hover, focus or tap; Esc hides it. */

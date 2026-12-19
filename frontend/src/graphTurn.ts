@@ -4,6 +4,9 @@ import type { TraceEvent } from "./api";
 import { describe } from "./atlasIO";
 import type { Messages } from "./i18n";
 
+/** The retrieval step of RAG: reads knowledge_documents with Vector Search; answer writes from what it found. */
+export const RAG_NODE = "retrieve";
+
 /** Written by the API after the graph ends (agent_traces); shown in the footer, not as a node. */
 export const SAVE_STEP = "save_trace";
 
