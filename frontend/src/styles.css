@@ -176,11 +176,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .turn-panel { display: flex; flex-direction: column; gap: 12px; }
 .turn-summary { margin: 0; padding-left: 14px; border-left: 2px solid var(--action); font-size: 15px; line-height: 1.45; }
 .turn-meta, .turn-footer { margin: 0; font-size: 13px; color: var(--muted); }
-.memory-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.memory-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px 4px 8px; background: none; border: 1px solid var(--inputLine); border-radius: var(--radius-pill); color: var(--text); font-size: 13px; cursor: pointer; }
-.memory-chip.read, .memory-chip.untouched { border-color: var(--read); }
-.memory-chip.saved, .memory-chip.deleted { border-color: var(--write); }
-.memory-chip.rejected { color: var(--muted); }
+.node-rows .mem-tag { display: block; margin-top: 2px; font-family: var(--font-body); font-size: 10px; line-height: 1.3; color: var(--read); }
+.node-rows .mem-tag.saved, .node-rows .mem-tag.deleted { color: var(--write); }
+.node-rows .mem-tag.rejected { color: var(--muted); }
 .node-rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .node-rows li { border-bottom: 1px solid var(--line); }
 .node-rows li.open { background: var(--chip); border-radius: 10px; }
@@ -357,6 +355,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .turn-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 .turn-legend .hint { display: inline-flex; align-items: center; gap: 5px; cursor: help; }
 /* A new fact in the long-term memory: the amber chip flashes once (prévia 19/12). */
-.memory-chip.saved { animation: memory-saved 1.2s ease-out 1; }
+.node-rows .mem-tag.saved { animation: memory-saved 1.2s ease-out 1; }
 @keyframes memory-saved { from { background: color-mix(in srgb, var(--write) 25%, transparent); } to { background: none; } }
-@media (prefers-reduced-motion: reduce) { .memory-chip.saved { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .node-rows .mem-tag.saved { animation: none; } }
