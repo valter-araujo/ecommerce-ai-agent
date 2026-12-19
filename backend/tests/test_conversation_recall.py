@@ -11,6 +11,7 @@ from copilot.graph.nodes import (
     context_block,
     earlier_questions,
     fixed_answer,
+    history_for_answer,
     nothing_earlier_reply,
 )
 from copilot.llm import ANSWER_RULES
@@ -145,6 +146,23 @@ def test_after_a_question_the_recall_names_it_and_not_the_empty_conversation(loc
     block = context_block(state)
     assert f"{EARLIER_QUESTIONS_NOTE}«{question}»" in block
     assert NEW_CONVERSATION_NOTE not in block
+
+
+@pytest.mark.parametrize("locale", list(SESSIONS_BY_LOCALE))
+def test_the_llm_does_not_read_the_earlier_recall_and_its_empty_reply(locale):
+    """With the old «nothing earlier yet» in the history, gpt-4o-mini copied it 6 times in 9 (Mac, 19/12)."""
+    state = recall_after_a_question(locale)
+    recall, question = SESSIONS_BY_LOCALE[locale]
+
+    history = history_for_answer(state)
+
+    assert [message.content for message in history] == [question, "...", recall]
+
+
+def test_other_routes_read_the_whole_conversation():
+    state = {**recall_after_a_question("en"), "route": Route.RETRIEVE, "route_reason": "policy_keywords"}
+
+    assert history_for_answer(state) == state["messages"]
 
 
 @pytest.mark.parametrize("locale", list(SESSIONS_BY_LOCALE))

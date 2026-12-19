@@ -199,7 +199,7 @@ class CopilotNodes:
             return fixed
         started = time.perf_counter()
         style = AnswerStyle(role=state["role"], locale=state.get("locale"))
-        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], style)
+        result = self.deps.llm.answer(context_block(state), history_for_answer(state)[-HISTORY_WINDOW:], style)
         model = f"{self.settings.llm_model} (replay)" if result.replayed else self.settings.llm_model
         detail = {
             "model": model,
@@ -314,6 +314,21 @@ def earlier_questions(state) -> list[str]:
     Questions about the conversation itself are left out: they are not a topic to recall."""
     asked = [message.content for message in state["messages"][:-1] if message.type == "human"]
     return [text for text in asked if not is_recall_question(text)][-HISTORY_WINDOW:]
+
+
+def history_for_answer(state) -> list:
+    """The conversation the LLM reads. For a question about the conversation, earlier questions about it and
+    their replies are left out: the model copied an old «nothing earlier yet» instead of naming what came after."""
+    messages = state["messages"]
+    if not asks_to_recall(state):
+        return messages
+    kept, skip_reply = [], False
+    for message in messages[:-1]:
+        if message.type == "human":
+            skip_reply = is_recall_question(message.content)
+        if not skip_reply:
+            kept.append(message)
+    return [*kept, messages[-1]]
 
 
 def is_recall_question(text: str) -> bool:
