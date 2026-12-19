@@ -1,6 +1,6 @@
-# Canal WhatsApp pela Meta Cloud API (DIF-07)
+# Canal WhatsApp pela Meta Cloud API
 
-> **Estado em 18/12/2026: código pronto, canal desligado até existirem o Phone number ID e os três segredos da Meta.** Decisão de 18/12: número de **teste** da Meta no lugar do Twilio. O histórico do Twilio está no fim.
+> **Estado: código pronto, canal desligado até existirem o Phone number ID e os três segredos da Meta.** Usa o número de **teste** da Meta.
 
 Um agente, dois canais: a mensagem do WhatsApp passa pelo **mesmo grafo**, com os mesmos guardrails, a mesma memória no Atlas e o mesmo rastreio em `agent_traces`. No WhatsApp a pessoa é sempre **cliente** (nunca atendente).
 
@@ -79,16 +79,12 @@ Sem qualquer um deles, a API sobe igual, o log diz o que falta e o webhook respo
 | Se o número de teste aceita mensagem de quem não está na lista | A doc diz «até 5 destinatários», não fala de entrada |
 | Prazo de resposta do webhook | A doc não diz; respondemos 200 antes de rodar o agente |
 
-## Fontes (lidas em 18/12/2026)
+## Fontes
 
-- Get started: https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started (atualizada 04/11/2026)
+- Get started: https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started
 - Número de teste, até 5 destinatários: https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/
-- Limites e ritmo por usuário: https://developers.facebook.com/documentation/business-messaging/whatsapp/about-the-platform (atualizada 04/08/2026)
-- Webhook (GET, assinatura, TLS): https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint (atualizada 17/06/2026)
-- Reenvio e duplicatas: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview (atualizada 26/06/2026)
+- Limites e ritmo por usuário: https://developers.facebook.com/documentation/business-messaging/whatsapp/about-the-platform
+- Webhook (GET, assinatura, TLS): https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint
+- Reenvio e duplicatas: https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview
 - Envio de texto: https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/text-messages
 - Preço: https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing
-
-## Histórico: Twilio (16 e 17/12/2026)
-
-O primeiro adaptador (PR 101) usava o Twilio Sandbox. Medido em 17/12: o webhook na VPS recebeu mensagens reais e a assinatura conferiu, mas o envio pela conta trial foi recusado (erro 21654, trial só envia modelos) e, depois do upgrade, o sandbox sumiu do console. A troca para a Meta foi em 18/12; o código da Twilio e a dependência `twilio` saíram neste PR.

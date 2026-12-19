@@ -1,6 +1,6 @@
 # CI com runner no Mac (VM Lima própria)
 
-Atualizado em 17/12/2026, com a escolha «VM Lima própria». Sem usuário novo no macOS e sem sudo no Mac. A VM se chama `retail-ci` e é **separada** de qualquer outra VM do Mac, que não é tocada.
+Escolha: «VM Lima própria». Sem usuário novo no macOS e sem sudo no Mac. A VM se chama `retail-ci` e é **separada** de qualquer outra VM do Mac, que não é tocada.
 
 Marcas: **[M]** medido, **[I]** inferido (não executado), **[S]** suposição.
 
@@ -16,7 +16,7 @@ Marcas: **[M]** medido, **[I]** inferido (não executado), **[S]** suposição.
 | `.github/scripts/runner-vm/loop.sh` | Mac, conta do desenvolvedor, num tmux | pede ao GitHub **um runner efêmero JIT por job** e entrega à VM |
 | `.github/scripts/atlas-local.sh` | job | sobe `mongodb/mongodb-atlas-local:9` numa porta escolhida pelo Docker e apaga no fim |
 
-Por que nunca gasta minutos pagos: todo job pede `runs-on: [self-hosted, <CI_RUNNER>]`, então nunca cai num runner hospedado; com `CI_RUNNER` vazia os jobs saem *skipped* [M: PR 81, 17/12]. A tarifa de US$ 0,002/min para runner próprio anunciada em 16/12/2025 foi adiada e não está em vigor [I: fontes de terceiros, lidas em 17/12].
+Por que nunca gasta minutos pagos: todo job pede `runs-on: [self-hosted, <CI_RUNNER>]`, então nunca cai num runner hospedado; com `CI_RUNNER` vazia os jobs saem *skipped* [M].
 
 ## Isolamento
 
@@ -50,7 +50,7 @@ cd ~/Developer/ecommerce-ai-agent && tmux new -d -s retail-ci 'caffeinate -ims .
 cd ~/Developer/ecommerce-ai-agent && gh variable set CI_RUNNER --body retail-ci && gh workflow run ci.yml --ref main && sleep 30 && gh api repos/{owner}/{repo}/actions/runners --jq '.runners[] | "\(.name) \(.status) busy=\(.busy)"'
 ```
 
-## Desligar (obrigatório no ensaio de 18/12 e na demo de 23/12)
+## Desligar (obrigatório em ensaio e apresentação)
 
 Apaga a variável, para o laço e desliga a VM (devolve 4 GB de RAM ao Mac):
 
@@ -84,9 +84,9 @@ cd ~/Developer/ecommerce-ai-agent && limactl list && tmux ls && limactl shell re
 
 | Item | Estado |
 |---|---|
-| `provision.sh` num Ubuntu 24.04 (container x86 na nuvem, 17/12): saiu 0 em 43 s, segunda vez 3 s (idempotente); Python 3.12.3, Node v22.24.0 (SHA-256 conferido), Docker 29.1.3, runner 2.339.1 com SHA-256 conferido; `nft -c` aceita a guarda | [M] |
+| `provision.sh` num Ubuntu 24.04 (container x86 na nuvem): saiu 0 em 43 s, segunda vez 3 s (idempotente); Python 3.12.3, Node v22.24.0 (SHA-256 conferido), Docker 29.1.3, runner 2.339.1 com SHA-256 conferido; `nft -c` aceita a guarda | [M] |
 | Passos do CI na nuvem (PR 81): make test 151 ok; Atlas local 18 ok; replay 1 ok; frontend 16 ok; `actionlint` sem erros | [M] |
 | Sem `CI_RUNNER`, os 2 jobs saem *skipped* | [M] |
 | Imagem `mongodb/mongodb-atlas-local:9` tem `linux/arm64` | [M] |
-| Mac: macOS 27.4, arm64, 16 GB, 10 núcleos; Lima já instalado | [M, 17/12] |
+| Mac: macOS 27.4, arm64, 16 GB, 10 núcleos; Lima já instalado | [M] |
 | `limactl create` com estas opções, systemd na VM, guarda ativa, laço JIT de ponta a ponta | [I] até o primeiro run no Mac |

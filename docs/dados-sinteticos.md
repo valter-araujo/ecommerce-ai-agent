@@ -21,7 +21,7 @@ tem `source: "live-demo"`). Números são plausíveis para uma loja de moda on-l
 
 Os valores em dólar usam a cotação de `fx_rates` do mesmo dia (o Atlas Charts não faz `$lookup` na consulta do gráfico). A compra ao vivo usa as cotações de referência de `copilot/pricing.py`.
 
-## O que os números dizem (medido nos arquivos, 17/12)
+## O que os números dizem (medido nos arquivos)
 
 - Recompra: 183 clientes compraram, 31,1% com mais de um pedido; 77 nunca compraram.
 - Funil: 7.500 sessões, 12,1% põem no carrinho, 6,1% iniciam checkout, 4,0% compram.

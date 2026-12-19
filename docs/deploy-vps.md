@@ -1,4 +1,4 @@
-# Publicar na VPS (PUB-02)
+# Publicar na VPS
 
 VPS Hostinger (endereço em `VPS_SSH`, padrão no `deploy/vps.sh`), usuário `deploy` (chave `~/.ssh/retail_demo_vps`), ufw só com 22/80/443.
 Domínio: `PUBLIC_HOST` no `.env` (registro A para a VPS).

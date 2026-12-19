@@ -18,7 +18,7 @@ um número só e cada região trocava o símbolo (o Casaco de Lã Alder custava 
 | BRL | LATAM | 0,185 | ,90 | 37,90 | 500 |
 | SGD | APAC | 0,75 | ,90 | 9,90 | 130 |
 
-Premissas (17/12/2026):
+Premissas:
 
 - As cotações são **de referência, inventadas e plausíveis**, não dados de mercado; são as mesmas que já
   davam origem a `fx_rates` e a `totalUsd`. Não há fonte externa.

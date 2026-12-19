@@ -1,4 +1,4 @@
-# Metrics catalogue (DIF-02)
+# Metrics catalogue
 
 Closed list of the Prometheus series the demo sends to Grafana Cloud. The collector (Grafana Alloy) keeps only
 these names and labels; anything else is dropped before it leaves the VPS. No label carries a person: no customer
@@ -28,7 +28,7 @@ Sources, told apart by `source`:
 | Revenue per visitor | revenue / product_viewed |
 | Returning share | `retail_orders_total{customer_type="returning"}` / all orders |
 
-Measured 17/12 through Alloy to a local receiver: 35 business series at 600 visitors per minute (all regions and steps
+Measured through Alloy to a local receiver: 35 business series at 600 visitors per minute (all regions and steps
 reached).
 
 ## Band 2 · Agent (measured)
@@ -58,7 +58,7 @@ README). With `mongodb+srv` it follows the primary, also during a failover. Only
 (`enable_diagnostic_data`) and `replSetGetStatus` (`enable_replicaset_status`) are read: no per-collection or
 per-index stats.
 
-The raw output has about 16,600 lines (measured on mongod 8.0, 17/12); the collector keeps 34 names, 60 series on a
+The raw output has about 16,600 lines (measured on mongod 8.0); the collector keeps 34 names, 60 series on a
 one-node replica set. On the M10 (3 nodes) the per-member series triple: about 70 (inferred).
 
 | Panel | Series (PromQL idea) |
@@ -77,5 +77,5 @@ host name of each Atlas node; no person.
 ## Every series
 
 The collector adds `project="retail-copilot"`: the Grafana Cloud stack is shared with another project, so every panel filters on
-it. Measured end to end on 17/12 (agent with 4 turns + local replica set, through Alloy v1.22.0 to a remote-write
+it. Measured end to end (agent with 4 turns + local replica set, through Alloy v1.22.0 to a remote-write
 receiver): 107 series. Free plan: 10,000 active series, 14 days.
