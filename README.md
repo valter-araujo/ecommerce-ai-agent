@@ -99,11 +99,21 @@ answer -> END
 |---|---|
 | Cliente vem da sessão do servidor; rota por regras; filtro e piso da busca; filtro de pedidos; recusa; política de memória; auditoria | Redigir a resposta com o contexto dado; propor fatos candidatos; desempatar a rota quando nenhuma regra casa |
 
-| Memória | Onde | Identificador | Expira |
-|---|---|---|---|
-| Curta | `short_term_memory`, `checkpoint_writes` (MongoDBSaver) | `thread_id = <cliente>:<sessão>` | TTL 7 dias em `created_at` |
-| Longa | `agent_memories` (MongoDBStore) | namespace `myonlineretail/<cliente>/facts` no Painel de operações; `myonlineretail/<cliente>/visitors/<visitante>/facts` em cada celular ou WhatsApp (dois visitantes na mesma cliente não veem os fatos um do outro), key = tipo do fato | TTL 180 dias sem confirmação, em `updated_at` |
-| Auditoria | `memory_audit` | namespace + `ts` | não expira |
+### Memória curta e longa
+
+Tudo no MongoDB Atlas, banco `retail_demo`, gravado pelo usuário `copilot_app`. Quem apaga o que expirou
+é o próprio MongoDB, pelo índice TTL ([`indexes.py`](backend/copilot/indexes.py)); não há job de limpeza.
+
+| Coleção | O que guarda | Quem escreve | Chave | TTL |
+|---|---|---|---|---|
+| `short_term_memory` | Estado da conversa (checkpoint) a cada passo | `langgraph-checkpoint-mongodb` 0.5.1 (`MongoDBSaver`) | `thread_id = <cliente>:<sessão>` | 7 dias, em `created_at` |
+| `checkpoint_writes` | Gravações pendentes de cada checkpoint | `langgraph-checkpoint-mongodb` 0.5.1 | idem | 7 dias, em `created_at` |
+| `agent_memories` | Fatos do cliente (tamanho, canal preferido…), um por tipo | `langgraph-store-mongodb` 0.4.1 (`MongoDBStore`), depois da política em código | `myonlineretail/<cliente>/facts` no Painel de operações; `…/visitors/<visitante>/facts` na loja, no celular e no WhatsApp | 180 dias sem confirmação, em `updated_at` |
+| `memory_audit` | Cada fato gravado, trocado ou esquecido | código do agente (só `insert`) | namespace + `ts` | não expira |
+| `agent_traces` | Um rastreio por pergunta (nós, tempos, coleções) | código do agente (só `insert`) | `sessionId` + `at` | 30 dias, em `at` |
+
+Os prazos vêm do `.env` (`SHORT_TERM_TTL_DAYS`, `LONG_TERM_TTL_DAYS`, `TRACE_TTL_DAYS`), com esses padrões em
+[`config.py`](backend/copilot/config.py). Versões fixas em [`requirements.txt`](backend/requirements.txt).
 
 Passo a passo de uma pergunta, com o que é lido e gravado no Atlas: [`docs/fluxo-de-uma-pergunta.md`](docs/fluxo-de-uma-pergunta.md).
 
