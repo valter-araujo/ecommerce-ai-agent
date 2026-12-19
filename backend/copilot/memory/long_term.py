@@ -7,6 +7,8 @@ customer's own facts.
 namespace = (tenantId, customerId, "facts") for the projector,
             (tenantId, customerId, "visitors", visitorId, "facts") for one visitor;
 key = fact type. One key holds one value, so a new value for the same key supersedes the old one.
+The same namespace also keeps the customer's recent topics (key recent_topics, copilot.memory.topics):
+episodic memory next to the facts, with the same TTL, deleted with them by "forget my preferences".
 A search on the projector's namespace never reaches a visitor's: MongoDBStore matches the
 namespace element by element.
 
@@ -27,6 +29,7 @@ from pymongo.errors import PyMongoError
 
 from copilot import db
 from copilot.memory.semantic import TEXT_FIELD, fact_text, memory_index_config
+from copilot.memory.topics import RECENT_TOPICS, Topic, same_topic, with_topic
 from copilot.tracing import elapsed_ms
 
 log = logging.getLogger(__name__)
@@ -100,7 +103,7 @@ class Recall:
 
 @dataclass(frozen=True)
 class Forgotten:
-    count: int
+    count: int  # facts deleted; the recent topics go with them without being counted
     store_ms: float  # search + deletes in agent_memories
     audit_ms: float  # inserts in memory_audit
 
@@ -120,7 +123,26 @@ class LongTermMemory:
         return self.semantic is not None
 
     def load(self, owner: MemoryOwner) -> dict[str, str]:
-        return {item.key: item.value["value"] for item in self.store.search(owner.namespace(), limit=FACTS_LIMIT)}
+        """The owner's facts: {type: value}. The recent topics are read with recent_topics."""
+        items = self.store.search(owner.namespace(), limit=FACTS_LIMIT)
+        return {item.key: item.value["value"] for item in items if item.key != RECENT_TOPICS}
+
+    def recent_topics(self, owner: MemoryOwner) -> list[dict]:
+        """The owner's latest topics, newest first: [{topic, ref, count, last}]."""
+        item = self.store.get(owner.namespace(), RECENT_TOPICS)
+        return item.value["value"] if item else []
+
+    def note_topic(self, owner: MemoryOwner, topic: Topic, day: str, thread_id: str) -> str:
+        """Counts one more question on `topic`. Returns create (first time, audited) | update."""
+        topics = self.recent_topics(owner)
+        first_time = not any(same_topic(entry, topic) for entry in topics)
+        noted = {"value": with_topic(topics, topic, day), "source_thread": thread_id}
+        self.store.put(owner.namespace(), RECENT_TOPICS, noted)
+        if not first_time:
+            return "update"
+        after = f"{topic.name} {topic.ref}" if topic.ref else topic.name
+        self.write_audit(AuditEntry("create", owner.namespace(), RECENT_TOPICS, None, after, "episode", thread_id))
+        return "create"
 
     def recall(self, owner: MemoryOwner, question: str, limit: int) -> Recall:
         """The owner's facts closest in meaning to the question ($vectorSearch on agent_memories)."""
@@ -160,7 +182,7 @@ class LongTermMemory:
     def dated(self, owner: MemoryOwner) -> list[tuple[str, str, datetime]]:
         """Each fact with when it was last said, newest first (the account page lists them)."""
         items = self.store.search(owner.namespace(), limit=FACTS_LIMIT)
-        rows = [(item.key, item.value["value"], item.updated_at) for item in items]
+        rows = [(item.key, item.value["value"], item.updated_at) for item in items if item.key != RECENT_TOPICS]
         return sorted(rows, key=lambda row: row[2], reverse=True)
 
     def forget(self, owner: MemoryOwner, fact_type: str, thread_id: str) -> bool:
@@ -192,7 +214,8 @@ class LongTermMemory:
                 AuditEntry("delete", facts_namespace, item.key, item.value["value"], None, "user_request", thread_id)
             )
             audit_ms += elapsed_ms(started)
-        return Forgotten(count=len(items), store_ms=round(store_ms, 1), audit_ms=round(audit_ms, 1))
+        facts = sum(1 for item in items if item.key != RECENT_TOPICS)  # the reply counts preferences only
+        return Forgotten(count=facts, store_ms=round(store_ms, 1), audit_ms=round(audit_ms, 1))
 
     def reject(self, owner: MemoryOwner, fact_type: str, value: str, reason: str, thread_id: str) -> None:
         self.write_audit(AuditEntry("reject", owner.namespace(), fact_type, None, value, reason, thread_id))

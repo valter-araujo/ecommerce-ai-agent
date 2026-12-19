@@ -9,6 +9,8 @@ LANGUAGE_NAME = {"en": "English", "pt-BR": "Brazilian Portuguese", "es": "Spanis
 
 REPLIES = {
     "en": {
+        "earlier_visits": "We haven't talked about anything in this conversation yet. "
+        "On your previous visits you asked about: {topics}. Want to pick one up?",
         "nothing_earlier": "This conversation just started, so there is nothing earlier to recall yet. "
         "I remember the conversation while this session is open; preferences you ask me to keep, "
         "like contact channel or size, I remember on your next visits.",
@@ -30,6 +32,8 @@ REPLIES = {
         "whatsapp_unavailable": "The assistant is unavailable right now. Please try again in a few minutes.",
     },
     "pt-BR": {
+        "earlier_visits": "Nesta conversa ainda não falamos de nada. "
+        "Nas suas visitas anteriores, você perguntou sobre: {topics}. Quer retomar algum deles?",
         "nothing_earlier": "Esta conversa começou agora, então ainda não temos um assunto anterior. "
         "Eu lembro da conversa enquanto esta sessão estiver aberta; preferências que você me pedir para guardar, "
         "como canal de contato ou tamanho, eu lembro nas próximas visitas.",
@@ -52,6 +56,8 @@ REPLIES = {
         "whatsapp_unavailable": "O assistente está indisponível agora. Tente de novo em alguns minutos.",
     },
     "es": {
+        "earlier_visits": "En esta conversación todavía no hablamos de nada. "
+        "En tus visitas anteriores preguntaste por: {topics}. ¿Quieres retomar alguno?",
         "nothing_earlier": "Esta conversación acaba de empezar, así que todavía no hay un tema anterior. "
         "Recuerdo la conversación mientras esta sesión esté abierta; las preferencias que me pidas guardar, "
         "como canal de contacto o talla, las recuerdo en tus próximas visitas.",
@@ -103,6 +109,60 @@ FACT_LABELS = {
 }
 
 
+# How a recent topic (copilot.memory.topics) reads in a reply, and how its count and day read.
+TOPIC_TEXT = {
+    "en": {
+        "names": {
+            "order": "your orders",
+            "exchanges": "exchanges",
+            "returns": "returns",
+            "delivery_time": "delivery time",
+            "payment": "payment",
+            "care": "product care",
+            "sizing": "sizing",
+            "store_policy": "store policies",
+            "preference": "your preferences",
+        },
+        "order": "order {ref}",
+        "repeated": "{count} times, last on {day}",
+        "and": " and ",
+    },
+    "pt-BR": {
+        "names": {
+            "order": "os seus pedidos",
+            "exchanges": "trocas",
+            "returns": "prazo de troca e devolução",
+            "delivery_time": "prazo de entrega",
+            "payment": "pagamento",
+            "care": "cuidados com a peça",
+            "sizing": "tamanhos",
+            "store_policy": "políticas da loja",
+            "preference": "as suas preferências",
+        },
+        "order": "o pedido {ref}",
+        "repeated": "{count} vezes, a última em {day}",
+        "and": " e ",
+    },
+    "es": {
+        "names": {
+            "order": "tus pedidos",
+            "exchanges": "cambios",
+            "returns": "plazo de devolución",
+            "delivery_time": "plazo de entrega",
+            "payment": "pago",
+            "care": "cuidado de la prenda",
+            "sizing": "tallas",
+            "store_policy": "políticas de la tienda",
+            "preference": "tus preferencias",
+        },
+        "order": "el pedido {ref}",
+        "repeated": "{count} veces, la última el {day}",
+        "and": " y ",
+    },
+}
+MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
 def fixed_reply(locale: str | None, key: str, **values) -> str:
     """The reply `key` in the screen's language (English if the language is not offered)."""
     table = REPLIES.get(locale or DEFAULT_LOCALE, REPLIES[DEFAULT_LOCALE])
@@ -120,3 +180,30 @@ def saved_facts_sentence(locale: str | None, facts: dict[str, str]) -> str:
     labels = FACT_LABELS.get(locale or DEFAULT_LOCALE, FACT_LABELS[DEFAULT_LOCALE])
     listed = ", ".join(f"{labels.get(fact_type, fact_type)} {value}" for fact_type, value in facts.items())
     return fixed_reply(locale, "saved_facts", facts=listed)
+
+
+def earlier_visits_sentence(locale: str | None, topics: list[dict]) -> str:
+    """The fixed reply listing the topics of earlier visits, e.g. "... returns (3 times, last on Dec 19) ..."."""
+    language = locale if locale in TOPIC_TEXT else DEFAULT_LOCALE
+    listed = [topic_phrase(language, entry) for entry in topics]
+    joined = ", ".join(listed[:-1]) + TOPIC_TEXT[language]["and"] + listed[-1] if len(listed) > 1 else listed[0]
+    return fixed_reply(language, "earlier_visits", topics=joined)
+
+
+def topic_phrase(language: str, entry: dict) -> str:
+    """One topic with its count and day: "prazo de entrega (3 vezes, a última em 19/12)" or "o pedido ORD-1 (18/12)"."""
+    text = TOPIC_TEXT[language]
+    name = (
+        text["order"].format(ref=entry["ref"])
+        if entry.get("ref")
+        else text["names"].get(entry["topic"], entry["topic"])
+    )
+    day = short_day(language, entry["last"])
+    when = text["repeated"].format(count=entry["count"], day=day) if entry["count"] > 1 else day
+    return f"{name} ({when})"
+
+
+def short_day(language: str, iso_day: str) -> str:
+    """2026-12-19 as the screen language writes a day: "Dec 19" or "19/12"."""
+    _, month, day = iso_day.split("-")
+    return f"{MONTHS_EN[int(month) - 1]} {int(day)}" if language == "en" else f"{day}/{month}"

@@ -106,7 +106,7 @@ Tudo no MongoDB Atlas, banco `retail_demo`, gravado pelo usuário `copilot_app`.
 |---|---|---|---|---|
 | `short_term_memory` | Estado da conversa (checkpoint) a cada passo | `langgraph-checkpoint-mongodb` 0.5.1 (`MongoDBSaver`) | `thread_id = <cliente>:<sessão>` | 7 dias, em `created_at` |
 | `checkpoint_writes` | Gravações pendentes de cada checkpoint | `langgraph-checkpoint-mongodb` 0.5.1 | idem | 7 dias, em `created_at` |
-| `agent_memories` | Fatos do cliente (tamanho, canal preferido…), um por tipo | `langgraph-store-mongodb` 0.4.1 (`MongoDBStore`), depois da política em código | `myonlineretail/<cliente>/facts` no Painel de operações; `…/visitors/<visitante>/facts` na loja, no celular e no WhatsApp | 180 dias sem confirmação, em `updated_at` |
+| `agent_memories` | Fatos do cliente (tamanho, canal preferido…), um por tipo, e os últimos assuntos perguntados (`recent_topics`, memória episódica) | `langgraph-store-mongodb` 0.4.1 (`MongoDBStore`), depois da política em código | `myonlineretail/<cliente>/facts` no Painel de operações; `…/visitors/<visitante>/facts` na loja, no celular e no WhatsApp | 180 dias sem confirmação, em `updated_at` |
 | `memory_audit` | Cada fato gravado, trocado ou esquecido | código do agente (só `insert`) | namespace + `ts` | não expira |
 | `agent_traces` | Um rastreio por pergunta (nós, tempos, coleções) | código do agente (só `insert`) | `sessionId` + `at` | 30 dias, em `at` |
 

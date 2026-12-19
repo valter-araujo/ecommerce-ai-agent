@@ -128,6 +128,17 @@ def test_forget_needs_an_explicit_request(text, forget):
         ("¿de qué hablamos antes?", Route.DIRECT),
         ("resume nuestra conversación", Route.DIRECT),
         ("resuma meu último pedido", Route.ORDERS),
+        # Typed fast, as a visitor did on the VPS (19/12).
+        ("what we are talking before???", Route.DIRECT),
+        ("what were we talking about?", Route.DIRECT),
+        ("sobre o que estávamos falando antes?", Route.DIRECT),
+        ("¿de qué estábamos hablando antes?", Route.DIRECT),
+        ("o que a gente tava falando?", Route.DIRECT),
+        ("de qué hablábamos", Route.DIRECT),
+        ("what we are talking before??", Route.DIRECT),
+        ("Quanto tempo leva a entrega antes do Natal?", Route.RETRIEVE),
+        ("Where is my order? I asked for it to arrive before Friday", Route.ORDERS),
+        ("Can I return an item I bought before Christmas?", Route.RETRIEVE),
     ],
 )
 def test_rules_choose_the_route(text, route):
@@ -135,7 +146,13 @@ def test_rules_choose_the_route(text, route):
 
 
 @pytest.mark.parametrize(
-    "text", ["sobre o que falamos anteriormente", "What did I ask you before?", "¿de qué hablamos antes?"]
+    "text",
+    [
+        "sobre o que falamos anteriormente",
+        "What did I ask you before?",
+        "¿de qué hablamos antes?",
+        "what we are talking before???",
+    ],
 )
 def test_conversation_questions_have_their_own_reason(text):
     from copilot.tools.guardrails import RECALL_REASON

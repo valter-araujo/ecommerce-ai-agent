@@ -9,6 +9,7 @@ and the fact proposal inside memory_policy.
 
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Callable
 
 from langchain_core.messages import AIMessage
@@ -21,8 +22,9 @@ from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, MemoryOwner, Recall, RelevantFact
 from copilot.memory.semantic import EMBEDDING_PROVIDER, MEMORY_VECTOR_INDEX
+from copilot.memory.topics import RECENT_TOPICS, context_line, topic_of
 from copilot.regions import shopping_region
-from copilot.replies import fixed_reply, saved_facts_sentence
+from copilot.replies import earlier_visits_sentence, fixed_reply, saved_facts_sentence
 from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
@@ -104,19 +106,21 @@ class CopilotNodes:
         owner = memory_owner(state, config)
         started = time.perf_counter()
         facts = self.deps.memory.load(owner)
+        topics = self.deps.memory.recent_topics(owner)
         listed_ms = elapsed_ms(started)
         # The checkpointer read the thread before the graph started: no time is spent on it here.
         thread = event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])})
         thread["ms"] = 0.0
         namespace = "/".join(owner.namespace())
-        store = event("load_memory", "read", db.MEMORIES, {"namespace": namespace, "facts": facts})
+        detail = {"namespace": namespace, "facts": facts, "topics": len(topics)}
+        store = event("load_memory", "read", db.MEMORIES, detail)
         store["ms"] = listed_ms
         reads = [thread, store]
         if facts or self.deps.memory.semantic_on:  # with Voyage on, the search runs even on an empty memory (0 hits)
             recall = self.deps.memory.recall(owner, last_user_text(state), self.settings.memory_recall_limit)
             facts = most_relevant_first(facts, recall.facts)
             reads.append(recall_event(namespace, recall))
-        return {"facts": facts, "trace": state["trace"] + reads}
+        return {"facts": facts, "topics": topics, "trace": state["trace"] + reads}
 
     @traced
     def route(self, state):
@@ -226,6 +230,12 @@ class CopilotNodes:
 
     @traced
     def memory_policy(self, state, config: RunnableConfig):
+        """What this turn leaves in long-term memory: the preferences the customer stated, then the topic."""
+        update = self.preference_facts(state, config)
+        noted = self.note_topic(state, config)
+        return {**update, "trace": update["trace"] + noted}
+
+    def preference_facts(self, state, config: RunnableConfig) -> dict:
         """The LLM proposes facts from the user's words; policy.decide accepts or rejects each one."""
         text = last_user_text(state)
         reason = skip_reason(state["route"], text)
@@ -254,6 +264,16 @@ class CopilotNodes:
             events.append({**memory_event(decision, operation), "ms": elapsed_ms(started)})
         return {"facts": facts, "saved_now": saved_now, "trace": state["trace"] + events}
 
+    def note_topic(self, state, config: RunnableConfig) -> list[dict]:
+        """Counts the topic of this question in the customer's recent topics; none for turns without one."""
+        topic = topic_of(state["route"], state["route_reason"], last_user_text(state))
+        if topic is None:
+            return []
+        started = time.perf_counter()
+        operation = self.deps.memory.note_topic(memory_owner(state, config), topic, today(), thread_of(config))
+        detail = {"type": RECENT_TOPICS, "topic": topic.name, "ref": topic.ref, "op": f"topic_{operation}"}
+        return [{**event("memory_policy", "write", db.MEMORIES, detail), "ms": elapsed_ms(started)}]
+
     def model_label(self) -> str:
         """The model as the trace shows it; replay mode never calls the provider."""
         replayed = self.settings.llm_mode == "replay"
@@ -275,7 +295,8 @@ def fixed_answer(state) -> dict | None:
         return reply_update(state, fixed_reply(locale, "not_found"), decided)
     if asks_to_recall_an_empty_conversation(state):
         decided = event("answer", "decide", None, {"reason": "no_earlier_messages"})
-        return reply_update(state, nothing_earlier_reply(locale, state.get("facts", {})), decided)
+        reply = nothing_earlier_reply(locale, state.get("facts", {}), state.get("topics", []))
+        return reply_update(state, reply, decided)
     return None
 
 
@@ -284,9 +305,10 @@ def asks_to_recall_an_empty_conversation(state) -> bool:
     return state["route_reason"] == guardrails.RECALL_REASON and len(state["messages"]) == 1
 
 
-def nothing_earlier_reply(locale: str | None, facts: dict[str, str]) -> str:
-    """Says the conversation just started, then lists the saved preferences, if any."""
-    sentences = [fixed_reply(locale, "nothing_earlier"), saved_facts_sentence(locale, facts)]
+def nothing_earlier_reply(locale: str | None, facts: dict[str, str], topics: list[dict]) -> str:
+    """Says the conversation just started (with the topics of earlier visits, if any), then the saved preferences."""
+    opening = earlier_visits_sentence(locale, topics) if topics else fixed_reply(locale, "nothing_earlier")
+    sentences = [opening, saved_facts_sentence(locale, facts)]
     return " ".join(sentence for sentence in sentences if sentence)
 
 
@@ -308,6 +330,11 @@ def skip_reason(route: str, text: str) -> str | None:
 def last_user_text(state) -> str:
     """The latest HUMAN message: facts must never come from the AI's own words."""
     return next(message.content for message in reversed(state["messages"]) if message.type == "human")
+
+
+def today() -> str:
+    """The day a topic is noted on, in UTC like every date in Atlas: 2026-12-19."""
+    return datetime.now(timezone.utc).date().isoformat()
 
 
 def thread_of(config: RunnableConfig) -> str:
@@ -373,13 +400,22 @@ def recall_event(namespace: str, recall: Recall) -> dict:
     return read
 
 
+# Without this line the model, asked "what were we talking about?" in a new session, answered
+# "we discussed your preferences and order details" (seen on the VPS, 19/12): it took the CONTEXT for a past chat.
+NEW_CONVERSATION_NOTE = "This is a new conversation: no message came before the customer's question."
+
+
 def context_block(state) -> str:
     """What the LLM sees besides the conversation: facts, numbered sources, orders."""
     customer = state["customer"]
     name = customer.get("displayName", customer["_id"])
     lines = [f"Customer: {name}, region: {customer['region']}, tier: {customer['tier']}"]
+    if len(state.get("messages", [])) == 1:
+        lines.append(NEW_CONVERSATION_NOTE)
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
+    if state.get("topics"):
+        lines.append("Earlier topics of this customer, this and previous visits: " + context_line(state["topics"]))
     if state.get("saved_now"):
         lines.append("Saved in this turn: " + ", ".join(f"{key}={value}" for key, value in state["saved_now"].items()))
     for number, chunk in enumerate(state.get("context", []), start=1):

@@ -51,6 +51,13 @@ const RETRIEVE = [
   SAVED,
 ];
 
+// a2: the same question, with its topic noted in the episodic memory
+const TOPIC_NOTED = [
+  ...RETRIEVE.slice(0, -1),
+  ev("memory_policy", "write", "agent_memories", { type: "recent_topics", topic: "returns", op: "topic_update" }, 3, 3),
+  SAVED,
+];
+
 // b: a preference saved, then an order looked up
 const SAVE_AND_ORDER = [
   ...START,
@@ -133,6 +140,14 @@ describe("customer memory", () => {
     expect(customerMemory(SAVE_AND_ORDER)).toEqual({ kind: "saved", values: ["whatsapp"] });
     expect(customerMemory(REJECTED)).toEqual({ kind: "rejected", value: "email", reason: "temporary_statement" });
     expect(customerMemory(FORGET)).toEqual({ kind: "deleted", count: 2, audited: true });
+    expect(customerMemory(TOPIC_NOTED)).toEqual({ kind: "topic" });
+  });
+  it("says when only the topic of the question was noted", () => {
+    expect(customerChip(t, customerMemory(TOPIC_NOTED))).toBe("memória longa · 180 dias · assunto anotado");
+    expect(summarySentence(t, "retrieve", TOPIC_NOTED)).toBe(
+      "Achou 3 trechos da política por significado no MongoDB Atlas. Anotou o assunto na memória do cliente.",
+    );
+    expect(memoryNode(customerMemory(TOPIC_NOTED))).toBe("memory_policy");
   });
   it("labels the chip and opens the node that explains it", () => {
     expect(customerChip(t, customerMemory(RETRIEVE))).toBe("memória longa · 180 dias · nada novo");
@@ -153,6 +168,12 @@ describe("summarySentence", () => {
       "Consultou o pedido ORD-199001 só para leitura. Guardou «whatsapp» na memória do cliente.",
     );
     expect(summarySentence(t, "direct", REJECTED)).toBe(
+      "Respondeu com a memória do cliente: esta conversa ainda não tinha mensagens anteriores. Não guardou «email» (temporário); a recusa ficou na auditoria.",
+    );
+    const laterInTheConversation = REJECTED.map((event) =>
+      event.node === "load_memory" && "thread_messages" in event.detail ? { ...event, detail: { thread_messages: 3 } } : event,
+    );
+    expect(summarySentence(t, "direct", laterInTheConversation)).toBe(
       "Respondeu com a memória da conversa e do cliente. Não guardou «email» (temporário); a recusa ficou na auditoria.",
     );
     expect(summarySentence(t, "forget", FORGET)).toContain("Apagou 2 preferências");
