@@ -210,7 +210,7 @@ const en = {
     meaningNo: "Its meaning was not similar enough.",
     score: "final score",
     strip: (words: number, meaning: number, both: number) =>
-      `Exact: ${words || "none"} · Smart: ${meaning === 1 ? "the most similar" : `${meaning} most similar`} · ${both || "none"} in both`,
+      `${words ? `Exact search found ${words}` : "Exact search found none"} · Smart search found ${meaning === 1 ? "the most similar" : meaning ? `the ${meaning} most similar` : "none"} · ${both ? `${both} ${both === 1 ? "appears" : "appear"} in\u00a0both` : "none appear in\u00a0both"}`,
     combineBy: "Combine by",
     movedTo: (from: number, to: number) => `${to < from ? "Rose" : "Fell"} from #${from} to #${to} `,
     demoMode: "Demo mode: show why",
@@ -583,7 +583,7 @@ const ptBR: StoreText = {
     average: "média",
     reordered: (by) => `Lista reordenada por ${by.toLowerCase()}.`,
     strip: (words, meaning, both) =>
-      `Exata: ${words || "nenhum"} · Inteligente: ${meaning === 1 ? "o mais parecido" : `${meaning} mais parecidos`} · ${both || "nenhum"} nas duas`,
+      `${words ? `Busca exata achou ${words}` : "Busca exata não achou nenhum"} · ${meaning ? `Busca inteligente trouxe ${meaning === 1 ? "o mais parecido" : `os ${meaning} mais parecidos`}` : "Busca inteligente não trouxe nenhum"} · ${both ? `${both} ${both === 1 ? "aparece" : "aparecem"} nas\u00a0duas` : "nenhum aparece nas\u00a0duas"}`,
   },
   installmentsWithTax: (value) => `ou 6× ${value} sem juros, com impostos`,
   reviews: (n) => `${n} ${n === 1 ? "avaliação" : "avaliações"}`,
@@ -940,7 +940,7 @@ const es: StoreText = {
     average: "promedio",
     reordered: (by) => `Lista reordenada por ${by.toLowerCase()}.`,
     strip: (words, meaning, both) =>
-      `Exacta: ${words || "ninguno"} · Inteligente: ${meaning === 1 ? "el más parecido" : `${meaning} más parecidos`} · ${both || "ninguno"} en las dos`,
+      `${words ? `Búsqueda exacta encontró ${words}` : "Búsqueda exacta no encontró ninguno"} · ${meaning ? `Búsqueda inteligente trajo ${meaning === 1 ? "el más parecido" : `los ${meaning} más parecidos`}` : "Búsqueda inteligente no trajo ninguno"} · ${both ? `${both} ${both === 1 ? "aparece" : "aparecen"} en las\u00a0dos` : "ninguno aparece en las\u00a0dos"}`,
   },
   installmentsWithTax: (value) => `o 6 cuotas de ${value} sin interés, con impuestos`,
   reviews: (n) => `${n} ${n === 1 ? "reseña" : "reseñas"}`,
