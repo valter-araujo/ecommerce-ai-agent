@@ -22,7 +22,7 @@ from copilot.pricing import (
     shelf_price,
 )
 from copilot.store import Filters, StoreQuery, card_from, shown_cards
-from scripts import generate_data
+from scripts import generate_data, price_catalog
 from scripts.seed import load_seed_documents
 from scripts.synthetic_checkout import FunnelFactory, build_catalog
 
@@ -134,3 +134,11 @@ def test_the_price_ceiling_is_in_the_shopper_currency():
     assert [card.id for card in shown_cards([{**coat, "stock": []}], query)] == ["PRD-0001"]
     cheaper = StoreQuery("myonlineretail", "LATAM", "", filters=Filters(max_price=1145.89))
     assert shown_cards([{**coat, "stock": []}], cheaper) == []
+
+
+def test_the_price_catalog_of_the_screen_covers_every_product_and_currency():
+    """pricing.catalog.json (make price-catalog) is what copilot/pricing.py gives today, for all 50 products."""
+    on_disk = json.loads(price_catalog.OUT.read_text())
+    assert on_disk == price_catalog.catalog()
+    assert {row["productId"] for row in on_disk["rows"]} == set(PRODUCTS)
+    assert {row["currency"] for row in on_disk["rows"]} == set(CURRENCY_RULES)

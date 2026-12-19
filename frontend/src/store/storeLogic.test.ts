@@ -87,8 +87,16 @@ describe("sizes and stock", () => {
 });
 
 describe("price and rating", () => {
-  it("splits the price in six, rounded down to the cent", () => {
-    expect(installment(212.19)).toBe(35.36);
+  it("splits the price in six, rounded to the nearest cent", () => {
+    expect(installment(612.59)).toBe(102.1); // R$ 556,90 + 10%: 102,098 → 102,10, not 102,09
+    expect(installment(212.19)).toBe(35.37);
+    expect(installment(600)).toBe(100);
+  });
+  it("six installments stay within a few cents of the total, for any price", () => {
+    for (let total = 1; total < 3000; total += 7.13) {
+      const price = Math.round(total * 100) / 100;
+      expect(Math.abs(installment(price) * 6 - price)).toBeLessThanOrEqual(0.03 + 1e-9);
+    }
   });
   it("draws half stars", () => {
     expect(stars(3.5)).toEqual(["full", "full", "full", "half", "empty"]);

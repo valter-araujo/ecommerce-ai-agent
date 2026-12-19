@@ -10,7 +10,7 @@ import { ProductTile } from "./ProductTile";
 import { ReportDialog } from "./ReportDialog";
 import { RestockNotice } from "./RestockNotice";
 import { installment, mySize, sizeLabel, sizeOrder, stars, trustLines, unitsOfSize } from "./storeLogic";
-import type { StoreText } from "./storeText";
+import { regionName, type StoreText } from "./storeText";
 import { priceWithTax } from "./cart";
 
 interface PageProps {
@@ -197,7 +197,7 @@ export function ProductPage(props: PageProps) {
                 <ul>
                   {others.map(([region, n]) => (
                     <li key={region}>
-                      {s.regions[region] ?? region}: {n}
+                      {regionName(region, locale)}: {n}
                     </li>
                   ))}
                 </ul>

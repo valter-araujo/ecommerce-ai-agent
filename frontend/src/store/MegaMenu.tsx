@@ -34,7 +34,7 @@ interface MegaMenuProps {
   s: StoreText;
   session: Session;
   locale: Locale;
-  place: string; // the region's warehouse city, in the shopper's words
+  place: string; // where the region ships from, with its preposition ("nos EUA")
   filters: StoreFilters;
   narrowing: MenuNarrowing;
   onPick: (pick: MenuPick) => void;

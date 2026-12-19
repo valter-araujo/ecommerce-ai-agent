@@ -85,7 +85,7 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
           </button>
         </header>
         {stage.kind === "placed" ? (
-          <Confirmation s={s} session={session} locale={locale} place={place} result={stage.result} items={stage.items} />
+          <Confirmation s={s} session={session} locale={locale} result={stage.result} items={stage.items} />
         ) : cart.length === 0 ? (
           <p className="drawer-empty muted">{s.emptyCart}</p>
         ) : (
@@ -231,12 +231,11 @@ interface ConfirmationProps {
   s: StoreText;
   session: Session;
   locale: Locale;
-  place: string;
   result: CheckoutResult;
   items: CartItem[];
 }
 
-function Confirmation({ s, session, locale, place, result, items }: ConfirmationProps) {
+function Confirmation({ s, session, locale, result, items }: ConfirmationProps) {
   const total = result.totals ? formatMoney(result.totals.total, result.totals.currency, locale) : "";
   const icons = ["inbox", "package", "truck", "house"] as const;
   return (
@@ -249,7 +248,7 @@ function Confirmation({ s, session, locale, place, result, items }: Confirmation
           <h3>{s.orderConfirmed(result.order_id ?? "")}</h3>
           <span className="muted">
             <Icon name="calendar" size={16} />
-            {s.arrives(session.customer.name?.split(" ")[0] ?? "", place)}
+            {s.arrives(session.customer.name?.split(" ")[0] ?? "")}
           </span>
         </div>
       </div>
