@@ -89,5 +89,6 @@ DEMO_RESET = {
     "must_not_write": [db.CUSTOMERS, db.PRODUCTS, db.KNOWLEDGE] + MEMORY + [db.MEMORY_AUDIT, db.AGENT_TRACES],
 }
 
-# seed_admin: scripts only (seed, create_indexes). Built-in roles readWrite and
-# dbAdmin on the demo database. Never given to the API.
+# seed_admin: scripts only (seed, create_indexes, validation). Built-in roles readWrite and
+# dbAdmin on the demo database, plus clusterMonitor on admin (read-only: rs.conf() and rs.status()
+# from mongosh; Atlas custom roles do not accept replSetGetConfig alone). Never given to the API.
