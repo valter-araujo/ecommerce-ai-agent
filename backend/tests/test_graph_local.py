@@ -176,7 +176,8 @@ def test_portuguese_preference_is_saved_and_read_in_a_new_session(stack):
     assert proposal["op"] == "llm" and proposal["detail"]["candidates"] == 1  # the model call is its own row
     assert "tokens" in proposal["detail"] and proposal["detail"]["llm_ms"] == proposal["ms"]
     assert "Saved in this turn: contact_channel=whatsapp" in saved["reply"]  # FakeLLM echoes the last context line
-    stored = database[db.MEMORIES].find_one({"namespace": ["myonlineretail", "CUS-0020", "facts"]})
+    facts = {"namespace": ["myonlineretail", "CUS-0020", "facts"], "key": "contact_channel"}  # not recent_topics
+    stored = database[db.MEMORIES].find_one(facts)
     assert stored and stored["key"] == "contact_channel" and stored["value"]["value"] == "whatsapp"
     turn = agent.ask("CUS-0020", "it-pt-ask", "Qual o canal preferido da Ana?", locale="pt-BR")
     loaded = next(item for item in turn["trace"] if item["node"] == "load_memory" and "facts" in item["detail"])
