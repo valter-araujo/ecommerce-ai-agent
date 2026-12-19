@@ -134,10 +134,10 @@ describe("customer memory", () => {
     expect(customerMemory(FORGET)).toEqual({ kind: "deleted", count: 2, audited: true });
   });
   it("labels the chip and opens the node that explains it", () => {
-    expect(customerChip(t, customerMemory(RETRIEVE))).toBe("cliente · 180 dias · nada novo");
-    expect(customerChip(t, customerMemory(SAVE_AND_ORDER))).toBe("cliente · guardou whatsapp · auditado");
-    expect(customerChip(t, customerMemory(REJECTED))).toBe("cliente · não guardou email: temporário · auditado");
-    expect(customerChip(t, customerMemory(FORGET))).toBe("cliente · apagou 2 fatos · auditado");
+    expect(customerChip(t, customerMemory(RETRIEVE))).toBe("memória longa · 180 dias · nada novo");
+    expect(customerChip(t, customerMemory(SAVE_AND_ORDER))).toBe("memória longa · guardou «whatsapp» · auditado");
+    expect(customerChip(t, customerMemory(REJECTED))).toBe("memória longa · não guardou «email»: temporário · auditado");
+    expect(customerChip(t, customerMemory(FORGET))).toBe("memória longa · apagou 2 fatos · auditado");
     expect(memoryNode(customerMemory(FORGET))).toBe("forget");
     expect(memoryNode(customerMemory(REJECTED))).toBe("memory_policy");
   });

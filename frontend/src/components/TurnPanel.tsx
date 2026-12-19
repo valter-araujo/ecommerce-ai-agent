@@ -32,10 +32,16 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
       <p className="turn-summary">{summarySentence(t, turn.route, turn.trace)}</p>
       <p className="turn-meta">{t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)))}</p>
       <div className="memory-chips">
-        <button type="button" className="memory-chip read" onClick={() => toggle("load_memory")}>
+        <button type="button" className="memory-chip read" title={t.memShortHint} onClick={() => toggle("load_memory")}>
+          <Hint text={t.memShortHint} focusable={false} align="start">
+            <BrandIcon brand="mongodb" size={14} />
+          </Hint>
           {t.memConversation}
         </button>
-        <button type="button" className={`memory-chip ${memory.kind}`} onClick={() => toggle(memoryNode(memory))}>
+        <button type="button" className={`memory-chip ${memory.kind}`} title={t.memLongHint} onClick={() => toggle(memoryNode(memory))}>
+          <Hint text={t.memLongHint} focusable={false} align="start">
+            <BrandIcon brand="mongodb" size={14} />
+          </Hint>
           {customerChip(t, memory)}
         </button>
       </div>
