@@ -20,12 +20,12 @@ from copilot import db
 from copilot.config import Settings
 from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
-from copilot.memory.long_term import LongTermMemory, MemoryOwner, Recall, RelevantFact
+from copilot.memory.long_term import LongTermMemory, MemoryOwner, Origin, Recall, RelevantFact
 from copilot.memory.semantic import EMBEDDING_PROVIDER, MEMORY_VECTOR_INDEX
 from copilot.memory.topics import RECENT_TOPICS, context_line, topic_of
 from copilot.regions import shopping_region
 from copilot.replies import earlier_visits_sentence, fixed_reply, saved_facts_sentence
-from copilot.roles import Role
+from copilot.roles import Channel, Role, known_channel
 from copilot.routes import Route
 from copilot.tools import guardrails
 from copilot.tools.orders_lookup import attach_shipments, find_orders, orders_limit
@@ -82,16 +82,18 @@ class CopilotNodes:
         if customer is None:
             raise UnknownCustomer(customer_id)
         customer["region"] = shopping_region(customer)  # Mexico is served by the US: policies and stock from there
+        channel = origin_of(config).channel
         read = event(
             "resolve_scope",
             "read",
             db.CUSTOMERS,
-            {"filter": {"_id": customer_id}, "region": customer["region"], "role": role},
+            {"filter": {"_id": customer_id}, "region": customer["region"], "role": role, "channel": channel},
         )
         # Reset the per-turn fields; messages are kept by the checkpointer.
         return {
             "customer": customer,
             "role": role,
+            "channel": channel,
             "context": [],
             "orders": [],
             "no_context": False,
@@ -112,7 +114,7 @@ class CopilotNodes:
         thread = event("load_memory", "read", db.CHECKPOINTS, {"thread_messages": len(state["messages"])})
         thread["ms"] = 0.0
         namespace = "/".join(owner.namespace())
-        detail = {"namespace": namespace, "facts": facts, "topics": len(topics)}
+        detail = {"namespace": namespace, "facts": facts, "topics": len(topics), "topic_channels": channels_of(topics)}
         store = event("load_memory", "read", db.MEMORIES, detail)
         store["ms"] = listed_ms
         reads = [thread, store]
@@ -218,7 +220,7 @@ class CopilotNodes:
     @traced
     def forget(self, state, config: RunnableConfig):
         """Deletes every long-term fact of this visitor (or the projector); each deletion is audited."""
-        forgotten = self.deps.memory.forget_all(memory_owner(state, config), thread_of(config))
+        forgotten = self.deps.memory.forget_all(memory_owner(state, config), origin_of(config))
         deleted = event("forget", "write", db.MEMORIES, {"deleted": forgotten.count})
         deleted["ms"] = forgotten.store_ms
         audited = event("forget", "write", db.MEMORY_AUDIT, {"op": "delete", "count": forgotten.count})
@@ -257,11 +259,11 @@ class CopilotNodes:
         for candidate in proposal.facts:
             started = time.perf_counter()
             decision = policy.decide(candidate.type, candidate.value, candidate.confidence, text)
-            operation = self.apply_decision(decision, memory_owner(state, config), thread_of(config))
+            operation = self.apply_decision(decision, memory_owner(state, config), origin_of(config))
             if decision.accepted:
                 facts[decision.type] = decision.value
                 saved_now[decision.type] = decision.value
-            events.append({**memory_event(decision, operation), "ms": elapsed_ms(started)})
+            events.append({**memory_event(decision, operation, origin_of(config).channel), "ms": elapsed_ms(started)})
         return {"facts": facts, "saved_now": saved_now, "trace": state["trace"] + events}
 
     def note_topic(self, state, config: RunnableConfig) -> list[dict]:
@@ -270,8 +272,14 @@ class CopilotNodes:
         if topic is None:
             return []
         started = time.perf_counter()
-        operation = self.deps.memory.note_topic(memory_owner(state, config), topic, today(), thread_of(config))
-        detail = {"type": RECENT_TOPICS, "topic": topic.name, "ref": topic.ref, "op": f"topic_{operation}"}
+        operation = self.deps.memory.note_topic(memory_owner(state, config), topic, today(), origin_of(config))
+        detail = {
+            "type": RECENT_TOPICS,
+            "topic": topic.name,
+            "ref": topic.ref,
+            "op": f"topic_{operation}",
+            "channel": origin_of(config).channel,
+        }
         return [{**event("memory_policy", "write", db.MEMORIES, detail), "ms": elapsed_ms(started)}]
 
     def model_label(self) -> str:
@@ -279,11 +287,11 @@ class CopilotNodes:
         replayed = self.settings.llm_mode == "replay"
         return f"{self.settings.llm_model} (replay)" if replayed else self.settings.llm_model
 
-    def apply_decision(self, decision: policy.Decision, owner: MemoryOwner, thread_id: str) -> str:
+    def apply_decision(self, decision: policy.Decision, owner: MemoryOwner, origin: Origin) -> str:
         """Returns the operation: create | supersede | unchanged | reject."""
         if decision.accepted:
-            return self.deps.memory.remember(owner, decision.type, decision.value, thread_id)
-        self.deps.memory.reject(owner, decision.type, decision.value, decision.reason, thread_id)
+            return self.deps.memory.remember(owner, decision.type, decision.value, origin)
+        self.deps.memory.reject(owner, decision.type, decision.value, decision.reason, origin)
         return "reject"
 
 
@@ -367,8 +375,15 @@ def today() -> str:
     return datetime.now(timezone.utc).date().isoformat()
 
 
-def thread_of(config: RunnableConfig) -> str:
-    return config["configurable"]["thread_id"]
+def channels_of(topics: list[dict]) -> list[str]:
+    """The known channels the loaded topics were asked in, for the screen to say where a memory came from."""
+    return sorted({entry["channel"] for entry in topics if entry.get("channel", Channel.UNKNOWN) != Channel.UNKNOWN})
+
+
+def origin_of(config: RunnableConfig) -> Origin:
+    """The conversation and the channel of this turn, as the server session set them."""
+    configurable = config["configurable"]
+    return Origin(configurable["thread_id"], known_channel(configurable.get("channel")))
 
 
 def memory_owner(state, config: RunnableConfig) -> MemoryOwner:
@@ -381,11 +396,12 @@ def reply_update(state, reply: str, *events: dict) -> dict:
     return {"reply": reply, "messages": [AIMessage(reply)], "trace": state["trace"] + list(events)}
 
 
-def memory_event(decision: policy.Decision, operation: str) -> dict:
-    """Accepted facts go to the store; rejected ones only to the audit log."""
+def memory_event(decision: policy.Decision, operation: str, channel: str) -> dict:
+    """Accepted facts go to the store; rejected ones only to the audit log. Both say the channel they came from."""
     collection = db.MEMORIES if decision.accepted else db.MEMORY_AUDIT
     kind = "decide" if operation == "unchanged" else "write"
     detail = {"type": decision.type, "value": decision.value, "op": operation, "reason": decision.reason}
+    detail["channel"] = channel
     return event("memory_policy", kind, collection, detail)
 
 
@@ -441,6 +457,8 @@ def context_block(state) -> str:
     customer = state["customer"]
     name = customer.get("displayName", customer["_id"])
     lines = [f"Customer: {name}, region: {customer['region']}, tier: {customer['tier']}"]
+    if state.get("channel", Channel.UNKNOWN) != Channel.UNKNOWN:
+        lines.append(f"Channel of this question: {state['channel']}")
     if len(state.get("messages", [])) == 1:
         lines.append(NEW_CONVERSATION_NOTE)
     if state.get("facts"):

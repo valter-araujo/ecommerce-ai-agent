@@ -17,7 +17,7 @@ import sys
 from copilot import db
 from copilot.config import get_settings
 from copilot.memory import policy
-from copilot.memory.long_term import FACTS_LIMIT, LongTermMemory, MemoryOwner
+from copilot.memory.long_term import FACTS_LIMIT, LongTermMemory, MemoryOwner, Origin
 from copilot.memory.semantic import EMBEDDING_FIELD, memory_embeddings
 
 SYNTHETIC_THREAD = "synthetic:memory-seed"
@@ -99,7 +99,7 @@ def synthetic(database, memory, settings, write: bool) -> None:
                 continue
             counts["planned"] += 1
             if write:
-                memory.remember(owner, decision.type, decision.value, SYNTHETIC_THREAD)
+                memory.remember(owner, decision.type, decision.value, Origin(SYNTHETIC_THREAD))
                 counts["saved"] += 1
     print(", ".join(f"{name} {count}" for name, count in counts.items()))
 

@@ -19,9 +19,20 @@ PURCHASES_PER_SESSION = {Role.AGENT: 200, Role.CUSTOMER: 200}
 
 
 class Channel:
-    """Where a turn came from. Recorded in agent_traces; the WhatsApp channels also shape the reply as WhatsApp text."""
+    """Where a turn came from. Recorded in agent_traces and with each long-term fact, topic and audit entry;
+    the WhatsApp channels also shape the reply as WhatsApp text."""
 
     WEB = "web"  # the store's Mira and the projector
     WHATSAPP = "whatsapp"  # the real WhatsApp channel (webhook)
     WHATSAPP_SIM = "whatsapp_sim"  # the store's simulated WhatsApp: same agent, nothing leaves the screen
+    WEBSITE = "website"  # a company website outside the store (future)
+    APP = "app"  # a mobile app (future)
+    UNKNOWN = "unknown"  # memory saved before the channel was recorded (19/12), or a channel not in KNOWN
+    # Free text in Atlas, checked against this list: a new channel is one more name here, no migration.
+    KNOWN = frozenset({WEB, WEBSITE, WHATSAPP_SIM, WHATSAPP, APP})
     FROM_SCREEN = f"^({WEB}|{WHATSAPP_SIM})$"  # a screen can never claim to be the real WhatsApp
+
+
+def known_channel(name: str | None) -> str:
+    """The channel as memory records it: a known name, else unknown."""
+    return name if name in Channel.KNOWN else Channel.UNKNOWN

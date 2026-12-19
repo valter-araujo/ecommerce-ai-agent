@@ -20,7 +20,7 @@ from pymongo.errors import PyMongoError
 from copilot import db
 from copilot.cluster import PrimaryWatch, utc_now
 from copilot.config import get_settings
-from copilot.memory.long_term import AuditEntry
+from copilot.memory.long_term import AuditEntry, Origin
 
 TICK_SECONDS = 1.0
 DEFAULT_SECONDS = 300  # Atlas starts the election ~2 min after the click (measured on the M10)
@@ -97,7 +97,7 @@ def probe_writer(audit, tenant_id: str, run_id: str):
             before=None,
             after=str(number),
             reason="DIF-04 live primary failover probe",
-            thread_id=run_id,
+            origin=Origin(run_id),
         )
         audit.insert_one(entry.document())
 

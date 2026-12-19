@@ -201,7 +201,8 @@ class RecordingGraph:
 
 @pytest.mark.parametrize("first, then", [(Channel.WEB, Channel.WHATSAPP_SIM), (Channel.WHATSAPP_SIM, Channel.WEB)])
 def test_the_store_and_the_simulated_whatsapp_share_one_conversation_and_one_memory(first, then):
-    """Changing the channel changes nothing the agent remembers: same thread, same long-term namespace."""
+    """Changing the channel changes nothing the agent remembers: same thread, same long-term namespace.
+    The channel itself goes along, so each fact and topic says where it was said."""
     agent = Agent.__new__(Agent)
     agent.graph = RecordingGraph()
     agent.settings = Settings(_env_file=None)
@@ -212,5 +213,5 @@ def test_the_store_and_the_simulated_whatsapp_share_one_conversation_and_one_mem
             "CUS-0003", "session-1", "what we are talking before???", "en", visitor_id="visitor-1", channel=channel
         )
 
-    store_turn, whatsapp_turn = agent.graph.configs
-    assert store_turn == whatsapp_turn
+    first_turn, then_turn = agent.graph.configs
+    assert {**first_turn, "channel": then} == then_turn  # only the channel changes, and it is recorded

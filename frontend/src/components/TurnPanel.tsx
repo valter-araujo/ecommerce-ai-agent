@@ -2,7 +2,8 @@
 // Sentence, meta, two memory chips, rows; technical details only in the drawer of a clicked row.
 import { useState } from "react";
 import {
-  customerChip,
+  channelName,
+  customerChipWithChannel,
   customerMemory,
   drawerLines,
   formatMs,
@@ -30,7 +31,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
   return (
     <section aria-label={t.answerPath} className="turn-panel">
       <p className="turn-summary">{summarySentence(t, turn.route, turn.trace)}</p>
-      <p className="turn-meta">{t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)))}</p>
+      <p className="turn-meta">{turnMeta(t, turn, rows)}</p>
       <div className="memory-chips">
         <button type="button" className="memory-chip read" title={t.memShortHint} onClick={() => toggle("load_memory")}>
           <Hint text={t.memShortHint} focusable={false} align="start">
@@ -42,7 +43,7 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
           <Hint text={t.memLongHint} focusable={false} align="start">
             <BrandIcon brand="mongodb" size={14} />
           </Hint>
-          {customerChip(t, memory)}
+          {customerChipWithChannel(t, memory, turn.trace)}
         </button>
       </div>
       <ol className="node-rows">
@@ -69,6 +70,13 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
       <p className="turn-footer">{t.graphFooter}</p>
     </section>
   );
+}
+
+/** Steps, LLM calls, time and, when known, the channel the question came from. */
+function turnMeta(t: Messages, turn: LastTurn, rows: NodeRow[]): string {
+  const meta = t.graphMeta(rows.length, llmCalls(turn.trace), formatMs(totalNodeMs(rows)));
+  const channel = channelName(t, turn.trace);
+  return channel ? `${meta} · ${t.channelMeta(channel)}` : meta;
 }
 
 function NodeLine({ t, row, number, open, threadId, onToggle }: {

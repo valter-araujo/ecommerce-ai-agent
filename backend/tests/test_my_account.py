@@ -3,8 +3,9 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from copilot.memory.long_term import LongTermMemory, MemoryOwner
+from copilot.memory.long_term import LongTermMemory, MemoryOwner, Origin
 from copilot.my_account import preference_rows
+from copilot.roles import Channel
 
 ANA = MemoryOwner("myonlineretail", "CUS-0020", "phone-a")
 
@@ -47,7 +48,7 @@ def memory_with(*items: Item) -> LongTermMemory:
 
 def test_forget_deletes_one_fact_and_audits_it_as_the_users_request():
     memory = memory_with(Item("contact_channel", {"value": "whatsapp"}, datetime(2026, 12, 18, tzinfo=UTC)))
-    assert memory.forget(ANA, "contact_channel", "CUS-0020:account") is True
+    assert memory.forget(ANA, "contact_channel", Origin("CUS-0020:account", Channel.WEB)) is True
     assert memory.store.items == {}
     [audit] = memory.audit.documents
     assert (audit["op"], audit["key"], audit["before"], audit["reason"]) == (
@@ -61,7 +62,7 @@ def test_forget_deletes_one_fact_and_audits_it_as_the_users_request():
 
 def test_forget_without_the_fact_writes_nothing():
     memory = memory_with()
-    assert memory.forget(ANA, "shoe_size", "CUS-0020:account") is False
+    assert memory.forget(ANA, "shoe_size", Origin("CUS-0020:account", Channel.WEB)) is False
     assert memory.audit.documents == []
 
 

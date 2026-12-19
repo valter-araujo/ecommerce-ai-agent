@@ -10,6 +10,7 @@ class CopilotState(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]  # conversation (short-term memory)
     customer: dict  # resolved by the server from the session, never by the LLM
     role: str  # copilot.roles.Role, from the server session: picks the answer voice only
+    channel: str  # copilot.roles.Channel of this question, from the server session
     locale: str  # language chosen on the screen (en, pt-BR, es); picks the knowledge language
     facts: dict  # long-term facts loaded for this customer: {type: value}
     topics: list[dict]  # recent topics of this customer (episodic, copilot.memory.topics), newest first
