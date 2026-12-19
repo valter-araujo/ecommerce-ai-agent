@@ -9,8 +9,9 @@ import { countryName } from "../screens/Welcome";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 import { Logo } from "../components/Logo";
-import { type CartItem, checkoutLines, colorToAdd, itemCount, itemOf, savedCart, saveCart, withItem } from "./cart";
+import { type CartItem, checkoutLines, colorToAdd, itemCount, itemOf, repriced, sameVariant, savedCart, saveCart, withItem } from "./cart";
 import { CartDrawer } from "./CartDrawer";
+import { currencyOf } from "./pricing";
 import { FilterPanel } from "./FilterPanel";
 import { Icon } from "./Icon";
 import { Mira } from "./Mira";
@@ -163,6 +164,24 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   }
 
   useEffect(() => saveCart(session.session_id, cart), [session.session_id, cart]);
+
+  // A cart filled as another shopper (the guest, or someone in another region) follows this shopper's currency.
+  useEffect(() => {
+    const currency = currencyOf(session.customer.region);
+    const stale = cart.filter((line) => line.currency !== currency);
+    if (stale.length === 0) return;
+    let cancelled = false;
+    void Promise.all(stale.map((line) => api.product(session.session_id, line.productId, prefs.locale).then((detail) => repriced(line, detail.product))))
+      .then((fresh) => {
+        if (cancelled) return;
+        setCart((lines) => lines.map((line) => fresh.find((item) => sameVariant(item, line)) ?? line));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per shopper: Store remounts on sign-in
+  }, [session.session_id, session.customer.region]);
 
   function add(card: ProductCard, size: string, color = colorToAdd(card, size)) {
     const item = itemOf(card, color, size);

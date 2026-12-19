@@ -60,6 +60,12 @@ export function withoutItem(cart: CartItem[], item: Pick<CartItem, "productId" |
   return cart.filter((line) => !sameVariant(line, item));
 }
 
+/** The same line priced for the shopper's region now: a cart kept across a sign-in keeps its sizes and quantities. */
+export function repriced(line: CartItem, card: ProductCard): CartItem {
+  const item = { ...itemOf(card, line.color, line.size), qty: line.qty };
+  return { ...item, qty: Math.min(item.qty, MAX_QTY, Math.max(item.units, 1)) };
+}
+
 export function itemCount(cart: CartItem[]): number {
   return cart.reduce((sum, line) => sum + line.qty, 0);
 }

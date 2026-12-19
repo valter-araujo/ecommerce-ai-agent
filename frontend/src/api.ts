@@ -10,7 +10,7 @@ export interface CustomerCard {
   country: string | null;
   tier: string | null;
 }
-/** A store visitor who has not said who they are: browses as Brazil, signs in to buy or talk to Mira. */
+/** A store visitor who has not said who they are: browses the US store, signs in to buy or talk to Mira. */
 export interface AppVersion {
   version: string;
   started_at: string;
