@@ -24,6 +24,7 @@ from copilot.indexes import (
     store_search_indexes,
     trace_indexes,
 )
+from copilot.memory.semantic import MEMORY_VECTOR_INDEX, memory_embeddings, memory_search_indexes
 from copilot.replay import LLMMode, Recording, Section
 from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
 from scripts.explain_queries import agent_reads_without_index, demo_customer, explain_all, order_tool_reads
@@ -192,6 +193,10 @@ def check_indexes(database, settings) -> None:
     )
     check_search_indexes(database[db.KNOWLEDGE], search_indexes(settings.embedding_dimensions))
     check_search_indexes(database[db.PRODUCTS], store_search_indexes(settings.embedding_dimensions))
+    if settings.voyage_api_key is None:
+        report("SKIP", f"search index {MEMORY_VECTOR_INDEX}", "no voyage_api_key: semantic recall off")
+    else:
+        check_search_indexes(database[db.MEMORIES], memory_search_indexes(settings.memory_embedding_dimensions))
 
 
 def check_regular_indexes(database, wanted: list) -> None:
@@ -277,6 +282,19 @@ def check_llm(settings) -> None:
     run("embedding dimensions", lambda: check_dimensions(settings, client))
 
 
+def check_memory_embeddings(settings) -> None:
+    """The Voyage key (Atlas model API key) answers and gives the vector size the memory index expects."""
+    embeddings = memory_embeddings(settings)
+    if embeddings is None:
+        report("SKIP", "memory embeddings", "no voyage_api_key or LLM_MODE=replay: semantic recall off")
+        return
+    vector = embeddings.embed_query("ping")
+    expected = settings.memory_embedding_dimensions
+    ok = len(vector) == expected
+    detail = f"{settings.memory_embedding_model}: {len(vector)} (index expects {expected})"
+    report("PASS" if ok else "FAIL", "memory embeddings", detail)
+
+
 def check_replay(settings) -> None:
     """The fallback for a failed network or LLM: how much of the rehearsal is recorded."""
     recording = Recording(settings.replay_path)
@@ -325,6 +343,7 @@ def main() -> int:
     else:
         run("data and indexes", lambda: check_cluster_contents(settings))
     run("LLM provider", lambda: check_llm(settings))
+    run("memory embeddings", lambda: check_memory_embeddings(settings))
     run("LLM replay recording", lambda: check_replay(settings))
     return print_summary()
 

@@ -121,6 +121,11 @@ class Settings(BaseSettings):
     # questions pause until midnight. The support agent on the projector never pauses.
     public_daily_budget_usd: float = 3.0
     embedding_dimensions: int = 1536
+    # Long-term memory's semantic retrieval (on with voyage_api_key): Voyage AI through Atlas, ai.mongodb.com.
+    # voyage-4: USD 0.06 per million tokens after 200M free tokens (docs.voyageai.com/docs/pricing, Dec 19, 2026).
+    memory_embedding_model: str = "voyage-4"
+    memory_embedding_dimensions: int = 1024  # voyage-4 default; also 256, 512, 2048
+    memory_recall_limit: int = 3  # facts closest to the question, listed first for the LLM
 
     tenant_id: str = DEFAULT_TENANT_ID
 
