@@ -9,7 +9,7 @@ Loja on-line da varejista fictícia **MyOnlineRetail** com um agente LangGraph q
 para tudo: busca por palavras e por sentido (Atlas Search e Atlas Vector Search), memória curta e longa
 do agente, pedidos e estoque ao vivo. Todos os dados são sintéticos.
 
-[Estado](#estado) · [Telas](#telas) · [Loja](#a-loja) · [Arquitetura](#arquitetura) · [Agente](#o-agente) · [Atlas](#mongodb-atlas) · [Segredos](#segredos) · [Comandos](#comandos) · [VPS](#publicação-na-vps) · [Testes](#testes) · [Documentação](#documentação)
+[Estado](#estado) · [Telas](#telas) · [Loja](#a-loja) · [Arquitetura](#arquitetura) · [Agente](#como-o-agente-decide) · [Atlas](#mongodb-atlas) · [Vector Search](#onde-o-atlas-vector-search-é-usado) · [Sharding](#arquitetura-sugerida-com-sharding-não-implementada) · [Segredos](#segredos) · [Comandos](#comandos) · [VPS](#publicação-na-vps) · [Testes](#testes) · [Documentação](#documentação)
 
 ## Estado
 
@@ -36,7 +36,7 @@ que sai da barra de endereço na primeira visita e fica guardado no navegador.
 |---|---|---|
 | `/loja` | Cliente | Vitrine, busca, produto, carrinho, Mira, WhatsApp simulado, Minha conta |
 | `/` com o código de cliente | Celular (QR Code) | Escolhe um cliente fictício e conversa com o agente |
-| `/?mode=agent` com o código de atendente | Painel de operações (projetor) | Atendente servindo um cliente, «Atlas I/O», «Ao vivo», grafo, QR Code, Reiniciar demo |
+| `/?mode=agent` com o código de atendente | Painel de operações (projetor) | Atendente servindo um cliente, «Atlas I/O», «Ao vivo», caminho da resposta, QR Code, Reiniciar demo |
 | `/insights` | Atendente | Painéis do Atlas Charts (loja e rastreio do agente) dentro da moldura da marca |
 
 Os links saem sem mostrar o código: `make store-link`, `make customer-link`, `make agent-link` (copiam
@@ -76,22 +76,20 @@ Desenho em inglês, gerado por
 Três regras:
 
 - **O navegador só fala com a API, e só a API fala com o Atlas.** Na VPS, o Caddy é a única entrada pública (HTTPS 443); `web` e `api` ficam em 127.0.0.1.
-- **O LLM não decide o que acessar.** O grafo chama a busca, os pedidos e a memória com filtros escritos em código; o LLM só redige a resposta, propõe fatos e desempata a rota ([`llm.py`](backend/copilot/llm.py)).
+- **O LLM não decide o que acessar.** O agente chama a busca, os pedidos e a memória com filtros escritos em código; o LLM só redige a resposta, propõe fatos e desempata a rota ([`llm.py`](backend/copilot/llm.py)).
 - **O cliente vem da sessão do servidor.** Nem a mensagem nem o LLM escolhem o cliente; um cliente não lê pedido de outro (cenário 4b do `make smoke`).
 
 **Mapa de capacidades do e-commerce:** reservado em [`docs/arquitetura/`](docs/arquitetura/), aguardando aprovação.
 
-## O agente
+## Como o agente decide
 
-```
-START -> resolve_scope -> load_memory -> route -> memory_policy
-memory_policy -> retrieve -> answer        pergunta de política ou produto ($vectorSearch + piso de score)
-memory_policy -> orders_lookup -> answer   pedidos do próprio cliente (usuário retail_ro, só leitura)
-memory_policy -> answer                    conversa ou preferência
-memory_policy -> refuse -> END             pedido de escrita ou injeção de prompt (não extrai fatos)
-memory_policy -> forget -> END             «forget my preferences»: apaga fatos + auditoria (não extrai fatos)
-answer -> END
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/agent-flow-dark.svg">
+  <img alt="Como o agente decide: passos de uma pergunta" src="docs/assets/agent-flow-light.svg">
+</picture>
+
+Cada pergunta passa pelos mesmos passos. Só `route`, `memory_policy` e `answer` chamam o LLM (selo LLM);
+o resto é código. A linha que anda mostra o caminho de uma pergunta sobre devolução.
 
 `memory_policy` roda antes da resposta (LLM propõe fatos; regras em código aceitam ou rejeitam), para a resposta poder confirmar a preferência salva no mesmo turno.
 
@@ -132,8 +130,7 @@ cliente não veem as preferências um do outro. O Painel de operações usa `myo
 ## MongoDB Atlas
 
 Um cluster **M10** em AWS sa-east-1, banco `retail_demo`, lista de IPs só com a VPS e o notebook (sem `0.0.0.0/0`).
-Sharding fica só na explicação: chave começando pela região, cada shard um replica set; o `seed` já grava
-por `_id + region`.
+Sem shards; a proposta para escalar está em [Arquitetura sugerida com sharding](#arquitetura-sugerida-com-sharding-não-implementada).
 
 | Usuário | Para quê |
 |---|---|
@@ -157,6 +154,40 @@ usuário tem o que precisa e não consegue gravar fora disso.
 | Atlas Charts | `/insights` | [`docs/charts-agent-traces.md`](docs/charts-agent-traces.md) |
 | `explain` | «Essa consulta usa índice?» | [`docs/plano-de-execucao.md`](docs/plano-de-execucao.md) |
 | Eleição de primário | Falha ao vivo durante a conversa | [`docs/falha-ao-vivo.md`](docs/falha-ao-vivo.md) |
+
+## Onde o Atlas Vector Search é usado
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vector-search-dark.svg">
+  <img alt="Onde o Atlas Vector Search é usado" src="docs/assets/vector-search-light.svg">
+</picture>
+
+| Uso | Estágio | Coleção · índice | Código | Estado |
+|---|---|---|---|---|
+| Busca Inteligente | `$vectorSearch` | `products` · `products_vector` | `vector_stage` em [`store.py`](backend/copilot/store.py) | [M] no ar |
+| Busca Combinada | `$rankFusion` (palavras + sentido); no modo demo, `$scoreFusion` | `products` · `products_text` + `products_vector` | `fusion_stage` em [`store.py`](backend/copilot/store.py) | [M] no ar |
+| Produtos semelhantes | `$vectorSearch` com o vetor do próprio produto | `products` · `products_vector` | `similar_pipeline` em [`store.py`](backend/copilot/store.py) | [M] no ar |
+| Base de conhecimento (Mira, WhatsApp simulado, Painel de operações) | `$vectorSearch`, filtro tenant + região + idioma, nota ≥ 0,72 | `knowledge_documents` · `knowledge_vector` | [`semantic_search.py`](backend/copilot/tools/semantic_search.py) | [M] `make smoke` |
+
+Vetores: OpenAI `text-embedding-3-small`, 1536 dimensões, similaridade cosseno ([`indexes.py`](backend/copilot/indexes.py)).
+
+## Arquitetura sugerida com sharding (não implementada)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sharding-dark.svg">
+  <img alt="Arquitetura sugerida com sharding, proposta e não implementada" src="docs/assets/sharding-light.svg">
+</picture>
+
+A demo roda num cluster M10 sem shards. Esta é a proposta para escalar, com base na documentação do Atlas.
+
+| Item | Proposta | Base |
+|---|---|---|
+| Tipo de cluster | Global Cluster, uma zona por região (US, EU, LATAM, APAC) | [doc] Global Clusters exigem tier M30 ou maior |
+| Chave de shard | `{ location: 1, customerId: 1 }`; `location` = código ISO do país do cliente | [doc] Global Writes: 1º campo `location`, não hash; 2º campo livre |
+| Coleções com shard | `orders`, `checkout_events`, `agent_traces` | [proposta] crescem com o tráfego e têm `customerId` |
+| Coleções sem shard | `products`, `knowledge_documents`, `customers`, `inventory`, `fx_rates` | [doc] ficam no primary shard |
+| Search e Vector Search | Índice em cada shard; o mongos consulta todos e junta | [doc] consulta scatter-gather; com Global Writes não há Search Nodes dedicados |
+| `seed` | Hoje grava com filtro `_id + region`; passaria a gravar `location` e a usar a chave completa | [I] não testado |
 
 ## Segredos
 
@@ -203,7 +234,7 @@ sem construir nada. Passo a passo: [`docs/deploy-vps.md`](docs/deploy-vps.md).
 
 | Comando | O que cobre | Último resultado |
 |---|---|---|
-| `make test` | Back-end sem Atlas e sem LLM (grafo, regras, papéis, loja, preços, diagrama, documentação) | [M] 467 passam, 38 pulados |
+| `make test` | Back-end sem Atlas e sem LLM (agente, regras, papéis, loja, preços, diagrama, documentação) | [M] 467 passam, 38 pulados |
 | `make web-test` | Tipos e testes da tela | [N] não rodado nesta revisão |
 | `make lint` | Formato e regras (ruff) | [N] não rodado nesta revisão |
 | `make smoke`, `make scene`, `make check` | Contra o Atlas real e o LLM | [M] relatados (ver [Estado](#estado)) |
