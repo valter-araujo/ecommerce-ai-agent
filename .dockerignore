@@ -1,0 +1,11 @@
+# Build context of the frontend image is the repository root (docker-compose.yml): keep secrets and
+# local-only files out of what is sent to the Docker builder. The backend's context is ./backend.
+secrets/
+.env
+.env.*
+!.env.example
+presentation-assets/
+pitch-assets/
+.git/
+frontend/node_modules/
+frontend/dist/
