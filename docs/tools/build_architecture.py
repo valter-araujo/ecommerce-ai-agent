@@ -18,16 +18,15 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "docs" / "assets"
 BRAND = REPO / "brand"
 W, H = 1600, 1560
-AS_OF = "Dec 17, 2026"
 
 TOKENS = json.loads((BRAND / "tokens.json").read_text(encoding="utf-8"))
 FONT = TOKENS["font"]
 
 DESC = (
-    f"Architecture of the Retail Operations Copilot for MyOnlineRetail.com on {AS_OF}. Solid = running; "
+    "Architecture of the Retail Operations Copilot for MyOnlineRetail.com. Solid = running; "
     "dashed = planned. Top band, outside the server: the visitor's phone (customer mode, opened by the QR "
     "code, with a Buy card for a live purchase), the projector (support-agent mode, with the «Atlas I/O» and "
-    "«Live» tabs and the Reset demo button), WhatsApp through the Twilio Sandbox (planned), Grafana Cloud "
+    "«Live» tabs and the Reset demo button), WhatsApp (planned), Grafana Cloud "
     "(business, agent and Atlas platform dashboards), the OpenAI API (gpt-4o-mini, text-embedding-3-small and, "
     "planned, Whisper for voice input; the LLM never calls tools and never touches the database) and the developer's "
     "laptop, which runs the seed and index scripts with the seed_admin user and the same Compose file as a "
@@ -145,8 +144,7 @@ def draw(t) -> str:
     # ---------- Header ----------
     s.add(logo(t["logo"], 24, 18, 30))
     s.text(260, 42, "Retail Operations Copilot · architecture", "hd", t["text"], "start")
-    s.text(1576, 36, f"as of {AS_OF} · main 76ca50b", "lg", t["sub"], "end")
-    s.text(1576, 54, "solid = running · dashed = planned", "lg", t["sub"], "end")
+    s.text(1576, 45, "solid = running · dashed = planned", "lg", t["sub"], "end")
 
     # ---------- Top band: outside the server ----------
     top = 74
@@ -157,7 +155,7 @@ def draw(t) -> str:
                                                    "Buy card → live purchase"])
     s.node(226, by, 190, 80, "Projector · support agent", ["agent access code", "chat · «Atlas I/O» · «Live»",
                                                            "Reset demo button"])
-    s.node(428, by, 170, 80, "WhatsApp · planned", ["Twilio Sandbox webhook", "same agent, customer mode"],
+    s.node(428, by, 170, 80, "WhatsApp · planned", ["webhook, same agent", "customer mode"],
            dashed=True)
     s.node(610, by, 170, 80, "Grafana Cloud", ["business (synthetic traffic)", "agent · Atlas platform",
                                                "dashboard as code"])
@@ -416,7 +414,7 @@ def draw(t) -> str:
     s.text(lx + 10, ly + 4, "✓ done   ○ planned   ·   LLM / EMB chip = node that calls OpenAI   ·   "
            "teal = read, amber = write (brand/tokens.json)", "lg", t["sub"], "start")
 
-    head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%" role="img" '
+    head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
             f'aria-labelledby="title desc">\n<title id="title">Retail Operations Copilot: architecture'
             f'</title>\n<desc id="desc">{escape(DESC)}</desc>\n')
     return head + "\n".join(s.parts) + "\n</svg>\n"
