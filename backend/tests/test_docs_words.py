@@ -15,9 +15,11 @@ PUBLIC_DOCS = [
 ]
 # "hub.challenge" is a field of Meta's webhook check, not a word about the project.
 PROTOCOL_TERMS = re.compile(r"hub\.challenge")
+EVALUATION = ["challenge", "banca", "avaliador", "entrevista", "processo seletivo", "role play"]
+PEOPLE_AND_OTHER_PROJECTS = ["valter", "ravis", "brvieira"]
+PRIVATE_ADDRESSES = ["logusconsultoria", "/Users/", r"189\.11\."]
 WORDS_READERS_MUST_NOT_SEE = re.compile(
-    r"challenge|banca|avaliador|entrevista|processo seletivo|role play|valter|ravis|brvieira|logusconsultoria|/Users/|189\.11\.",
-    re.IGNORECASE,
+    "|".join(EVALUATION + PEOPLE_AND_OTHER_PROJECTS + PRIVATE_ADDRESSES), re.IGNORECASE
 )
 
 
