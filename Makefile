@@ -44,6 +44,9 @@ store-qr:           ## QR Code of the store (customer code inside) for the pitch
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data
 
+price-catalog:      ## every product x currency: price, tax, order (frontend/src/store/pricing.catalog.json, tested both sides)
+	cd backend && $(PY) -m scripts.price_catalog
+
 seed:               ## load synthetic data and the knowledge base into Atlas
 	cd backend && $(PY) -m scripts.seed
 

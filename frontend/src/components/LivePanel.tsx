@@ -4,7 +4,7 @@ import type { LiveEvent } from "../api";
 import type { Messages } from "../i18n";
 import type { Locale } from "../i18n";
 import { cityOf, formatMoney, type LiveFeed } from "../liveFeed";
-import { REGION_PLACE } from "../store/storeText";
+import { regionName } from "../store/storeText";
 
 const MS_PER_MINUTE = 60_000;
 
@@ -65,7 +65,7 @@ function describe(t: Messages, event: LiveEvent, locale: string) {
   const who = [event.customer_name, event.country && `(${event.country})`].filter(Boolean).join(" ");
   const others = (event.lines ?? 1) - 1;
   const item = [event.product, event.color, event.size, others > 0 ? `+ ${others}` : ""].filter(Boolean).join(" ");
-  const place = REGION_PLACE[locale as Locale]?.[event.region ?? ""] ?? event.region;
+  const place = event.region ? regionName(event.region, locale as Locale) : "";
   if (event.kind === "restock_request") {
     return (
       <>

@@ -80,9 +80,11 @@ export function stockLevel(units: number): StockLevel {
   return units <= LOW_STOCK ? "low" : "ok";
 }
 
-/** One sixth of the price, rounded down to the cent, as the cards show "6 × R$ 35,36". */
+export const INSTALLMENTS = 6;
+
+/** One sixth of the price, rounded to the nearest cent (R$ 612,59 → 6 × R$ 102,10); the last one takes the cent left. */
 export function installment(price: number): number {
-  return Math.floor((price / 6) * 100) / 100;
+  return Math.round(Math.round(price * 100) / INSTALLMENTS) / 100;
 }
 
 /** Star icons for a rating: full, half or empty, five of them. */

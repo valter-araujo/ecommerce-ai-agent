@@ -20,6 +20,7 @@ from copilot.config import Settings
 from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, MemoryOwner
+from copilot.regions import shopping_region
 from copilot.replies import fixed_reply
 from copilot.roles import Role
 from copilot.routes import Route
@@ -29,7 +30,7 @@ from copilot.tools.semantic_search import KnowledgeQuery, knowledge_locale, sear
 from copilot.tracing import elapsed_ms, event, traced
 
 HISTORY_WINDOW = 10  # latest messages the LLM sees: enough context, bounded cost
-CUSTOMER_FIELDS = {"_id": 1, "tenantId": 1, "region": 1, "tier": 1, "displayName": 1}
+CUSTOMER_FIELDS = {"_id": 1, "tenantId": 1, "region": 1, "country": 1, "tier": 1, "displayName": 1}
 
 
 class UnknownCustomer(LookupError):
@@ -77,6 +78,7 @@ class CopilotNodes:
         customer = self.deps.retail_db[db.CUSTOMERS].find_one(query, CUSTOMER_FIELDS)
         if customer is None:
             raise UnknownCustomer(customer_id)
+        customer["region"] = shopping_region(customer)  # Mexico is served by the US: policies and stock from there
         read = event(
             "resolve_scope",
             "read",

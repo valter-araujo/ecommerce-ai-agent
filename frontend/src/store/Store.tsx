@@ -42,7 +42,7 @@ import {
   trustLines,
   withoutChip,
 } from "./storeLogic";
-import { REGION_PLACE, STORE_TEXT, type StoreText } from "./storeText";
+import { inRegion, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
 
 const MODES: SearchMode[] = ["exact", "smart", "combined"];
@@ -67,7 +67,7 @@ type StorePage = "shop" | "account";
 
 export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const s = STORE_TEXT[prefs.locale];
-  const place = REGION_PLACE[prefs.locale][session.customer.region] ?? session.customer.region;
+  const place = inRegion(session.customer.region, prefs.locale);
   const [text, setText] = useState("");
   const [typed, setTyped] = useState("");
   const [mode, setMode] = useState<SearchMode>("combined");

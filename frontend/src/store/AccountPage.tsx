@@ -13,7 +13,7 @@ import { Icon } from "./Icon";
 import { OrdersPage } from "./OrdersPage";
 import { ACCOUNT_SECTIONS, type AccountSection, initials } from "./ShopperSwitch";
 import { sizeLabel } from "./storeLogic";
-import type { StoreText } from "./storeText";
+import { regionName, type StoreText } from "./storeText";
 
 const FACT_ORDER = ["contact_channel", "clothing_size", "shoe_size", "delivery_preference", "preferred_language"];
 
@@ -120,7 +120,7 @@ export function AccountPage(props: AccountProps) {
               <dd>{me.name ?? me.id}</dd>
               <dt>{a.countryRegion}</dt>
               <dd>
-                {countryName(me.country, locale)} · {me.region}
+                {countryName(me.country, locale)} · {me.region && regionName(me.region, locale)}
               </dd>
               {me.locale && (
                 <>

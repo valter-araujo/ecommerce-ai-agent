@@ -42,6 +42,7 @@ from copilot.memory.policy import ALLOWED as PREFERENCE_TYPES
 from copilot.metrics import AgentMetrics, serve
 from copilot.my_account import account_card, preference_rows, restock_alerts
 from copilot.my_orders import as_json, find_my_orders, my_orders_pipeline
+from copilot.regions import shopping_region
 from copilot.replay import build_providers
 from copilot.roles import ACCESS_CODE_SECRET, Channel, Role
 from copilot.sessions import MAX_MESSAGE_CHARS, Session
@@ -303,7 +304,7 @@ def first_customer_per_country(customers, tenant_id: str) -> dict[str, dict]:
         query = {"tenantId": tenant_id, "country": country}
         customer = customers.find_one(query, CUSTOMER_CARD_FIELDS, sort=[("_id", 1)])
         if customer:
-            picked[customer["_id"]] = customer_card(customer, customer["region"])
+            picked[customer["_id"]] = customer_card(customer, shopping_region(customer))
     position = {country: index for index, country in enumerate(DEMO_COUNTRIES)}
     ordered = sorted(picked.values(), key=lambda card: position.get(card["country"], len(position)))
     return {card["id"]: card for card in ordered}
