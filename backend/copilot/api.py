@@ -68,9 +68,10 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # The stage customer is always offered; the first customer of each demo country is added from Atlas.
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
-# A store visitor who has not said who they are yet: browses as Brazil, signs in to buy or talk to Mira.
+# A store visitor who has not said who they are yet: browses the US store (English, US$, North America stock),
+# signs in to buy or talk to Mira.
 GUEST_ID = "GUEST"
-GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "market": "LATAM", "name": None, "country": "BR", "tier": None}
+GUEST_CARD = {"id": GUEST_ID, "region": "US", "market": "US", "name": None, "country": "US", "tier": None}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 VISITOR_ID = r"^[A-Za-z0-9-]{8,64}$"  # chosen by the browser, kept across reloads

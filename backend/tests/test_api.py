@@ -451,7 +451,8 @@ def test_a_store_visitor_browses_as_guest_and_signs_in_to_buy(client, monkeypatc
     api.app.state.checkout = FakeCheckout(units=5)
     monkeypatch.setattr(api, "CartCheckout", FakeCart)
     guest = start(client, CUSTOMER_CODE, api.GUEST_ID).json()
-    assert guest["customer"]["id"] == api.GUEST_ID and guest["customer"]["region"] == "LATAM"
+    assert guest["customer"]["id"] == api.GUEST_ID and guest["customer"]["region"] == "US"
+    assert guest["customer"]["country"] == "US"
     session_id = guest["session_id"]
     assert checkout_cart(client, session_id, "PRD-0001").status_code == 409
     assert client.post("/api/chat", json={"session_id": session_id, "message": "hi"}).status_code in (409, 503)

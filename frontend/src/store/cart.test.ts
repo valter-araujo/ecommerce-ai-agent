@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProductCard } from "../api";
-import { type CartItem, cartTotals, priceWithTax, checkoutLines, colorToAdd, itemCount, itemOf, MAX_LINES, MAX_QTY, withItem, withoutItem, withQty } from "./cart";
+import { type CartItem, cartTotals, priceWithTax, checkoutLines, colorToAdd, itemCount, itemOf, MAX_LINES, MAX_QTY, repriced, withItem, withoutItem, withQty } from "./cart";
 
 const card: ProductCard = {
   id: "PRD-0001",
@@ -69,5 +69,17 @@ describe("price with tax", () => {
   it("is what a one-item order totals when shipping is free, like the confirmation shows", () => {
     expect(priceWithTax(612.19)).toBe(673.41);
     expect(cartTotals([{ ...navyM, price: 612.19, qty: 1 }]).total).toBe(priceWithTax(612.19));
+  });
+});
+
+describe("a cart kept across a sign-in", () => {
+  const usCard: ProductCard = { ...card, price: 12.99, currency: "USD", units_by_variant: { "navy/M": 1 } };
+  it("takes the new shopper's price and currency, keeping color and size", () => {
+    const line = repriced({ ...itemOf(usCard, "navy", "M"), qty: 1 }, card);
+    expect([line.price, line.currency, line.color, line.size]).toEqual([60, "BRL", "navy", "M"]);
+  });
+  it("keeps the quantity within the units of the new region", () => {
+    const line = repriced({ ...navyM, units: 5, qty: 3 }, usCard);
+    expect(line.qty).toBe(1);
   });
 });
