@@ -30,8 +30,11 @@ const IO_LINE_ANSWER = 44; // verb, collection and time on three short lines
 // The memory collections show, small at the end of their time line, how long Atlas keeps them (TTL index).
 const RETENTION_HINT = { short_term_memory: "memShortHint", agent_memories: "memLongHint" } as const;
 
+/** Where the question came from: the store's screen, or the (simulated) WhatsApp on a phone. */
+export type Channel = "store" | "whatsapp";
+const CHANNEL_MARK = { store: ["frontend", "graphFrontend"], whatsapp: ["phone", "graphPhone"] } as const;
+
 const LEGEND_MARKS = [
-  ["frontend", "graphFrontend"],
   ["agent", "graphAgent"],
   ["mongodb", "graphMongo"],
   ["openai", "graphOpenAI"],
@@ -41,7 +44,7 @@ const LEGEND_MARKS = [
 type Check = { kind: "pending" } | { kind: "match"; title: string } | { kind: "differs"; changes: string[] } | { kind: "failed" };
 
 /** "See the graph" (projector) or, small beside one of Mira's answers, "See the path". */
-export function GraphButton({ t, turn, small = false }: { t: Messages; turn: LastTurn | null; small?: boolean }) {
+export function GraphButton({ t, turn, small = false, channel = "store" }: { t: Messages; turn: LastTurn | null; small?: boolean; channel?: Channel }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   function close() {
@@ -61,7 +64,7 @@ export function GraphButton({ t, turn, small = false }: { t: Messages; turn: Las
         <GraphIcon />
         {small ? t.seePath : t.seeGraph}
       </button>
-      {open && <GraphDialog t={t} rows={turn ? toNodeRows(turn.trace) : []} onClose={close} />}
+      {open && <GraphDialog t={t} rows={turn ? toNodeRows(turn.trace) : []} channel={channel} onClose={close} />}
     </>
   );
 }
@@ -75,7 +78,7 @@ interface MarkTip {
 }
 const TIP_MARGIN = 8;
 
-function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClose: () => void }) {
+function GraphDialog({ t, rows, channel, onClose }: { t: Messages; rows: NodeRow[]; channel: Channel; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const { check, retention } = useGraph(t);
   const dialog = useRef<HTMLDivElement>(null);
@@ -137,7 +140,7 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
         <p className="graph-swipe" aria-hidden="true">{t.graphSwipe}</p>
         <div className="graph-scroll">
           <MarkHintContext.Provider value={markHints}>
-            <GraphDrawing t={t} rows={rows} retention={retention} />
+            <GraphDrawing t={t} rows={rows} retention={retention} channel={channel} />
           </MarkHintContext.Provider>
         </div>
         {markHint && (
@@ -158,7 +161,7 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
             <i className="swatch write" /> {t.writeVerb}
           </Hint>
           <Hint text={t.markHints.conditional}>◇ {t.graphConditional}</Hint>
-          {LEGEND_MARKS.map(([brand, label]) => (
+          {[CHANNEL_MARK[channel], ...LEGEND_MARKS].map(([brand, label]) => (
             <Hint key={brand} text={t.markHints[brand]}>
               <BrandIcon brand={brand} /> {t[label]}
             </Hint>
@@ -196,7 +199,8 @@ function useGraph(t: Messages): { check: Check; retention: Retention } {
   return { check, retention };
 }
 
-function GraphDrawing({ t, rows, retention }: { t: Messages; rows: NodeRow[]; retention: Retention }) {
+function GraphDrawing({ t, rows, retention, channel }: { t: Messages; rows: NodeRow[]; retention: Retention; channel: Channel }) {
+  const [origin] = CHANNEL_MARK[channel];
   const path = rows.map((row) => row.node);
   const walked = walkedEdges(path);
   const taken = new Set(path);
@@ -212,7 +216,7 @@ function GraphDrawing({ t, rows, retention }: { t: Messages; rows: NodeRow[]; re
         </marker>
       </defs>
       <Pill box={QUESTION_PILL} height={48} text={t.graphQuestion} lit={path.length > 0} />
-      <LayerMark hint={t.markHints.frontend} layer="frontend" x={QUESTION_PILL.x + QUESTION_PILL.width / 2 - 11} y={QUESTION_PILL.y - 28} size={20} />
+      <LayerMark hint={t.markHints[origin]} layer={origin} x={QUESTION_PILL.x + QUESTION_PILL.width / 2 - 11} y={QUESTION_PILL.y - 28} size={20} />
       {DRAWN_EDGES.filter((edge) => edge.path).map((edge) => {
         const hot = isWalked(walked, edge);
         return (

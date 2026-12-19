@@ -118,7 +118,7 @@ export function WhatsAppSim({ t, s, session, locale, theme, suggestions, onClose
           <aside className={journeyOpen ? "wa-journey open" : "wa-journey"} aria-label={w.journey}>
             <div className="wa-journey-top">
               <h3>{w.journey}</h3>
-              <GraphButton t={t} turn={conversation.lastTurn} />
+              <GraphButton t={t} turn={conversation.lastTurn} channel="whatsapp" />
               <button ref={journeyCloser} type="button" className="wa-journey-close" onClick={closeJourney}>
                 {s.close}
               </button>
