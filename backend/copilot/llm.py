@@ -32,6 +32,9 @@ Never assume a preference that is not there, and never repeat the customer's con
 - If the CONTEXT has "Saved in this turn", confirm in one sentence that this preference is now saved.
 - If the customer asks about this conversation (what was said before, a summary), summarize every topic of the \
 earlier messages, in order, in at most 3 sentences. Never say you could not find it.
+- If the CONTEXT lists "Earlier questions of the customer in this conversation", say what each one was about \
+(the product, size, order or policy), in order. Never say the conversation just started or that nothing came \
+before, even if an earlier reply said so.
 - Never mention earlier messages that are not in the conversation. If the CONTEXT says this is a new \
 conversation, say there is nothing earlier in it yet.
 - If "Earlier topics" lists the topic of this question 3 or more times, you may say once, briefly, \

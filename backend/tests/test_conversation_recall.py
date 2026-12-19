@@ -1,9 +1,20 @@
 """A question about the conversation: a fixed reply when there is nothing earlier, the LLM otherwise."""
 
+import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from copilot.graph.nodes import fixed_answer, nothing_earlier_reply
+from copilot.agent import Agent
+from copilot.config import Settings
+from copilot.graph.nodes import (
+    EARLIER_QUESTIONS_NOTE,
+    NEW_CONVERSATION_NOTE,
+    context_block,
+    earlier_questions,
+    fixed_answer,
+    nothing_earlier_reply,
+)
 from copilot.llm import ANSWER_RULES
+from copilot.roles import Channel
 from copilot.routes import Route
 from copilot.tools.guardrails import RECALL_REASON
 
@@ -99,3 +110,89 @@ def test_the_vps_question_gets_the_fixed_reply_in_the_store_and_in_whatsapp():
 
     assert reply.startswith("This conversation just started")
     assert "discussed" not in reply and "talked about" not in reply
+
+
+ETHAN = {"_id": "CUS-0003", "displayName": "Ethan Carter", "region": "US", "tier": "standard"}
+
+# Valter's test on the VPS (19/12 20:23 BRT): a recall question, a size question in the store,
+# then «what we are talking before???» in the simulated WhatsApp, the same session.
+SESSIONS_BY_LOCALE = {
+    "en": ("what we are talking before???", "Which coat size should I order?"),
+    "pt-BR": ("sobre o que falamos anteriormente?", "Qual tamanho de casaco devo pedir?"),
+    "es": ("¿de qué hablábamos antes?", "¿Qué talla de abrigo debo pedir?"),
+}
+
+
+def recall_after_a_question(locale: str) -> dict:
+    recall, question = SESSIONS_BY_LOCALE[locale]
+    messages = [
+        HumanMessage(recall),
+        AIMessage(nothing_earlier_reply(locale, {}, [])),
+        HumanMessage(question),
+        AIMessage("..."),
+        HumanMessage(recall),
+    ]
+    return {**recall_state(*messages, locale=locale), "customer": ETHAN}
+
+
+@pytest.mark.parametrize("locale", list(SESSIONS_BY_LOCALE))
+def test_after_a_question_the_recall_names_it_and_not_the_empty_conversation(locale):
+    state = recall_after_a_question(locale)
+    question = SESSIONS_BY_LOCALE[locale][1]
+
+    assert fixed_answer(state) is None  # the LLM writes it, from the question below
+    assert earlier_questions(state) == [question]
+    block = context_block(state)
+    assert f"{EARLIER_QUESTIONS_NOTE}«{question}»" in block
+    assert NEW_CONVERSATION_NOTE not in block
+
+
+@pytest.mark.parametrize("locale", list(SESSIONS_BY_LOCALE))
+def test_asking_twice_about_an_empty_conversation_still_gets_the_fixed_reply(locale):
+    recall = SESSIONS_BY_LOCALE[locale][0]
+    state = recall_state(
+        HumanMessage(recall), AIMessage(nothing_earlier_reply(locale, {}, [])), HumanMessage(recall), locale=locale
+    )
+
+    assert fixed_answer(state)["trace"][-1]["detail"] == {"reason": "no_earlier_messages"}
+
+
+def test_other_routes_do_not_list_the_earlier_questions():
+    state = {**recall_after_a_question("en"), "route": Route.RETRIEVE, "route_reason": "policy_keywords"}
+
+    assert EARLIER_QUESTIONS_NOTE not in context_block(state)
+
+
+def test_the_llm_is_told_to_name_the_earlier_questions_even_after_an_empty_reply():
+    rules = ANSWER_RULES.format(voice="", language="English")
+
+    assert "Never say the conversation just started" in rules
+    assert "even if an earlier reply said so" in rules
+
+
+class RecordingGraph:
+    """The compiled graph as Agent.ask sees it: records each turn's config, answers like the recall route."""
+
+    def __init__(self):
+        self.configs = []
+
+    def invoke(self, _input, config):
+        self.configs.append(config["configurable"])
+        return {"reply": "", "route": Route.DIRECT, "role": "customer", "route_reason": RECALL_REASON, "trace": []}
+
+
+@pytest.mark.parametrize("first, then", [(Channel.WEB, Channel.WHATSAPP_SIM), (Channel.WHATSAPP_SIM, Channel.WEB)])
+def test_the_store_and_the_simulated_whatsapp_share_one_conversation_and_one_memory(first, then):
+    """Changing the channel changes nothing the agent remembers: same thread, same long-term namespace."""
+    agent = Agent.__new__(Agent)
+    agent.graph = RecordingGraph()
+    agent.settings = Settings(_env_file=None)
+    agent.save_trace = lambda _turn, _outcome: type("Saved", (), {"step": {}, "trace_id": "t", "cost_usd": 0.0})()
+
+    for channel in (first, then):
+        agent.ask(
+            "CUS-0003", "session-1", "what we are talking before???", "en", visitor_id="visitor-1", channel=channel
+        )
+
+    store_turn, whatsapp_turn = agent.graph.configs
+    assert store_turn == whatsapp_turn
