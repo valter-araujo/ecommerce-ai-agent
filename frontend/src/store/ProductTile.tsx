@@ -67,7 +67,7 @@ export function ProductTile({ card, s, locale, place, onOpen, add, why, favorite
           type="button"
           className="tile-fav"
           aria-pressed={favorite.on}
-          aria-label={favorite.on ? s.unfavoriteOf(card.name) : s.favoriteOf(card.name)}
+          aria-label={s.favoriteOf(card.name)}
           onClick={favorite.onToggle}
         >
           <Icon name="heart" className={favorite.on ? "filled" : undefined} />

@@ -250,7 +250,7 @@ export function ProductPage(props: PageProps) {
               type="button"
               className="square fav"
               aria-pressed={isFavorite(card.id)}
-              aria-label={isFavorite(card.id) ? s.unfavorite : s.favorite}
+              aria-label={s.favorite}
               onClick={() => onToggleFavorite(card)}
             >
               <Icon name="heart" className={isFavorite(card.id) ? "filled" : undefined} />
