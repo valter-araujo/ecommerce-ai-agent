@@ -67,10 +67,11 @@ function useMarkHint(hint?: string) {
 // the front-end (a screen: where the question is typed), the agent (LangGraph) and a backend rule («</>»).
 const OUTLINES = {
   frontend: ["M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8 21h8", "M12 17v4"],
+  phone: ["M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z", "M12 18h.01"], // Lucide «smartphone»
   agent: ["M12 8V4H8", "M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z", "M2 14h2", "M20 14h2", "M15 13v2", "M9 13v2"],
   backend: ["m18 16 4-4-4-4", "m6 8-4 4 4 4", "m14.5 4-5 16"],
 };
-type Layer = keyof typeof OUTLINES;
+export type Layer = keyof typeof OUTLINES;
 
 /** A layer's mark, in SVG coordinates. */
 export function LayerMark({ layer, x, y, size, hint }: MarkProps & { layer: Layer }) {
