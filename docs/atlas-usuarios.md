@@ -11,7 +11,7 @@ As descrições ficam em inglês porque são as mesmas do Atlas.
 | `checkout_app` | Live purchase only: takes one unit of stock and writes the order in one transaction, appends shopper steps | `mongodb_checkout_app_password` | custom `checkoutAppRole` |
 | `demo_reset` | Projector's Reset demo button only: removes live-demo orders, shipments and shopper steps, puts stock back to the seed, puts the rehearsal order back at placed | `mongodb_demo_reset_password` | custom `demoResetRole` |
 | `metrics_ro` | Grafana Alloy only (Grafana Cloud): replica set status and oplog window; never used by the API | `mongodb_metrics_ro_password` | prontos `clusterMonitor` em `admin` + `read` em `local` |
-| `seed_admin` | Scripts only on the laptop (seed, create_indexes); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` |
+| `seed_admin` | Scripts only on the laptop (seed, create_indexes, validation); never used by the API | `mongodb_seed_admin_password` | prontos `readWrite` + `dbAdmin` em `retail_demo` + `clusterMonitor` em `admin` (só leitura: `rs.conf()`, `rs.status()`) |
 
 | Papel | Coleção | Ações |
 |---|---|---|

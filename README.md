@@ -139,7 +139,7 @@ Sem shards; a proposta para escalar está em [Arquitetura sugerida com sharding]
 | `checkout_app` | API: compra ao vivo, Avise-me e relatos |
 | `demo_reset` | API: botão Reiniciar demo |
 | `metrics_ro` | Grafana Alloy: estado do replica set e janela do oplog |
-| `seed_admin` | Só scripts no notebook (`seed`, `indexes`); nunca vai para a VPS |
+| `seed_admin` | Só scripts no notebook (`seed`, `indexes`, `validation`) e `rs.conf()` no mongosh; nunca vai para a VPS |
 
 Papéis por coleção e ação: [`docs/atlas-usuarios.md`](docs/atlas-usuarios.md). A fonte é
 [`backend/copilot/access.py`](backend/copilot/access.py); o `make check` confere, sem gravar nada, que cada
