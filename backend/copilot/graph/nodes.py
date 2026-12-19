@@ -189,7 +189,12 @@ class CopilotNodes:
         style = AnswerStyle(role=state["role"], locale=state.get("locale"))
         result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], style)
         model = f"{self.settings.llm_model} (replay)" if result.replayed else self.settings.llm_model
-        detail = {"model": model, "tokens": result.tokens, "llm_ms": elapsed_ms(started)}
+        detail = {
+            "model": model,
+            "served_model": result.served_model,
+            "tokens": result.tokens,
+            "llm_ms": elapsed_ms(started),
+        }
         return reply_update(state, result.text, event("answer", "llm", None, detail))
 
     @traced
@@ -225,6 +230,7 @@ class CopilotNodes:
         llm_ms = elapsed_ms(started)
         detail = {
             "model": self.model_label(),
+            "served_model": proposal.served_model,
             "candidates": len(proposal.facts),
             "tokens": proposal.tokens,
             "llm_ms": llm_ms,
