@@ -78,12 +78,14 @@ class LLMAnswer:
     text: str
     tokens: dict  # token usage reported by the provider, shown in the trace
     replayed: bool = False  # True when it came from the replay recording, not from the provider
+    served_model: str | None = None  # the model the provider says answered (e.g. a dated version); None offline
 
 
 @dataclass
 class FactProposal:
     facts: list["FactCandidate"]
     tokens: dict  # token usage of the extraction call; empty in replay
+    served_model: str | None = None
 
 
 class LanguageModel(Protocol):
@@ -94,6 +96,11 @@ class LanguageModel(Protocol):
     def extract_facts(self, user_text: str) -> FactProposal: ...
 
     def classify_route(self, user_text: str) -> str: ...
+
+
+def served_model(message) -> str | None:
+    """The model name in the provider's response, not the one configured."""
+    return (getattr(message, "response_metadata", None) or {}).get("model_name")
 
 
 class CopilotLLM:
@@ -112,13 +119,16 @@ class CopilotLLM:
         rules = ANSWER_RULES.format(voice=VOICE[style.role], language=language_name(style.locale))
         prompt = [SystemMessage(rules + "\n\nCONTEXT:\n" + context_block), *history]
         result = self.chat.invoke(prompt)
-        return LLMAnswer(text=str(result.content), tokens=result.usage_metadata or {})
+        return LLMAnswer(
+            text=str(result.content), tokens=result.usage_metadata or {}, served_model=served_model(result)
+        )
 
     def extract_facts(self, user_text: str) -> FactProposal:
         extractor = self.chat.with_structured_output(FactCandidates, include_raw=True)
         result = extractor.invoke(FACT_PROMPT.format(message=user_text))
         parsed = result["parsed"] or FactCandidates()
-        return FactProposal(facts=parsed.facts, tokens=result["raw"].usage_metadata or {})
+        raw = result["raw"]
+        return FactProposal(facts=parsed.facts, tokens=raw.usage_metadata or {}, served_model=served_model(raw))
 
     def classify_route(self, user_text: str) -> str:
         chooser = self.chat.with_structured_output(RouteChoice)

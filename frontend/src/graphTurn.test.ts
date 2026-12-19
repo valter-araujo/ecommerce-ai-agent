@@ -181,7 +181,7 @@ describe("drawer and meta", () => {
   });
   it("counts the model calls and writes sub-millisecond times as <1 ms", () => {
     expect([llmCalls(RETRIEVE), llmCalls(SAVE_AND_ORDER), llmCalls(FORGET)]).toEqual([1, 2, 0]);
-    expect(t.graphMeta(6, 0, formatMs(33))).toBe("6 passos · nenhuma chamada ao LLM · 33 ms");
+    expect(t.graphMeta(6, 0, formatMs(33), null)).toBe("6 passos · nenhuma chamada ao LLM · 33 ms");
     expect([formatMs(0.2), formatMs(912.4)]).toEqual(["<1 ms", "912 ms"]);
   });
 });
