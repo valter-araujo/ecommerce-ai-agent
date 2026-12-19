@@ -1,6 +1,5 @@
 """Episodic memory: the topic of each question, counted next to the customer's facts."""
 
-import mongomock
 import pytest
 from langgraph.store.memory import InMemoryStore
 
@@ -13,12 +12,22 @@ from copilot.tools.guardrails import RECALL_REASON, route_by_rules
 ANA = MemoryOwner("myonlineretail", "CUS-0020", "visitor-a")
 
 
+class AuditLog:
+    """memory_audit as the tests need it: insert_one, and every document back."""
+
+    def __init__(self):
+        self.documents = []
+
+    def insert_one(self, document: dict) -> None:
+        self.documents.append(document)
+
+
 @pytest.fixture
 def memory() -> LongTermMemory:
     """LongTermMemory on an in-process store: the same calls MongoDBStore answers in Atlas."""
     long_term = LongTermMemory.__new__(LongTermMemory)
     long_term.store = InMemoryStore()
-    long_term.audit = mongomock.MongoClient()["test"]["memory_audit"]
+    long_term.audit = AuditLog()
     return long_term
 
 
@@ -76,7 +85,7 @@ def test_only_the_first_time_of_a_topic_is_audited(memory):
     memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1")
     memory.note_topic(ANA, Topic("returns"), "2026-12-19", "t1")
 
-    audited = list(memory.audit.find({"key": RECENT_TOPICS}))
+    audited = [entry for entry in memory.audit.documents if entry["key"] == RECENT_TOPICS]
     assert [(entry["op"], entry["after"], entry["reason"]) for entry in audited] == [("create", "returns", "episode")]
 
 
