@@ -612,7 +612,7 @@ def offer(session_id: str, locale: str = "en") -> dict:
     if not session.viewed_offer:
         checkout.record_view(shopper, current)
         session.viewed_offer = True
-    return {"offer": current.view(), "purchases_left": session.purchases_left()}
+    return {"offer": current.view(locale), "purchases_left": session.purchases_left()}
 
 
 @app.post("/api/purchase")
@@ -633,7 +633,7 @@ def purchase(body: PurchaseRequest) -> dict:
         "status": "placed" if result.order else "sold_out",
         "order_id": result.order_id,
         "total": result.order["totals"] if result.order else None,
-        "offer": result.offer.view(),
+        "offer": result.offer.view(body.locale),
         "purchases_left": session.purchases_left(),
     }
 

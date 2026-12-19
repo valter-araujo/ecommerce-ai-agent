@@ -137,3 +137,13 @@ def test_channel_daily_revenue_leaves_out_the_cancelled_orders():
     placed = [e for e in events if e["type"] == EventType.PLACED and e["orderId"] in kept]
     assert len(kept) < len(orders)
     assert abs(sum(row["revenueUsd"] for row in rows) - sum(e["valueUsd"] for e in placed)) < 1
+
+
+def test_the_offer_shows_its_name_in_the_screen_language_and_the_order_keeps_the_catalog_name():
+    product = next(p for p in load_seed_documents("products") if p["_id"] == "PRD-0001")
+    stock = {"sku": "PRD-0001-NVY-M", "warehouse": "WH-LATAM-SAO", "onHand": 2, "reserved": 0}
+    offer = offer_from(product, stock, "BRL")
+    assert offer.view("pt-BR")["name"] == product["locales"]["pt"]["name"]
+    assert offer.view("es")["name"] == product["locales"]["es"]["name"]
+    assert offer.view("en")["name"] == product["name"]
+    assert order_document("ORD-512345", ANA, offer, NOW)["items"][0]["name"] == product["name"]

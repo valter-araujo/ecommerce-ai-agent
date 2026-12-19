@@ -14,7 +14,7 @@ from pymongo.errors import DuplicateKeyError
 
 from copilot import db
 from copilot.checkout import Shopper
-from copilot.store import TEXT_LOCALE
+from copilot.store import TEXT_LOCALE, localized_names
 from copilot.store_feedback import utc_now
 
 MAX_FAVORITES = 60  # what «Minha conta» lists; a demo shopper saves a handful
@@ -42,12 +42,6 @@ def favorite_document(shopper: Shopper, product: dict, at: datetime) -> dict:
         "savedAt": at,
         "source": db.LIVE_DEMO,
     }
-
-
-def localized_names(product: dict) -> dict[str, str]:
-    """The product's name in each text locale, so «Minha conta» lists it in the shopper's language."""
-    names = {text_locale: text["name"] for text_locale, text in product.get("locales", {}).items() if text.get("name")}
-    return {"en": product["name"], **names}
 
 
 def favorite_view(document: dict, locale: str = "en") -> dict:

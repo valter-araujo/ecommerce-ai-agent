@@ -10,7 +10,7 @@ abandonment in Atlas Charts. All of it runs as checkout_app (see copilot/access.
 import logging
 import random
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 
 from pymongo import ReturnDocument
@@ -27,6 +27,7 @@ from copilot.pricing import (
     variant_cost,
     variant_price,
 )
+from copilot.store import TEXT_LOCALE, localized_names
 
 log = logging.getLogger("copilot.checkout")
 
@@ -77,6 +78,7 @@ class Offer:
     available: int
     category: str = ""
     unit_cost: float | None = None  # what the store paid, in the same currency; snapshot for margin charts
+    names: dict[str, str] = field(default_factory=dict)  # the name per text locale; the order keeps `name`
 
     @property
     def stock_id(self) -> str:
@@ -86,10 +88,11 @@ class Offer:
     def low_stock(self) -> bool:
         return self.available <= LOW_STOCK_AT
 
-    def view(self) -> dict:
+    def view(self, locale: str = "en") -> dict:
+        """What the screen gets, with the name in the screen's language."""
         return {
             "product_id": self.product_id,
-            "name": self.name,
+            "name": self.names.get(TEXT_LOCALE.get(locale, "en"), self.name),
             "sku": self.sku,
             "color": self.color,
             "size": self.size,
@@ -285,6 +288,7 @@ def offer_from(product: dict, stock: dict, currency: str) -> Offer:
         available=max(available(stock), 0),
         category=product.get("category", ""),
         unit_cost=variant_cost(variant, currency),
+        names=localized_names(product),
     )
 
 
