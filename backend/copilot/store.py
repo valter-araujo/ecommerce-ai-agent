@@ -34,6 +34,14 @@ SIMILAR_LIMIT = 5
 LOW_STOCK = 3  # «only 2 left» from this many units down
 # Screen locale -> key of products[].locales; English reads the top-level name and description.
 TEXT_LOCALE = {"pt-BR": "pt", "es": "es"}
+
+
+def localized_names(product: dict) -> dict[str, str]:
+    """The product's name in each text locale, so a screen can show it in the shopper's language."""
+    names = {text_locale: text["name"] for text_locale, text in product.get("locales", {}).items() if text.get("name")}
+    return {"en": product["name"], **names}
+
+
 ANALYZER = {"en": "lucene.english", "pt": "lucene.portuguese", "es": "lucene.spanish"}
 
 
