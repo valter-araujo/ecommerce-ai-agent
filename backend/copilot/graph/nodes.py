@@ -20,7 +20,7 @@ from copilot.config import Settings
 from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, MemoryOwner, Recall, RelevantFact
-from copilot.memory.semantic import MEMORY_VECTOR_INDEX
+from copilot.memory.semantic import EMBEDDING_PROVIDER, MEMORY_VECTOR_INDEX
 from copilot.regions import shopping_region
 from copilot.replies import fixed_reply, saved_facts_sentence
 from copilot.roles import Role
@@ -365,6 +365,9 @@ def recall_event(namespace: str, recall: Recall) -> dict:
         "semantic": recall.status,
         "hits": [{"key": fact.key, "score": fact.score} for fact in recall.facts],
     }
+    if recall.embedding_model:  # the path on the screen marks the step that called Voyage AI
+        detail["embedding_provider"] = EMBEDDING_PROVIDER
+        detail["embedding_model"] = recall.embedding_model
     read = event("load_memory", "read", db.MEMORIES, detail)
     read["ms"] = recall.ms
     return read

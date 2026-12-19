@@ -16,6 +16,7 @@ from langgraph.store.mongodb import VectorIndexConfig, create_vector_index_confi
 from copilot.config import Settings
 
 MEMORY_VECTOR_INDEX = "memory_vector"
+EMBEDDING_PROVIDER = "Voyage AI"  # through Atlas: model API key, endpoint ai.mongodb.com
 EMBEDDING_FIELD = "embedding"  # written by MongoDBStore next to the fact
 NAMESPACE_FILTER = "namespace_prefix"  # written by MongoDBStore: the owner's namespace, joined by "/"
 TEXT_FIELD = "text"  # the sentence that is embedded, kept in the fact's value
