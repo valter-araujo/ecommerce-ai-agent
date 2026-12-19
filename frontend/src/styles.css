@@ -240,6 +240,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .graph-drawing .node-io .read { font-family: var(--font-body); font-weight: 700; fill: var(--read); }
 .graph-drawing .node-io .write { font-family: var(--font-body); font-weight: 700; fill: var(--write); }
 .graph-drawing .llm-badge rect { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
+.graph-drawing .vector-badge text { font-family: var(--font-mono); font-size: 11px; }
 .graph-drawing .llm-badge text { font-family: var(--font-body); font-size: 12px; font-weight: 600; fill: var(--text); text-anchor: middle; }
 /* Vendor marks keep their own colours: MongoDB green leaf, OpenAI monochrome. */
 .mongo-leaf { fill: #00ED64; }

@@ -3,6 +3,7 @@ import type { TraceEvent } from "./api";
 import {
   customerChip,
   customerMemory,
+  embeddingCall,
   drawerLines,
   formatMs,
   llmCalls,
@@ -207,5 +208,18 @@ describe("collectionMs", () => {
       const parts = [...row.reads.map((c) => collectionMs(row, "read", c)), ...row.writes.map((c) => collectionMs(row, "write", c))];
       expect(parts.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(row.ms);
     }
+  });
+});
+
+describe("embeddingCall", () => {
+  const event = (detail: Record<string, unknown>, ms = 0): TraceEvent => ({ node: "load_memory", op: "read", collection: "agent_memories", detail, ms });
+
+  it("names the model that turned the question into a vector, with the time of that read", () => {
+    const recall = event({ stage: "$vectorSearch", embedding_provider: "Voyage AI", embedding_model: "voyage-4" }, 208);
+    expect(embeddingCall([event({ facts: {} }, 6), recall])).toEqual({ provider: "Voyage AI", model: "voyage-4", ms: 208 });
+  });
+
+  it("is null when the step embedded nothing", () => {
+    expect(embeddingCall([event({ stage: "$vectorSearch", semantic: "off: no Voyage key" })])).toBeNull();
   });
 });

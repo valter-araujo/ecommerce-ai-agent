@@ -39,6 +39,7 @@ class FailingStore:
 
 def memory_with(semantic) -> LongTermMemory:
     memory = LongTermMemory(MagicMock())
+    memory.embedding_model = "voyage-4" if semantic else None
     memory.store = MagicMock()
     memory.semantic = semantic
     memory.semantic_status = "on" if semantic else "off: no Voyage key"
@@ -79,6 +80,7 @@ def test_recall_returns_the_closest_facts_with_their_score():
     recall = memory_with(semantic).recall(OWNER, "which coat size?", 3)
     semantic.search.assert_called_once_with(OWNER.namespace(), query="which coat size?", limit=3)
     assert recall.facts == [RelevantFact("clothing_size", "m", 0.812)] and recall.status == "on"
+    assert recall.embedding_model == "voyage-4"
 
 
 def test_a_failed_recall_does_not_stop_the_turn():
@@ -110,8 +112,16 @@ def test_the_llm_reads_the_relevant_facts_first_and_keeps_the_rest():
 
 
 def test_the_atlas_io_row_shows_the_vector_search():
-    row = recall_event("myonlineretail/CUS-0020/facts", Recall([RelevantFact("clothing_size", "m", 0.8)], "on", 41.0))
+    recall = Recall([RelevantFact("clothing_size", "m", 0.8)], "on", 41.0, "voyage-4")
+    row = recall_event("myonlineretail/CUS-0020/facts", recall)
     assert row["detail"]["stage"] == "$vectorSearch"
     assert row["detail"]["index"] == MEMORY_VECTOR_INDEX
     assert row["detail"]["hits"] == [{"key": "clothing_size", "score": 0.8}]
     assert row["ms"] == 41.0
+    assert row["detail"]["embedding_provider"] == "Voyage AI"
+    assert row["detail"]["embedding_model"] == "voyage-4"
+
+
+def test_without_voyage_the_row_names_no_embedding_model():
+    row = recall_event("myonlineretail/CUS-0020/facts", Recall([], "off: no Voyage key", 0.0))
+    assert "embedding_model" not in row["detail"]

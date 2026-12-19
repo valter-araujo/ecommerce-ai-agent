@@ -94,7 +94,8 @@ class Recall:
 
     facts: list[RelevantFact]
     status: str  # on | off: <reason>
-    ms: float
+    ms: float  # the question's embedding (Voyage) plus $vectorSearch (Atlas)
+    embedding_model: str | None = None  # what turned the question into a vector, when it ran
 
 
 @dataclass(frozen=True)
@@ -112,6 +113,7 @@ class LongTermMemory:
         self.store = MongoDBStore(collection=collection)
         self.audit = database[db.MEMORY_AUDIT]
         self.semantic, self.semantic_status = semantic_store(collection, embeddings, dimensions)
+        self.embedding_model = getattr(embeddings, "model", None)
 
     def load(self, owner: MemoryOwner) -> dict[str, str]:
         return {item.key: item.value["value"] for item in self.store.search(owner.namespace(), limit=FACTS_LIMIT)}
@@ -127,7 +129,7 @@ class LongTermMemory:
             log.warning("semantic recall failed: %s", type(error).__name__)
             return Recall([], f"off: {type(error).__name__}", elapsed_ms(started))
         facts = [RelevantFact(item.key, item.value["value"], round(item.score, 3)) for item in items]
-        return Recall(facts, "on", elapsed_ms(started))
+        return Recall(facts, "on", elapsed_ms(started), self.embedding_model)
 
     def remember(self, owner: MemoryOwner, fact_type: str, value: str, thread_id: str) -> str:
         """Returns the operation: create | supersede | unchanged."""
