@@ -178,6 +178,19 @@ describe("summarySentence", () => {
     );
     expect(summarySentence(t, "forget", FORGET)).toContain("Apagou 2 preferências");
   });
+  it("says the conversation had nothing earlier when only questions about it came before, in each language", () => {
+    const askedTwice = [
+      ...REJECTED.map((event) =>
+        event.node === "load_memory" && "thread_messages" in event.detail ? { ...event, detail: { thread_messages: 3 } } : event,
+      ),
+      ev("answer", "decide", null, { reason: "no_earlier_messages" }),
+    ];
+    expect(summarySentence(MESSAGES.en, "direct", askedTwice)).toContain(
+      "Answered from the customer's memory: this conversation had no earlier message.",
+    );
+    expect(summarySentence(MESSAGES["pt-BR"], "direct", askedTwice)).toContain("esta conversa ainda não tinha mensagens anteriores");
+    expect(summarySentence(MESSAGES.es, "direct", askedTwice)).toContain("esta conversación aún no tenía mensajes anteriores");
+  });
   it("says so when no source passed the floor", () => {
     const below = [...START, ev("retrieve", "read", "knowledge_documents", { hits: [{ kept: false }] })];
     expect(summarySentence(t, "retrieve", below)).toContain("Nenhuma fonte acima do piso");

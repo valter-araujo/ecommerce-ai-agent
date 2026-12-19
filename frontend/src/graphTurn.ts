@@ -192,10 +192,14 @@ function actionSentence(t: Messages, route: string, trace: TraceEvent[]): string
   return isNewConversation(trace) ? t.summaryDirectNew : t.summaryDirect;
 }
 
-/** The question was the thread's only message: nothing earlier to answer from. */
+/** Nothing earlier to answer from: the question was the thread's only message, or the answer said so
+ * (only questions about the conversation came before it). */
+const NO_EARLIER_MESSAGES = "no_earlier_messages"; // the answer's fixed reply, backend/copilot/graph/nodes.py
+
 function isNewConversation(trace: TraceEvent[]): boolean {
   const thread = trace.find((event) => event.node === "load_memory" && "thread_messages" in event.detail);
-  return Number(thread?.detail.thread_messages) === 1;
+  const nothingEarlier = trace.some((event) => event.node === "answer" && event.detail.reason === NO_EARLIER_MESSAGES);
+  return nothingEarlier || Number(thread?.detail.thread_messages) === 1;
 }
 
 function keptSources(trace: TraceEvent[]): number {

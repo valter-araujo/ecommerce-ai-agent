@@ -199,7 +199,7 @@ class CopilotNodes:
             return fixed
         started = time.perf_counter()
         style = AnswerStyle(role=state["role"], locale=state.get("locale"))
-        result = self.deps.llm.answer(context_block(state), state["messages"][-HISTORY_WINDOW:], style)
+        result = self.deps.llm.answer(context_block(state), history_for_answer(state)[-HISTORY_WINDOW:], style)
         model = f"{self.settings.llm_model} (replay)" if result.replayed else self.settings.llm_model
         detail = {
             "model": model,
@@ -301,8 +301,38 @@ def fixed_answer(state) -> dict | None:
 
 
 def asks_to_recall_an_empty_conversation(state) -> bool:
-    """A question about this conversation when the question itself is its only message."""
-    return state["route_reason"] == guardrails.RECALL_REASON and len(state["messages"]) == 1
+    """A question about this conversation when nothing else was asked in it yet."""
+    return asks_to_recall(state) and not earlier_questions(state)
+
+
+def asks_to_recall(state) -> bool:
+    return state.get("route_reason") == guardrails.RECALL_REASON
+
+
+def earlier_questions(state) -> list[str]:
+    """What the customer asked before this question, oldest first, in whichever channel of the session.
+    Questions about the conversation itself are left out: they are not a topic to recall."""
+    asked = [message.content for message in state["messages"][:-1] if message.type == "human"]
+    return [text for text in asked if not is_recall_question(text)][-HISTORY_WINDOW:]
+
+
+def history_for_answer(state) -> list:
+    """The conversation the LLM reads. For a question about the conversation, earlier questions about it and
+    their replies are left out: the model copied an old «nothing earlier yet» instead of naming what came after."""
+    messages = state["messages"]
+    if not asks_to_recall(state):
+        return messages
+    kept, skip_reply = [], False
+    for message in messages[:-1]:
+        if message.type == "human":
+            skip_reply = is_recall_question(message.content)
+        if not skip_reply:
+            kept.append(message)
+    return [*kept, messages[-1]]
+
+
+def is_recall_question(text: str) -> bool:
+    return guardrails.route_by_rules(text)[1] == guardrails.RECALL_REASON
 
 
 def nothing_earlier_reply(locale: str | None, facts: dict[str, str], topics: list[dict]) -> str:
@@ -403,6 +433,7 @@ def recall_event(namespace: str, recall: Recall) -> dict:
 # Without this line the model, asked "what were we talking about?" in a new session, answered
 # "we discussed your preferences and order details" (seen on the VPS, 19/12): it took the CONTEXT for a past chat.
 NEW_CONVERSATION_NOTE = "This is a new conversation: no message came before the customer's question."
+EARLIER_QUESTIONS_NOTE = "Earlier questions of the customer in this conversation, oldest first: "
 
 
 def context_block(state) -> str:
@@ -414,6 +445,8 @@ def context_block(state) -> str:
         lines.append(NEW_CONVERSATION_NOTE)
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
+    if asks_to_recall(state) and earlier_questions(state):
+        lines.append(EARLIER_QUESTIONS_NOTE + "; ".join(f"«{text}»" for text in earlier_questions(state)))
     if state.get("topics"):
         lines.append("Earlier topics of this customer, this and previous visits: " + context_line(state["topics"]))
     if state.get("saved_now"):
