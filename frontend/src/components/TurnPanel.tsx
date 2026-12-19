@@ -104,7 +104,7 @@ function NodeLine({ t, row, number, open, threadId, tags, onToggle }: {
         <span className="marks">
           {marks.map((brand) => (
             <Hint key={brand} text={t.markHints[brand]} focusable={false} side="right">
-              <BrandIcon brand={brand} size={18} />
+              <BrandIcon brand={brand} size={14} />
             </Hint>
           ))}
         </span>
