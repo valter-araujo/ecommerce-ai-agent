@@ -79,7 +79,7 @@ Três regras:
 - **O LLM não decide o que acessar.** O agente chama a busca, os pedidos e a memória com filtros escritos em código; o LLM só redige a resposta, propõe fatos e desempata a rota ([`llm.py`](backend/copilot/llm.py)).
 - **O cliente vem da sessão do servidor.** Nem a mensagem nem o LLM escolhem o cliente; um cliente não lê pedido de outro (cenário 4b do `make smoke`).
 
-**Mapa de capacidades do e-commerce:** reservado em [`docs/arquitetura/`](docs/arquitetura/), aguardando aprovação.
+**Mapa funcional de capacidades:** os 13 domínios de um e-commerce e o que a demo cobre (10 capacidades inteiras e 18 em parte, de 74), em [`docs/arquitetura/`](docs/arquitetura/).
 
 ## Como o agente decide
 
@@ -248,7 +248,7 @@ Os testes pulados precisam de `LOCAL_ATLAS_URI` (imagem `mongodb/mongodb-atlas-l
 |---|---|
 | [`docs/fluxo-de-uma-pergunta.md`](docs/fluxo-de-uma-pergunta.md) | Uma pergunta de ponta a ponta, com o que é lido e gravado |
 | [`docs/atlas-usuarios.md`](docs/atlas-usuarios.md) | Usuários, papéis e ações por coleção |
-| [`docs/arquitetura/`](docs/arquitetura/) | Mapa de capacidades do e-commerce (aguardando aprovação) |
+| [`docs/arquitetura/`](docs/arquitetura/) | Mapa funcional de capacidades e cobertura da demo |
 | [`docs/deploy-vps.md`](docs/deploy-vps.md) | Publicar, trocar códigos e voltar versão na VPS |
 | [`docs/plano-de-execucao.md`](docs/plano-de-execucao.md) | `explain` das leituras de pedidos |
 | [`docs/modo-replay.md`](docs/modo-replay.md) | Demo sem chamar a OpenAI |
