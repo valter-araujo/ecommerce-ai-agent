@@ -14,8 +14,9 @@ describe("region names", () => {
   it("reads the stock line with the region and its preposition", () => {
     expect(inRegion("US", "es")).toBe("en Norteamérica");
     expect(inRegion("US", "pt-BR")).toBe("na América do Norte");
-    expect(inRegion("LATAM", "pt-BR")).toBe("na América Latina");
-    expect(inRegion("APAC", "en")).toBe("in Asia-Pacific");
+    expect(inRegion("LATAM", "pt-BR")).toBe("no Brasil");
+    expect(inRegion("APAC", "en")).toBe("in Singapore");
+    expect(inRegion("APAC", "pt-BR")).toBe("em Singapura");
     expect(regionName("EU", "es")).toBe("Europa");
   });
 

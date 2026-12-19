@@ -2,7 +2,7 @@
 // The cart drawer places the order in one Atlas transaction (CartDrawer).
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type AppVersion, type Fusion, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
 import { countryName } from "../screens/Welcome";
@@ -42,6 +42,7 @@ import {
   trustLines,
   withoutChip,
 } from "./storeLogic";
+import { rememberScroll, useBrowserHistory } from "./browserHistory";
 import { inRegion, STORE_TEXT, type StoreText } from "./storeText";
 import "./store.css";
 
@@ -215,6 +216,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     setOpen(null);
     setSection(section);
     setPage("account");
+    rememberScroll();
     window.scrollTo({ top: 0 });
   }
 
@@ -230,8 +232,34 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   function openProduct(productId: string) {
     setPage("shop");
     setOpen(productId);
+    rememberScroll();
     window.scrollTo({ top: 0 });
   }
+
+  // Each screen is an entry of the browser history, so the phone's back and forward move inside the store.
+  const view = useMemo(
+    () => ({ page, open, section, cartOpen, typed, filters, narrowing }),
+    [page, open, section, cartOpen, typed, filters, narrowing],
+  );
+  const pendingScroll = useRef<number | null>(null);
+  useBrowserHistory(view, (back, scrollY) => {
+    pendingScroll.current = scrollY;
+    setPage(back.page);
+    setOpen(back.open);
+    setSection(back.section);
+    setCartOpen(back.cartOpen);
+    setText(back.typed);
+    setTyped(back.typed);
+    setFilters(back.filters);
+    setNarrowing(back.narrowing);
+  });
+  // Back on the list: where the shopper was, once the list is there.
+  useEffect(() => {
+    if (pendingScroll.current === null || !result) return;
+    const top = pendingScroll.current;
+    pendingScroll.current = null;
+    requestAnimationFrame(() => window.scrollTo({ top })); // after the list has its height
+  }, [view, result]);
 
   const chips = activeChips(filters);
   const trust = trustLines(s, session.customer.region, prefs.locale);

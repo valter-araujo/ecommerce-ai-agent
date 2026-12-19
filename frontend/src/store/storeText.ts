@@ -2,17 +2,17 @@
 import type { SearchMode } from "../api";
 import type { Locale } from "../i18n";
 
-// The one name of each region the store ships from, in the stock lines and «Outras regiões».
+// The one name of each region's warehouses (São Paulo: Brasil; Madrid and Frankfurt: Europa; US East and West: América do Norte; Singapore), in the stock lines and «Outras regiões».
 export const REGION_NAME: Record<Locale, Record<string, string>> = {
-  en: { LATAM: "Latin America", EU: "Europe", US: "North America", APAC: "Asia-Pacific" },
-  "pt-BR": { LATAM: "América Latina", EU: "Europa", US: "América do Norte", APAC: "Ásia-Pacífico" },
-  es: { LATAM: "Latinoamérica", EU: "Europa", US: "Norteamérica", APAC: "Asia-Pacífico" },
+  en: { LATAM: "Brazil", EU: "Europe", US: "North America", APAC: "Singapore" },
+  "pt-BR": { LATAM: "Brasil", EU: "Europa", US: "América do Norte", APAC: "Singapura" },
+  es: { LATAM: "Brasil", EU: "Europa", US: "Norteamérica", APAC: "Singapur" },
 };
 // The same name after its preposition, as the stock lines read it ("Com estoque na América do Norte").
 const REGION_IN: Record<Locale, Record<string, string>> = {
-  en: { LATAM: "in Latin America", EU: "in Europe", US: "in North America", APAC: "in Asia-Pacific" },
-  "pt-BR": { LATAM: "na América Latina", EU: "na Europa", US: "na América do Norte", APAC: "na Ásia-Pacífico" },
-  es: { LATAM: "en Latinoamérica", EU: "en Europa", US: "en Norteamérica", APAC: "en Asia-Pacífico" },
+  en: { LATAM: "in Brazil", EU: "in Europe", US: "in North America", APAC: "in Singapore" },
+  "pt-BR": { LATAM: "no Brasil", EU: "na Europa", US: "na América do Norte", APAC: "em Singapura" },
+  es: { LATAM: "en Brasil", EU: "en Europa", US: "en Norteamérica", APAC: "en Singapur" },
 };
 // The customer's own region on their chip (Mexico is LATAM, though it ships from North America).
 const MARKET_NAME: Record<Locale, Record<string, string>> = {
