@@ -1,6 +1,6 @@
 // "See the graph" (projector, support agent only): the graph drawn with this answer's path lit and numbered.
 // It reads /api/graph on open and warns in amber if the drawing no longer matches the compiled graph.
-import { BrandIcon, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
+import { BrandIcon, HintedGroup, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Hint, MarkHintContext, type MarkHints } from "./Hint";
 import { api } from "../api";
@@ -19,7 +19,7 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { collectionMs, formatMs, type LastTurn, type NodeRow, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
+import { collectionMs, formatMs, type LastTurn, type NodeRow, RAG_NODE, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
@@ -255,9 +255,18 @@ function NodeBox({ t, node, box, row, number, taken }: {
   return (
     <g className={taken ? "node taken" : "node"}>
       <rect x={box.x} y={box.y} width={box.width} height={height} rx={12} />
-      <text className="node-name" x={box.x + 16} y={box.y + 33}>
-        {node}
-      </text>
+      {node === RAG_NODE ? (
+        <HintedGroup hint={t.ragHint}>
+          <text className="node-name" x={box.x + 16} y={box.y + 33}>
+            {node}
+            <tspan className="rag-tag"> (RAG)</tspan>
+          </text>
+        </HintedGroup>
+      ) : (
+        <text className="node-name" x={box.x + 16} y={box.y + 33}>
+          {node}
+        </text>
+      )}
       {io.map(([verb, collection], index) => {
         const y = box.y + 58 + (answer ? index * IO_LINE_ANSWER : offsets[index]);
         const ms = taken && row ? formatMs(collectionMs(row, verb, collection)) : null;

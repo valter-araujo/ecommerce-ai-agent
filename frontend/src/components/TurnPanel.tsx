@@ -9,6 +9,7 @@ import {
   type LastTurn,
   llmCalls,
   memoryNode,
+  RAG_NODE,
   type NodeRow,
   rowIO,
   summarySentence,
@@ -51,6 +52,14 @@ export function TurnPanel({ t, turn }: { t: Messages; turn: LastTurn | null }) {
           />
         ))}
       </ol>
+      {/* What the marks of the rows mean, in the words of the «Ver o caminho» legend (Valter, 19/12). */}
+      <p className="turn-legend">
+        {ROW_MARKS.map(([brand, label]) => (
+          <Hint key={brand} text={t.markHints[brand]} focusable={false}>
+            <BrandIcon brand={brand} size={14} /> {t[label]}
+          </Hint>
+        ))}
+      </p>
       <p className="turn-footer">{t.graphFooter}</p>
     </section>
   );
@@ -71,7 +80,14 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
     <li className={open ? "open" : undefined}>
       <button type="button" aria-expanded={open} onClick={onToggle}>
         <span className="n">{number}</span>
-        <span className="node">{row.node}</span>
+        <span className="node">
+          {row.node}
+          {row.node === RAG_NODE && (
+            <Hint text={t.ragHint} focusable={false}>
+              <span className="rag-tag">(RAG)</span>
+            </Hint>
+          )}
+        </span>
         {/* Who did the work: the MongoDB leaf when the step touched a collection, the OpenAI mark when it called the model. */}
         <span className="marks">
           {marks.map((brand) => (
@@ -89,6 +105,7 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
       {open && (
         <div className="drawer">
           {/* On a phone there is no hover: the open row says what its marks mean. */}
+          {row.node === RAG_NODE && <p className="drawer-hint">{t.ragHint}</p>}
           {marks.map((brand) => (
             <p key={brand} className="drawer-hint">
               <BrandIcon brand={brand} size={14} /> {t.markHints[brand]}
@@ -104,6 +121,13 @@ function NodeLine({ t, row, number, open, threadId, onToggle }: {
     </li>
   );
 }
+
+// The legend under the rows, in the order of the «Ver o caminho» legend.
+const ROW_MARKS = [
+  ["mongodb", "graphMongo"],
+  ["openai", "graphOpenAI"],
+  ["backend", "graphBackend"],
+] as const;
 
 /** Who did the step's work: Atlas when it touched a collection, the model when it called it, else a backend rule. */
 function rowMarks(row: NodeRow): ("mongodb" | "openai" | "backend")[] {
