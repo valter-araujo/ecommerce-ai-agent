@@ -62,3 +62,11 @@ def test_memory_probe_searches_its_own_vector_inside_its_namespace():
     search = stage["$vectorSearch"]
     assert search["index"] == "memory_vector" and search["queryVector"] == [0.1, 0.2]
     assert search["filter"] == {"namespace_prefix": "myonlineretail/CUS-0035/facts"}
+
+
+def test_memory_vector_probe_filters_on_the_facts_own_namespace_when_the_store_kept_every_prefix():
+    from scripts.check_env import memory_vector_probe
+
+    prefixes = ["myonlineretail", "myonlineretail/CUS-0035", "myonlineretail/CUS-0035/facts"]
+    search = memory_vector_probe({"embedding": [0.1], "namespace_prefix": prefixes})[0]["$vectorSearch"]
+    assert search["filter"] == {"namespace_prefix": "myonlineretail/CUS-0035/facts"}
