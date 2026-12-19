@@ -327,13 +327,18 @@ def memory_vector_probe(probe: dict) -> list[dict]:
                 "index": MEMORY_VECTOR_INDEX,
                 "path": EMBEDDING_FIELD,
                 "queryVector": probe[EMBEDDING_FIELD],
-                "filter": {NAMESPACE_FILTER: probe[NAMESPACE_FILTER]},
+                "filter": {NAMESPACE_FILTER: own_namespace(probe[NAMESPACE_FILTER])},
                 "numCandidates": 20,
                 "limit": 1,
             }
         },
         {"$project": {"score": {"$meta": "vectorSearchScore"}}},
     ]
+
+
+def own_namespace(prefixes: str | list[str]) -> str:
+    """MongoDBStore keeps every prefix of the namespace (a list); the filter takes one: the fact's own, the longest."""
+    return max(prefixes, key=len) if isinstance(prefixes, list) else prefixes
 
 
 def check_replay(settings) -> None:
