@@ -44,6 +44,10 @@ ORDER_CUES = re.compile(
 # Questions about this conversation itself: what was said before, a summary (en, pt-BR, es).
 CONVERSATION_RECALL = re.compile(
     r"\b(what did i|asked (you )?before|earlier|remind me|(talk|talked|spoke|discussed) about"
+    r"|(talk\w*|spoke|discuss\w*|chat\w*|said|say)\b.{0,30}\b(before|previously|last time)"
+    r"|we (were |are )?(talk\w*|discuss\w*)"
+    r"|(falando|conversando|disse|perguntei|hablando|dije|pregunté)\b.{0,30}\b(antes|anteriormente)"
+    r"|a gente (tava |estava )?(falando|falou|conversando|conversou)|hablábamos|conversábamos|habíamos hablado"
     r"|summari[sz]e (this|our|the) (chat|conversation)|our conversation"
     r"|o que eu (perguntei|disse)|falamos|conversamos|nossa conversa|resum\w* (a |da |nossa )?conversa"
     r"|qué (te )?(pregunté|dije)|hablamos|nuestra conversación|resum\w* (la |nuestra )?conversación)\b",

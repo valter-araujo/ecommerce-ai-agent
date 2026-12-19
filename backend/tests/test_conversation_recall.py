@@ -67,3 +67,35 @@ def test_the_llm_is_told_to_summarize_the_conversation():
     rules = ANSWER_RULES.format(voice="", language="English")
 
     assert "summarize every topic of the earlier messages" in rules
+
+
+def test_a_new_session_tells_the_llm_nothing_came_before():
+    """Whatever the route, the model must not invent an earlier conversation (seen on the VPS, 19/12)."""
+    from copilot.graph.nodes import NEW_CONVERSATION_NOTE, context_block
+
+    customer = {"_id": "CUS-0003", "displayName": "Ethan Carter", "region": "US", "tier": "standard"}
+    state = {"customer": customer, "route": Route.DIRECT, "messages": [HumanMessage("hm, before?")]}
+
+    assert NEW_CONVERSATION_NOTE in context_block(state)
+    earlier = [HumanMessage("Where is my order?"), AIMessage("In transit."), HumanMessage("and before?")]
+    assert NEW_CONVERSATION_NOTE not in context_block({**state, "messages": earlier})
+
+
+def test_the_llm_is_told_not_to_invent_earlier_messages():
+    rules = ANSWER_RULES.format(voice="", language="English")
+
+    assert "Never mention earlier messages that are not in the conversation" in rules
+
+
+def test_the_vps_question_gets_the_fixed_reply_in_the_store_and_in_whatsapp():
+    """«what we are talking before???» as Ethan typed it (19/12). The graph has no channel: both screens run this."""
+    from copilot.tools.guardrails import route_by_rules
+
+    text = "what we are talking before???"
+    route, reason = route_by_rules(text)
+    state = {**recall_state(HumanMessage(text), locale="en"), "route": route, "route_reason": reason}
+
+    reply = fixed_answer(state)["reply"]
+
+    assert reply.startswith("This conversation just started")
+    assert "discussed" not in reply and "talked about" not in reply

@@ -168,6 +168,12 @@ describe("summarySentence", () => {
       "Consultou o pedido ORD-199001 só para leitura. Guardou «whatsapp» na memória do cliente.",
     );
     expect(summarySentence(t, "direct", REJECTED)).toBe(
+      "Respondeu com a memória do cliente: esta conversa ainda não tinha mensagens anteriores. Não guardou «email» (temporário); a recusa ficou na auditoria.",
+    );
+    const laterInTheConversation = REJECTED.map((event) =>
+      event.node === "load_memory" && "thread_messages" in event.detail ? { ...event, detail: { thread_messages: 3 } } : event,
+    );
+    expect(summarySentence(t, "direct", laterInTheConversation)).toBe(
       "Respondeu com a memória da conversa e do cliente. Não guardou «email» (temporário); a recusa ficou na auditoria.",
     );
     expect(summarySentence(t, "forget", FORGET)).toContain("Apagou 2 preferências");

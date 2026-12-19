@@ -108,6 +108,7 @@ const en = {
   summaryOrders: (ids: string) => `Looked up order ${ids}, read only.`,
   summaryOrdersNone: "Looked up the customer's orders, read only.",
   summaryDirect: "Answered from the conversation and the customer's memory.",
+  summaryDirectNew: "Answered from the customer's memory: this conversation had no earlier message.",
   summaryRefuse: "Refused: the copilot only reads orders and changes nothing.",
   summaryForget: (count: number) =>
     `Deleted ${count} ${count === 1 ? "preference" : "preferences"} of the customer and audited each deletion, without the LLM.`,
@@ -305,6 +306,7 @@ const ptBR: Messages = {
   summaryOrders: (ids) => `Consultou o pedido ${ids} só para leitura.`,
   summaryOrdersNone: "Consultou os pedidos do cliente só para leitura.",
   summaryDirect: "Respondeu com a memória da conversa e do cliente.",
+  summaryDirectNew: "Respondeu com a memória do cliente: esta conversa ainda não tinha mensagens anteriores.",
   summaryRefuse: "Recusou: o copiloto só lê pedidos e não altera nada.",
   summaryForget: (count) =>
     `Apagou ${count} ${count === 1 ? "preferência" : "preferências"} do cliente e registrou cada exclusão na auditoria, sem LLM.`,
@@ -500,6 +502,7 @@ const es: Messages = {
   summaryOrders: (ids) => `Consultó el pedido ${ids} solo en lectura.`,
   summaryOrdersNone: "Consultó los pedidos del cliente solo en lectura.",
   summaryDirect: "Respondió con la memoria de la conversación y del cliente.",
+  summaryDirectNew: "Respondió con la memoria del cliente: esta conversación aún no tenía mensajes anteriores.",
   summaryRefuse: "Rechazó: el copiloto solo lee pedidos y no cambia nada.",
   summaryForget: (count) =>
     `Borró ${count} ${count === 1 ? "preferencia" : "preferencias"} del cliente y registró cada borrado en la auditoría, sin LLM.`,

@@ -189,7 +189,13 @@ function actionSentence(t: Messages, route: string, trace: TraceEvent[]): string
     const kept = keptSources(trace);
     return kept > 0 ? t.summaryRetrieve(kept) : t.summaryNotFound;
   }
-  return t.summaryDirect;
+  return isNewConversation(trace) ? t.summaryDirectNew : t.summaryDirect;
+}
+
+/** The question was the thread's only message: nothing earlier to answer from. */
+function isNewConversation(trace: TraceEvent[]): boolean {
+  const thread = trace.find((event) => event.node === "load_memory" && "thread_messages" in event.detail);
+  return Number(thread?.detail.thread_messages) === 1;
 }
 
 function keptSources(trace: TraceEvent[]): number {

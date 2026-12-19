@@ -400,11 +400,18 @@ def recall_event(namespace: str, recall: Recall) -> dict:
     return read
 
 
+# Without this line the model, asked "what were we talking about?" in a new session, answered
+# "we discussed your preferences and order details" (seen on the VPS, 19/12): it took the CONTEXT for a past chat.
+NEW_CONVERSATION_NOTE = "This is a new conversation: no message came before the customer's question."
+
+
 def context_block(state) -> str:
     """What the LLM sees besides the conversation: facts, numbered sources, orders."""
     customer = state["customer"]
     name = customer.get("displayName", customer["_id"])
     lines = [f"Customer: {name}, region: {customer['region']}, tier: {customer['tier']}"]
+    if len(state.get("messages", [])) == 1:
+        lines.append(NEW_CONVERSATION_NOTE)
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
     if state.get("topics"):
