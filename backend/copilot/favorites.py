@@ -14,6 +14,7 @@ from pymongo.errors import DuplicateKeyError
 
 from copilot import db
 from copilot.checkout import Shopper
+from copilot.store import TEXT_LOCALE
 from copilot.store_feedback import utc_now
 
 MAX_FAVORITES = 60  # what «Minha conta» lists; a demo shopper saves a handful
@@ -35,6 +36,7 @@ def favorite_document(shopper: Shopper, product: dict, at: datetime) -> dict:
         "customerId": shopper.customer_id,
         "productId": product["_id"],
         "name": product["name"],
+        "names": localized_names(product),
         "image": product.get("image", ""),
         "color": colors[0] if colors else None,
         "savedAt": at,
@@ -42,11 +44,18 @@ def favorite_document(shopper: Shopper, product: dict, at: datetime) -> dict:
     }
 
 
-def favorite_view(document: dict) -> dict:
-    """What the screen gets: no tenant or customer ids."""
+def localized_names(product: dict) -> dict[str, str]:
+    """The product's name in each text locale, so «Minha conta» lists it in the shopper's language."""
+    names = {text_locale: text["name"] for text_locale, text in product.get("locales", {}).items() if text.get("name")}
+    return {"en": product["name"], **names}
+
+
+def favorite_view(document: dict, locale: str = "en") -> dict:
+    """What the screen gets, in the screen's language: no tenant or customer ids."""
+    names = document.get("names", {})
     return {
         "product_id": document["productId"],
-        "name": document["name"],
+        "name": names.get(TEXT_LOCALE.get(locale, "en")) or document["name"],
         "image": document.get("image", ""),
         "color": document.get("color"),
         "saved_at": document["savedAt"].isoformat(),
@@ -62,7 +71,9 @@ class Favorites:
         self.clock = clock
 
     def save(self, shopper: Shopper, product_id: str) -> dict:
-        product = self.products.find_one({"_id": product_id}, {"name": 1, "image": 1, "variants.color": 1})
+        product = self.products.find_one(
+            {"_id": product_id}, {"name": 1, "locales": 1, "image": 1, "variants.color": 1}
+        )
         if product is None:
             raise UnknownProduct(product_id)
         document = favorite_document(shopper, product, self.clock())

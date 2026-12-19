@@ -902,7 +902,10 @@ def store_favorites(session_id: str, locale: str = "en") -> dict:
     started = time.perf_counter()
     documents = favorites_or_503().listed(shopper_for(session_id, session, locale))
     ms = round((time.perf_counter() - started) * 1000)
-    return {"favorites": [favorite_view(doc) for doc in documents], "atlas": {"ms": ms, "sources": [db.FAVORITES]}}
+    return {
+        "favorites": [favorite_view(doc, locale) for doc in documents],
+        "atlas": {"ms": ms, "sources": [db.FAVORITES]},
+    }
 
 
 @app.put("/api/store/favorites/{product_id}")
@@ -917,7 +920,7 @@ def store_save_favorite(product_id: str, session_id: str, locale: str = "en") ->
     except UnknownProduct as error:
         raise HTTPException(404, f"no product {error}") from error
     ms = round((time.perf_counter() - started) * 1000)
-    return {"favorite": favorite_view(document), "atlas": {"ms": ms, "write": f"{db.FAVORITES}.insertOne"}}
+    return {"favorite": favorite_view(document, locale), "atlas": {"ms": ms, "write": f"{db.FAVORITES}.insertOne"}}
 
 
 @app.delete("/api/store/favorites/{product_id}")

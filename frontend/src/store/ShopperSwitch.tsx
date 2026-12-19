@@ -22,8 +22,8 @@ interface SwitchProps {
   listFirst?: boolean;
 }
 
-export type AccountSection = "orders" | "preferences" | "alerts" | "profile";
-export const ACCOUNT_SECTIONS: AccountSection[] = ["orders", "preferences", "alerts", "profile"];
+export type AccountSection = "orders" | "favorites" | "preferences" | "alerts" | "profile";
+export const ACCOUNT_SECTIONS: AccountSection[] = ["orders", "favorites", "preferences", "alerts", "profile"];
 
 export function ShopperSwitch({ s, me, locale, open, onOpen, onPick, onAccount, listFirst = false }: SwitchProps) {
   const [customers, setCustomers] = useState<CustomerCard[]>([]);

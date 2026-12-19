@@ -27,10 +27,13 @@ interface PageProps {
   signedInOr: (action: () => void) => void;
   /** Opens Mira with this message (an order problem from the report dialog). */
   onAskMira: (text: string) => void;
+  /** The heart: whether this product is a favorite, and the tap (a visitor signs in first). */
+  isFavorite: (productId: string) => boolean;
+  onToggleFavorite: (card: ProductCard) => void;
 }
 
 export function ProductPage(props: PageProps) {
-  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira } = props;
+  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira, isFavorite, onToggleFavorite } = props;
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [similar, setSimilar] = useState<ProductCard[]>([]);
   const [color, setColor] = useState<string | null>(null);
@@ -243,8 +246,14 @@ export function ProductPage(props: PageProps) {
                 {s.addToCart}
               </button>
             )}
-            <button type="button" className="square" aria-label={s.favorite}>
-              <Icon name="heart" />
+            <button
+              type="button"
+              className="square fav"
+              aria-pressed={isFavorite(card.id)}
+              aria-label={isFavorite(card.id) ? s.unfavorite : s.favorite}
+              onClick={() => onToggleFavorite(card)}
+            >
+              <Icon name="heart" className={isFavorite(card.id) ? "filled" : undefined} />
             </button>
             <button type="button" className="square" aria-label={s.share}>
               <Icon name="share-2" />

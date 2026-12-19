@@ -49,9 +49,11 @@ interface TileProps {
   add?: { size: string | null; onAdd: () => void };
   /** Combined search only: where the product came in each search («Por que aqui?»). */
   why?: WhyProps;
+  /** The heart: saved in favorites (checkout_app). Similar products show none. */
+  favorite?: { on: boolean; onToggle: () => void };
 }
 
-export function ProductTile({ card, s, locale, place, onOpen, add, why }: TileProps) {
+export function ProductTile({ card, s, locale, place, onOpen, add, why, favorite }: TileProps) {
   const color = card.colors[0];
   const soldOut = card.units <= 0;
   return (
@@ -60,9 +62,17 @@ export function ProductTile({ card, s, locale, place, onOpen, add, why }: TilePr
         <ProductArt image={card.image} color={color} />
       </button>
       {soldOut && <span className="tile-badge">{s.soldOut}</span>}
-      <span className="tile-fav" aria-hidden="true">
-        <Icon name="heart" />
-      </span>
+      {favorite && (
+        <button
+          type="button"
+          className="tile-fav"
+          aria-pressed={favorite.on}
+          aria-label={favorite.on ? s.unfavoriteOf(card.name) : s.favoriteOf(card.name)}
+          onClick={favorite.onToggle}
+        >
+          <Icon name="heart" className={favorite.on ? "filled" : undefined} />
+        </button>
+      )}
       <div className="tile-info">
         <button type="button" className="tile-name" onClick={onOpen}>
           {card.name}

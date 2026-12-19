@@ -5,9 +5,10 @@
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
 import { type ReactNode, useEffect, useState } from "react";
-import { api, type MyAccount, type Session, storeFeedback } from "../api";
+import { api, type Favorite, type FavoriteList, type MyAccount, type Session, storeFeedback } from "../api";
 import { LOCALE_NAME, type Locale } from "../i18n";
 import { countryName } from "../screens/Welcome";
+import { PRODUCT_COLOR, ProductArt } from "./art";
 import { Icon } from "./Icon";
 import { OrdersPage } from "./OrdersPage";
 import { ACCOUNT_SECTIONS, type AccountSection, initials } from "./ShopperSwitch";
@@ -27,9 +28,15 @@ interface AccountProps {
   onOpenProduct: (productId: string) => void;
   onAskMira: (text: string) => void;
   onSwitch: () => void;
+  /** «Favoritos»: kept by the store (favorites collection), removed with the same heart. */
+  favorites: Favorite[];
+  favoritesAtlas: FavoriteList["atlas"];
+  onRemoveFavorite: (favorite: Favorite) => void;
 }
 
-export function AccountPage({ s, session, locale, section, onSection, onShop, onSoldOut, onOpenProduct, onAskMira, onSwitch }: AccountProps) {
+export function AccountPage(props: AccountProps) {
+  const { s, session, locale, section, onSection, onShop, onSoldOut, onOpenProduct, onAskMira, onSwitch } = props;
+  const { favorites, favoritesAtlas, onRemoveFavorite } = props;
   const a = s.account;
   const [account, setAccount] = useState<MyAccount | null>(null);
   const [failed, setFailed] = useState(false);
@@ -50,7 +57,11 @@ export function AccountPage({ s, session, locale, section, onSection, onShop, on
   const preferences = account?.preferences ?? [];
   const alerts = account?.alerts ?? [];
   const counts: Partial<Record<AccountSection, string>> = account
-    ? { preferences: a.preferencesCount(preferences.length), alerts: a.alertsCount(alerts.length) }
+    ? {
+        favorites: a.favoritesCount(favorites.length),
+        preferences: a.preferencesCount(preferences.length),
+        alerts: a.alertsCount(alerts.length),
+      }
     : {};
 
   async function forget(key: string) {
@@ -70,10 +81,14 @@ export function AccountPage({ s, session, locale, section, onSection, onShop, on
       );
     if (failed) return <p className="account-empty">{a.error}</p>;
     if (!account || !me) return <div className="account-card" aria-busy="true" />;
+    const strip = section === "favorites" ? favoritesAtlas : account.atlas;
     return (
       <>
         <h1 className="account-title">{a[section]}</h1>
         {section === "preferences" && <Preferences s={s} facts={preferences} day={day} onForget={(key) => void forget(key)} />}
+        {section === "favorites" && (
+          <Favorites s={s} favorites={favorites} day={day} onOpenProduct={onOpenProduct} onRemove={onRemoveFavorite} onShop={onShop} />
+        )}
         {section === "alerts" && (
           <section className="account-card" aria-label={a.alerts}>
             {alerts.map((alert) => (
@@ -130,10 +145,10 @@ export function AccountPage({ s, session, locale, section, onSection, onShop, on
             </Hint>
               {s.queryPath}
             </span>
-            <span className="atlas-stage">{(account.atlas?.sources ?? []).join(" · ")}</span>
-            <span className="muted">{account.atlas?.ms ?? 0} ms</span>
+            <span className="atlas-stage">{(strip?.sources ?? []).join(" · ")}</span>
+            <span className="muted">{strip?.ms ?? 0} ms</span>
           </summary>
-          <pre>{JSON.stringify(account.atlas, null, 2)}</pre>
+          <pre>{JSON.stringify(strip, null, 2)}</pre>
         </details>
       </>
     );
@@ -195,6 +210,42 @@ function Preferences({ s, facts, day, onForget }: {
         </div>
       )}
       <p className="account-note">{a.keepsOnly}</p>
+    </section>
+  );
+}
+
+function Favorites({ s, favorites, day, onOpenProduct, onRemove, onShop }: {
+  s: StoreText;
+  favorites: Favorite[];
+  day: (iso: string) => string;
+  onOpenProduct: (productId: string) => void;
+  onRemove: (favorite: Favorite) => void;
+  onShop: () => void;
+}) {
+  const a = s.account;
+  return (
+    <section className="account-card" aria-label={a.favorites}>
+      {favorites.map((favorite) => (
+        <div key={favorite.product_id} className="account-row favorite-row">
+          <button type="button" className="favorite-art" tabIndex={-1} aria-hidden="true" onClick={() => onOpenProduct(favorite.product_id)}>
+            <ProductArt image={favorite.image} color={favorite.color && favorite.color in PRODUCT_COLOR ? favorite.color : "black"} />
+          </button>
+          <span>
+            <button type="button" className="order-name" onClick={() => onOpenProduct(favorite.product_id)}>
+              {favorite.name}
+            </button>
+            <small>{a.savedOn(day(favorite.saved_at))}</small>
+          </span>
+          <button type="button" className="account-forget" onClick={() => onRemove(favorite)}>
+            {a.removeFavorite}
+          </button>
+        </div>
+      ))}
+      {favorites.length === 0 && <p className="account-empty">{a.noFavorites}</p>}
+      <button type="button" className="link-button" onClick={onShop}>
+        <Icon name="heart" size={15} />
+        {a.seeStore}
+      </button>
     </section>
   );
 }

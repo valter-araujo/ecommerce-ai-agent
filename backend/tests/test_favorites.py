@@ -10,6 +10,7 @@ NOW = datetime(2026, 12, 23, 17, 0, tzinfo=timezone.utc)
 CARLA = Shopper("myonlineretail", "s1", "CUS-0001", "EU", "pt-BR")
 COAT = {
     "_id": "PRD-0007",
+    "locales": {"pt": {"name": "Casaco de Lã Alder"}, "es": {"name": "Abrigo de Lana Alder"}},
     "name": "Alder Wool Coat",
     "image": "coat",
     "variants": [{"color": "camel"}, {"color": "black"}],
@@ -40,3 +41,10 @@ def test_the_screen_gets_no_tenant_or_customer():
 
 def test_a_product_without_variants_has_no_color():
     assert favorite_document(CARLA, {"_id": "PRD-0001", "name": "Tee"}, NOW)["color"] is None
+
+
+def test_the_list_speaks_the_screen_language():
+    document = favorite_document(CARLA, COAT, NOW)
+    assert favorite_view(document, "pt-BR")["name"] == "Casaco de Lã Alder"
+    assert favorite_view(document, "es")["name"] == "Abrigo de Lana Alder"
+    assert favorite_view({**document, "names": {}}, "pt-BR")["name"] == "Alder Wool Coat"
