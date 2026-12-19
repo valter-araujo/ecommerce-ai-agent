@@ -70,7 +70,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 STAGE_CUSTOMER = {"CUS-0001": "EU"}
 # A store visitor who has not said who they are yet: browses as Brazil, signs in to buy or talk to Mira.
 GUEST_ID = "GUEST"
-GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "name": None, "country": "BR", "tier": None}
+GUEST_CARD = {"id": GUEST_ID, "region": "LATAM", "market": "LATAM", "name": None, "country": "BR", "tier": None}
 DEMO_COUNTRIES = ("BR", "MX", "ES", "US", "SG")  # screen order: Brazil first, Mexico next (LATAM together)
 SCREEN_LOCALES = r"^(en|pt-BR|es)$"
 VISITOR_ID = r"^[A-Za-z0-9-]{8,64}$"  # chosen by the browser, kept across reloads
@@ -314,7 +314,8 @@ def customer_card(customer: dict | None, region: str) -> dict:
     customer = customer or {}
     return {
         "id": customer.get("_id"),
-        "region": region,
+        "region": region,  # where they shop from: prices, stock, policies
+        "market": customer.get("region", region),  # the customer's own region, shown on their chip
         "name": customer.get("displayName"),
         "country": customer.get("country"),
         "tier": customer.get("tier"),

@@ -46,14 +46,16 @@
 .shopper-switch { position: relative; }
 button.shopper { min-height: var(--touch); padding: 4px 10px 4px 4px; background: none; border: 1px solid transparent; border-radius: 28px; text-align: left; }
 button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(--inputLine); }
-.shopper-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; width: 320px; padding: 10px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
+.shopper-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 8; width: 340px; padding: 10px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 14px; box-shadow: 0 12px 32px rgb(0 0 0 / .45); }
 .shopper-menu p { margin: 2px 6px 8px; }
 .shopper-menu ul { margin: 0; padding: 0; list-style: none; }
 .shopper-menu li button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px; background: none; border: 0; border-radius: 10px; text-align: left; }
 .shopper-menu li button:hover, .shopper-menu li button:focus-visible { background: var(--chip); }
 .shopper-menu li button.on { background: var(--userBubble); }
-.shopper-menu .region-chip { margin-left: auto; padding: 2px 6px; border-radius: 6px; background: var(--write); color: var(--bg); font: 700 11px var(--font-mono); }
+.shopper-menu .shopper-text b { white-space: nowrap; }
+.shopper-menu .region-chip { margin-left: auto; white-space: nowrap; padding: 2px 6px; border-radius: 6px; background: var(--write); color: var(--bg); font: 700 11px var(--font-mono); }
 .shopper-menu .check { color: var(--action); }
+.shopper-menu .check.off { visibility: hidden; } /* keeps the chips of every row in one column */
 .avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--userBubble); color: var(--userText); font-weight: 700; font-size: 13px; }
 .header-two { display: flex; flex-direction: column; line-height: 1.25; text-align: left; white-space: nowrap; }
 .header-two b { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; }

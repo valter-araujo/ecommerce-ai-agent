@@ -6,7 +6,7 @@ import { api, type CustomerCard, type Session } from "../api";
 import type { Locale } from "../i18n";
 import { countryName } from "../screens/Welcome";
 import { Icon } from "./Icon";
-import { regionName, type StoreText } from "./storeText";
+import { marketName, type StoreText } from "./storeText";
 
 interface SwitchProps {
   s: StoreText;
@@ -78,7 +78,7 @@ export function ShopperSwitch({ s, me, locale, open, onOpen, onPick, onAccount, 
             <span>
               <b>{me.name ?? me.id}</b>
               <span className="muted small">
-                {countryName(me.country, locale)} · {regionName(me.region, locale)}
+                {countryName(me.country, locale)} · {marketName(me, locale)}
               </span>
             </span>
           </div>
@@ -123,10 +123,8 @@ export function ShopperSwitch({ s, me, locale, open, onOpen, onPick, onAccount, 
                       <b>{customer.name ?? customer.id}</b>
                       <span className="muted small">{countryName(customer.country, locale)}</span>
                     </span>
-                    {!sameName(regionName(customer.region, locale), countryName(customer.country, locale)) && (
-                      <span className="region-chip" title={s.shipsFrom}>{regionName(customer.region, locale)}</span>
-                    )}
-                    {current && <Icon name="check" size={18} className="check" />}
+                    <span className="region-chip">{marketName(customer, locale)}</span>
+                    <Icon name="check" size={18} className={current ? "check" : "check off"} />
                   </button>
                 </li>
               );
@@ -146,6 +144,3 @@ export function initials(name: string): string {
     .join("")
     .toUpperCase();
 }
-
-// The chip only adds something when the region is not the country itself ("México" ships from "EUA").
-const sameName = (a: string | null, b: string | null) => a?.replace(/\s/g, " ") === b?.replace(/\s/g, " ");

@@ -4,7 +4,8 @@ import type { Locale } from "./i18n";
 export type Role = "agent" | "customer";
 export interface CustomerCard {
   id: string;
-  region: string;
+  region: string; // where they shop from: prices, stock, policies (Mexico: US)
+  market?: string; // the customer's own region, on their chip (Mexico: LATAM)
   name: string | null;
   country: string | null;
   tier: string | null;

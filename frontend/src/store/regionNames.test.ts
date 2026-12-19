@@ -1,22 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { inRegion, REGION_NAME, regionName } from "./storeText";
+import { inRegion, marketName, REGION_NAME, regionName } from "./storeText";
 
 const REGIONS = ["LATAM", "EU", "US", "APAC"];
 
 describe("region names", () => {
-  it("names every region in every language, never with an internal code", () => {
+  it("names every stock region in every language, never with an internal code", () => {
     for (const names of Object.values(REGION_NAME)) {
       expect(Object.keys(names).sort()).toEqual([...REGIONS].sort());
-      for (const name of Object.values(names)) expect(["LATAM", "EU", "APAC"]).not.toContain(name);
+      for (const name of Object.values(names)) expect(REGIONS).not.toContain(name);
     }
   });
 
-  it("reads the same name on the chip and in the stock line", () => {
-    expect(regionName("US", "es")).toBe("EE.\u00a0UU.");
-    expect(inRegion("US", "es")).toBe("en EE.\u00a0UU.");
-    expect(regionName("APAC", "es")).toBe("Singapur");
-    expect(inRegion("US", "pt-BR")).toBe("nos EUA");
-    expect(inRegion("EU", "pt-BR")).toBe("na Europa");
-    expect(inRegion("LATAM", "en")).toBe("in Brazil");
+  it("reads the stock line with the region and its preposition", () => {
+    expect(inRegion("US", "es")).toBe("en Norteamérica");
+    expect(inRegion("US", "pt-BR")).toBe("na América do Norte");
+    expect(inRegion("LATAM", "pt-BR")).toBe("na América Latina");
+    expect(inRegion("APAC", "en")).toBe("in Asia-Pacific");
+    expect(regionName("EU", "es")).toBe("Europa");
+  });
+
+  it("keeps each customer's own region on the chip: Mexico is LATAM, though it ships from North America", () => {
+    const cards = [
+      { region: "LATAM", market: "LATAM" }, // Ana, Brazil
+      { region: "US", market: "LATAM" }, // Diego, Mexico
+      { region: "EU", market: "EU" }, // Javier, Spain
+      { region: "US", market: "US" }, // Ethan, USA
+      { region: "APAC", market: "APAC" }, // Marcus, Singapore
+    ];
+    expect(cards.map((card) => marketName(card, "pt-BR"))).toEqual(["LATAM", "LATAM", "Europa", "América do Norte", "APAC"]);
+    expect(cards.map((card) => marketName(card, "en"))).toEqual(["LATAM", "LATAM", "Europe", "North America", "APAC"]);
+    expect(cards.map((card) => marketName(card, "es"))).toEqual(["LATAM", "LATAM", "Europa", "Norteamérica", "APAC"]);
   });
 });

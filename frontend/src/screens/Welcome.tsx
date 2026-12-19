@@ -4,7 +4,7 @@ import { api, type CustomerCard } from "../api";
 import { Logo } from "../components/Logo";
 import { LanguageButton, ThemeButton } from "../components/Pickers";
 import { storyFor } from "../demoStories";
-import { regionName } from "../store/storeText";
+import { marketName } from "../store/storeText";
 import type { Messages } from "../i18n";
 import type { Preferences } from "../preferences";
 
@@ -74,7 +74,7 @@ export function Welcome({ t, prefs, onStart, needsCode, error, store = false }: 
           return (
             <li key={customer.id}>
               <button type="button" aria-pressed={customer.id === picked} onClick={() => setPicked(customer.id)}>
-                <span className="region">{regionName(customer.region, prefs.locale)}</span>
+                <span className="region">{marketName(customer, prefs.locale)}</span>
                 <span className="who">
                   <strong>{customer.name ?? customer.id}</strong>
                   {story && <span className="ask">“{story.ask}”</span>}

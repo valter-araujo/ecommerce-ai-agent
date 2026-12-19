@@ -201,7 +201,9 @@ def test_each_demo_customer_shops_from_a_region_with_its_own_stock(stack):
     regions = {card["country"]: card["region"] for card in cards.values()}
     assert regions == {"BR": "LATAM", "MX": "US", "ES": "EU", "US": "US", "SG": "APAC"}
     mexican = next(card["id"] for card in cards.values() if card["country"] == "MX")
-    assert account_card(database, "myonlineretail", mexican)["region"] == "US"
+    markets = {card["country"]: card["market"] for card in cards.values()}
+    assert markets == {"BR": "LATAM", "MX": "LATAM", "ES": "EU", "US": "US", "SG": "APAC"}
+    assert account_card(database, "myonlineretail", mexican)["region"] == "LATAM"
 
 
 def test_mira_answers_a_mexican_customer_with_the_us_policies(stack):

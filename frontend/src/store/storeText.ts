@@ -2,19 +2,29 @@
 import type { SearchMode } from "../api";
 import type { Locale } from "../i18n";
 
-// The one name of each region the store ships from, on the chip, the account and the stock lines.
+// The one name of each region the store ships from, in the stock lines and «Outras regiões».
 export const REGION_NAME: Record<Locale, Record<string, string>> = {
-  en: { LATAM: "Brazil", EU: "Europe", US: "USA", APAC: "Singapore" },
-  "pt-BR": { LATAM: "Brasil", EU: "Europa", US: "EUA", APAC: "Singapura" },
-  es: { LATAM: "Brasil", EU: "Europa", US: "EE.\u00a0UU.", APAC: "Singapur" },
+  en: { LATAM: "Latin America", EU: "Europe", US: "North America", APAC: "Asia-Pacific" },
+  "pt-BR": { LATAM: "América Latina", EU: "Europa", US: "América do Norte", APAC: "Ásia-Pacífico" },
+  es: { LATAM: "Latinoamérica", EU: "Europa", US: "Norteamérica", APAC: "Asia-Pacífico" },
 };
-// The same name after its preposition, as the stock lines read it ("Com estoque nos EUA").
+// The same name after its preposition, as the stock lines read it ("Com estoque na América do Norte").
 const REGION_IN: Record<Locale, Record<string, string>> = {
-  en: { LATAM: "in Brazil", EU: "in Europe", US: "in the USA", APAC: "in Singapore" },
-  "pt-BR": { LATAM: "no Brasil", EU: "na Europa", US: "nos EUA", APAC: "em Singapura" },
-  es: { LATAM: "en Brasil", EU: "en Europa", US: "en EE.\u00a0UU.", APAC: "en Singapur" },
+  en: { LATAM: "in Latin America", EU: "in Europe", US: "in North America", APAC: "in Asia-Pacific" },
+  "pt-BR": { LATAM: "na América Latina", EU: "na Europa", US: "na América do Norte", APAC: "na Ásia-Pacífico" },
+  es: { LATAM: "en Latinoamérica", EU: "en Europa", US: "en Norteamérica", APAC: "en Asia-Pacífico" },
+};
+// The customer's own region on their chip (Mexico is LATAM, though it ships from North America).
+const MARKET_NAME: Record<Locale, Record<string, string>> = {
+  en: { LATAM: "LATAM", EU: "Europe", US: "North America", APAC: "APAC" },
+  "pt-BR": { LATAM: "LATAM", EU: "Europa", US: "América do Norte", APAC: "APAC" },
+  es: { LATAM: "LATAM", EU: "Europa", US: "Norteamérica", APAC: "APAC" },
 };
 
+export const marketName = (customer: { region: string; market?: string | null }, locale: Locale) => {
+  const market = customer.market ?? customer.region;
+  return MARKET_NAME[locale][market] ?? market;
+};
 export const regionName = (region: string, locale: Locale) => REGION_NAME[locale][region] ?? region;
 export const inRegion = (region: string, locale: Locale) => REGION_IN[locale][region] ?? region;
 
@@ -272,7 +282,6 @@ const en = {
   pickTitle: "Choose who is shopping",
   pickText: "Pick a customer at the top. Prices, stock and delivery follow their region; Mira remembers their size and orders.",
   switchHint: "Change customer: region, currency, stock and Mira's memory follow. The cart starts empty.",
-  shipsFrom: "Ships from this region's warehouses",
   yourCart: "Your cart",
   itemCount: (n: number) => `${n} item${n === 1 ? "" : "s"}`,
   emptyCart: "Your cart is empty. Search above or ask Mira.",
@@ -582,7 +591,7 @@ const ptBR: StoreText = {
   seeFavorites: "Ver favoritos",
   share: "Compartilhar",
   unitsIn: (n, place) => `${n} ${place}`,
-  onlyLeft: (n, place) => `Só ${n} ${place}`,
+  onlyLeft: (n, place) => (n === 1 ? `Só resta 1 ${place}` : `Só restam ${n} ${place}`),
   soldOutIn: (place) => `Esgotado ${place}`,
   installments: (value) => `ou 6× ${value} sem juros`,
   plusTax: "+ impostos (10%)",
@@ -643,7 +652,6 @@ const ptBR: StoreText = {
   pickTitle: "Escolha quem está comprando",
   pickText: "Escolha um cliente no topo. Preço, estoque e entrega seguem a região dele, e a Mira lembra o tamanho e os pedidos.",
   switchHint: "Trocar de cliente: região, moeda, estoque e memória da Mira acompanham. O carrinho começa vazio.",
-  shipsFrom: "Enviado pelos armazéns desta região",
   yourCart: "Seu carrinho",
   itemCount: (n) => `${n} ${n === 1 ? "item" : "itens"}`,
   emptyCart: "Seu carrinho está vazio. Busque acima ou pergunte à Mira.",
@@ -949,7 +957,7 @@ const es: StoreText = {
   seeFavorites: "Ver favoritos",
   share: "Compartir",
   unitsIn: (n, place) => `${n} ${place}`,
-  onlyLeft: (n, place) => `Solo ${n} ${place}`,
+  onlyLeft: (n, place) => (n === 1 ? `Solo queda 1 ${place}` : `Solo quedan ${n} ${place}`),
   soldOutIn: (place) => `Agotado ${place}`,
   installments: (value) => `o 6 cuotas de ${value} sin interés`,
   plusTax: "+ impuestos (10%)",
@@ -1010,7 +1018,6 @@ const es: StoreText = {
   pickTitle: "Elige quién está comprando",
   pickText: "Elige un cliente arriba. Precio, stock y entrega siguen su región, y Mira recuerda su talla y pedidos.",
   switchHint: "Cambiar de cliente: región, moneda, stock y memoria de Mira acompañan. El carrito empieza vacío.",
-  shipsFrom: "Se envía desde los almacenes de esta región",
   yourCart: "Tu carrito",
   itemCount: (n) => `${n} ${n === 1 ? "artículo" : "artículos"}`,
   emptyCart: "Tu carrito está vacío. Busca arriba o pregunta a Mira.",
@@ -1076,7 +1083,7 @@ const es: StoreText = {
   notifyWhenBack: "Avísame cuando llegue",
   demoNoMessage: "Demostración: no se envía ningún mensaje real.",
   noticeSaved: "Aviso registrado.",
-  notifySaved: (channel, product, size, place) => `Te avisaremos ${channel} cuando ${product} ${size} vuelva a haber stock ${place}.`,
+  notifySaved: (channel, product, size, place) => `Te avisaremos ${channel} cuando vuelva a haber stock de ${product} ${size} ${place}.`,
   pickSizeToNotify: "elige la talla para que te avisemos",
   onMira: "en Mira",
   onWhatsApp: "por WhatsApp",
