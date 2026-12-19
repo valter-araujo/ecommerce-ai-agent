@@ -26,15 +26,15 @@ REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compos
 SOURCE_DIRS="frontend/src frontend/scripts backend/copilot backend/scripts backend/tests"
 PROJECT_LABEL="com.myonlineretail.project=retail-copilot"
 API_SECRETS=(mongodb_copilot_app_password mongodb_retail_ro_password mongodb_checkout_app_password mongodb_demo_reset_password openai_api_key access_code_agent access_code_customer)
-OPTIONAL_SECRETS=(meta_app_secret meta_whatsapp_token meta_webhook_verify_token)   # WhatsApp (Meta): copied when present; off without them
+OPTIONAL_SECRETS=(meta_app_secret meta_whatsapp_token meta_webhook_verify_token voyage_api_key)   # WhatsApp (Meta), Voyage AI: copied when present; off without them
 METRICS_SECRETS=(mongodb_metrics_ro_password grafana_cloud_metrics_token)   # collector only (DIF-02); optional
 APP_UID=1000                            # appuser inside the api image
 
 SSH=(ssh -i "$VPS_KEY" -o IdentitiesOnly=yes "$VPS_SSH")
 SCP=(scp -q -i "$VPS_KEY" -o IdentitiesOnly=yes)
 
-# Compose files on the VPS, read there: the WhatsApp file only when its Meta token is on the server.
-REMOTE_FILES='-f docker-compose.yml -f docker-compose.vps.yml $(test -f secrets/meta_whatsapp_token && echo -f docker-compose.whatsapp.yml)'
+# Compose files on the VPS, read there: WhatsApp and Voyage files only when their secret is on the server.
+REMOTE_FILES='-f docker-compose.yml -f docker-compose.vps.yml $(test -f secrets/meta_whatsapp_token && echo -f docker-compose.whatsapp.yml) $(test -f secrets/voyage_api_key && echo -f docker-compose.voyage.yml)'
 # Compose on the VPS, always with the tag in ~/retail-copilot/RELEASE, so a plain restart never picks another image.
 REMOTE_COMPOSE='cd ~/'"$REMOTE_DIR"' && APP_VERSION=$(cat RELEASE) APP_ENV=vps docker compose '"$REMOTE_FILES"
 
@@ -104,6 +104,7 @@ test -f RELEASE && cp RELEASE RELEASE.previous
 echo "$version" > RELEASE
 files=(-f docker-compose.yml -f docker-compose.vps.yml)
 test -f secrets/meta_whatsapp_token && files+=(-f docker-compose.whatsapp.yml)   # WhatsApp channel only with its token
+test -f secrets/voyage_api_key && files+=(-f docker-compose.voyage.yml)          # semantic memory recall only with its key
 compose() { APP_VERSION="$version" APP_ENV=vps docker compose "${files[@]}" "$@"; }
 compose build
 for service in api web; do docker tag "retail-copilot/$service:$version" "retail-copilot/$service:latest"; done

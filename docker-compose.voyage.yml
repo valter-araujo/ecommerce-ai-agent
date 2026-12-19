@@ -1,0 +1,13 @@
+# Voyage AI embeddings for the long-term memory ($vectorSearch on agent_memories), on top of the other Compose files.
+# deploy/vps.sh adds this file only when secrets/voyage_api_key exists on the server; without it the memory
+# still works, by plain listing, and the semantic recall reports "off".
+services:
+  api:
+    environment:
+      VOYAGE_API_KEY_FILE: /run/secrets/voyage_api_key
+    secrets:
+      - voyage_api_key
+
+secrets:
+  voyage_api_key:
+    file: ./secrets/voyage_api_key
