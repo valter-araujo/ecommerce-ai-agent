@@ -46,7 +46,7 @@ legível do Mac: uma thread que pensa sem fazer push não aparece. O consumo pag
 
 **CI runner** (Machines): a VM Lima `retail-ci`, a sessão tmux `retail-ci` e a variável `CI_RUNNER` do GitHub, lidas só para leitura
 (`limactl list`, `tmux has-session`, `gh api`). «on» só com as três ligadas. Mostra a última execução e, enquanto ligado, o lembrete
-de desligar até 18/12 08:00 BRT (antes do dry run) com o comando para desligar.
+de desligar até 23/12 08:00 BRT (antes da demo) com o comando para desligar.
 
 | Arquivo | O que é |
 |---|---|

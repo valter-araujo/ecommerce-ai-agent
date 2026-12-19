@@ -58,7 +58,7 @@ def ci_reminder(ci: CiRunner, now: datetime) -> str:
         return ""
     when = OFF_BY.strftime("%b %d %H:%M BRT") + f" ({countdown(now)})"
     late = now >= OFF_BY
-    return f"{'LATE: ' if late else ''}turn off by {when} (before the dry run): {TURN_OFF}"
+    return f"{'LATE: ' if late else ''}turn off by {when} (before the demo): {TURN_OFF}"
 
 
 def ci_word(ci: CiRunner) -> str:
