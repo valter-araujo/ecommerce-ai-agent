@@ -750,3 +750,37 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 }
 [data-theme="light"] .wa-sim { --wa-wall: color-mix(in srgb, var(--bg) 93%, var(--write)); }
 [data-theme="light"] .wa-device .messages { background-image: radial-gradient(circle at 1px 1px, rgb(0 0 0 / .05) 1px, transparent 0); }
+/* «Por que este resultado?» (approved 19/12): a line on each card of the combined search and its explanation. */
+.why-line { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 6px; padding: 5px 8px; background: none; border: 1px solid var(--line); border-radius: 8px; text-align: left; font-size: 12px; color: var(--muted); cursor: pointer; }
+.why-line:hover, .why-line.open { border-color: var(--action); }
+.why-link { display: inline-flex; align-items: center; gap: 2px; color: var(--action); font-weight: 600; }
+.why-ranks b { color: var(--text); font-weight: 600; }
+.tile.why-open { overflow: visible; z-index: 5; }
+.why-panel { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: 320px; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 12px; box-shadow: 0 12px 32px rgb(0 0 0 / .45); font-size: 13px; }
+.why-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.why-head > span { display: flex; flex-direction: column; }
+.why-head small { color: var(--muted); font-size: 12px; }
+.why-head b { font-size: 15px; }
+.why-head .ghost-x { width: 32px; height: 32px; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.why-lead { margin: 0; }
+.why-search { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 2px 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.why-name { font-weight: 600; }
+.why-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.why-bar i { display: block; height: 100%; border-radius: 3px; background: var(--action); }
+.why-rank { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.why-search small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.why-formula { display: flex; flex-direction: column; gap: 4px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--action); }
+.why-formula code { font: 500 11px var(--font-mono); color: var(--muted); }
+.why-formula .atlas-k code { color: var(--action); }
+.fusion-note { margin-left: auto; font-size: 12px; }
+.why-scrim { display: none; }
+.atlas-strip summary .muted { white-space: nowrap; }
+@media (max-width: 860px) {
+  /* Phone: the explanation is a sheet from the bottom. */
+  .why-panel { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 80; width: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; }
+  .why-line { min-height: var(--touch); justify-content: center; }
+  .tile.why-open { z-index: 90; }
+  .why-scrim { display: block; position: fixed; inset: 0; z-index: 79; background: rgb(0 0 0 / .5); }
+  .atlas-strip summary { flex-wrap: wrap; row-gap: 2px; }
+  .fusion-note { flex-basis: 100%; margin-left: 0; white-space: normal !important; }
+}

@@ -7,6 +7,7 @@ import { Icon } from "./Icon";
 import { installment, sizeLabel, stockLevel } from "./storeLogic";
 import type { StoreText } from "./storeText";
 import { priceWithTax } from "./cart";
+import { type WhyProps, WhyLine, WhyPanel } from "./WhyResult";
 
 export function Rating({ card, locale, s }: { card: ProductCard; locale: Locale; s: StoreText }) {
   if (!card.rating.count || card.rating.average === null) return <span className="rating muted">{s.noReviews}</span>;
@@ -46,13 +47,15 @@ interface TileProps {
   onOpen: () => void;
   /** The grid's add button; similar products have none. size null: the shopper chooses on the product page. */
   add?: { size: string | null; onAdd: () => void };
+  /** Combined search only: where the product came in each search («Por que aqui?»). */
+  why?: WhyProps;
 }
 
-export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) {
+export function ProductTile({ card, s, locale, place, onOpen, add, why }: TileProps) {
   const color = card.colors[0];
   const soldOut = card.units <= 0;
   return (
-    <article className={soldOut ? "tile is-out" : "tile"}>
+    <article className={["tile", soldOut ? "is-out" : "", why?.open ? "why-open" : ""].join(" ").trim()}>
       <button type="button" className="tile-open" onClick={onOpen} aria-label={card.name}>
         <ProductArt image={card.image} color={color} />
       </button>
@@ -78,6 +81,7 @@ export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) 
         </div>
         <span className="muted small installments">{s.installmentsWithTax(formatMoney(installment(priceWithTax(card.price)), card.currency, locale))}</span>
         <StockLine units={card.units} place={place} s={s} />
+        {why && <WhyLine s={s} why={why} name={card.name} />}
         {add && soldOut && (
           <button type="button" className="tile-add notify" onClick={onOpen}>
             <Icon name="bell" size={16} />
@@ -91,6 +95,7 @@ export function ProductTile({ card, s, locale, place, onOpen, add }: TileProps) 
           </button>
         )}
       </div>
+      {why?.open && <WhyPanel s={s} locale={locale} why={why} name={card.name} />}
     </article>
   );
 }

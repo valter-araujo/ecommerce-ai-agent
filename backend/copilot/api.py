@@ -756,6 +756,7 @@ def store_search(
         "facets": answer.facets,
         "atlas": {
             "mode": answer.mode,
+            "fusion": answer.fusion,
             "pipeline": answer.pipeline,
             "ms": round((time.perf_counter() - started) * 1000),
         },

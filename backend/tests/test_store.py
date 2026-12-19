@@ -1,6 +1,7 @@
 """The store window: catalog polish, the three search pipelines, cards, stock and the API contract."""
 
 import json
+from dataclasses import replace
 
 from fastapi.testclient import TestClient
 
@@ -18,6 +19,8 @@ from copilot.store import (
     card_from,
     close_ids,
     facet_counts,
+    fusion_counts,
+    fusion_ranks,
     in_stock_for,
     preference_stages,
     search_pipeline,
@@ -238,3 +241,29 @@ def test_store_profile_joins_memory_sizes_and_order_categories(monkeypatch):
         client.get("/api/store/search", params=prefer)
     assert profile["sizes"] == {"clothing": "M", "shoe": "38"} and profile["categories"] == ["footwear", "tops"]
     assert api.app.state.store.queries[0].prefer == ("footwear", "tops")
+
+
+def test_combined_search_asks_for_each_products_rank_in_both_searches():
+    stages = search_pipeline(query(Mode.COMBINED), VECTOR)
+    assert stages[0]["$rankFusion"]["scoreDetails"] is True
+    assert stages[2]["$set"]["why"] == {"$meta": "scoreDetails"}
+
+
+def test_fusion_ranks_read_the_rank_of_each_search_and_none_where_it_did_not_find_it():
+    details = {
+        "value": 0.03,
+        "details": [
+            {"inputPipelineName": "meaning", "rank": 2, "weight": 1.0},
+            {"inputPipelineName": "words", "rank": "NA"},
+        ],
+    }
+    assert fusion_ranks(details) == {"words": None, "meaning": 2}
+    assert fusion_ranks(None) is None
+
+
+def test_fusion_counts_say_how_many_each_search_found_and_both_did():
+    def card(words, meaning):
+        return replace(card_from(doc_with_stock({}), "LATAM", "pt-BR"), ranks={"words": words, "meaning": meaning})
+
+    assert fusion_counts([card(1, 2), card(None, 1), card(2, None)]) == {"words": 2, "meaning": 2, "both": 1}
+    assert fusion_counts([card_from(doc_with_stock({}), "LATAM", "pt-BR")]) is None
