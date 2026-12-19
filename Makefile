@@ -2,7 +2,7 @@
 PY := ../.venv/bin/python
 STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -64,6 +64,9 @@ traces-synthetic-clear: ## delete only the fabricated agent traces
 
 check:              ## check Atlas users, data, indexes and the LLM provider
 	cd backend && $(PY) -m scripts.check_env
+
+fusion-measure:     ## combined search by rank vs by score on the cluster (as retail_ro, read-only): top results and times
+	cd backend && $(PY) -m scripts.measure_fusion
 
 explain:            ## execution plan of the order tool's reads (as retail_ro, read-only): do they use an index?
 	cd backend && $(PY) -m scripts.explain_queries
