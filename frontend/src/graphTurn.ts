@@ -100,6 +100,16 @@ export function totalNodeMs(rows: NodeRow[]): number {
   return rows.reduce((sum, row) => sum + row.ms, 0);
 }
 
+/** The model behind these LLM calls, as the provider answered it (served_model) or, before that, as configured. */
+export function modelName(events: TraceEvent[]): string | null {
+  const names = events
+    .filter((event) => event.op === "llm")
+    .map((event) => String(event.detail.served_model ?? event.detail.model ?? ""))
+    .filter(Boolean);
+  const unique = [...new Set(names)];
+  return unique.length > 0 ? unique.join(", ") : null;
+}
+
 export function llmCalls(trace: TraceEvent[]): number {
   return trace.filter((event) => event.op === "llm").length;
 }
