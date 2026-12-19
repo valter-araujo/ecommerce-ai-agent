@@ -16,7 +16,7 @@ TMUX_SESSION = "retail-ci"
 VARIABLE = "CI_RUNNER"
 RUNNING = "Running"
 TIMEOUT_S = 5
-# Valter's plan: CI off before the dry run (Dec 18) and on demo day; the panel reminds until it is off
+# Plan: CI off before the dry run (Dec 18) and on demo day; the panel reminds until it is off
 OFF_BY = datetime(2026, 12, 18, 8, 0, tzinfo=config.TIMEZONE)
 TURN_OFF = f"gh variable delete {VARIABLE}; tmux kill-session -t ={TMUX_SESSION}; limactl stop {VM_NAME}"
 

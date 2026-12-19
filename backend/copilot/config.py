@@ -125,7 +125,7 @@ class Settings(BaseSettings):
     # Retention: short-term checkpoints and long-term facts (days).
     short_term_ttl_days: int = 7
     long_term_ttl_days: int = 180
-    trace_ttl_days: int = 30  # agent_traces: covers the dry run, the demo and some slack (Valter, Dec 17)
+    trace_ttl_days: int = 30  # agent_traces: covers the dry run, the demo and some slack
     # Estimated cost in each trace: USD per million tokens of llm_model. Price announced by OpenAI
     # for gpt-4o-mini; check the current pricing page before quoting it.
     llm_price_input_usd_per_million: float = 0.15

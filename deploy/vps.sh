@@ -9,9 +9,18 @@
 # Conventions (names, tags, labels): docs/deploy-vps.md.
 set -euo pipefail
 
-VPS_SSH="${VPS_SSH:-deploy@189.11.188.159}"
+# The VPS address and the public domain have no default: they come from the shell or from the local .env.
+setting() {   # setting NAME: value from the environment, else the NAME=value line of .env
+  local value="${!1:-}"
+  if [ -z "$value" ] && [ -f .env ]; then
+    value=$(sed -n "s/^$1=//p" .env | tail -n 1 | tr -d '"'"'"'\r')
+  fi
+  [ -n "$value" ] || { echo "missing $1: add $1=... to .env (example in .env.example)" >&2; exit 1; }
+  printf '%s' "$value"
+}
+VPS_SSH=$(setting VPS_SSH)              # user@host of the VPS, e.g. deploy@203.0.113.10
+DOMAIN=$(setting PUBLIC_HOST)           # public domain with the HTTPS certificate, e.g. vps.example.com
 VPS_KEY="${VPS_KEY:-$HOME/.ssh/retail_demo_vps}"
-DOMAIN="${DOMAIN:-retail-demo.logusconsultoria.com.br}"
 REMOTE_DIR="retail-copilot"            # ~/retail-copilot on the VPS; the Compose project has the same name
 # Source folders emptied before each release, so a file deleted from git is deleted on the VPS too (a stale one breaks the build).
 SOURCE_DIRS="frontend/src frontend/scripts backend/copilot backend/scripts backend/tests"
@@ -64,7 +73,7 @@ set -euo pipefail
 upload=$1 dir=$2 domain=$3 uid=$4 profiles=$5; shift 5
 cd ~/"$dir"
 # .env: the Mac's settings, with the public address of the VPS and the Compose profiles (metrics or none).
-grep -v -E '^(PUBLIC_URL|PUBLIC_HOST|COMPOSE_PROFILES)=' "$upload/.env" > .env
+grep -v -E '^(PUBLIC_URL|PUBLIC_HOST|COMPOSE_PROFILES|VPS_SSH)=' "$upload/.env" > .env
 printf 'PUBLIC_HOST=%s\nPUBLIC_URL=https://%s\nCOMPOSE_PROFILES=%s\n' "$domain" "$domain" "$profiles" >> .env
 chmod 600 .env
 sudo mkdir -p secrets

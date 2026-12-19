@@ -1,22 +1,22 @@
 # Panel notes: one line per note. Format: TAG [ID]: text
-# Tags: YOU (only Valter can do it; needs WHERE and SAY), NEXT, HOLD, DONE, DECIDED.
+# Tags: YOU (only the owner can do it; needs WHERE and SAY), NEXT, HOLD, DONE, DECIDED.
 # Modifiers: @YYYY-MM-DDTHH:MMZ (time written, UTC) and ttl=Nh.
 # Always write through a temp file + rename.
 YOU DRY: Tell the time and format of Friday's dry run | WHERE: project chat | SAY: "dry run Friday at HH:MM, in person" (or "by video") @2026-12-16T16:25Z ttl=72h
-DONE ATLAS-01: cluster retail-demo ACTIVE (M10, AWS, project ecommerce-ai-agent); IP list VPS + laptop /32, no 0.0.0.0/0; users copilot_app, retail_ro, seed_admin with custom roles (Valter screenshots 14:20-16:03 BRT) @2026-12-16T19:35Z
+DONE ATLAS-01: cluster retail-demo ACTIVE (M10, AWS, project ecommerce-ai-agent); IP list VPS + laptop /32, no 0.0.0.0/0; users copilot_app, retail_ro, seed_admin with custom roles (owner screenshots 14:20-16:03 BRT) @2026-12-16T19:35Z
 DONE ATLAS-02: data loaded on the M10, `make check` 26/26 at 17:31 BRT; `make smoke` 9/9 at 17:36 (main 67e0e79) @2026-12-16T21:05Z
 DONE LLM-01: OpenAI key and credit in place at 17:09 BRT, used by check and smoke; spending limit not verified @2026-12-16T21:05Z
 DONE VPS: VPS prepared (user deploy, ufw 22/80/443, Docker 29.10.2, root and password login off in SSH), measured on the Mac at 16:32 BRT @2026-12-16T19:35Z
-DONE PUB-01: domain retail-demo.logusconsultoria.com.br points to the VPS IP (17:34 BRT); HTTPS is PUB-02 @2026-12-16T21:05Z
+DONE PUB-01: the public domain points to the VPS IP (17:34 BRT); HTTPS is PUB-02 @2026-12-16T21:05Z
 DECIDED D6: React + FastAPI in Docker Compose, Hostinger VPS with HTTPS; compose also on the laptop as a fallback @2026-12-16T16:06Z
-DECIDED SHARD: no M30 cluster; the demo always runs on the M10, sharding is explained in the pitch only (replaces option A of Dec 16) @2026-12-17T14:07Z
-DECIDED PLAN: sprint plan approved by Valter @2026-12-16T16:31Z
+DECIDED SHARD: no M30 cluster; the demo always runs on the M10, sharding is explained in the presentation only (replaces option A of Dec 16) @2026-12-17T14:07Z
+DECIDED PLAN: sprint plan approved by the owner @2026-12-16T16:31Z
 DECIDED UI-03: one agent, two modes (attendant on the projector, customer on the phone via QR), in Sprint 2 @2026-12-16T20:41Z
-DONE DEPLOY: demo published on the VPS at https://retail-demo.logusconsultoria.com.br; caddy, web and api Up, Let's Encrypt certificate valid until Mar 16 2027 (measured Dec 16 18:30 BRT). The commit the VPS runs now is measured in Docker and in Now, not written here @2026-12-16T21:30Z
-DECIDED DIF-07: WhatsApp only in the pitch: no number bought, no more Twilio spending; code and docs/whatsapp.md stay (Valter 18:42 BRT) @2026-12-17T21:42Z
+DONE DEPLOY: demo published on the VPS at the public domain (PUBLIC_HOST); caddy, web and api Up, Let's Encrypt certificate valid until Mar 16 2027 (measured Dec 16 18:30 BRT). The commit the VPS runs now is measured in Docker and in Now, not written here @2026-12-16T21:30Z
+DECIDED DIF-07: WhatsApp only in the presentation: no number bought, no more Twilio spending; code and docs/whatsapp.md stay (owner 18:42 BRT) @2026-12-17T21:42Z
 DECIDED DIF-08: voice approved; besides the screen it also goes into the store's Mira (DIF-11) @2026-12-17T22:55Z
-DECIDED STORE: the store is a main deliverable with the agent, full scope (Valter 15:54 BRT, "vamos fazer tudo"); screen fixes go straight in, UX review stays @2026-12-17T18:54Z
-DECIDED SITE: the site keeps the access code; without it a neutral page opens (Valter 19:39 BRT) @2026-12-17T22:39Z
+DECIDED STORE: the store is a main deliverable with the agent, full scope (owner 15:54 BRT, "vamos fazer tudo"); screen fixes go straight in, UX review stays @2026-12-17T18:54Z
+DECIDED SITE: the site keeps the access code; without it a neutral page opens (owner 19:39 BRT) @2026-12-17T22:39Z
 DONE STORE-01: window, product page and search in 3 modes on the M10 (#115, #116, #117; check 42/42, $search, $vectorSearch and $rankFusion measured 17:45 BRT) @2026-12-17T20:33Z
 DONE STORE-02: cart of N items bought in one Atlas transaction, /api/store/checkout (#119) @2026-12-17T21:35Z
 DONE STORE-03: window by memory, customer switch, visitor entry and sign in from the header (#120, #123) @2026-12-17T22:26Z

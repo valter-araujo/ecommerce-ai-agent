@@ -1,6 +1,8 @@
 # Shortcuts. Every target runs from backend/ inside the virtualenv .venv.
 PY := ../.venv/bin/python
-STORE_DOMAIN ?= retail-demo.logusconsultoria.com.br
+# Public domain of the store: PUBLIC_HOST from the local .env (no default; example in .env.example).
+STORE_DOMAIN ?= $(shell sed -n 's/^PUBLIC_HOST=//p' .env 2>/dev/null | tail -n 1 | tr -d '"')
+NEED_DOMAIN = @test -n "$(STORE_DOMAIN)" || { echo "missing PUBLIC_HOST: add PUBLIC_HOST=... to .env (example in .env.example)"; exit 1; }
 
 .PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test validation validation-check validation-demo acid-demo
 
@@ -36,10 +38,12 @@ customer-link:      ## copy the phone address (customer mode, same as the QR) to
 	cd backend && $(PY) -m scripts.manage_secrets customer-link | pbcopy && echo "customer address copied; paste it in the browser"
 
 store-link:         ## copy the public store address (/loja, customer code) to the clipboard, without showing it
+	$(NEED_DOMAIN)
 	cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | pbcopy && echo "store address copied; paste it in the browser"
 
-store-qr:           ## QR Code of the store (customer code inside) for the pitch: pitch-assets/qr-loja.png + .svg, not committed
-	mkdir -p pitch-assets && cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | (cd ../frontend && node scripts/store-qr.mjs ../pitch-assets/qr-loja)
+store-qr:           ## QR Code of the store (customer code inside) for the presentation: presentation-assets/qr-loja.png + .svg, not committed
+	$(NEED_DOMAIN)
+	mkdir -p presentation-assets && cd backend && PUBLIC_URL=https://$(STORE_DOMAIN) $(PY) -m scripts.manage_secrets store-link | (cd ../frontend && node scripts/store-qr.mjs ../presentation-assets/qr-loja)
 
 data:               ## regenerate the synthetic JSON files (deterministic)
 	cd backend && $(PY) -m scripts.generate_data

@@ -1,7 +1,7 @@
 """Server-side state of one conversation: the role, the customer and the purchase limit.
 
 Shared by the web screen and the WhatsApp channel. Messages and recordings have no per-session
-limit (Valter, Dec 17); the daily spend cap in copilot/spend.py protects the LLM budget instead.
+limit; the daily spend cap in copilot/spend.py protects the LLM budget instead.
 """
 
 from dataclasses import dataclass

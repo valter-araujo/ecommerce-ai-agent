@@ -1,4 +1,4 @@
-# CI on the self-hosted runner in the Lima VM retail-ci on Valter's Mac (docs/ci-runner-mac.md).
+# CI on the self-hosted runner in the Lima VM retail-ci on the developer's Mac (docs/ci-runner-mac.md).
 # It never uses GitHub-hosted runners:
 #   - every job asks for the label "self-hosted" plus the label in the repository variable CI_RUNNER;
 #   - with CI_RUNNER empty or deleted, every job is SKIPPED (no runner is requested, so no minutes are billed).

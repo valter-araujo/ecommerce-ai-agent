@@ -1,4 +1,4 @@
-// «Minha conta»: a side menu (a row of tabs on the phone) and one screen per section, as Valter asked on 19/12.
+// «Minha conta»: a side menu (a row of tabs on the phone) and one screen per section.
 // «Meus pedidos» is the same screen as the header's «Devoluções e Pedidos». Only what exists in Atlas: orders,
 // the preferences Mira keeps (agent_memories, deletable and audited), «Avise-me» (restock_requests) and the
 // customer's card (customers). No e-mail, phone or address: there are none.

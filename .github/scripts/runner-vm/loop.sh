@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# CI loop on the Mac, in Valter's own account (where `gh` is logged in): one EPHEMERAL just-in-time (JIT)
+# CI loop on the Mac, in the developer's own account (where `gh` is logged in): one EPHEMERAL just-in-time (JIT)
 # runner per job, run inside the VM retail-ci. The gh login never enters the VM; the VM only gets a
 # single-use JIT config, in tmpfs, deleted before the job starts. Stop with Ctrl-C: an unused runner is
 # deleted on the way out. Guide: docs/ci-runner-mac.md.
 set -uo pipefail
 
-REPO="${CI_REPO:-valter-araujo/ecommerce-ai-agent}"
+# owner/name of the repository: CI_REPO, else the git remote origin of this checkout.
+origin=$(git -C "$(dirname "$0")" remote get-url origin 2>/dev/null || true)
+REPO="${CI_REPO:-$(printf '%s' "$origin" | sed -E 's#^.*github\.com[:/]##; s#\.git/?$##; s#/$##')}"
+[ -n "$REPO" ] || { echo "missing CI_REPO (owner/name) and no git remote origin" >&2; exit 1; }
 VM="${CI_VM:-retail-ci}"
 LABEL="${CI_RUNNER_LABEL:-retail-ci}"            # must match the repository variable CI_RUNNER
 RETRY_SECONDS=30

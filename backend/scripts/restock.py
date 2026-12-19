@@ -1,4 +1,4 @@
-"""The pitch moment of «Avise-me»: a sold-out product arrives in one warehouse, live.
+"""The live moment of «Avise-me»: a sold-out product arrives in one warehouse, live.
 
 Puts units back in the warehouse that ships the region (the one the store shows), as an
 update the inventory change stream sees: only the variants shoppers asked for, so the

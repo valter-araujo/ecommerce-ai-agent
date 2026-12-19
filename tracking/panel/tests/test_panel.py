@@ -31,7 +31,7 @@ class PlanTests(unittest.TestCase):
     def test_reads_real_plan(self):
         with open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") as fh:
             plan = parse_plan(fh.read())
-        # the plan grows with Valter's decisions: every task row is read, once
+        # the plan grows with the owner's decisions: every task row is read, once
         with open(os.path.join(TRACKING, "plan.md"), encoding="utf-8") as fh:
             rows = sum(1 for line in fh if line.startswith("| ") and "| **" in line)
         self.assertEqual(len(plan.tasks), rows)
@@ -48,7 +48,7 @@ class PlanTests(unittest.TestCase):
             parse_plan(text)
 
     def test_approved_flag(self):
-        self.assertTrue(parse_plan(plan_text(header="> Approved by Valter on Dec 16")).approved)
+        self.assertTrue(parse_plan(plan_text(header="> Approved by the owner on Dec 16")).approved)
 
 
 class LinkTests(unittest.TestCase):
@@ -123,7 +123,7 @@ class NoteTests(unittest.TestCase):
         with open(os.path.join(TRACKING, "notes.txt"), encoding="utf-8") as fh:
             notes, refused = parse_notes(fh.read())
         self.assertEqual(refused, [])
-        # the real file changes as Valter does his part: it must parse, and every YOU note must say WHERE and what to SAY
+        # the real file changes as the owner does their part: it must parse, and every YOU note must say WHERE and what to SAY
         self.assertTrue(notes)
         for n in notes:
             if n.tag == "YOU":
@@ -526,7 +526,7 @@ class UsageAndAgentsTests(unittest.TestCase):
             "commits/w3": {"commit": {"committer": {"date": "2026-12-16T16:20:00Z"}}},  # merged: out
             "commits/w6": {"commit": {"committer": {"date": "2026-12-16T11:00:00Z"}}},
             "commits/w4": {"commit": {"committer": {"date": "2026-12-16T12:00:00Z"}}},  # old: free slot, not listed
-            "commits/w7": {"commit": {"committer": {"date": "2026-12-16T15:30:00Z"}, "message": "Draft the pitch"}},  # 1 h: recent
+            "commits/w7": {"commit": {"committer": {"date": "2026-12-16T15:30:00Z"}, "message": "Draft the deck"}},  # 1 h: recent
         }
 
         def run(cmd, **k):
@@ -546,7 +546,7 @@ class UsageAndAgentsTests(unittest.TestCase):
         self.assertEqual(line.count("<i "), 10)
         self.assertNotIn("idle", line)
         self.assertIn("Add the cart", line)
-        self.assertIn("Draft the pitch", line)
+        self.assertIn("Draft the deck", line)
         # starts shut, and its button tells what a click does (Show while shut, Hide while open)
         self.assertIn('<details class="more" id="agents-details"><summary>Show details', line)
         self.assertIn("'Hide ' : 'Show '", render_html.JS)
