@@ -49,7 +49,6 @@ import "./store.css";
 const MODES: SearchMode[] = ["exact", "smart", "combined"];
 const EMPTY_FACETS: Facets = { category: {}, color: {}, size: {}, material: {} };
 const TOAST_MS = 3500;
-const HINT_MS = 6000; // the Mira hint greets once, then gets out of the way
 const TYPE_PAUSE_MS = 350;
 const MOVES_SHOWN_MS = 2500; // how long a card shows ↑2 / ↓1 after «Combinar por» changes
 const FUSION_KEY = "store.fusion";
@@ -103,7 +102,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const signedInOr = (action: () => void) => (guest ? setShopperOpen(true) : action());
   const favorites = useFavorites(session, prefs.locale, guest);
   const [favoriteNote, setFavoriteNote] = useState<FavoriteChange | null>(null);
-  const [hintShown, setHintShown] = useState(true);
   const tucked = useTuckedOnScrollDown();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [profile, setProfile] = useState<ShopperProfile>(NO_PROFILE);
@@ -164,10 +162,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     setFusion(next);
   }
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setHintShown(false), HINT_MS);
-    return () => window.clearTimeout(timer);
-  }, []);
   useEffect(() => saveCart(session.session_id, cart), [session.session_id, cart]);
 
   function add(card: ProductCard, size: string, color = colorToAdd(card, size)) {
@@ -666,7 +660,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
         />
       ) : (
         <div className={tucked ? "mira-fab-wrap tucked" : "mira-fab-wrap"}>
-          {hintShown && page === "shop" && conversation.messages.length === 0 && <div className="mira-hint">{s.miraHint}</div>}
           <div className="fab-row">
           <button
             ref={whatsAppButton}
@@ -679,7 +672,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             <WhatsAppLogo />
             <span className="whatsapp-fab-text">{s.whatsapp.open}</span>
           </button>
-          <button type="button" className="mira-fab" aria-label={s.askMira} onClick={() => signedInOr(() => setMiraOpen(true))}>
+          <button type="button" className="mira-fab" aria-label={s.askMira} title={s.miraHint} onClick={() => signedInOr(() => setMiraOpen(true))}>
             <Mira size={26} onAction />
             <span className="mira-fab-text">{s.askMira}</span>
           </button>
