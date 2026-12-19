@@ -78,7 +78,7 @@ printf 'PUBLIC_HOST=%s\nPUBLIC_URL=https://%s\nCOMPOSE_PROFILES=%s\n' "$domain" 
 chmod 600 .env
 sudo mkdir -p secrets
 for name in "$@"; do sudo install -o "$uid" -g "$uid" -m 400 "$upload/$name" "secrets/$name"; done
-sudo chown "$uid:$uid" secrets && sudo chmod 711 secrets   # names known to Compose; contents readable by uid 1000 only
+sudo chown "$uid:$uid" secrets && sudo chmod 700 secrets   # only uid 1000 lists or reads it; Docker (root) still mounts the files
 rm -rf "$upload"
 sudo ls -l secrets | awk 'NR>1 {print $1, $3, $NF}'
 EOF
