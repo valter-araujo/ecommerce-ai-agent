@@ -58,6 +58,12 @@ REGULAR_INDEXES = [
         "Avise-me: a shopper's requests on the product page",
     ),
     (db.PRODUCT_REPORTS, [("reason", ASCENDING), ("at", DESCENDING)], {}, "Atlas Charts: reports by reason"),
+    (
+        db.FAVORITES,
+        [("customerId", ASCENDING), ("savedAt", DESCENDING)],
+        {},
+        "Favoritos: a shopper's list, newest first",
+    ),
 ]
 
 SECONDS_PER_DAY = 24 * 3600

@@ -1,6 +1,7 @@
 """API contract: health, access codes and roles, limits, and the customer switch."""
 
 from dataclasses import replace
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +13,7 @@ from copilot.cart import CartPurchase
 from copilot.checkout import Offer, Purchase
 from copilot.config import Settings
 from copilot.demo_reset import ResetResult
+from copilot.favorites import UnknownProduct
 from copilot.graph.nodes import UnknownCustomer
 from copilot.roles import PURCHASES_PER_SESSION, Channel, Role
 from copilot.spend import PAUSED_DETAIL
@@ -550,3 +552,56 @@ def test_store_feedback_is_503_without_the_checkout_user(client):
     api.app.state.feedback = None
     session_id = start(client, CUSTOMER_CODE).json()["session_id"]
     assert ask(client, session_id).status_code == 503
+
+
+class FakeFavorites:
+    """Favorites in memory: PRD-0007 exists, PRD-9999 does not."""
+
+    def __init__(self):
+        self.saved = {}
+
+    def save(self, shopper, product_id):
+        if product_id == "PRD-9999":
+            raise UnknownProduct(product_id)
+        document = {
+            "productId": product_id,
+            "name": "Alder Wool Coat",
+            "image": "coat",
+            "color": "camel",
+            "savedAt": datetime(2026, 12, 23, tzinfo=UTC),
+        }
+        return self.saved.setdefault(product_id, document)
+
+    def remove(self, shopper, product_id):
+        return self.saved.pop(product_id, None) is not None
+
+    def listed(self, shopper):
+        return list(self.saved.values())
+
+
+def test_a_customer_saves_lists_and_removes_a_favorite(client):
+    api.app.state.favorites = FakeFavorites()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    saved = client.put(f"/api/store/favorites/PRD-0007?session_id={session_id}").json()
+    assert saved["favorite"]["product_id"] == "PRD-0007" and saved["atlas"]["write"] == "favorites.insertOne"
+    listed = client.get(f"/api/store/favorites?session_id={session_id}").json()
+    assert [row["name"] for row in listed["favorites"]] == ["Alder Wool Coat"] and listed["atlas"]["sources"] == [
+        "favorites"
+    ]
+    assert client.delete(f"/api/store/favorites/PRD-0007?session_id={session_id}").json()["removed"] is True
+    assert client.get(f"/api/store/favorites?session_id={session_id}").json()["favorites"] == []
+
+
+def test_a_visitor_has_no_favorites_and_must_sign_in_to_save(client):
+    api.app.state.favorites = FakeFavorites()
+    guest = start(client, CUSTOMER_CODE, api.GUEST_ID).json()["session_id"]
+    assert client.get(f"/api/store/favorites?session_id={guest}").json()["favorites"] == []
+    assert client.put(f"/api/store/favorites/PRD-0007?session_id={guest}").status_code == 409
+
+
+def test_an_unknown_product_is_404_and_favorites_are_503_without_the_checkout_user(client):
+    api.app.state.favorites = FakeFavorites()
+    session_id = start(client, CUSTOMER_CODE).json()["session_id"]
+    assert client.put(f"/api/store/favorites/PRD-9999?session_id={session_id}").status_code == 404
+    api.app.state.favorites = None
+    assert client.put(f"/api/store/favorites/PRD-0007?session_id={session_id}").status_code == 503

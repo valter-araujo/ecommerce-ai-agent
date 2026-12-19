@@ -33,7 +33,9 @@ CHECKOUT_EVENTS = "checkout_events"
 # What shoppers tell the store (copilot/store_feedback.py), written by checkout_app.
 RESTOCK_REQUESTS = "restock_requests"  # «Avise-me quando chegar»: one per shopper and sold-out variant
 PRODUCT_REPORTS = "product_reports"  # «Relatar um problema com este produto»: append-only
-STORE_FEEDBACK = [RESTOCK_REQUESTS, PRODUCT_REPORTS]
+STORE_FEEDBACK = [RESTOCK_REQUESTS, PRODUCT_REPORTS]  # followed live on the projector
+FAVORITES = "favorites"  # the heart on a product: one per shopper and product (copilot/favorites.py)
+SHOPPER_WRITES = STORE_FEEDBACK + [FAVORITES]  # what the audience writes; the Reset demo removes it
 # Daily channel summary for ROAS and CAC in Atlas Charts (synthetic, built by make seed).
 CHANNEL_DAILY = "channel_daily"
 

@@ -34,6 +34,7 @@ from copilot.checkout import Checkout, EventType, Shopper
 from copilot.cluster import PrimaryWatch
 from copilot.config import get_settings
 from copilot.demo_reset import live_purchase_count, reset_demo
+from copilot.favorites import Favorites, UnknownProduct, favorite_view
 from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner
@@ -164,6 +165,7 @@ async def lifespan(app: FastAPI):
     app.state.checkout = open_checkout(settings, app.state.business)
     # Restock requests and product reports share the checkout_app connection.
     app.state.feedback = StoreFeedback(app.state.checkout.database) if app.state.checkout else None
+    app.state.favorites = Favorites(app.state.checkout.database) if app.state.checkout else None
     app.state.live = open_live_feed(settings)
     app.state.demo_reset = open_demo_reset(settings)
     app.state.store = open_store(settings)
@@ -883,6 +885,49 @@ def store_report(body: ReportIn) -> dict:
         raise HTTPException(404, str(error)) from error
     ms = round((time.perf_counter() - started) * 1000)
     return {"recorded": body.reason.value, "atlas": {"ms": ms, "write": "product_reports.insertOne"}}
+
+
+def favorites_or_503() -> Favorites:
+    if app.state.favorites is None:
+        raise HTTPException(503, "favorites are off: create user checkout_app and run make secret")
+    return app.state.favorites
+
+
+@app.get("/api/store/favorites")
+def store_favorites(session_id: str, locale: str = "en") -> dict:
+    """The heart on each product and «Minha conta» › «Favoritos»: newest first (none for a visitor)."""
+    session = session_or_401(session_id)
+    if session.customer_id == GUEST_ID:
+        return {"favorites": [], "atlas": {"ms": 0, "sources": []}}
+    started = time.perf_counter()
+    documents = favorites_or_503().listed(shopper_for(session_id, session, locale))
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"favorites": [favorite_view(doc) for doc in documents], "atlas": {"ms": ms, "sources": [db.FAVORITES]}}
+
+
+@app.put("/api/store/favorites/{product_id}")
+def store_save_favorite(product_id: str, session_id: str, locale: str = "en") -> dict:
+    """The heart: saving twice keeps the first save (insert only)."""
+    session = session_or_401(session_id)
+    require_signed_in(session)
+    favorites = favorites_or_503()
+    started = time.perf_counter()
+    try:
+        document = favorites.save(shopper_for(session_id, session, locale), product_id)
+    except UnknownProduct as error:
+        raise HTTPException(404, f"no product {error}") from error
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"favorite": favorite_view(document), "atlas": {"ms": ms, "write": f"{db.FAVORITES}.insertOne"}}
+
+
+@app.delete("/api/store/favorites/{product_id}")
+def store_remove_favorite(product_id: str, session_id: str, locale: str = "en") -> dict:
+    session = session_or_401(session_id)
+    require_signed_in(session)
+    started = time.perf_counter()
+    removed = favorites_or_503().remove(shopper_for(session_id, session, locale), product_id)
+    ms = round((time.perf_counter() - started) * 1000)
+    return {"removed": removed, "atlas": {"ms": ms, "write": f"{db.FAVORITES}.deleteOne"}}
 
 
 @app.get("/api/store/orders")
