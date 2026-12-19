@@ -3,7 +3,7 @@
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
 import { useEffect, useRef, useState } from "react";
-import { api, type AppVersion, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
+import { api, type AppVersion, type Fusion, GUEST_ID, storeCart, type ShopperProfile, type Facets, type ProductCard, type SearchMode, type SearchResult, type Session } from "../api";
 import { useConversation } from "../conversation";
 import { countryName } from "../screens/Welcome";
 import type { Messages } from "../i18n";
@@ -19,7 +19,8 @@ import { AccountPage } from "./AccountPage";
 import { OrdersPage } from "./OrdersPage";
 import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
-import { hasRanks } from "./whyResult";
+import { flatSearch, movesBetween, whyOf } from "./whyResult";
+import { FUSION_STAGE, FusionSwitch } from "./WhyResult";
 import { LanguageMenu } from "./LanguageMenu";
 import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
@@ -48,6 +49,9 @@ const EMPTY_FACETS: Facets = { category: {}, color: {}, size: {}, material: {} }
 const TOAST_MS = 3500;
 const HINT_MS = 6000; // the Mira hint greets once, then gets out of the way
 const TYPE_PAUSE_MS = 350;
+const MOVES_SHOWN_MS = 2500; // how long a card shows ↑2 / ↓1 after «Combinar por» changes
+const FUSION_KEY = "store.fusion";
+const DEMO_KEY = "store.demo";
 const NO_PROFILE: ShopperProfile = { sizes: { clothing: null, shoe: null }, categories: [], atlas: { ms: 0, sources: [] } };
 
 interface StoreProps {
@@ -66,6 +70,14 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [text, setText] = useState("");
   const [typed, setTyped] = useState("");
   const [mode, setMode] = useState<SearchMode>("combined");
+  const [fusion, setFusion] = useSavedChoice<Fusion>(FUSION_KEY, "rank", fusionFromLink);
+  // Demo mode (approved 19/12): «Por que aqui?» with ranks or scores and «Combinar por» on screen.
+  // Off for an ordinary shopper: the list just reorders, with no numbers, as in any store.
+  const [demo, setDemo] = useSavedChoice<"on" | "off">(DEMO_KEY, "off", demoFromLink);
+  const fusedBy: Fusion = demo === "on" ? fusion : "rank"; // a shopper never stays on the presenter's choice
+  const [moves, setMoves] = useState<Record<string, number>>({}); // ↑/↓ on the cards for a moment after a switch
+  const [announced, setAnnounced] = useState("");
+  const beforeSwitch = useRef<ProductCard[] | null>(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [narrowing, setNarrowing] = useState(NO_NARROWING);
   const [result, setResult] = useState<SearchResult | null>(null);
@@ -115,13 +127,38 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     let current = true;
     setFailed(false);
     api
-      .search(session.session_id, typed, mode, prefs.locale, filters, typed ? [] : preferKey.split(",").filter(Boolean))
-      .then((answer) => current && setResult(answer))
-      .catch(() => current && setFailed(true));
+      .search(session.session_id, typed, mode, prefs.locale, filters, typed ? [] : preferKey.split(",").filter(Boolean), fusedBy)
+      .then((answer) => {
+        if (!current) return;
+        setResult(answer);
+        const before = beforeSwitch.current;
+        beforeSwitch.current = null;
+        if (before) {
+          setMoves(movesBetween(before, answer.products));
+          setAnnounced(s.why.reordered(answer.atlas.fused_by === "score" ? s.why.byScore : s.why.byRank));
+        }
+      })
+      .catch(() => {
+        if (!current) return;
+        setFailed(true);
+        setAnnounced("");
+      });
     return () => {
       current = false;
     };
-  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey]);
+  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey, fusedBy]);
+
+  useEffect(() => {
+    if (Object.keys(moves).length === 0) return;
+    const timer = window.setTimeout(() => setMoves({}), MOVES_SHOWN_MS);
+    return () => window.clearTimeout(timer);
+  }, [moves]);
+
+  function switchFusion(next: Fusion) {
+    if (next === fusion) return;
+    beforeSwitch.current = result?.products ?? null;
+    setFusion(next);
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => setHintShown(false), HINT_MS);
@@ -187,10 +224,15 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const tile = (card: ProductCard) => {
     const size = sizeToAdd(card, filters, mySize(card, profile.sizes));
     const position = (result?.products.findIndex((product) => product.id === card.id) ?? -1) + 1;
+    const by = result?.atlas.fused_by ?? "rank";
+    const found = whyOf(card, by);
     const why =
-      answeredMode === "combined" && hasRanks(card) && result
+      demo === "on" && answeredMode === "combined" && found && result
         ? {
-            ranks: card.ranks,
+            by,
+            found,
+            moved: moves[card.id] ?? 0,
+            flat: by === "score" ? flatSearch(result.products) : null,
             position,
             total: result.products.length,
             fusion: result.atlas.fusion ?? null,
@@ -443,7 +485,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             </Hint>
             {s.queryPath}
           </span>
-                  <span className="atlas-stage">{answeredMode ? MODE_STAGE[answeredMode] : "$match"}</span>
+                  <span className="atlas-stage">{answeredMode === "combined" ? FUSION_STAGE[result.atlas.fused_by ?? "rank"] : answeredMode ? MODE_STAGE[answeredMode] : "$match"}</span>
                   <span className="muted">{result.atlas.ms} ms · {result.products.length} docs</span>
                   {answeredMode === "combined" && result.atlas.fusion && (
                     <span className="muted fusion-note">
@@ -454,6 +496,16 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                 <pre>{JSON.stringify(result.atlas.pipeline, null, 2)}</pre>
               </details>
             )}
+            {result && answeredMode === "combined" && (
+              <div className="demo-row">
+                <label className="demo-toggle">
+                  <input type="checkbox" role="switch" checked={demo === "on"} onChange={(event) => setDemo(event.target.checked ? "on" : "off")} />
+                  {s.why.demoMode}
+                </label>
+                {demo === "on" && <FusionSwitch s={s} value={fusion} onChange={switchFusion} />}
+              </div>
+            )}
+            <p className="visually-hidden" aria-live="polite">{announced}</p>
             {typed && answeredMode && answeredMode !== mode && <p className="store-note">{s.wordsOnly}</p>}
             {failed && <p className="store-note">{s.storeError}</p>}
             {shown && shown.length === 0 && <p className="store-note">{s.noResults}</p>}
@@ -599,6 +651,20 @@ function StoreFooter({ s, locale }: { s: StoreText; locale: string }) {
     </footer>
   );
 }
+
+/** A choice that survives a new search and a reload; the link can set it (?fusao=nota, ?demo=1). */
+function useSavedChoice<T extends string>(key: string, fallback: T, fromLink: (asked: URLSearchParams) => T | null) {
+  const [value, setValue] = useState<T>(() => fromLink(new URLSearchParams(location.search)) ?? ((localStorage.getItem(key) as T | null) ?? fallback));
+  const choose = (next: T) => {
+    localStorage.setItem(key, next);
+    setValue(next);
+  };
+  return [value, choose] as const;
+}
+
+const fusionFromLink = (asked: URLSearchParams): Fusion | null =>
+  asked.get("fusao") === "nota" || asked.get("fusion") === "score" ? "score" : asked.get("fusao") === "posicao" ? "rank" : null;
+const demoFromLink = (asked: URLSearchParams): "on" | "off" | null => (asked.has("demo") ? (asked.get("demo") === "0" ? "off" : "on") : null);
 
 /** The floating buttons step aside while the page scrolls down, and come back on the way up. */
 function useTuckedOnScrollDown(): boolean {
