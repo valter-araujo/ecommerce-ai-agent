@@ -3,6 +3,7 @@ secrets/*
 !secrets/.gitkeep
 # QR Codes carry the customer access code (make store-qr): never commit.
 presentation-assets/
+pitch-assets/
 # Plain settings: copy .env.example to .env.
 .env
 .env.*
