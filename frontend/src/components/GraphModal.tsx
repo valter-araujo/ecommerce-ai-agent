@@ -1,7 +1,7 @@
 // "See the graph" (projector, support agent only): the graph drawn with this answer's path lit and numbered.
 // It reads /api/graph on open and warns in amber if the drawing no longer matches the compiled graph.
 import { BrandIcon, LayerMark, MongoLeaf, OpenAIMark } from "./BrandMarks";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Hint, MarkHintContext, type MarkHints } from "./Hint";
 import { api } from "../api";
 import {
@@ -62,21 +62,40 @@ export function GraphButton({ t, turn, small = false }: { t: Messages; turn: Las
   );
 }
 
+interface MarkTip {
+  text: string;
+  center: number; // x of the mark's center, in the dialog
+  top: number;
+  below: boolean;
+  left: number | null; // null until the tip is measured and kept inside the dialog
+}
+const TIP_MARGIN = 8;
+
 function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const check = useGraphCheck(t);
   const dialog = useRef<HTMLDivElement>(null);
-  const [markHint, setMarkHint] = useState<{ text: string; left: number; top: number } | null>(null);
+  const [markHint, setMarkHint] = useState<MarkTip | null>(null);
+  const tip = useRef<HTMLSpanElement>(null);
   const markHints: MarkHints = {
     show: (text, mark) => {
       if (!dialog.current) return;
       const box = dialog.current.getBoundingClientRect();
       const at = mark.getBoundingClientRect();
-      const left = at.left + at.width / 2 - box.left;
-      setMarkHint({ text, left, top: at.top - box.top + dialog.current.scrollTop });
+      // The LLM badge sits on the node's bottom border: its hint opens below, off the node.
+      const below = mark.closest(".llm-badge") !== null;
+      const top = (below ? at.bottom : at.top) - box.top + dialog.current.scrollTop;
+      setMarkHint({ text, center: at.left + at.width / 2 - box.left, top, below, left: null });
     },
     hide: () => setMarkHint(null),
   };
+  // Centered on the mark, then pulled inside the window so no hint is cut by its edge.
+  useLayoutEffect(() => {
+    if (!markHint || markHint.left !== null || !tip.current || !dialog.current) return;
+    const width = tip.current.offsetWidth;
+    const room = dialog.current.clientWidth - width - TIP_MARGIN;
+    setMarkHint({ ...markHint, left: Math.max(TIP_MARGIN, Math.min(markHint.center - width / 2, room)) });
+  }, [markHint]);
   useEffect(() => {
     closeButton.current?.focus();
     const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -118,7 +137,12 @@ function GraphDialog({ t, rows, onClose }: { t: Messages; rows: NodeRow[]; onClo
           </MarkHintContext.Provider>
         </div>
         {markHint && (
-          <span role="tooltip" className="hint-tip mark-tip" style={{ left: markHint.left, top: markHint.top }}>
+          <span
+            ref={tip}
+            role="tooltip"
+            className={markHint.below ? "hint-tip mark-tip below" : "hint-tip mark-tip"}
+            style={{ left: markHint.left ?? markHint.center, top: markHint.top, visibility: markHint.left === null ? "hidden" : "visible" }}
+          >
             {markHint.text}
           </span>
         )}

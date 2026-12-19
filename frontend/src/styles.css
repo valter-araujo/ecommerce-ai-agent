@@ -337,7 +337,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .hint:focus { outline: none; }
 .hint:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 .graph-dialog { position: relative; }
-.mark-tip { transform: translate(-50%, calc(-100% - 6px)); bottom: auto; opacity: 1; visibility: visible; }
+.mark-tip { transform: translateY(calc(-100% - 6px)); bottom: auto; opacity: 1; }
+.mark-tip.below { transform: translateY(6px); }
 .graph-drawing g[tabindex]:focus { outline: none; }
 .graph-drawing g[tabindex]:focus-visible .mark-hit { stroke: var(--action); stroke-width: 3; }
 .node-rows .drawer .drawer-hint { display: flex; align-items: center; gap: 6px; font-family: var(--font-body); color: var(--text); }
