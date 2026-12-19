@@ -32,6 +32,7 @@
 .mode-help-card .in-use { color: var(--action); font-weight: 600; }
 .mode-help-card dt { font-weight: 600; }
 .mode-help-card dd { margin: 2px 0 0; color: var(--muted); }
+.mode-tip .demo-note, .mode-help-card .demo-note { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; }
 .language-menu { position: relative; }
 .language-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; background: none; border: 1px solid transparent; border-radius: 10px; color: var(--text); }
 .language-button:hover { border-color: var(--line); }

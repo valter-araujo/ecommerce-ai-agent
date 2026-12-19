@@ -333,6 +333,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .hint-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 30; transform: translateX(-50%); width: max-content; max-width: 260px; padding: 5px 9px; border-radius: 6px; background: var(--text); color: var(--bg); font: 500 12px/1.35 var(--font-body); text-align: left; white-space: normal; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.12s; }
 .hint.start .hint-tip { left: 0; transform: none; }
 .hint.right .hint-tip { left: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); }
+.hint-note { display: block; margin-top: 2px; font-size: 10px; font-weight: 400; opacity: 0.75; }
 .hint:hover .hint-tip, .hint:focus .hint-tip, button:focus-visible .hint .hint-tip, summary:focus-visible .hint .hint-tip { opacity: 1; visibility: visible; }
 .hint.dismissed .hint-tip { opacity: 0; visibility: hidden; }
 .hint:focus { outline: none; }

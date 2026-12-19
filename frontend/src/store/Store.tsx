@@ -548,7 +548,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
               <details className="atlas-strip">
                 <summary>
                   <span className="atlas-k">
-            <Hint text={s.atlasHint} focusable={false} align="start">
+            <Hint text={s.atlasHint} note={s.demoOnly} focusable={false} align="start">
               <BrandIcon brand="mongodb" size={14} />
             </Hint>
             {s.queryPath}
