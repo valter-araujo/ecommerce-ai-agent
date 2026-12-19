@@ -4,7 +4,7 @@
 
 ## Atlas
 - [x] Separate Atlas project created (ecommerce-ai-agent; Valter screenshot Dec 16 14:20 BRT)
-- [x] Challenge credit applied (US$ 100 in Billing; Valter screenshot Dec 16 13:41 BRT)
+- [x] Atlas credit applied (US$ 100 in Billing; Valter screenshot Dec 16 13:41 BRT)
 - [x] M10 cluster active (retail-demo, MongoDB 9.0.9, ACTIVE; screenshot 14:20; copilot_app and seed_admin connect, app least privilege PASS in `make check` 16:42)
 - [x] Users copilot_app, retail_ro and seed_admin created, with custom roles (screenshots 14:57 to 16:48)
 - [x] retail_ro read-only (writes refused) (`make check` 26/26 on the M10, 17:31 BRT)

@@ -1,7 +1,7 @@
 # Objeções prováveis da banca (FIM-03)
 
 Folha de bolso para o bloco «Handling objections» (30–40 min do Discovery) e para as perguntas da demo.
-Escrita em 17/12/2026. Fontes: documento do Role Play e deck do Challenge (pasta do OneDrive), pesquisa em
+Escrita em 17/12/2026. Fontes: documento do Role Play e deck de apresentação (pasta do OneDrive), pesquisa em
 `/mnt/project-files/pesquisa/` e o que foi medido no M10 `retail-demo` e na VPS em 16/12.
 
 **Como ler a coluna Evidência:** **M** = medido neste projeto · **L** = lido em fonte (deck ou página da MongoDB,
