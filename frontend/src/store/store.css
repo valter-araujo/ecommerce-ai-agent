@@ -165,6 +165,10 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .tile-add:disabled { opacity: .45; cursor: not-allowed; }
 
 .crumbs { display: flex; align-items: center; gap: 4px; padding: 14px 28px 0; color: var(--muted); font-size: 13px; }
+/* Home and the category are links back (19/12); the product itself is the current page. */
+.crumbs button { padding: 2px 0; background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; }
+.crumbs button:hover, .crumbs button:focus-visible { color: var(--action); text-decoration: underline; }
+.crumbs [aria-current="page"] { color: var(--text); }
 .pdp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; padding: 20px 28px; }
 /* The product page reads as one column centred on wide screens, like the window above it. */
 .crumbs, .pdp, .similar { max-width: 1240px; margin-left: auto; margin-right: auto; }

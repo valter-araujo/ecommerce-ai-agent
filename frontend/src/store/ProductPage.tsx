@@ -30,10 +30,12 @@ interface PageProps {
   /** The heart: whether this product is a favorite, and the tap (a visitor signs in first). */
   isFavorite: (productId: string) => boolean;
   onToggleFavorite: (card: ProductCard) => void;
+  /** The breadcrumb: «Home» opens the whole store, the category opens that shelf. */
+  onBrowse: (category: string | null) => void;
 }
 
 export function ProductPage(props: PageProps) {
-  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira, isFavorite, onToggleFavorite } = props;
+  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira, isFavorite, onToggleFavorite, onBrowse } = props;
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [similar, setSimilar] = useState<ProductCard[]>([]);
   const [color, setColor] = useState<string | null>(null);
@@ -98,9 +100,13 @@ export function ProductPage(props: PageProps) {
   return (
     <>
       <nav className="crumbs" aria-label="breadcrumb">
-        <span>{s.home}</span>
+        <button type="button" onClick={() => onBrowse(null)}>
+          {s.home}
+        </button>
         <Icon name="chevron-right" size={14} />
-        <span>{s.categories[card.category] ?? card.category}</span>
+        <button type="button" onClick={() => onBrowse(card.category)}>
+          {s.categories[card.category] ?? card.category}
+        </button>
         <Icon name="chevron-right" size={14} />
         <span aria-current="page">{card.name}</span>
       </nav>
