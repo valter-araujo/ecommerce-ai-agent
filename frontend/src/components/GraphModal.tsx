@@ -170,7 +170,6 @@ function GraphDialog({ t, rows, channel, onClose }: { t: Messages; rows: NodeRow
             {t.graphOpenApi}
           </a>
         </div>
-        {rows.some((row) => rerankCall(row.events)) && <p className="graph-footnote">{t.graphRerankNote}</p>}
       </div>
     </div>
   );
@@ -462,8 +461,8 @@ function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: Embeddin
 const RERANK_BOX = { width: 170, height: 50, gap: 44, lift: 8 };
 
 /** The $rerank stage of retrieve's pipeline (Voyage AI through Atlas), in a dashed box like the Voyage embedding one,
- *  joined to the step's left side above the arrow that comes in. The green leaf: the call goes through MongoDB Atlas. The asterisk points to the note under the legend:
- *  the reranking model runs in a US region. The hint names the $rerank stage. */
+ *  joined to the step's left side above the arrow that comes in. The green leaf: the call goes through MongoDB Atlas.
+ *  The hint names the $rerank stage. */
 function RerankBox({ t, rerank, box }: { t: Messages; rerank: RerankCall; box: Box }) {
   const x = box.x - RERANK_BOX.gap - RERANK_BOX.width;
   const y = box.y - RERANK_BOX.lift;
@@ -476,7 +475,7 @@ function RerankBox({ t, rerank, box }: { t: Messages; rerank: RerankCall; box: B
         <rect x={x} y={y} width={RERANK_BOX.width} height={RERANK_BOX.height} rx={10} />
         <MongoLeaf hint={t.markHints.rerank} x={x + 10} y={y + 9} size={13} />
         <text className="embed-title" x={x + 26} y={y + 20}>
-          {rerank.provider}*
+          {rerank.provider}
         </text>
         <text className="io-ms" x={x + 12} y={y + 38}>
           {rerank.model} · {formatMs(rerank.ms)}

@@ -157,7 +157,6 @@ const en = {
   retentionDays: (days: number) => (days === 1 ? "1 day" : `${days} days`),
   graphTotalCheck: (steps: number) => `Sum of the ${steps} steps shown, checked (<1 ms counts as 0)`,
   graphOpenApi: "Open /api/graph ↗",
-  graphRerankNote: "* Reranking (Voyage AI) runs on MongoDB's infrastructure in GCP, in a US region.",
   graphChecked: (nodes: number, edges: number, conditional: number) =>
     `Checked against /api/graph: ${nodes} nodes, ${edges} edges, ${conditional} conditional`,
   graphDiverges: (changes: string) => `The drawing differs from the code (/api/graph): ${changes}`,
@@ -361,7 +360,6 @@ const ptBR: Messages = {
   retentionDays: (days) => (days === 1 ? "1 dia" : `${days} dias`),
   graphTotalCheck: (steps) => `Soma dos ${steps} passos mostrados, conferida (<1 ms conta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
-  graphRerankNote: "* O rerank (Voyage AI) roda na infraestrutura da MongoDB no GCP, numa região dos EUA.",
   graphChecked: (nodes, edges, conditional) =>
     `Conferido com /api/graph: ${nodes} nós, ${edges} arestas, ${conditional} condicionais`,
   graphDiverges: (changes) => `O desenho difere do código (/api/graph): ${changes}`,
@@ -564,7 +562,6 @@ const es: Messages = {
   retentionDays: (days) => (days === 1 ? "1 día" : `${days} días`),
   graphTotalCheck: (steps) => `Suma de los ${steps} pasos mostrados, verificada (<1 ms cuenta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
-  graphRerankNote: "* El rerank (Voyage AI) se ejecuta en la infraestructura de MongoDB en GCP, en una región de EE. UU.",
   graphChecked: (nodes, edges, conditional) =>
     `Verificado con /api/graph: ${nodes} nodos, ${edges} aristas, ${conditional} condicionales`,
   graphDiverges: (changes) => `El dibujo difiere del código (/api/graph): ${changes}`,
