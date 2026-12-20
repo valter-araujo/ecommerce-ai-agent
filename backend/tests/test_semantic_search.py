@@ -1,9 +1,12 @@
 """The $vectorSearch pre-filter (tenant, region, screen language) and the two-stage retrieval with $rerank."""
 
 import pytest
+from langchain_core.messages import HumanMessage
 from pymongo.errors import OperationFailure
 
-from copilot.graph.nodes import retrieve_detail
+from copilot import db
+from copilot.config import Settings
+from copilot.graph.nodes import CopilotNodes, Deps, retrieve_detail
 from copilot.tools.semantic_search import (
     KnowledgeQuery,
     Rerank,
@@ -84,7 +87,13 @@ def test_trace_shows_both_scores_and_the_rerank_stage():
     detail = retrieve_detail(QUERY, RERANK, search_knowledge_reranked(knowledge, [0.1], "q", QUERY, RERANK))
     assert detail["limit"] == 20 and detail["numCandidates"] == 200 and detail["min_score"] == 0.60
     assert detail["hits"] == [{"id": "a", "score": 0.812, "kept": True, "vector_score": 0.701}]
-    assert detail["rerank"] == {"model": "rerank-3-lite", "candidates": 20, "kept_top": 4, "status": "on"}
+    assert detail["rerank"] == {
+        "provider": "Voyage AI",
+        "model": "rerank-3-lite",
+        "candidates": 20,
+        "kept_top": 4,
+        "status": "on",
+    }
 
 
 def test_trace_after_fallback_shows_the_plain_search():
@@ -97,3 +106,26 @@ def test_trace_after_fallback_shows_the_plain_search():
 def test_without_a_rerank_model_the_trace_has_no_rerank():
     detail = retrieve_detail(QUERY, None, SearchResult(kept=[], hits=[]))
     assert "rerank" not in detail and detail["limit"] == 4
+
+
+def retrieve_detail_of_node(knowledge: FakeKnowledge) -> dict:
+    deps = Deps(
+        settings=Settings(_env_file=None),
+        llm=None,
+        embed_query=lambda text: [0.1],
+        app_db={db.KNOWLEDGE: knowledge},
+        retail_db=None,
+        memory=None,
+    )
+    state = {"customer": {"tenantId": "t", "region": "EU"}, "messages": [HumanMessage("A coat?")], "trace": []}
+    return CopilotNodes(deps).retrieve(state)["trace"][-1]["detail"]
+
+
+def test_node_times_the_reranked_pipeline_for_the_path_view():
+    detail = retrieve_detail_of_node(FakeKnowledge(rerank_hits=[{"_id": "a", "score": 0.9, "vectorScore": 0.7}]))
+    assert detail["rerank"]["status"] == "on" and detail["rerank"]["ms"] >= 0
+
+
+def test_node_after_fallback_has_no_rerank_time():
+    knowledge = FakeKnowledge(vector_hits=[{"_id": "a", "score": 0.8}], failure=OperationFailure("off", code=40324))
+    assert "ms" not in retrieve_detail_of_node(knowledge)["rerank"]
