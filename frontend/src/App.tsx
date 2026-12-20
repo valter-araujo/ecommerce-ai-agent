@@ -8,6 +8,7 @@ import { Insights } from "./screens/Insights";
 import { Projector } from "./screens/Projector";
 import { Welcome } from "./screens/Welcome";
 import { Store } from "./store/Store";
+import { outageOf } from "./outage";
 import { visitorId } from "./visitor";
 
 const STAGE_CUSTOMER = "CUS-0020"; // the projector opens serving Ana Souza (Brazil), the first card
@@ -41,7 +42,7 @@ function forgetAccessCode() {
 }
 
 // Errors are kept as keys, so they follow the language when the visitor switches it.
-type ErrorKey = keyof Pick<Messages, "errorCode" | "errorGeneric">;
+type ErrorKey = keyof Pick<Messages, "errorCode" | "errorGeneric" | "errorApiDown">;
 
 export function App() {
   const prefs = usePreferences();
@@ -67,7 +68,7 @@ export function App() {
     } catch (failure) {
       const wrongCode = failure instanceof ApiError && failure.status === 403;
       if (wrongCode) forgetAccessCode(); // rotated codes: the old one must not stick in this browser
-      setError(wrongCode ? "errorCode" : "errorGeneric");
+      setError(wrongCode ? "errorCode" : outageOf(failure) === "api" ? "errorApiDown" : "errorGeneric");
     }
   }
 

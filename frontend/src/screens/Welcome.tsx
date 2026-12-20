@@ -66,7 +66,7 @@ export function Welcome({ t, prefs, onStart, needsCode, error, store = false }: 
         <h1>{store ? t.storeWelcomeTitle : t.welcomeTitle}</h1>
         <p>{store ? t.storeWelcomeText : t.welcomeText}</p>
       </div>
-      {error && <p className="error-box">{error}</p>}
+      {error && <p className="error-box" role="alert">{error}</p>}
       <ul aria-label={t.customers} className="customers">
         {customers.map((customer) => {
           const story = storyFor(customer.id, prefs.locale);
