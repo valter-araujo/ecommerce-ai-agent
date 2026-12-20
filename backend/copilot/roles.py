@@ -33,6 +33,9 @@ class Channel:
     FROM_SCREEN = f"^({WEB}|{WHATSAPP_SIM})$"  # a screen can never claim to be the real WhatsApp
 
 
+CHANNEL_KEY = "channel"  # where a question's channel is kept: in its message (additional_kwargs) and in memory
+
+
 def known_channel(name: str | None) -> str:
     """The channel as memory records it: a known name, else unknown."""
     return name if name in Channel.KNOWN else Channel.UNKNOWN

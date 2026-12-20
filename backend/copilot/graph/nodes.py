@@ -22,10 +22,10 @@ from copilot.llm import AnswerStyle, LanguageModel
 from copilot.memory import policy
 from copilot.memory.long_term import LongTermMemory, MemoryOwner, Origin, Recall, RelevantFact
 from copilot.memory.semantic import EMBEDDING_PROVIDER, MEMORY_VECTOR_INDEX
-from copilot.memory.topics import RECENT_TOPICS, context_line, topic_of
+from copilot.memory.topics import RECENT_TOPICS, channel_words, context_line, topic_of
 from copilot.regions import shopping_region
 from copilot.replies import earlier_visits_sentence, fixed_reply, saved_facts_sentence
-from copilot.roles import Channel, Role, known_channel
+from copilot.roles import CHANNEL_KEY, Channel, Role, known_channel
 from copilot.routes import Route
 from copilot.tools import guardrails
 from copilot.tools.orders_lookup import attach_shipments, find_orders, orders_limit
@@ -320,8 +320,18 @@ def asks_to_recall(state) -> bool:
 def earlier_questions(state) -> list[str]:
     """What the customer asked before this question, oldest first, in whichever channel of the session.
     Questions about the conversation itself are left out: they are not a topic to recall."""
-    asked = [message.content for message in state["messages"][:-1] if message.type == "human"]
-    return [text for text in asked if not is_recall_question(text)][-HISTORY_WINDOW:]
+    return [message.content for message in earlier_question_messages(state)]
+
+
+def earlier_question_messages(state) -> list:
+    asked = [message for message in state["messages"][:-1] if message.type == "human"]
+    return [message for message in asked if not is_recall_question(message.content)][-HISTORY_WINDOW:]
+
+
+def asked_with_channel(message) -> str:
+    """«Which coat size should I order?» (in WhatsApp); no channel for questions asked before 20/12."""
+    words = channel_words(message.additional_kwargs.get(CHANNEL_KEY))
+    return f"«{message.content}» (in {words})" if words else f"«{message.content}»"
 
 
 def history_for_answer(state) -> list:
@@ -457,14 +467,15 @@ def context_block(state) -> str:
     customer = state["customer"]
     name = customer.get("displayName", customer["_id"])
     lines = [f"Customer: {name}, region: {customer['region']}, tier: {customer['tier']}"]
-    if state.get("channel", Channel.UNKNOWN) != Channel.UNKNOWN:
-        lines.append(f"Channel of this question: {state['channel']}")
+    if channel_words(state.get("channel")):
+        lines.append(f"Channel of this question: {channel_words(state['channel'])}")
     if len(state.get("messages", [])) == 1:
         lines.append(NEW_CONVERSATION_NOTE)
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
     if asks_to_recall(state) and earlier_questions(state):
-        lines.append(EARLIER_QUESTIONS_NOTE + "; ".join(f"«{text}»" for text in earlier_questions(state)))
+        asked = [asked_with_channel(message) for message in earlier_question_messages(state)]
+        lines.append(EARLIER_QUESTIONS_NOTE + "; ".join(asked))
     if state.get("topics"):
         lines.append("Earlier topics of this customer, this and previous visits: " + context_line(state["topics"]))
     if state.get("saved_now"):

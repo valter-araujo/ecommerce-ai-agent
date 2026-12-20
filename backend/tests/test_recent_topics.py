@@ -182,16 +182,19 @@ def test_the_llm_reads_the_channel_of_the_question_and_of_each_topic():
 
     block = context_block(state)
 
-    assert "Channel of this question: whatsapp_sim" in block
-    assert "sizing (asked 1 time, last 2026-12-19, via web); returns (asked 1 time, last 2026-12-18)" in block
+    assert "Channel of this question: WhatsApp" in block
+    assert (
+        "sizing (asked 1 time, last 2026-12-19, in the Mira chat in the store); returns (asked 1 time, last 2026-12-18)"
+        in block
+    )
 
 
 @pytest.mark.parametrize(
     "locale, phrase",
     [
-        ("en", "sizing (Dec 19, in the store)"),
-        ("pt-BR", "tamanhos (19/12, na loja)"),
-        ("es", "tallas (19/12, en la tienda)"),
+        ("en", "Earlier, you asked about: sizing (Dec 19, in the Mira chat)"),
+        ("pt-BR", "Antes, você perguntou sobre: tamanhos (19/12, no chat da Mira)"),
+        ("es", "Antes, preguntaste por: tallas (19/12, en el chat de Mira)"),
     ],
 )
 def test_the_reply_about_earlier_visits_says_where_each_topic_was_asked(locale, phrase):

@@ -66,10 +66,25 @@ def context_line(topics: list[dict]) -> str:
     return "; ".join(f"{label(entry)} ({asked(entry['count'])}, last {entry['last']}{via(entry)})" for entry in topics)
 
 
+# How the LLM reads a channel: plain words it can repeat to the customer, never the code name.
+CHANNEL_WORDS = {
+    Channel.WEB: "the Mira chat in the store",
+    Channel.WEBSITE: "the website",
+    Channel.WHATSAPP_SIM: "WhatsApp",
+    Channel.WHATSAPP: "WhatsApp",
+    Channel.APP: "the app",
+}
+
+
+def channel_words(channel: str | None) -> str | None:
+    """The channel in plain words, or None when it was not recorded (memory saved before 19/12)."""
+    return CHANNEL_WORDS.get(channel or Channel.UNKNOWN)
+
+
 def via(entry: dict) -> str:
-    """ ", via whatsapp_sim"; nothing for topics saved before the channel was recorded."""
-    channel = entry.get("channel", Channel.UNKNOWN)
-    return "" if channel == Channel.UNKNOWN else f", via {channel}"
+    """ ", in WhatsApp"; nothing for topics saved before the channel was recorded."""
+    words = channel_words(entry.get("channel"))
+    return f", in {words}" if words else ""
 
 
 def asked(count: int) -> str:

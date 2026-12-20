@@ -10,7 +10,7 @@ LANGUAGE_NAME = {"en": "English", "pt-BR": "Brazilian Portuguese", "es": "Spanis
 REPLIES = {
     "en": {
         "earlier_visits": "We haven't talked about anything in this conversation yet. "
-        "On your previous visits you asked about: {topics}. Want to pick one up?",
+        "Earlier, you asked about: {topics}. Want to pick one up?",
         "nothing_earlier": "This conversation just started, so there is nothing earlier to recall yet. "
         "I remember the conversation while this session is open; preferences you ask me to keep, "
         "like contact channel or size, I remember on your next visits.",
@@ -33,7 +33,7 @@ REPLIES = {
     },
     "pt-BR": {
         "earlier_visits": "Nesta conversa ainda não falamos de nada. "
-        "Nas suas visitas anteriores, você perguntou sobre: {topics}. Quer retomar algum deles?",
+        "Antes, você perguntou sobre: {topics}. Quer retomar algum deles?",
         "nothing_earlier": "Esta conversa começou agora, então ainda não temos um assunto anterior. "
         "Eu lembro da conversa enquanto esta sessão estiver aberta; preferências que você me pedir para guardar, "
         "como canal de contato ou tamanho, eu lembro nas próximas visitas.",
@@ -57,7 +57,7 @@ REPLIES = {
     },
     "es": {
         "earlier_visits": "En esta conversación todavía no hablamos de nada. "
-        "En tus visitas anteriores preguntaste por: {topics}. ¿Quieres retomar alguno?",
+        "Antes, preguntaste por: {topics}. ¿Quieres retomar alguno?",
         "nothing_earlier": "Esta conversación acaba de empezar, así que todavía no hay un tema anterior. "
         "Recuerdo la conversación mientras esta sesión esté abierta; las preferencias que me pidas guardar, "
         "como canal de contacto o talla, las recuerdo en tus próximas visitas.",
@@ -126,9 +126,9 @@ TOPIC_TEXT = {
         "order": "order {ref}",
         "repeated": "{count} times, last on {day}",
         "via": {
-            "web": "in the store",
+            "web": "in the Mira chat",
             "website": "on the website",
-            "whatsapp_sim": "on WhatsApp (simulated)",
+            "whatsapp_sim": "on WhatsApp",
             "whatsapp": "on WhatsApp",
             "app": "in the app",
         },
@@ -149,9 +149,9 @@ TOPIC_TEXT = {
         "order": "o pedido {ref}",
         "repeated": "{count} vezes, a última em {day}",
         "via": {
-            "web": "na loja",
+            "web": "no chat da Mira",
             "website": "no site",
-            "whatsapp_sim": "no WhatsApp simulado",
+            "whatsapp_sim": "no WhatsApp",
             "whatsapp": "no WhatsApp",
             "app": "no app",
         },
@@ -172,9 +172,9 @@ TOPIC_TEXT = {
         "order": "el pedido {ref}",
         "repeated": "{count} veces, la última el {day}",
         "via": {
-            "web": "en la tienda",
+            "web": "en el chat de Mira",
             "website": "en el sitio web",
-            "whatsapp_sim": "en WhatsApp simulado",
+            "whatsapp_sim": "en WhatsApp",
             "whatsapp": "en WhatsApp",
             "app": "en la app",
         },
