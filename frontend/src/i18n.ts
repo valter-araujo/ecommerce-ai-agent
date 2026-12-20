@@ -157,6 +157,7 @@ const en = {
   retentionDays: (days: number) => (days === 1 ? "1 day" : `${days} days`),
   graphTotalCheck: (steps: number) => `Sum of the ${steps} steps shown, checked (<1 ms counts as 0)`,
   graphOpenApi: "Open /api/graph ↗",
+  graphEmbedNote: "** The memory embedding (Voyage AI) uses an Atlas key with no fixed region: MongoDB may serve it from any cloud and region.",
   graphRerankNote: "* Reranking (Voyage AI) runs on MongoDB's infrastructure in GCP, in a US region.",
   graphChecked: (nodes: number, edges: number, conditional: number) =>
     `Checked against /api/graph: ${nodes} nodes, ${edges} edges, ${conditional} conditional`,
@@ -361,6 +362,7 @@ const ptBR: Messages = {
   retentionDays: (days) => (days === 1 ? "1 dia" : `${days} dias`),
   graphTotalCheck: (steps) => `Soma dos ${steps} passos mostrados, conferida (<1 ms conta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
+  graphEmbedNote: "** O embedding da memória (Voyage AI) usa uma chave do Atlas sem região fixa: a MongoDB pode atendê-lo em qualquer nuvem e região.",
   graphRerankNote: "* O rerank (Voyage AI) roda na infraestrutura da MongoDB no GCP, numa região dos EUA.",
   graphChecked: (nodes, edges, conditional) =>
     `Conferido com /api/graph: ${nodes} nós, ${edges} arestas, ${conditional} condicionais`,
@@ -564,6 +566,7 @@ const es: Messages = {
   retentionDays: (days) => (days === 1 ? "1 día" : `${days} días`),
   graphTotalCheck: (steps) => `Suma de los ${steps} pasos mostrados, verificada (<1 ms cuenta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
+  graphEmbedNote: "** El embedding de la memoria (Voyage AI) usa una clave de Atlas sin región fija: MongoDB puede atenderlo en cualquier nube y región.",
   graphRerankNote: "* El rerank (Voyage AI) se ejecuta en la infraestructura de MongoDB en GCP, en una región de EE. UU.",
   graphChecked: (nodes, edges, conditional) =>
     `Verificado con /api/graph: ${nodes} nodos, ${edges} aristas, ${conditional} condicionales`,
