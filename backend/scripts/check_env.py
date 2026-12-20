@@ -32,7 +32,7 @@ from copilot.memory.semantic import (
     memory_search_indexes,
 )
 from copilot.replay import LLMMode, Recording, Section
-from copilot.tools.semantic_search import KnowledgeQuery, search_knowledge
+from copilot.tools.semantic_search import KnowledgeQuery, Rerank, search_knowledge, search_knowledge_reranked
 from scripts.explain_queries import agent_reads_without_index, demo_customer, explain_all, order_tool_reads
 from scripts.manage_secrets import legacy_secrets_left, secret_status
 from scripts.seed import load_seed_documents
@@ -241,6 +241,37 @@ def check_vector_query(settings) -> None:
     report("PASS" if found_itself else "FAIL", "$vectorSearch query", detail)
 
 
+def check_rerank_query(settings) -> None:
+    """The agent's two-stage retrieval as copilot_app: $rerank must run, or retrieval silently falls back."""
+    if not settings.retrieval_rerank_model:
+        report("PASS", "$rerank query", "off (RETRIEVAL_RERANK_MODEL empty)")
+        return
+    with db.connect(settings, settings.app_user) as client:
+        knowledge = client[settings.mongodb_db][db.KNOWLEDGE]
+        probe = knowledge.find_one(
+            {"embedding": {"$exists": True}}, {"embedding": 1, "region": 1, "locale": 1, "text": 1}
+        )
+        if probe is None:
+            report("FAIL", "$rerank query", "no chunk to probe; run make seed")
+            return
+        query = KnowledgeQuery(
+            tenant_id=settings.tenant_id, region=probe["region"], limit=3, min_score=0, locale=probe["locale"]
+        )
+        rerank = Rerank(settings.retrieval_rerank_model, settings.retrieval_rerank_candidates, 0)
+        result = search_knowledge_reranked(knowledge, probe["embedding"], probe["text"], query, rerank)
+    if not result.reranked:
+        hint = "turn on Project Settings > Native Reranking; retrieval uses the vector search alone"
+        report("WARN", "$rerank query", f"{result.rerank_error} ({hint})")
+        return
+    found_itself = bool(result.hits) and result.hits[0]["_id"] == probe["_id"]
+    detail = (
+        f"{rerank.model}: top hit {result.hits[0]['_id']} score {result.hits[0]['score']:.3f}"
+        if result.hits
+        else "no hits"
+    )
+    report("PASS" if found_itself else "FAIL", "$rerank query", detail)
+
+
 def check_order_plans(settings) -> None:
     """DIF-05: every read of the order tool, explained as retail_ro, uses an index (no COLLSCAN)."""
     with db.connect(settings, settings.retail_user) as client:
@@ -426,6 +457,7 @@ def check_cluster_contents(settings) -> None:
         run("data", lambda: check_data(database))
         run("indexes", lambda: check_indexes(database, settings))
         run("$vectorSearch query", lambda: check_vector_query(settings))
+        run("$rerank query", lambda: check_rerank_query(settings))
         run("fusion stages", lambda: check_fusion(database))
     run("order tool uses indexes", lambda: check_order_plans(settings))
 

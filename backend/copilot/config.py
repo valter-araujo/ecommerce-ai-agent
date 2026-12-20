@@ -133,6 +133,14 @@ class Settings(BaseSettings):
     # Starting value; calibrate on the real cluster with questions with and without a source.
     retrieval_min_score: float = 0.72
     retrieval_limit: int = 4
+    # Second stage: Atlas Native Reranking ($rerank, Voyage AI); "" turns it off. Needs the project setting
+    # «Native Reranking» on; without it, retrieval falls back to the vector search and its floor above.
+    # Measured on the M10 (Dec 19, 2026), 35 questions en/pt-BR: rerank-3-lite put the right chunk first in
+    # 30/30 (vector alone: 26/30 reached the LLM), no chunk kept for the 5 questions without a source,
+    # +223 ms median. Inference runs in a US region (Atlas notice). USD 0.02 per million tokens.
+    retrieval_rerank_model: str = "rerank-3-lite"
+    retrieval_rerank_candidates: int = 20
+    retrieval_rerank_min_score: float = 0.60  # measured gap: no-source top <= 0.49, with source >= 0.66
     # Retention: short-term checkpoints and long-term facts (days).
     short_term_ttl_days: int = 7
     long_term_ttl_days: int = 180
