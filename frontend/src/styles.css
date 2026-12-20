@@ -11,6 +11,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .primary { min-height: 52px; background: var(--action); color: var(--onAction); border: 0; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; }
 .region { font-family: var(--font-mono); font-size: var(--size-xs); color: var(--bg); background: var(--write); padding: 1px 6px; border-radius: var(--radius-sm); }
 .error-box { margin: var(--space-lg); padding: var(--space-md) var(--space-lg); border: 1px solid var(--danger); border-radius: var(--radius-md); color: var(--danger); }
+.welcome .error-box { margin-inline: 0; } /* aligned with the title and the button above and below it */
 
 /* Phone (customer mode) */
 .phone { max-width: 480px; min-height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; position: relative; }

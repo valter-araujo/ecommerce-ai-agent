@@ -188,7 +188,8 @@ export interface ResetResult {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** The part the API names when it is down (503 body "component"): "atlas", "llm"… */
+  constructor(public status: number, message: string, public component?: string) {
     super(message);
   }
 }
@@ -197,14 +198,26 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...init });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, body.detail ?? response.statusText);
+    throw new ApiError(response.status, body.detail ?? response.statusText, body.component);
   }
   return response.json() as Promise<T>;
 }
 
 const post = <T>(path: string, body: unknown) => call<T>(path, { method: "POST", body: JSON.stringify(body) });
 
+/** GET /api/health: each component's last known state. 503 still carries the body, so it is read either way. */
+export interface Health {
+  status: "ok" | "degraded";
+  components?: Record<string, { state: "up" | "down" | "off" | "checking"; reason: string }>;
+}
+async function health(): Promise<Health> {
+  const response = await fetch("/api/health");
+  if (response.status !== 200 && response.status !== 503) throw new ApiError(response.status, response.statusText);
+  return response.json() as Promise<Health>;
+}
+
 export const api = {
+  health,
   customers: () => call<{ customers: CustomerCard[] }>("/api/customers").then((r) => r.customers),
   startSession: (accessCode: string, customerId: string, visitorId: string) =>
     post<Session>("/api/session", { access_code: accessCode, customer_id: customerId, visitor_id: visitorId }),

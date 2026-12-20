@@ -45,6 +45,8 @@ import {
 } from "./storeLogic";
 import { rememberScroll, useBrowserHistory } from "./browserHistory";
 import { inRegion, STORE_TEXT, type StoreText } from "./storeText";
+import { OUTAGE_RETRY_MS, type Outage, outageOf } from "../outage";
+import { OutageNotice } from "./OutageNotice";
 import "./store.css";
 
 const MODES: SearchMode[] = ["exact", "smart", "combined"];
@@ -66,6 +68,9 @@ interface StoreProps {
 
 type StorePage = "shop" | "account";
 
+/** null = the search answered; an outage names the part that is out; "other" = any other failure. */
+type Failure = Outage | "other" | null;
+
 export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const s = STORE_TEXT[prefs.locale];
   const place = inRegion(session.customer.region, prefs.locale);
@@ -83,7 +88,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [narrowing, setNarrowing] = useState(NO_NARROWING);
   const [result, setResult] = useState<SearchResult | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<Failure>(null); // why the last search came back empty
+  const [attempt, setAttempt] = useState(0); // bumped to search again while a part is out
   const [open, setOpen] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => savedCart(session.session_id));
   const [cartOpen, setCartOpen] = useState(false);
@@ -128,11 +134,19 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
 
   useEffect(() => {
     let current = true;
-    setFailed(false);
+    let retry: number | undefined;
+    // Atlas down makes a search wait the driver's 15 s: the health board knows at once, so say it now.
+    api
+      .health()
+      .then((health) => {
+        if (current && health.components?.atlas?.state === "down") setFailure((shown) => shown ?? "atlas");
+      })
+      .catch(() => undefined); // the search below names the API when it does not answer
     api
       .search(session.session_id, typed, mode, prefs.locale, filters, typed ? [] : preferKey.split(",").filter(Boolean), fusedBy)
       .then((answer) => {
         if (!current) return;
+        setFailure(null);
         setResult(answer);
         const before = beforeSwitch.current;
         beforeSwitch.current = null;
@@ -141,15 +155,18 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           setAnnounced(s.why.reordered(answer.atlas.fused_by === "score" ? s.why.byScore : s.why.byRank));
         }
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!current) return;
-        setFailed(true);
+        const outage = outageOf(error);
+        setFailure(outage ?? "other");
         setAnnounced("");
+        if (outage) retry = window.setTimeout(() => setAttempt((n) => n + 1), OUTAGE_RETRY_MS);
       });
     return () => {
       current = false;
+      window.clearTimeout(retry);
     };
-  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey, fusedBy]);
+  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey, fusedBy, attempt]);
 
   useEffect(() => {
     if (Object.keys(moves).length === 0) return;
@@ -502,7 +519,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           />
           <main className="results">
             <div className="results-head">
-              <h2 ref={resultsTitle} tabIndex={-1}>{shown ? s.results(shown.length) : s.loading}</h2>
+              <h2 ref={resultsTitle} tabIndex={-1}>{shown ? s.results(shown.length) : failure && failure !== "other" ? s.outage.title[failure] : s.loading}</h2>
               <button type="button" className="filters-button" onClick={() => setFiltersOpen(true)}>
                 <Icon name="sliders-horizontal" size={16} />
                 {s.filters}
@@ -575,7 +592,8 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             )}
             <p className="visually-hidden" aria-live="polite">{announced}</p>
             {typed && answeredMode && answeredMode !== mode && <p className="store-note">{s.wordsOnly}</p>}
-            {failed && <p className="store-note">{s.storeError}</p>}
+            {failure === "other" && <p className="store-note">{s.storeError}</p>}
+            {failure && failure !== "other" && <OutageNotice s={s} outage={failure} />}
             {shown && shown.length === 0 && <p className="store-note">{s.noResults}</p>}
             {shelves && (
               <div className="grid">

@@ -140,6 +140,13 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .atlas-strip summary:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 6px; }
 .atlas-strip pre { max-height: 260px; overflow: auto; margin: 8px 0 4px; color: var(--muted); white-space: pre-wrap; }
 .store-note { margin: 12px 0; color: var(--muted); }
+/* A part of the stack is out (src/outage.ts): which one, in place of the empty shelves. */
+.outage { max-width: 560px; margin: 24px 0; padding: 18px 20px; background: var(--surface); border: 1px solid var(--danger); border-radius: 14px; }
+.outage p { margin: 6px 0 0; }
+.outage-part { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.outage-part strong { color: var(--text); font-weight: 600; }
+.outage-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--danger); }
+.outage-retry { color: var(--muted); font-size: 14px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
 .tile { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
