@@ -29,7 +29,15 @@ from copilot.roles import Role
 from copilot.routes import Route
 from copilot.tools import guardrails
 from copilot.tools.orders_lookup import attach_shipments, find_orders, orders_limit
-from copilot.tools.semantic_search import KnowledgeQuery, knowledge_locale, search_knowledge
+from copilot.tools.semantic_search import (
+    CANDIDATES_PER_RESULT,
+    KnowledgeQuery,
+    Rerank,
+    SearchResult,
+    knowledge_locale,
+    search_knowledge,
+    search_knowledge_reranked,
+)
 from copilot.tracing import elapsed_ms, event, traced
 
 HISTORY_WINDOW = 10  # latest messages the LLM sees: enough context, bounded cost
@@ -135,7 +143,8 @@ class CopilotNodes:
 
     @traced
     def retrieve(self, state):
-        """Vector search filtered by tenant, region and language; hits below the score floor are dropped."""
+        """Vector search filtered by tenant, region and language, reranked by Voyage AI in Atlas when on;
+        hits below the score floor are dropped."""
         customer = state["customer"]
         query = KnowledgeQuery(
             tenant_id=customer["tenantId"],
@@ -144,19 +153,22 @@ class CopilotNodes:
             min_score=self.settings.retrieval_min_score,
             locale=knowledge_locale(state.get("locale")),
         )
-        vector = self.deps.embed_query(last_user_text(state))
-        result = search_knowledge(self.deps.app_db[db.KNOWLEDGE], vector, query)
-        detail = {
-            "filter": {"tenantId": query.tenant_id, "region": query.regions, "locale": query.locale},
-            "numCandidates": query.num_candidates,
-            "limit": query.limit,
-            "min_score": query.min_score,
-            "hits": [
-                {"id": hit["_id"], "score": round(hit["score"], 3), "kept": hit in result.kept} for hit in result.hits
-            ],
-        }
-        read = event("retrieve", "read", db.KNOWLEDGE, detail)
+        question = last_user_text(state)
+        vector = self.deps.embed_query(question)
+        rerank = self.rerank()
+        collection = self.deps.app_db[db.KNOWLEDGE]
+        if rerank is None:
+            result = search_knowledge(collection, vector, query)
+        else:
+            result = search_knowledge_reranked(collection, vector, question, query, rerank)
+        read = event("retrieve", "read", db.KNOWLEDGE, retrieve_detail(query, rerank, result))
         return {"context": result.kept, "no_context": not result.kept, "trace": state["trace"] + [read]}
+
+    def rerank(self) -> Rerank | None:
+        model = self.settings.retrieval_rerank_model
+        if not model:
+            return None
+        return Rerank(model, self.settings.retrieval_rerank_candidates, self.settings.retrieval_rerank_min_score)
 
     @traced
     def orders_lookup(self, state):
@@ -285,6 +297,36 @@ class CopilotNodes:
             return self.deps.memory.remember(owner, decision.type, decision.value, thread_id)
         self.deps.memory.reject(owner, decision.type, decision.value, decision.reason, thread_id)
         return "reject"
+
+
+def retrieve_detail(query: KnowledgeQuery, rerank: Rerank | None, result: SearchResult) -> dict:
+    """What the trace shows of the retrieval: the vector search as it ran, then $rerank when it ran."""
+    vector_limit = rerank.candidates if result.reranked else query.limit
+    detail = {
+        "filter": {"tenantId": query.tenant_id, "region": query.regions, "locale": query.locale},
+        "numCandidates": vector_limit * CANDIDATES_PER_RESULT,
+        "limit": vector_limit,
+        "min_score": rerank.min_score if result.reranked else query.min_score,
+        "hits": [hit_detail(hit, hit in result.kept) for hit in result.hits],
+    }
+    if rerank is not None:
+        detail["rerank"] = {
+            "model": rerank.model,
+            "candidates": rerank.candidates,
+            "kept_top": query.limit,
+            "status": "on" if result.reranked else "fallback",
+        }
+        if result.rerank_error:
+            detail["rerank"]["error"] = result.rerank_error
+    return detail
+
+
+def hit_detail(hit: dict, kept: bool) -> dict:
+    """score decides kept: the rerank score when reranked (the vector score stays beside it)."""
+    detail = {"id": hit["_id"], "score": round(hit["score"], 3), "kept": kept}
+    if "vectorScore" in hit:
+        detail["vector_score"] = round(hit["vectorScore"], 3)
+    return detail
 
 
 def fixed_answer(state) -> dict | None:
