@@ -170,25 +170,8 @@ function GraphDialog({ t, rows, channel, onClose }: { t: Messages; rows: NodeRow
             {t.graphOpenApi}
           </a>
         </div>
-        <GraphFootnotes t={t} rows={rows} />
       </div>
     </div>
-  );
-}
-
-/** Where each Voyage AI call runs, one line per call the turn made, matching the asterisks on their boxes. */
-function GraphFootnotes({ t, rows }: { t: Messages; rows: NodeRow[] }) {
-  const notes = [
-    rows.some((row) => rerankCall(row.events)) && t.graphRerankNote,
-    rows.some((row) => embeddingCall(row.events)) && t.graphEmbedNote,
-  ].filter((note): note is string => Boolean(note));
-  if (notes.length === 0) return null;
-  return (
-    <p className="graph-footnote">
-      {notes.map((note) => (
-        <span key={note}>{note}</span>
-      ))}
-    </p>
   );
 }
 
@@ -453,8 +436,7 @@ function GraphIcon() {
 
 /** The answer box is narrow: a long model name («gpt-4o-mini-2024-07-18») shrinks to stay on one line. */
 /** A small box of its own under the step, joined by a dashed line: the Voyage AI call is not a LangGraph node.
- *  It carries the MongoDB leaf: the call goes through the MongoDB Atlas model API. The two asterisks point to the note
- *  under the legend: the key has no Geography, so Atlas may serve the call from any cloud and region. */
+ *  It carries the MongoDB leaf: the call goes through the MongoDB Atlas model API. */
 function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: EmbeddingCall; box: Box; top: number }) {
   const y = top + 30;
   const x = box.x + 14;
@@ -466,7 +448,7 @@ function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: Embeddin
         <rect x={x} y={y} width={width} height={50} rx={10} />
         <MongoLeaf hint={t.markHints.voyage} x={x + 10} y={y + 8} size={14} />
         <text className="embed-title" x={x + 28} y={y + 20}>
-          {embedding.provider}**
+          {embedding.provider}
         </text>
         <text className="io-ms" x={x + 28} y={y + 38}>
           {embedding.model} · {formatMs(embedding.ms)}
@@ -479,8 +461,8 @@ function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: Embeddin
 const RERANK_BOX = { width: 170, height: 50, gap: 44, lift: 8 };
 
 /** The $rerank stage of retrieve's pipeline (Voyage AI through Atlas), in a dashed box like the Voyage embedding one,
- *  joined to the step's left side above the arrow that comes in. The green leaf: the call goes through MongoDB Atlas. The asterisk points to the note under the legend:
- *  the reranking model runs in a US region. The hint names the $rerank stage. */
+ *  joined to the step's left side above the arrow that comes in. The green leaf: the call goes through MongoDB Atlas.
+ *  The hint names the $rerank stage. */
 function RerankBox({ t, rerank, box }: { t: Messages; rerank: RerankCall; box: Box }) {
   const x = box.x - RERANK_BOX.gap - RERANK_BOX.width;
   const y = box.y - RERANK_BOX.lift;
@@ -493,7 +475,7 @@ function RerankBox({ t, rerank, box }: { t: Messages; rerank: RerankCall; box: B
         <rect x={x} y={y} width={RERANK_BOX.width} height={RERANK_BOX.height} rx={10} />
         <MongoLeaf hint={t.markHints.rerank} x={x + 10} y={y + 9} size={13} />
         <text className="embed-title" x={x + 26} y={y + 20}>
-          {rerank.provider}*
+          {rerank.provider}
         </text>
         <text className="io-ms" x={x + 12} y={y + 38}>
           {rerank.model} · {formatMs(rerank.ms)}
