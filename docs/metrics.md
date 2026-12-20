@@ -74,6 +74,28 @@ one-node replica set. On the M10 (3 nodes) the per-member series triple: about 7
 Labels kept: `job instance rs_nm rs_state member_idx member_state legacy_op_type op_type conn_type`. `member_idx` is the
 host name of each Atlas node; no person.
 
+## Components · which part is down
+
+Source: `copilot/components.py`. The API keeps the state of each component it depends on and logs only the changes,
+one line when it goes down (with the cause) and one when it is back (with how long it was out):
+
+```
+COMPONENT DOWN MongoDB Atlas (database): no answer in time: cluster paused, this server's IP not in the Atlas access list, or network down | driver: ...
+COMPONENT UP MongoDB Atlas (database) again, 420 s after it was seen down
+```
+
+Atlas is pinged every 15 s on a background thread, so `GET /api/health` answers at once with `components` (state
+`up`, `down`, `off` or `checking`, and the reason). A request that fails on Atlas or on the LLM also marks it down and
+its 503 body carries `component`, which the store uses to say which part is out.
+
+| Series | Type | Labels (values) | Series, worst case |
+|---|---|---|---|
+| `retail_component_up` | gauge, 1 up / 0 down or off | component (atlas, agent, llm, voyage) | 4 |
+| `up{job="retail-api"}` | Prometheus' own, per scrape | none | 1 |
+
+A process that is down cannot report itself: the API down shows as `up{job="retail-api"} == 0`. Alert idea (not yet
+created in Grafana Cloud): `min(retail_component_up{project="retail-copilot"}) == 0 or max(up{project="retail-copilot",job="retail-api"}) == 0` for 2 minutes.
+
 ## Every series
 
 The collector adds `project="retail-copilot"`: the Grafana Cloud stack is shared with another project, so every panel filters on

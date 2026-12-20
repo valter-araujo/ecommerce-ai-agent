@@ -163,7 +163,7 @@ class LongTermMemory:
         try:
             items = self.semantic.search(owner.namespace(), query=question, limit=limit)
         except Exception as error:  # Voyage or Atlas Search down: the turn goes on with the listed facts
-            log.warning("semantic recall failed: %s", type(error).__name__)
+            log.warning("semantic recall failed (Voyage AI or Atlas Vector Search): %s", type(error).__name__)
             return Recall([], f"off: {type(error).__name__}", elapsed_ms(started))
         facts = [RelevantFact(item.key, item.value["value"], round(item.score, 3)) for item in items]
         return Recall(facts, "on", elapsed_ms(started), self.embedding_model)
@@ -187,7 +187,7 @@ class LongTermMemory:
                 self.semantic.put(facts_namespace, fact_type, {**fact, TEXT_FIELD: fact_text(fact_type, fact["value"])})
                 return
             except Exception as error:  # Voyage down: keep the fact, lose only its vector
-                log.warning("fact saved without embedding: %s", type(error).__name__)
+                log.warning("fact saved without embedding (Voyage AI did not answer): %s", type(error).__name__)
         self.store.put(facts_namespace, fact_type, fact)
 
     def dated(self, owner: MemoryOwner) -> list[tuple[str, str, datetime]]:

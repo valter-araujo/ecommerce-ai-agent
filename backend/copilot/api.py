@@ -18,6 +18,7 @@ from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime
 
+import openai
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response, StreamingResponse
@@ -32,6 +33,7 @@ from copilot.business_metrics import BusinessMetrics
 from copilot.cart import MAX_LINES, CartCheckout, CartLine, CartPurchase, valid_lines
 from copilot.checkout import Checkout, EventType, Shopper
 from copilot.cluster import PrimaryWatch
+from copilot.components import AtlasProbe, Component, ComponentBoard, atlas_reason, check_atlas, driver_detail
 from copilot.config import get_settings
 from copilot.demo_reset import live_purchase_count, reset_demo
 from copilot.favorites import Favorites, UnknownProduct, favorite_view
@@ -39,7 +41,7 @@ from copilot.graph.nodes import UnknownCustomer
 from copilot.live import LiveFeed
 from copilot.memory.long_term import AuditEntry, LongTermMemory, MemoryOwner, Origin
 from copilot.memory.policy import ALLOWED as PREFERENCE_TYPES
-from copilot.metrics import AgentMetrics, serve
+from copilot.metrics import AgentMetrics, ComponentMetrics, serve
 from copilot.my_account import account_card, preference_rows, restock_alerts
 from copilot.my_orders import as_json, find_my_orders, my_orders_pipeline
 from copilot.regions import shopping_region
@@ -78,6 +80,7 @@ VISITOR_ID = r"^[A-Za-z0-9-]{8,64}$"  # chosen by the browser, kept across reloa
 CUSTOMER_CARD_FIELDS = {"_id": 1, "region": 1, "displayName": 1, "country": 1, "tier": 1}
 # A turn that still fails after the driver's retry: the screen asks to send again after this.
 RETRY_AFTER_SECONDS = 5
+AGENT_RETRY_SECONDS = 30  # chat builds the agent again at most this often while it is missing
 # Server-Sent Events: a comment line this often keeps proxies from closing a quiet stream.
 LIVE_HEARTBEAT_SECONDS = 15
 # Reset demo: a double click or two projectors cannot run it twice in a row.
@@ -162,8 +165,13 @@ async def lifespan(app: FastAPI):
     app.state.settings = settings
     app.state.started_at = datetime.now(UTC)  # the deploy restarts the API: this is when the version went live
     app.state.sessions = {}  # session_id -> Session (one process; enough for the demo)
-    app.state.demo_customers = load_demo_customers(settings)
-    app.state.metrics, app.state.business = open_metrics(settings)
+    app.state.metrics, app.state.business, app.state.components = open_metrics(settings)
+    # One ping first: with Atlas down, each start-up read would wait 15 s and the API would not answer for a minute.
+    check_atlas(app.state.mongo, app.state.components)
+    atlas_up = app.state.components.status(Component.ATLAS).up
+    app.state.demo_customers = load_demo_customers(settings) if atlas_up else stage_customers()
+    app.state.atlas_probe = AtlasProbe(app.state.mongo, app.state.components)
+    app.state.atlas_probe.start()
     app.state.checkout = open_checkout(settings, app.state.business)
     # Restock requests and product reports share the checkout_app connection.
     app.state.feedback = StoreFeedback(app.state.checkout.database) if app.state.checkout else None
@@ -172,16 +180,19 @@ async def lifespan(app: FastAPI):
     app.state.demo_reset = open_demo_reset(settings)
     app.state.store = open_store(settings)
     app.state.last_reset = None  # monotonic time of the last reset
-    try:
-        app.state.agent = Agent.from_settings(settings, app_client=app.state.mongo, metrics=app.state.metrics)
-    except Exception as exc:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
-        log.error("agent not available: %s", type(exc).__name__)
-        app.state.agent = None
+    app.state.agent = (
+        build_agent(settings, app.state.mongo, app.state.metrics, app.state.components) if atlas_up else None
+    )
+    if not atlas_up:
+        app.state.components.mark_down(Component.AGENT, f"waits for {Component.ATLAS.value}")
+    app.state.agent_tried_at = time.monotonic()
+    mark_providers(settings, app.state.components)
     app.state.transcriber = Transcriber.from_settings(settings)
-    app.state.spend = open_daily_spend(settings, app.state.mongo)
+    app.state.spend = open_daily_spend(settings, app.state.mongo, atlas_up)
     state = app.state
     state.whatsapp = open_whatsapp(settings, state.agent, state.spend, state.sessions, state.demo_customers)
     yield
+    app.state.atlas_probe.stop()
     app.state.mongo.close()
     if app.state.checkout is not None:
         app.state.checkout.close()
@@ -194,15 +205,43 @@ async def lifespan(app: FastAPI):
         app.state.live.database.client.close()
 
 
-def open_metrics(settings) -> tuple[AgentMetrics, BusinessMetrics]:
-    """The agent's and the live purchase's Prometheus series (DIF-02), on one internal port.
+def open_metrics(settings) -> tuple[AgentMetrics, BusinessMetrics, ComponentBoard]:
+    """The agent's, the live purchase's and the components' Prometheus series (DIF-02), on one internal port.
     A port that cannot be opened is logged; the API goes on."""
     registry = CollectorRegistry()
     agent = AgentMetrics(registry)
     agent.set_version(settings.app_version)
     business = BusinessMetrics(registry)
+    gauge = ComponentMetrics(registry)
+    board = ComponentBoard(on_change=lambda component, up: gauge.record(component.value, up))
     serve(registry, settings.metrics_port)
-    return agent, business
+    return agent, business, board
+
+
+def build_agent(settings, client, metrics: AgentMetrics, board: ComponentBoard) -> Agent | None:
+    """The agent, or None with the component to blame in the log. Chat retries it (agent_or_503)."""
+    try:
+        agent = Agent.from_settings(settings, app_client=client, metrics=metrics)
+    except PyMongoError as error:  # Atlas paused or unreachable at start-up
+        board.mark_down(Component.AGENT, f"waits for {Component.ATLAS.value}: {atlas_reason(error)}")
+        return None
+    except Exception as error:  # e.g. missing OPENAI_API_KEY: health still answers, chat returns 503
+        board.mark_down(Component.AGENT, f"cannot be built: {type(error).__name__}")
+        return None
+    board.mark_up(Component.AGENT)
+    return agent
+
+
+def mark_providers(settings, board: ComponentBoard) -> None:
+    """The LLM is up until a call fails; Voyage is off without its key. Neither is called just to check."""
+    if settings.llm_mode == "replay":
+        board.mark_off(Component.LLM, "replay mode: answers come from the recording")
+    else:
+        board.mark_up(Component.LLM)
+    if settings.voyage_api_key is None:
+        board.mark_off(Component.VOYAGE, "no voyage_api_key: memory search by listing only")
+    else:
+        board.mark_up(Component.VOYAGE)
 
 
 def open_checkout(settings, business: BusinessMetrics) -> Checkout | None:
@@ -252,9 +291,11 @@ def open_live_feed(settings) -> LiveFeed | None:
     return feed
 
 
-def open_daily_spend(settings, client) -> DailySpend:
+def open_daily_spend(settings, client, atlas_up: bool) -> DailySpend:
+    """Today's spend so far, from Atlas; from zero when Atlas is down at start-up."""
     spend = DailySpend(settings.public_daily_budget_usd)
-    spend.load_today(client[settings.mongodb_db][db.AGENT_TRACES])
+    if atlas_up:
+        spend.load_today(client[settings.mongodb_db][db.AGENT_TRACES])
     return spend
 
 
@@ -291,7 +332,11 @@ def load_demo_customers(settings) -> dict[str, dict]:
             return first_customer_per_country(client[settings.mongodb_db][db.CUSTOMERS], settings.tenant_id)
     except Exception as error:  # Atlas unreachable or user missing: the API still starts
         log.warning("demo customers: only the stage customer (%s)", type(error).__name__)
-        return {cid: {"id": cid, "region": region} for cid, region in STAGE_CUSTOMER.items()}
+        return stage_customers()
+
+
+def stage_customers() -> dict[str, dict]:
+    return {cid: {"id": cid, "region": region} for cid, region in STAGE_CUSTOMER.items()}
 
 
 def first_customer_per_country(customers, tenant_id: str) -> dict[str, dict]:
@@ -349,12 +394,25 @@ def unknown_customer(request, error: UnknownCustomer) -> JSONResponse:
 
 @app.exception_handler(ConnectionFailure)
 def atlas_unavailable(request, error: ConnectionFailure) -> JSONResponse:
-    """Atlas without a primary for longer than the driver's retry (e.g. a slow election): ask to send again."""
-    log.warning("atlas unavailable during a request: %s", type(error).__name__)
+    """Atlas did not answer within the driver's retry: a slow election, or a cluster paused or unreachable.
+    The body names the component, so the screen can say which part is down."""
+    reason = atlas_reason(error)
+    app.state.components.mark_down(Component.ATLAS, reason, driver_detail(error))
+    log.warning("request %s failed: MongoDB Atlas did not answer (%s)", request.url.path, type(error).__name__)
     return JSONResponse(
-        {"detail": "the database is switching to a new primary; send the message again in a few seconds"},
+        {"detail": f"the database (MongoDB Atlas) did not answer: {reason}", "component": Component.ATLAS.value},
         status_code=503,
         headers={"Retry-After": str(RETRY_AFTER_SECONDS)},
+    )
+
+
+@app.exception_handler(openai.APIError)
+def llm_unavailable(request, error: openai.APIError) -> JSONResponse:
+    """The OpenAI call failed (no network, key revoked, quota, outage): the agent cannot write an answer."""
+    reason = f"OpenAI call failed: {type(error).__name__}"
+    app.state.components.mark_down(Component.LLM, reason)
+    return JSONResponse(
+        {"detail": f"the language model did not answer: {reason}", "component": Component.LLM.value}, 503
     )
 
 
@@ -366,18 +424,19 @@ def version() -> dict:
 
 @app.get("/api/health")
 def health() -> JSONResponse:
-    try:
-        app.state.mongo.admin.command("ping")
-        status = {
-            "status": "ok",
-            "mongodb": "ok",
-            "agent": app.state.agent is not None,
-            "llm_mode": app.state.settings.llm_mode,
-            "voice": app.state.transcriber is not None,
-        }
-        return JSONResponse(status, status_code=200 if status["agent"] else 503)
-    except Exception as exc:
-        return JSONResponse({"status": "degraded", "mongodb": type(exc).__name__}, status_code=503)
+    """Each component's last known state, at once: Atlas is probed in the background (copilot/components.py).
+    503 while Atlas or the agent is down, as before; the body says which one and why."""
+    components = app.state.components.snapshot()
+    essential_up = all(components[name]["state"] == "up" for name in (Component.ATLAS, Component.AGENT))
+    status = {
+        "status": "ok" if essential_up else "degraded",
+        "components": {"api": {"state": "up", "reason": ""}, **components},
+        "mongodb": components[Component.ATLAS]["state"],  # kept for make vps-status and older readers
+        "agent": app.state.agent is not None,
+        "llm_mode": app.state.settings.llm_mode,
+        "voice": app.state.transcriber is not None,
+    }
+    return JSONResponse(status, status_code=200 if essential_up else 503)
 
 
 @app.get("/api/customers")
@@ -455,11 +514,10 @@ def qr_address(session_id: str) -> dict:
 @app.post("/api/chat")
 def chat(body: ChatRequest) -> dict:
     session = session_or_401(body.session_id)
-    if app.state.agent is None:
-        raise HTTPException(503, "agent not available; run make check")
+    agent = agent_or_503()
     refuse_if_paused(session)
     require_signed_in(session)
-    turn = app.state.agent.ask(
+    turn = agent.ask(
         session.customer_id,
         body.session_id,
         body.message,
@@ -469,9 +527,23 @@ def chat(body: ChatRequest) -> dict:
         channel=body.channel,
     )
     app.state.spend.add(session.role, turn.pop("cost_usd"))
+    if app.state.settings.llm_mode != "replay":
+        app.state.components.mark_up(Component.LLM)  # an answer came back: the LLM is up again
     if body.channel == Channel.WHATSAPP_SIM:
         turn["reply"] = plain_text(turn["reply"])  # the same text the real channel would send
     return turn
+
+
+def agent_or_503() -> Agent:
+    """The agent; built again if Atlas was down at start-up and the last try is AGENT_RETRY_SECONDS old."""
+    state = app.state
+    if state.agent is None and time.monotonic() - state.agent_tried_at >= AGENT_RETRY_SECONDS:
+        state.agent_tried_at = time.monotonic()
+        state.agent = build_agent(state.settings, state.mongo, state.metrics, state.components)
+    if state.agent is None:
+        reason = state.components.status(Component.AGENT).reason
+        raise HTTPException(503, f"agent not available: {reason}")
+    return state.agent
 
 
 def refuse_if_paused(session: Session) -> None:

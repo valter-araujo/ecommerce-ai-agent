@@ -36,12 +36,12 @@ prometheus.scrape "app" {
 prometheus.relabel "app" {
 	rule {
 		source_labels = ["__name__"]
-		regex         = "retail_(agent_(turns_total|turn_duration_seconds|node_duration_seconds|llm_tokens_total|llm_cost_usd_total|memory_ops_total|build_info)(_bucket|_sum|_count)?|funnel_steps_total|orders_total|revenue_usd_total)"
+		regex         = "up|retail_(agent_(turns_total|turn_duration_seconds|node_duration_seconds|llm_tokens_total|llm_cost_usd_total|memory_ops_total|build_info)(_bucket|_sum|_count)?|funnel_steps_total|orders_total|revenue_usd_total|component_up)"
 		action        = "keep"
 	}
 
 	rule {
-		regex  = "__name__|job|le|route|outcome|mode|locale|source|node|direction|op|version|region|step|customer_type"
+		regex  = "__name__|job|le|route|outcome|mode|locale|source|node|direction|op|version|region|step|customer_type|component"
 		action = "labelkeep"
 	}
 	forward_to = [prometheus.remote_write.grafana_cloud.receiver]

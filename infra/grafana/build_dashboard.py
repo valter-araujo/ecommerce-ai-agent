@@ -451,6 +451,36 @@ def atlas_row(layout: Layout) -> None:
     )
 
 
+def health_row(layout: Layout) -> None:
+    layout.row("0 · Componentes agora — qual parte está fora do ar")
+    layout.add(component_states(), 24, STAT_HEIGHT)
+
+
+def component_states() -> dict:
+    """1 = no ar, 0 = fora. A API fora não publica nada: o próprio scrape diz (up do job retail-api)."""
+    states = stat(
+        "Componentes (agora)",
+        "retail_component_up: Atlas, agente, LLM e Voyage vistos pela API (motivo no log e em /api/health); "
+        "api = a coleta da própria API respondeu (up do job retail-api).",
+        [
+            query(f"max by (component) (retail_component_up{{{PROJECT}}})", "{{component}}"),
+            query(f'max(up{{{PROJECT},job="retail-api"}})', "api", "B"),
+        ],
+        "none",
+        TEXT,
+        0,
+    )
+    states["fieldConfig"]["defaults"]["mappings"] = [
+        {"type": "value", "options": {"1": {"text": "NO AR", "color": GREEN}, "0": {"text": "FORA", "color": RED}}}
+    ]
+    states["options"] |= {
+        "textMode": "value_and_name",
+        "colorMode": "background",
+        "text": {"titleSize": 13, "valueSize": 22},
+    }
+    return states
+
+
 def member_states() -> dict:
     states = stat(
         "Nós e primário (agora)",
@@ -497,6 +527,7 @@ def source_variable() -> dict:
 
 def dashboard() -> dict:
     layout = Layout()
+    health_row(layout)
     business_row(layout)
     agent_row(layout)
     atlas_row(layout)
