@@ -9,6 +9,7 @@ from copilot.config import REPO_ROOT
 GRAFANA = REPO_ROOT / "infra" / "grafana"
 ALLOY_CONFIG = REPO_ROOT / "infra" / "alloy" / "config.alloy"
 PERSON_LABELS = {"customerId", "customer_id", "sessionId", "session_id", "ip", "email"}
+SCRAPE_UP = "up"  # Prometheus' own series per scrape target: 0 when the API does not answer
 PROMQL_WORDS = {"sum", "max", "min", "by", "rate", "increase", "abs", "changes", "histogram_quantile", "le"}
 
 
@@ -31,7 +32,7 @@ def metric_names(expr: str) -> set[str]:
     return {
         word
         for word in re.findall(r"[a-zA-Z_][a-zA-Z0-9_]*", without_labels)
-        if word.startswith(("retail_", "mongodb_"))
+        if word.startswith(("retail_", "mongodb_")) or word == SCRAPE_UP
     }
 
 

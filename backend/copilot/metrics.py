@@ -150,3 +150,21 @@ def serve(registry: CollectorRegistry, port: int) -> bool:
         return False
     log.info("metrics on :%s/metrics", port)
     return True
+
+
+class ComponentMetrics:
+    """retail_component_up{component}: 1 = up, 0 = down or not configured. The board sets it on each change.
+
+    The API's own state is Prometheus' up{job="retail-api"}: a process that does not answer cannot say so itself.
+    """
+
+    def __init__(self, registry: CollectorRegistry):
+        self.up = Gauge(
+            "retail_component_up",
+            "1 when the component answers, 0 when it is down or not configured (copilot/components.py).",
+            ["component"],
+            registry=registry,
+        )
+
+    def record(self, component: str, up: bool) -> None:
+        self.up.labels(component=component).set(1 if up else 0)
