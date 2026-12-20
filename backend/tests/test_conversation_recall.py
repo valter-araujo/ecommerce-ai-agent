@@ -64,7 +64,7 @@ def test_a_new_conversation_lists_the_topics_of_earlier_visits():
     reply = nothing_earlier_reply("pt-BR", {}, topics)
 
     assert reply == (
-        "Nesta conversa ainda não falamos de nada. Nas suas visitas anteriores, você perguntou sobre: "
+        "Nesta conversa ainda não falamos de nada. Antes, você perguntou sobre: "
         "prazo de entrega (3 vezes, a última em 19/12) e o pedido ORD-100006 (18/12). Quer retomar algum deles?"
     )
 
@@ -192,10 +192,11 @@ class RecordingGraph:
     """The compiled graph as Agent.ask sees it: records each turn's config, answers like the recall route."""
 
     def __init__(self):
-        self.configs = []
+        self.configs, self.inputs = [], []
 
-    def invoke(self, _input, config):
+    def invoke(self, graph_input, config):
         self.configs.append(config["configurable"])
+        self.inputs.append(graph_input)
         return {"reply": "", "route": Route.DIRECT, "role": "customer", "route_reason": RECALL_REASON, "trace": []}
 
 
@@ -215,3 +216,54 @@ def test_the_store_and_the_simulated_whatsapp_share_one_conversation_and_one_mem
 
     first_turn, then_turn = agent.graph.configs
     assert {**first_turn, "channel": then} == then_turn  # only the channel changes, and it is recorded
+
+
+@pytest.mark.parametrize(
+    "first, then, words",
+    [
+        (Channel.WEB, Channel.WHATSAPP_SIM, "in the Mira chat"),
+        (Channel.WHATSAPP_SIM, Channel.WEB, "on WhatsApp"),
+    ],
+)
+def test_the_recall_tells_the_llm_where_each_earlier_question_was_asked(first, then, words):
+    """Valter, 20/12: «falar o canal sempre», e «antes»."""
+    question = HumanMessage("Which coat size should I order?", additional_kwargs={"channel": first})
+    recall = HumanMessage("what we are talking before???", additional_kwargs={"channel": then})
+    state = {**recall_state(question, AIMessage("..."), recall, locale="en"), "customer": ETHAN, "channel": then}
+
+    assert f"{words}: «Which coat size should I order?»" in context_block(state)
+
+
+@pytest.mark.parametrize(
+    "locale, words", [("pt-BR", "no chat da Mira"), ("es", "en el chat de Mira"), ("en", "in the Mira chat")]
+)
+def test_the_channel_of_an_earlier_question_is_written_in_the_screen_language(locale, words):
+    question = HumanMessage("Qual tamanho?", additional_kwargs={"channel": Channel.WEB})
+    recall = HumanMessage("sobre o que falamos antes?", additional_kwargs={"channel": Channel.WHATSAPP_SIM})
+    state = {**recall_state(question, AIMessage("..."), recall, locale=locale), "customer": ETHAN}
+
+    assert f"{words}: «Qual tamanho?»" in context_block(state)
+
+
+def test_questions_saved_before_the_channel_was_recorded_name_no_channel():
+    state = recall_after_a_question("en")
+
+    assert f"{EARLIER_QUESTIONS_NOTE}«Which coat size should I order?»\n" in context_block(state) + "\n"
+
+
+def test_the_llm_is_told_to_say_earlier_and_the_channel():
+    rules = ANSWER_RULES.format(voice="", language="English")
+
+    assert 'start with "Earlier"' in rules
+    assert "Never name a channel the CONTEXT does not give" in rules
+
+
+def test_each_question_keeps_its_channel_in_the_conversation():
+    agent = Agent.__new__(Agent)
+    agent.graph = RecordingGraph()
+    agent.settings = Settings(_env_file=None)
+    agent.save_trace = lambda _turn, _outcome: type("Saved", (), {"step": {}, "trace_id": "t", "cost_usd": 0.0})()
+
+    agent.ask("CUS-0003", "s1", "Which coat size should I order?", "en", channel=Channel.WHATSAPP_SIM)
+
+    assert agent.graph.inputs[-1]["messages"][0].additional_kwargs == {"channel": "whatsapp_sim"}

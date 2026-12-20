@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { customerLocale, DEFAULT_LOCALE, VISITOR_LOCALE, LOCALES, MESSAGES } from "./i18n";
 
+// Product names read the same in every language.
+const SAME_IN_EVERY_LANGUAGE = new Set(["graphMongo"]);
+
 // Functions are compared by what they render with sample arguments.
 function rendered(value: unknown): unknown {
   return typeof value === "function" ? value("Ana", 3) : value;
@@ -16,6 +19,7 @@ describe("i18n", () => {
     for (const locale of ["pt-BR", "es"] as const) {
       const untranslated = Object.keys(MESSAGES.en).filter(
         (key) =>
+          !SAME_IN_EVERY_LANGUAGE.has(key) &&
           rendered(MESSAGES[locale][key as keyof typeof MESSAGES.en]) ===
           rendered(MESSAGES.en[key as keyof typeof MESSAGES.en]),
       );

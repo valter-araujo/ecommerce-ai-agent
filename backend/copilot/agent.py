@@ -19,7 +19,7 @@ from copilot.memory.long_term import LongTermMemory
 from copilot.memory.semantic import memory_embeddings
 from copilot.metrics import AgentMetrics
 from copilot.replay import LLMMode, build_providers
-from copilot.roles import Channel, Role
+from copilot.roles import CHANNEL_KEY, Channel, Role
 from copilot.trace_store import Build, LlmPrice, Outcome, SavedTrace, Source, TraceStore, Turn, trace_document
 from copilot.tracing import elapsed_ms
 
@@ -81,7 +81,10 @@ class Agent:
         turn = Turn(self.settings.tenant_id, customer_id, session_id, role, locale, channel)
         started = time.perf_counter()
         try:
-            state = self.graph.invoke({"messages": [HumanMessage(text)], "locale": locale}, config)
+            question = HumanMessage(
+                text, additional_kwargs={CHANNEL_KEY: channel}
+            )  # kept in the thread: where it was asked
+            state = self.graph.invoke({"messages": [question], "locale": locale}, config)
         except Exception as error:
             self.save_trace(turn, Outcome(None, elapsed_ms(started), error=type(error).__name__))
             raise
