@@ -148,6 +148,7 @@ const en = {
     openai: "LLM: a call to the gpt-4o-mini model",
     vectorSearch: "Atlas Vector Search: $vectorSearch on knowledge_documents finds the passages closest in meaning to the question",
     voyage: "Voyage AI (through MongoDB Atlas) turns the question into a vector; $vectorSearch on agent_memories brings the closest facts first",
+    rerank: "Atlas Native Reranking: in the same pipeline, $rerank sends the 20 closest passages to a Voyage AI model, which puts the most relevant first; the top 4 reach the answer",
     backend: "Backend rule: no database, no LLM",
   },
   ragHint: "RAG: finds passages in MongoDB Atlas (Vector Search) so the model answers from them",
@@ -156,6 +157,7 @@ const en = {
   retentionDays: (days: number) => (days === 1 ? "1 day" : `${days} days`),
   graphTotalCheck: (steps: number) => `Sum of the ${steps} steps shown, checked (<1 ms counts as 0)`,
   graphOpenApi: "Open /api/graph ↗",
+  graphRerankNote: "* Reranking (Voyage AI) runs on MongoDB's infrastructure in GCP, in a US region.",
   graphChecked: (nodes: number, edges: number, conditional: number) =>
     `Checked against /api/graph: ${nodes} nodes, ${edges} edges, ${conditional} conditional`,
   graphDiverges: (changes: string) => `The drawing differs from the code (/api/graph): ${changes}`,
@@ -350,6 +352,7 @@ const ptBR: Messages = {
     openai: "LLM: chamada ao modelo gpt-4o-mini",
     vectorSearch: "Atlas Vector Search: o $vectorSearch em knowledge_documents acha os trechos mais parecidos em significado com a pergunta",
     voyage: "Voyage AI (pelo MongoDB Atlas) transforma a pergunta em vetor; o $vectorSearch em agent_memories traz primeiro as memórias mais parecidas",
+    rerank: "Atlas Native Reranking: no mesmo pipeline, o $rerank manda os 20 trechos mais parecidos a um modelo da Voyage AI, que põe os mais relevantes primeiro; os 4 melhores vão para a resposta",
     backend: "Regra no back-end: sem banco e sem LLM",
   },
   ragHint: "RAG: busca trechos no MongoDB Atlas (Vector Search) e entrega ao modelo para responder com base neles",
@@ -358,6 +361,7 @@ const ptBR: Messages = {
   retentionDays: (days) => (days === 1 ? "1 dia" : `${days} dias`),
   graphTotalCheck: (steps) => `Soma dos ${steps} passos mostrados, conferida (<1 ms conta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
+  graphRerankNote: "* O rerank (Voyage AI) roda na infraestrutura da MongoDB no GCP, numa região dos EUA.",
   graphChecked: (nodes, edges, conditional) =>
     `Conferido com /api/graph: ${nodes} nós, ${edges} arestas, ${conditional} condicionais`,
   graphDiverges: (changes) => `O desenho difere do código (/api/graph): ${changes}`,
@@ -551,6 +555,7 @@ const es: Messages = {
     openai: "LLM: llamada al modelo gpt-4o-mini",
     vectorSearch: "Atlas Vector Search: el $vectorSearch en knowledge_documents encuentra los fragmentos más parecidos en significado a la pregunta",
     voyage: "Voyage AI (a través de MongoDB Atlas) convierte la pregunta en vector; el $vectorSearch en agent_memories trae primero las memorias más parecidas",
+    rerank: "Atlas Native Reranking: en el mismo pipeline, $rerank envía los 20 fragmentos más parecidos a un modelo de Voyage AI, que pone primero los más relevantes; los 4 mejores van a la respuesta",
     backend: "Regla en el back-end: sin base de datos ni LLM",
   },
   ragHint: "RAG: busca fragmentos en MongoDB Atlas (Vector Search) y se los pasa al modelo para que responda basándose en ellos",
@@ -559,6 +564,7 @@ const es: Messages = {
   retentionDays: (days) => (days === 1 ? "1 día" : `${days} días`),
   graphTotalCheck: (steps) => `Suma de los ${steps} pasos mostrados, verificada (<1 ms cuenta 0)`,
   graphOpenApi: "Abrir /api/graph ↗",
+  graphRerankNote: "* El rerank (Voyage AI) se ejecuta en la infraestructura de MongoDB en GCP, en una región de EE. UU.",
   graphChecked: (nodes, edges, conditional) =>
     `Verificado con /api/graph: ${nodes} nodos, ${edges} aristas, ${conditional} condicionales`,
   graphDiverges: (changes) => `El dibujo difiere del código (/api/graph): ${changes}`,

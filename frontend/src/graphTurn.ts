@@ -125,6 +125,19 @@ export function embeddingCall(events: TraceEvent[]): EmbeddingCall | null {
   return { provider: String(event.detail.embedding_provider ?? ""), model: String(event.detail.embedding_model), ms: event.ms ?? 0 };
 }
 
+/** The reranker the knowledge search called (Atlas $rerank, Voyage AI), or null when it did not run. */
+export interface RerankCall {
+  provider: string;
+  model: string;
+  ms: number; // the Atlas pipeline: $vectorSearch plus $rerank
+}
+
+export function rerankCall(events: TraceEvent[]): RerankCall | null {
+  const rerank = events.map((event) => event.detail.rerank as Record<string, unknown> | undefined).find((item) => item?.status === "on");
+  if (!rerank) return null;
+  return { provider: String(rerank.provider ?? ""), model: String(rerank.model ?? ""), ms: Number(rerank.ms ?? 0) };
+}
+
 export function llmCalls(trace: TraceEvent[]): number {
   return trace.filter((event) => event.op === "llm").length;
 }

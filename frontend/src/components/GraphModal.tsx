@@ -19,7 +19,7 @@ import {
   VIEW_BOX,
   walkedEdges,
 } from "../graphLayout";
-import { collectionMs, type EmbeddingCall, embeddingCall, formatMs, type LastTurn, modelName, type NodeRow, RAG_NODE, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
+import { collectionMs, type EmbeddingCall, embeddingCall, formatMs, type LastTurn, modelName, type NodeRow, RAG_NODE, type RerankCall, rerankCall, rowIO, stepsTotalMs, toNodeRows } from "../graphTurn";
 import type { Messages } from "../i18n";
 
 const IO_LINE_WITH_MS = IO_LINE + 13; // a walked node shows each collection's time under it
@@ -170,6 +170,7 @@ function GraphDialog({ t, rows, channel, onClose }: { t: Messages; rows: NodeRow
             {t.graphOpenApi}
           </a>
         </div>
+        {rows.some((row) => rerankCall(row.events)) && <p className="graph-footnote">{t.graphRerankNote}</p>}
       </div>
     </div>
   );
@@ -276,6 +277,8 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
   const note = taken && row && io.length === 0 && !answer ? rowIO(t, row).text : null;
   // A step that turned the question into a vector (Voyage AI) hangs a small box under it with the model and time.
   const embedding = taken && row ? embeddingCall(row.events) : null;
+  // retrieve's reranker hangs a small box to its left: below it there is orders_lookup, above it the drawing ends.
+  const rerank = taken && row ? rerankCall(row.events) : null;
   // A step that ran $vectorSearch (retrieve on the knowledge base, load_memory on agent_memories) wears a small badge.
   const vectorSearch = taken && row ? row.events.some((event) => (event.detail.stage === "$vectorSearch" && event.detail.semantic === "on") || (event.node === RAG_NODE && Array.isArray(event.detail.hits))) : false;
   const height = answer ? ANSWER_HEIGHT : BOX_HEIGHT + ioHeight + (note ? IO_LINE : 0);
@@ -337,6 +340,7 @@ function NodeBox({ t, node, box, row, number, taken, retention }: {
       )}
       {vectorSearch && <VectorBadge hint={embedding ? t.markHints.voyage : t.markHints.vectorSearch} right={box.x + box.width - 8} y={box.y + height - 10} />}
       {embedding && <EmbedBox t={t} embedding={embedding} box={box} top={box.y + height} />}
+      {rerank && <RerankBox t={t} rerank={rerank} box={box} />}
       {answer && taken && llmMs > 0 && (
         <text className="io-ms" x={box.x + 12} y={box.y + 58 + io.length * IO_LINE_ANSWER}>
           <tspan className="llm-word">LLM</tspan> {formatMs(llmMs)}
@@ -447,6 +451,32 @@ function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: Embeddin
         </text>
         <text className="io-ms" x={x + 12} y={y + 38}>
           {embedding.model} · {formatMs(embedding.ms)}
+        </text>
+      </g>
+    </HintedGroup>
+  );
+}
+
+const RERANK_BOX = { width: 170, height: 50, gap: 44, lift: 8 };
+
+/** The $rerank stage of retrieve's pipeline (Voyage AI through Atlas), in a dashed box like the Voyage embedding one,
+ *  joined to the step's left side above the arrow that comes in. The asterisk points to the note under the legend:
+ *  the reranking model runs in a US region. The hint names the $rerank stage. */
+function RerankBox({ t, rerank, box }: { t: Messages; rerank: RerankCall; box: Box }) {
+  const x = box.x - RERANK_BOX.gap - RERANK_BOX.width;
+  const y = box.y - RERANK_BOX.lift;
+  const linkY = y + 16;
+  return (
+    <HintedGroup hint={t.markHints.rerank}>
+      <g className="embed-box">
+        <path className="embed-link" d={`M${x + RERANK_BOX.width},${linkY} L${box.x - 6},${linkY}`} />
+        <circle className="embed-dot" cx={box.x - 4} cy={linkY} r={1.5} />
+        <rect x={x} y={y} width={RERANK_BOX.width} height={RERANK_BOX.height} rx={10} />
+        <text className="embed-title" x={x + 12} y={y + 20}>
+          {rerank.provider}*
+        </text>
+        <text className="io-ms" x={x + 12} y={y + 38}>
+          {rerank.model} · {formatMs(rerank.ms)}
         </text>
       </g>
     </HintedGroup>

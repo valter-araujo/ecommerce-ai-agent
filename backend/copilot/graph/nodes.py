@@ -159,11 +159,15 @@ class CopilotNodes:
         vector = self.deps.embed_query(question)
         rerank = self.rerank()
         collection = self.deps.app_db[db.KNOWLEDGE]
+        started = time.perf_counter()
         if rerank is None:
             result = search_knowledge(collection, vector, query)
         else:
             result = search_knowledge_reranked(collection, vector, question, query, rerank)
-        read = event("retrieve", "read", db.KNOWLEDGE, retrieve_detail(query, rerank, result))
+        detail = retrieve_detail(query, rerank, result)
+        if result.reranked:
+            detail["rerank"]["ms"] = elapsed_ms(started)  # the Atlas pipeline: $vectorSearch plus $rerank
+        read = event("retrieve", "read", db.KNOWLEDGE, detail)
         return {"context": result.kept, "no_context": not result.kept, "trace": state["trace"] + [read]}
 
     def rerank(self) -> Rerank | None:
@@ -307,6 +311,9 @@ class CopilotNodes:
         return "reject"
 
 
+RERANK_PROVIDER = "Voyage AI"  # through Atlas Native Reranking; inference runs on GCP in a US region
+
+
 def retrieve_detail(query: KnowledgeQuery, rerank: Rerank | None, result: SearchResult) -> dict:
     """What the trace shows of the retrieval: the vector search as it ran, then $rerank when it ran."""
     vector_limit = rerank.candidates if result.reranked else query.limit
@@ -319,6 +326,7 @@ def retrieve_detail(query: KnowledgeQuery, rerank: Rerank | None, result: Search
     }
     if rerank is not None:
         detail["rerank"] = {
+            "provider": RERANK_PROVIDER,
             "model": rerank.model,
             "candidates": rerank.candidates,
             "kept_top": query.limit,
