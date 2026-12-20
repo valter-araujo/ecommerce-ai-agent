@@ -329,9 +329,10 @@ def earlier_question_messages(state) -> list:
 
 
 def asked_with_channel(message) -> str:
-    """«Which coat size should I order?» (in WhatsApp); no channel for questions asked before 20/12."""
+    """in WhatsApp: «Which coat size should I order?»; no channel for questions asked before 20/12.
+    The channel comes first: written after the question, gpt-4o-mini left it out 14 times in 18 (20/12)."""
     words = channel_words(message.additional_kwargs.get(CHANNEL_KEY))
-    return f"«{message.content}» (in {words})" if words else f"«{message.content}»"
+    return f"in {words}: «{message.content}»" if words else f"«{message.content}»"
 
 
 def history_for_answer(state) -> list:

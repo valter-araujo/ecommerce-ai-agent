@@ -231,7 +231,7 @@ def test_the_recall_tells_the_llm_where_each_earlier_question_was_asked(first, t
     recall = HumanMessage("what we are talking before???", additional_kwargs={"channel": then})
     state = {**recall_state(question, AIMessage("..."), recall, locale="en"), "customer": ETHAN, "channel": then}
 
-    assert f"«Which coat size should I order?» (in {words})" in context_block(state)
+    assert f"in {words}: «Which coat size should I order?»" in context_block(state)
 
 
 def test_questions_saved_before_the_channel_was_recorded_name_no_channel():
