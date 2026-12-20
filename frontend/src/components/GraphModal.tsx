@@ -436,8 +436,8 @@ function GraphIcon() {
  *  It carries the MongoDB leaf: the call goes through the MongoDB Atlas model API. */
 function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: EmbeddingCall; box: Box; top: number }) {
   const y = top + 30;
-  const x = box.x + 20;
-  const width = box.width - 40;
+  const x = box.x + 14;
+  const width = box.width - 28;
   return (
     <HintedGroup hint={t.markHints.voyage}>
       <g className="embed-box">

@@ -24,7 +24,7 @@ from copilot.memory.long_term import LongTermMemory, MemoryOwner, Origin, Recall
 from copilot.memory.semantic import EMBEDDING_PROVIDER, MEMORY_VECTOR_INDEX
 from copilot.memory.topics import RECENT_TOPICS, channel_words, context_line, topic_of
 from copilot.regions import shopping_region
-from copilot.replies import earlier_visits_sentence, fixed_reply, saved_facts_sentence
+from copilot.replies import channel_phrase, earlier_visits_sentence, fixed_reply, saved_facts_sentence
 from copilot.roles import CHANNEL_KEY, Channel, Role, known_channel
 from copilot.routes import Route
 from copilot.tools import guardrails
@@ -328,11 +328,12 @@ def earlier_question_messages(state) -> list:
     return [message for message in asked if not is_recall_question(message.content)][-HISTORY_WINDOW:]
 
 
-def asked_with_channel(message) -> str:
-    """in WhatsApp: «Which coat size should I order?»; no channel for questions asked before 20/12.
-    The channel comes first: written after the question, gpt-4o-mini left it out 14 times in 18 (20/12)."""
-    words = channel_words(message.additional_kwargs.get(CHANNEL_KEY))
-    return f"in {words}: «{message.content}»" if words else f"«{message.content}»"
+def asked_with_channel(message, locale: str | None) -> str:
+    """no WhatsApp: «Which coat size should I order?»; no channel for questions asked before 20/12.
+    The channel comes first and in the screen language: written after the question gpt-4o-mini left it out
+    14 times in 18, and written in English it translated it word by word («na Mira chat») (20/12)."""
+    where = channel_phrase(locale, message.additional_kwargs.get(CHANNEL_KEY))
+    return f"{where}: «{message.content}»" if where else f"«{message.content}»"
 
 
 def history_for_answer(state) -> list:
@@ -475,7 +476,7 @@ def context_block(state) -> str:
     if state.get("facts"):
         lines.append("Saved preferences: " + ", ".join(f"{key}={value}" for key, value in state["facts"].items()))
     if asks_to_recall(state) and earlier_questions(state):
-        asked = [asked_with_channel(message) for message in earlier_question_messages(state)]
+        asked = [asked_with_channel(message, state.get("locale")) for message in earlier_question_messages(state)]
         lines.append(EARLIER_QUESTIONS_NOTE + "; ".join(asked))
     if state.get("topics"):
         lines.append("Earlier topics of this customer, this and previous visits: " + context_line(state["topics"]))

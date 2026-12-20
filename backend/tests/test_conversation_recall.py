@@ -221,8 +221,8 @@ def test_the_store_and_the_simulated_whatsapp_share_one_conversation_and_one_mem
 @pytest.mark.parametrize(
     "first, then, words",
     [
-        (Channel.WEB, Channel.WHATSAPP_SIM, "the Mira chat in the store"),
-        (Channel.WHATSAPP_SIM, Channel.WEB, "WhatsApp"),
+        (Channel.WEB, Channel.WHATSAPP_SIM, "in the Mira chat"),
+        (Channel.WHATSAPP_SIM, Channel.WEB, "on WhatsApp"),
     ],
 )
 def test_the_recall_tells_the_llm_where_each_earlier_question_was_asked(first, then, words):
@@ -231,7 +231,18 @@ def test_the_recall_tells_the_llm_where_each_earlier_question_was_asked(first, t
     recall = HumanMessage("what we are talking before???", additional_kwargs={"channel": then})
     state = {**recall_state(question, AIMessage("..."), recall, locale="en"), "customer": ETHAN, "channel": then}
 
-    assert f"in {words}: «Which coat size should I order?»" in context_block(state)
+    assert f"{words}: «Which coat size should I order?»" in context_block(state)
+
+
+@pytest.mark.parametrize(
+    "locale, words", [("pt-BR", "no chat da Mira"), ("es", "en el chat de Mira"), ("en", "in the Mira chat")]
+)
+def test_the_channel_of_an_earlier_question_is_written_in_the_screen_language(locale, words):
+    question = HumanMessage("Qual tamanho?", additional_kwargs={"channel": Channel.WEB})
+    recall = HumanMessage("sobre o que falamos antes?", additional_kwargs={"channel": Channel.WHATSAPP_SIM})
+    state = {**recall_state(question, AIMessage("..."), recall, locale=locale), "customer": ETHAN}
+
+    assert f"{words}: «Qual tamanho?»" in context_block(state)
 
 
 def test_questions_saved_before_the_channel_was_recorded_name_no_channel():

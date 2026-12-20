@@ -226,6 +226,12 @@ def topic_phrase(language: str, entry: dict) -> str:
     return f"{name} ({when}, {where})" if where else f"{name} ({when})"
 
 
+def channel_phrase(locale: str | None, channel: str | None) -> str | None:
+    """Where something was asked, in the screen language: "no WhatsApp", "in the Mira chat"; None if unknown."""
+    language = locale if locale in TOPIC_TEXT else DEFAULT_LOCALE
+    return TOPIC_TEXT[language]["via"].get(channel or "")
+
+
 def short_day(language: str, iso_day: str) -> str:
     """2026-12-19 as the screen language writes a day: "Dec 19" or "19/12"."""
     _, month, day = iso_day.split("-")
