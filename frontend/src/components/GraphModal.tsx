@@ -432,7 +432,8 @@ function GraphIcon() {
 }
 
 /** The answer box is narrow: a long model name («gpt-4o-mini-2024-07-18») shrinks to stay on one line. */
-/** A small box of its own under the step, joined by a dashed line: the Voyage AI call is not a LangGraph node. */
+/** A small box of its own under the step, joined by a dashed line: the Voyage AI call is not a LangGraph node.
+ *  It carries the MongoDB leaf: the call goes through the MongoDB Atlas model API. */
 function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: EmbeddingCall; box: Box; top: number }) {
   const y = top + 30;
   const x = box.x + 20;
@@ -442,10 +443,11 @@ function EmbedBox({ t, embedding, box, top }: { t: Messages; embedding: Embeddin
       <g className="embed-box">
         <path className="embed-link" d={`M${box.x + box.width / 2},${top} L${box.x + box.width / 2},${y}`} />
         <rect x={x} y={y} width={width} height={50} rx={10} />
-        <text className="embed-title" x={x + 12} y={y + 20}>
+        <MongoLeaf hint={t.markHints.voyage} x={x + 10} y={y + 8} size={14} />
+        <text className="embed-title" x={x + 28} y={y + 20}>
           {embedding.provider}
         </text>
-        <text className="io-ms" x={x + 12} y={y + 38}>
+        <text className="io-ms" x={x + 28} y={y + 38}>
           {embedding.model} · {formatMs(embedding.ms)}
         </text>
       </g>
