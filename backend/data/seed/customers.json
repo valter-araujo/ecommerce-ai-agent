@@ -9,7 +9,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-26T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0002",
@@ -21,7 +22,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-30T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0003",
@@ -33,7 +35,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-31T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0004",
@@ -45,7 +48,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-29T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0005",
@@ -57,7 +61,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-04T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0006",
@@ -69,7 +74,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-11T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0007",
@@ -81,7 +87,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-09T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0008",
@@ -93,7 +100,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-23T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0009",
@@ -105,7 +113,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-03T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0010",
@@ -117,7 +126,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-26T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0011",
@@ -129,7 +139,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-16T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0012",
@@ -141,7 +152,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-22T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0013",
@@ -153,7 +165,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-10T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0014",
@@ -165,7 +178,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-07T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0015",
@@ -177,7 +191,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-06T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0016",
@@ -189,7 +204,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-31T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0017",
@@ -201,7 +217,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-19T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0018",
@@ -213,7 +230,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-16T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0019",
@@ -225,7 +243,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-16T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0020",
@@ -237,7 +256,8 @@
   "locale": "pt-BR",
   "createdAt": {
    "$date": "2024-11-03T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0021",
@@ -249,7 +269,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-12T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0022",
@@ -261,7 +282,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-23T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0023",
@@ -273,7 +295,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-04T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0024",
@@ -285,7 +308,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-20T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0025",
@@ -297,7 +321,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-12-22T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0026",
@@ -309,7 +334,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-14T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0027",
@@ -321,7 +347,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-24T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0028",
@@ -333,7 +360,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-06T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0029",
@@ -345,7 +373,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-25T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0030",
@@ -357,7 +386,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-21T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0031",
@@ -369,7 +399,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-02-05T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0032",
@@ -381,7 +412,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-10T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0033",
@@ -393,7 +425,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-02T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0034",
@@ -405,7 +438,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-13T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0035",
@@ -417,7 +451,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-06T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0036",
@@ -429,7 +464,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-25T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0037",
@@ -441,7 +477,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-28T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0038",
@@ -453,7 +490,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-30T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0039",
@@ -465,7 +503,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-05T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0040",
@@ -477,7 +516,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-27T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0041",
@@ -489,7 +529,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-14T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0042",
@@ -501,7 +542,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-03T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0043",
@@ -513,7 +555,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-19T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0044",
@@ -525,7 +568,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-07T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0045",
@@ -537,7 +581,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-13T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0046",
@@ -549,7 +594,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-12T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0047",
@@ -561,7 +607,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-05T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0048",
@@ -573,7 +620,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-11T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0049",
@@ -585,7 +633,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-18T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0050",
@@ -597,7 +646,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-14T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0051",
@@ -609,7 +659,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-14T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0052",
@@ -621,7 +672,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-10T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0053",
@@ -633,7 +685,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-05T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0054",
@@ -645,7 +698,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-03T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0055",
@@ -657,7 +711,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-27T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0056",
@@ -669,7 +724,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-06T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0057",
@@ -681,7 +737,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-30T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0058",
@@ -693,7 +750,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-10T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0059",
@@ -705,7 +763,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-18T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0060",
@@ -717,7 +776,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-11T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0061",
@@ -729,7 +789,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-11-03T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0062",
@@ -741,7 +802,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-09T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0063",
@@ -753,7 +815,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-23T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0064",
@@ -765,7 +828,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-25T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0065",
@@ -777,7 +841,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-08T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0066",
@@ -789,7 +854,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-10T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0067",
@@ -801,7 +867,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-23T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0068",
@@ -813,7 +880,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-27T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0069",
@@ -825,7 +893,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-08T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0070",
@@ -837,7 +906,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-02T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0071",
@@ -849,7 +919,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-04T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0072",
@@ -861,7 +932,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-11T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0073",
@@ -873,7 +945,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-11-08T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0074",
@@ -885,7 +958,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-09T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0075",
@@ -897,7 +971,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-06T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0076",
@@ -909,7 +984,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-17T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0077",
@@ -921,7 +997,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-06T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0078",
@@ -933,7 +1010,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-23T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0079",
@@ -945,7 +1023,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-10-03T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0080",
@@ -957,7 +1036,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-16T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0081",
@@ -969,7 +1049,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-19T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0082",
@@ -981,7 +1062,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-07T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0083",
@@ -993,7 +1075,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-02-10T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0084",
@@ -1005,7 +1088,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-22T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0085",
@@ -1017,7 +1101,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-18T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0086",
@@ -1029,7 +1114,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-03T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0087",
@@ -1041,7 +1127,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-12T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0088",
@@ -1053,7 +1140,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-20T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0089",
@@ -1065,7 +1153,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-29T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0090",
@@ -1077,7 +1166,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-13T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0091",
@@ -1089,7 +1179,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-14T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0092",
@@ -1101,7 +1192,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-26T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0093",
@@ -1113,7 +1205,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-04T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0094",
@@ -1125,7 +1218,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-07T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0095",
@@ -1137,7 +1231,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-06T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0096",
@@ -1149,7 +1244,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-02T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0097",
@@ -1161,7 +1257,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-17T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0098",
@@ -1173,7 +1270,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-18T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0099",
@@ -1185,7 +1283,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-29T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0100",
@@ -1197,7 +1296,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-28T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0101",
@@ -1209,7 +1309,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-24T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0102",
@@ -1221,7 +1322,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-24T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0103",
@@ -1233,7 +1335,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-10-30T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0104",
@@ -1245,7 +1348,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-25T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0105",
@@ -1257,7 +1361,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-09T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0106",
@@ -1269,7 +1374,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-11T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0107",
@@ -1281,7 +1387,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-10T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0108",
@@ -1293,7 +1400,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-22T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0109",
@@ -1305,7 +1413,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-12-21T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0110",
@@ -1317,7 +1426,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-31T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0111",
@@ -1329,7 +1439,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-24T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0112",
@@ -1341,7 +1452,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-04T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0113",
@@ -1353,7 +1465,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-19T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0114",
@@ -1365,7 +1478,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-02T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0115",
@@ -1377,7 +1491,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-05-23T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0116",
@@ -1389,7 +1504,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-14T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0117",
@@ -1401,7 +1517,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-13T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0118",
@@ -1413,7 +1530,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-20T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0119",
@@ -1425,7 +1543,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-22T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0120",
@@ -1437,7 +1556,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-17T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0121",
@@ -1449,7 +1569,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-23T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0122",
@@ -1461,7 +1582,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-09T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0123",
@@ -1473,7 +1595,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-19T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0124",
@@ -1485,7 +1608,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-26T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0125",
@@ -1497,7 +1621,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-24T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0126",
@@ -1509,7 +1634,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-09T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0127",
@@ -1521,7 +1647,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-02-09T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0128",
@@ -1533,7 +1660,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-27T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0129",
@@ -1545,7 +1673,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-18T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0130",
@@ -1557,7 +1686,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-02T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0131",
@@ -1569,7 +1699,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-17T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0132",
@@ -1581,7 +1712,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-27T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0133",
@@ -1593,7 +1725,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-29T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0134",
@@ -1605,7 +1738,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-04T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0135",
@@ -1617,7 +1751,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-18T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0136",
@@ -1629,7 +1764,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-02T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0137",
@@ -1641,7 +1777,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-23T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0138",
@@ -1653,7 +1790,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-30T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0139",
@@ -1665,7 +1803,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-13T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0140",
@@ -1677,7 +1816,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-08T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0141",
@@ -1689,7 +1829,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-05-16T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0142",
@@ -1701,7 +1842,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-05T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0143",
@@ -1713,7 +1855,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-23T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0144",
@@ -1725,7 +1868,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-24T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0145",
@@ -1737,7 +1881,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-22T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0146",
@@ -1749,7 +1894,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-19T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0147",
@@ -1761,7 +1907,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-09T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0148",
@@ -1773,7 +1920,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-22T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0149",
@@ -1785,7 +1933,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-12-09T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0150",
@@ -1797,7 +1946,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-30T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0151",
@@ -1809,7 +1959,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-28T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0152",
@@ -1821,7 +1972,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-23T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0153",
@@ -1833,7 +1985,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-15T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0154",
@@ -1845,7 +1998,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-15T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0155",
@@ -1857,7 +2011,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-14T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0156",
@@ -1869,7 +2024,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-13T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0157",
@@ -1881,7 +2037,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-26T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0158",
@@ -1893,7 +2050,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-18T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0159",
@@ -1905,7 +2063,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-13T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0160",
@@ -1917,7 +2076,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-31T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0161",
@@ -1929,7 +2089,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-07T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0162",
@@ -1941,7 +2102,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-29T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0163",
@@ -1953,7 +2115,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-12T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0164",
@@ -1965,7 +2128,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-18T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0165",
@@ -1977,7 +2141,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-02T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0166",
@@ -1989,7 +2154,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-25T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0167",
@@ -2001,7 +2167,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-25T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0168",
@@ -2013,7 +2180,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-30T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0169",
@@ -2025,7 +2193,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-11-22T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0170",
@@ -2037,7 +2206,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-18T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0171",
@@ -2049,7 +2219,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-08T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0172",
@@ -2061,7 +2232,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-25T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0173",
@@ -2073,7 +2245,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-16T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0174",
@@ -2085,7 +2258,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-07T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0175",
@@ -2097,7 +2271,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-14T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0176",
@@ -2109,7 +2284,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-10T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0177",
@@ -2121,7 +2297,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-12-23T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0178",
@@ -2133,7 +2310,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-17T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0179",
@@ -2145,7 +2323,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-15T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0180",
@@ -2157,7 +2336,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-12-25T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0181",
@@ -2169,7 +2349,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-16T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0182",
@@ -2181,7 +2362,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-24T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0183",
@@ -2193,7 +2375,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-26T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0184",
@@ -2205,7 +2388,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-01T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0185",
@@ -2217,7 +2401,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-14T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0186",
@@ -2229,7 +2414,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-18T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0187",
@@ -2241,7 +2427,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-05-26T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0188",
@@ -2253,7 +2440,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-31T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0189",
@@ -2265,7 +2453,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-11-30T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0190",
@@ -2277,7 +2466,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-05T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0191",
@@ -2289,7 +2479,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-02-02T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0192",
@@ -2301,7 +2492,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-16T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0193",
@@ -2313,7 +2505,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-28T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0194",
@@ -2325,7 +2518,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-15T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0195",
@@ -2337,7 +2531,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-08-02T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0196",
@@ -2349,7 +2544,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-09-11T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0197",
@@ -2361,7 +2557,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-05-13T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0198",
@@ -2373,7 +2570,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-03T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0199",
@@ -2385,7 +2583,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-08T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0200",
@@ -2397,7 +2596,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-28T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0201",
@@ -2409,7 +2609,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-03-22T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0202",
@@ -2421,7 +2622,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-29T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0203",
@@ -2433,7 +2635,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-11-22T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0204",
@@ -2445,7 +2648,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-13T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0205",
@@ -2457,7 +2661,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-17T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0206",
@@ -2469,7 +2674,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-24T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0207",
@@ -2481,7 +2687,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-23T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0208",
@@ -2493,7 +2700,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-06T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0209",
@@ -2505,7 +2713,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-26T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0210",
@@ -2517,7 +2726,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-16T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0211",
@@ -2529,7 +2739,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-12T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0212",
@@ -2541,7 +2752,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-15T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0213",
@@ -2553,7 +2765,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-20T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0214",
@@ -2565,7 +2778,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-07T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0215",
@@ -2577,7 +2791,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-17T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0216",
@@ -2589,7 +2804,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-16T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0217",
@@ -2601,7 +2817,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-23T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0218",
@@ -2613,7 +2830,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-18T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0219",
@@ -2625,7 +2843,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-18T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0220",
@@ -2637,7 +2856,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-17T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0221",
@@ -2649,7 +2869,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-08T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0222",
@@ -2661,7 +2882,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-08-14T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0223",
@@ -2673,7 +2895,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-25T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0224",
@@ -2685,7 +2908,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-22T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0225",
@@ -2697,7 +2921,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-17T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0226",
@@ -2709,7 +2934,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-02-12T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0227",
@@ -2721,7 +2947,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-26T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0228",
@@ -2733,7 +2960,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-12-06T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0229",
@@ -2745,7 +2973,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-31T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0230",
@@ -2757,7 +2986,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-02T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0231",
@@ -2769,7 +2999,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-07-23T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0232",
@@ -2781,7 +3012,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-04-27T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0233",
@@ -2793,7 +3025,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-24T12:00:00Z"
-  }
+  },
+  "location": "MX"
  },
  {
   "_id": "CUS-0234",
@@ -2805,7 +3038,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-02-06T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0235",
@@ -2817,7 +3051,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-17T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0236",
@@ -2829,7 +3064,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-06-08T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0237",
@@ -2841,7 +3077,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-12T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0238",
@@ -2853,7 +3090,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-20T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0239",
@@ -2865,7 +3103,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-30T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0240",
@@ -2877,7 +3116,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-26T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0241",
@@ -2889,7 +3129,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-28T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0242",
@@ -2901,7 +3142,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-11-05T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0243",
@@ -2913,7 +3155,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-09-06T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0244",
@@ -2925,7 +3168,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-10-13T12:00:00Z"
-  }
+  },
+  "location": "BR"
  },
  {
   "_id": "CUS-0245",
@@ -2937,7 +3181,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-27T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0246",
@@ -2949,7 +3194,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-09-12T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0247",
@@ -2961,7 +3207,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-03-29T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0248",
@@ -2973,7 +3220,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-05-20T12:00:00Z"
-  }
+  },
+  "location": "SG"
  },
  {
   "_id": "CUS-0249",
@@ -2985,7 +3233,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-04-14T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0250",
@@ -2997,7 +3246,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-05-30T12:00:00Z"
-  }
+  },
+  "location": "AU"
  },
  {
   "_id": "CUS-0251",
@@ -3009,7 +3259,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-25T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0252",
@@ -3021,7 +3272,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-01T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0253",
@@ -3033,7 +3285,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-01-18T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0254",
@@ -3045,7 +3298,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-25T12:00:00Z"
-  }
+  },
+  "location": "ES"
  },
  {
   "_id": "CUS-0255",
@@ -3057,7 +3311,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-07-01T12:00:00Z"
-  }
+  },
+  "location": "FR"
  },
  {
   "_id": "CUS-0256",
@@ -3069,7 +3324,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2025-02-07T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0257",
@@ -3081,7 +3337,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-06-28T12:00:00Z"
-  }
+  },
+  "location": "US"
  },
  {
   "_id": "CUS-0258",
@@ -3093,7 +3350,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-07-08T12:00:00Z"
-  }
+  },
+  "location": "DE"
  },
  {
   "_id": "CUS-0259",
@@ -3105,7 +3363,8 @@
   "locale": "en",
   "createdAt": {
    "$date": "2026-01-23T12:00:00Z"
-  }
+  },
+  "location": "IT"
  },
  {
   "_id": "CUS-0260",
@@ -3117,6 +3376,7 @@
   "locale": "en",
   "createdAt": {
    "$date": "2024-08-21T12:00:00Z"
-  }
+  },
+  "location": "FR"
  }
 ]

@@ -1,6 +1,7 @@
 """Live purchase documents and the synthetic funnel (no Atlas)."""
 
 from collections import Counter
+from dataclasses import replace
 from datetime import datetime, timezone
 
 from copilot.checkout import (
@@ -26,7 +27,7 @@ COAT = Offer("PRD-0001", "Alder Wool Coat", "PRD-0001-NVY-M", "navy", "M", 1145.
 
 
 def test_a_live_order_has_the_seed_shape_and_what_the_status_trigger_needs():
-    order = order_document("ORD-512345", ANA, COAT, NOW)
+    order = order_document("ORD-512345", replace(ANA, location="BR"), COAT, NOW)
     seeded = load_seed_documents("orders")[0]
     assert set(seeded) <= set(order)
     assert order["source"] == LIVE_DEMO and order["status"] == "placed"
