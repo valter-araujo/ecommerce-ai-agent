@@ -669,7 +669,14 @@ def require_signed_in(session: Session) -> None:
 
 def shopper_for(session_id: str, session: Session, locale: str) -> Shopper:
     customer = customer_of(session)
-    return Shopper(app.state.settings.tenant_id, session_id, session.customer_id, customer["region"], locale)
+    return Shopper(
+        app.state.settings.tenant_id,
+        session_id,
+        session.customer_id,
+        customer["region"],
+        locale,
+        location=customer.get("country", ""),
+    )
 
 
 @app.get("/api/offer")

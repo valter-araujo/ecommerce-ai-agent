@@ -167,6 +167,11 @@ def make_customers(rng: random.Random, count: int = FIRST_CUSTOMERS) -> list[dic
     return customers
 
 
+def with_location(customer: dict) -> dict:
+    """location = the ISO country, the first field of the proposed shard key {location, customerId}."""
+    return customer | {"location": customer["country"]}
+
+
 def make_more_customers(rng: random.Random, first_number: int, count: int = MORE_CUSTOMERS) -> list[dict]:
     """Shoppers who bought once or never: without them almost every customer is a repeat buyer."""
     return [new_customer(rng, number) for number in range(first_number, first_number + count)]
@@ -327,6 +332,7 @@ def build_order(number, customer, items, placed, status) -> dict:
         "tenantId": TENANT,
         "customerId": customer["_id"],
         "region": customer["region"],
+        "location": customer["country"],  # proposed shard key {location, customerId}; the cluster is not sharded
         "status": status,
         "placedAt": placed,
         "items": items,
