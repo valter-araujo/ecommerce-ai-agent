@@ -63,6 +63,8 @@ class Shopper:
     # Where the session came from. The audience arrives by the QR Code on the projector.
     channel: str = "qr_code"
     utm_source: str = "demo-qr"
+    # The customer's country (ISO 3166-1 alpha-2): the first field of the proposed shard key {location, customerId}.
+    location: str = ""
 
 
 @dataclass(frozen=True)
@@ -154,6 +156,7 @@ def order_of_items(order_id: str, shopper: Shopper, items: list[dict], currency:
         "tenantId": shopper.tenant,
         "customerId": shopper.customer_id,
         "region": shopper.region,
+        **({"location": shopper.location} if shopper.location else {}),
         "status": "placed",
         "placedAt": at,
         "updatedAt": at,

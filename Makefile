@@ -4,7 +4,7 @@ PY := ../.venv/bin/python
 STORE_DOMAIN ?= $(shell sed -n 's/^PUBLIC_HOST=//p' .env 2>/dev/null | tail -n 1 | tr -d '"')
 NEED_DOMAIN = @test -n "$(STORE_DOMAIN)" || { echo "missing PUBLIC_HOST: add PUBLIC_HOST=... to .env (example in .env.example)"; exit 1; }
 
-.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear memory-status memory-reembed memory-synthetic stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test validation validation-check validation-demo acid-demo
+.PHONY: dashboard install fmt lint secret secrets-migrate secrets-status access-codes whatsapp-verify-token agent-link customer-link store-link store-qr web web-test vps-check vps-secrets vps-deploy vps-rollback vps-status vps-rotate-codes data seed indexes traces-synthetic traces-synthetic-clear memory-status memory-reembed memory-synthetic location-status location-backfill location-undo stock-reset restock check fusion-measure explain test api smoke scene replay-record replay-check failover-watch order-status trigger-test validation validation-check validation-demo acid-demo
 
 install:            ## create .venv and install pinned dependencies
 	python3.12 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt -c backend/requirements.lock
@@ -65,6 +65,15 @@ memory-reembed:     ## give a Voyage vector to facts saved before semantic recal
 
 memory-synthetic:   ## plan synthetic preferences for the demo customers; WRITE=1 saves them (seed_admin)
 	cd backend && $(PY) -m scripts.memory_vectors synthetic $(if $(WRITE),--write,)
+
+location-status:    ## customers and orders with the location field (ISO country, proposed shard key)
+	cd backend && $(PY) -m scripts.location_field status
+
+location-backfill:  ## $set location (customer's ISO country) on customers and orders where missing
+	cd backend && $(PY) -m scripts.location_field backfill
+
+location-undo:      ## $unset location on customers and orders
+	cd backend && $(PY) -m scripts.location_field undo
 
 stock-reset:        ## demo reset: delete what the audience bought live, stock back as seeded, ORD-199001 back at placed
 	cd backend && $(PY) -m scripts.stock_reset

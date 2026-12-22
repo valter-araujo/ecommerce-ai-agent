@@ -47,6 +47,8 @@ def live_purchase_count(database: Database) -> int:
 def demo_order(template: dict, now: datetime) -> dict:
     """The template's customer and items, as a fresh order that the Triggers will move."""
     order = {key: template[key] for key in ("tenantId", "customerId", "region", "items", "totals")}
+    if "location" in template:  # the proposed shard key's first field travels with the order
+        order["location"] = template["location"]
     return order | {
         "_id": DEMO_ORDER_ID,
         "status": "placed",

@@ -167,6 +167,19 @@ def make_customers(rng: random.Random, count: int = FIRST_CUSTOMERS) -> list[dic
     return customers
 
 
+def add_locations(customers: list[dict], orders: list[dict]) -> None:
+    """location = the customer's ISO country, on the customer and on each of their orders.
+
+    The first field of the proposed shard key {location, customerId} (README, sharding); the cluster is
+    not sharded. It is the country of the customer, not of the purchase. Run after assign_buyers.
+    """
+    country = {customer["_id"]: customer["country"] for customer in customers}
+    for customer in customers:
+        customer["location"] = customer["country"]
+    for order in orders:
+        order["location"] = country[order["customerId"]]
+
+
 def make_more_customers(rng: random.Random, first_number: int, count: int = MORE_CUSTOMERS) -> list[dict]:
     """Shoppers who bought once or never: without them almost every customer is a repeat buyer."""
     return [new_customer(rng, number) for number in range(first_number, first_number + count)]
@@ -430,6 +443,7 @@ def main() -> None:
     customers += make_more_customers(random.Random(CUSTOMERS_SEED), first_number=len(customers) + 1)
     name_customers(random.Random(NAMES_SEED), customers)
     assign_buyers(random.Random(BUYERS_SEED), orders, customers)
+    add_locations(customers, orders)
     retime_orders(random.Random(TIMING_SEED), orders, now=ANCHOR)
     apply_coupons(random.Random(COUPONS_SEED), orders, customers)
     describe_returns(random.Random(RETURNS_SEED), orders)

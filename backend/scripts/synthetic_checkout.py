@@ -96,6 +96,7 @@ class FunnelFactory:
             customer.get("locale", "en"),
             channel,
             utm_source,
+            customer.get("country", ""),
         )
 
     def step(self, event_type: str, shopper: Shopper, offer: Offer, at: datetime) -> dict:
