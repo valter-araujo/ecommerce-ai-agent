@@ -99,11 +99,31 @@ class StoreQuery:
         return TEXT_LOCALE.get(self.locale, "en")
 
 
-def text_paths(text_locale: str) -> list[str]:
-    """Fields the words are looked for in: the shopper's language plus the English name (the brand word)."""
+NAME_BOOST = 3  # a word in the product name counts 3x the same word in its description
+TYPO_WEIGHT = 0.5  # a typo match («jaket») counts half a spelled match
+# Measured locally (23/12): typos on every word brought «grain» for «rain» (a belt in «rain jacket») and
+# «Parka» for «para» («presente para minha mãe»). Typos now keep the first letter and never reach the English name.
+TYPOS = {"maxEdits": 1, "prefixLength": 1}
+
+
+def text_paths(text_locale: str) -> tuple[str, str]:
+    """The name and description fields in the shopper's language."""
     if text_locale == "en":
-        return ["name", "description"]
-    return [f"locales.{text_locale}.name", f"locales.{text_locale}.description", "name"]
+        return "name", "description"
+    return f"locales.{text_locale}.name", f"locales.{text_locale}.description"
+
+
+def word_clauses(query: StoreQuery) -> list[dict]:
+    """How the words score: name over description, spelled over typo, plus the English name (the brand word)."""
+    name, description = text_paths(query.text_locale)
+
+    def words(path, boost: float = 1, **options) -> dict:
+        return {"text": {"query": query.text, "path": path, "score": {"boost": {"value": boost}}, **options}}
+
+    clauses = [words(name, NAME_BOOST), words(description), words([name, description], TYPO_WEIGHT, fuzzy=TYPOS)]
+    if query.text_locale != "en":
+        clauses.append(words("name", NAME_BOOST))
+    return clauses
 
 
 def base_price_ceiling(query: StoreQuery) -> float:
@@ -153,11 +173,10 @@ def vector_filter(query: StoreQuery) -> dict:
 
 
 def text_stage(query: StoreQuery) -> dict:
-    words = {"query": query.text, "path": text_paths(query.text_locale), "fuzzy": {"maxEdits": 1}}
     return {
         "$search": {
             "index": PRODUCTS_TEXT_INDEX,
-            "compound": {"must": [{"text": words}], "filter": search_filters(query)},
+            "compound": {"should": word_clauses(query), "minimumShouldMatch": 1, "filter": search_filters(query)},
         }
     }
 
