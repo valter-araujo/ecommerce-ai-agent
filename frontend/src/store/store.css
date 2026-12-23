@@ -325,6 +325,10 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .cart-line.gone .cart-pic { opacity: .5; }
 .cart-line.gone .cart-right b { text-decoration: line-through; color: var(--muted); }
 .cart-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cart-notify { align-self: flex-start; margin-top: 4px; font-size: var(--size-sm); white-space: nowrap; text-align: left; }
+.cart-notice { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0 0; font-size: var(--size-sm); }
+.cart-notice .icon { flex: none; margin-top: 2px; color: var(--success); }
+.cart-notice b { color: var(--success); }
 .cart-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .qty { display: flex; align-items: center; width: max-content; margin-top: 6px; border: 1px solid var(--inputLine); border-radius: 10px; }
 .qty button { width: var(--touch); height: 42px; display: grid; place-items: center; background: none; border: 0; }

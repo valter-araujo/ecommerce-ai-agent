@@ -1,6 +1,6 @@
 // The cart drawer: lines with quantity, totals, Finish order (one transaction in Atlas) and the confirmation.
 import { useState } from "react";
-import { type CheckoutResult, type Session, storeCart } from "../api";
+import { type CheckoutResult, type RestockNotice, type Session, storeCart, storeFeedback } from "../api";
 import type { Locale } from "../i18n";
 import { formatMoney } from "../liveFeed";
 import { ProductArt } from "./art";
@@ -29,11 +29,13 @@ interface DrawerProps {
   onPlaced: (purchasesLeft: number) => void;
   onClose: () => void;
   onSignIn?: () => void; // set for a visitor: Finish asks who is buying first
+  /** The order was aborted for lack of stock: pages that show stock read it again. */
+  onSoldOut: () => void;
 }
 
 type Stage = { kind: "cart" } | { kind: "placing" } | { kind: "placed"; result: CheckoutResult; items: CartItem[] };
 
-export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onCart, onPlaced, onClose, onSignIn }: DrawerProps) {
+export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onCart, onPlaced, onClose, onSignIn, onSoldOut }: DrawerProps) {
   const [stage, setStage] = useState<Stage>({ kind: "cart" });
   const [problem, setProblem] = useState<string | null>(null);
   const [soldOut, setSoldOut] = useState<CartItem[]>([]);
@@ -66,6 +68,7 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
       setSoldOut(items.filter((item) => result.sold_out.some((line) => sameVariant(item, lineAsItem(line)))));
       setAborted(result);
       setProblem(s.soldOutLine(place));
+      onSoldOut();
     } catch (error) {
       setProblem(isLimit(error) ? s.purchaseLimit : s.checkoutFailed);
     }
@@ -95,6 +98,8 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
                 <CartRow
                   key={`${item.productId}-${item.color}-${item.size}`}
                   s={s}
+                  session={session}
+                  locale={locale}
                   item={item}
                   place={place}
                   money={money}
@@ -145,6 +150,8 @@ export function CartDrawer({ s, session, locale, place, cart, purchasesLeft, onC
 
 interface RowProps {
   s: StoreText;
+  session: Session;
+  locale: Locale;
   item: CartItem;
   place: string;
   money: (value: number) => string;
@@ -153,7 +160,7 @@ interface RowProps {
   onRemove: () => void;
 }
 
-function CartRow({ s, item, place, money, soldOut, onQty, onRemove }: RowProps) {
+function CartRow({ s, session, locale, item, place, money, soldOut, onQty, onRemove }: RowProps) {
   const low = stockLevel(item.units) === "low";
   return (
     <li className={soldOut ? "cart-line gone" : "cart-line"}>
@@ -178,6 +185,7 @@ function CartRow({ s, item, place, money, soldOut, onQty, onRemove }: RowProps) 
             </span>
           )
         )}
+        {soldOut && <CartRestock s={s} session={session} locale={locale} item={item} place={place} />}
         {!soldOut && (
           <div className="qty" role="group" aria-label={item.name}>
             <button type="button" aria-label={s.less} disabled={item.qty <= 1} onClick={() => onQty(item.qty - 1)}>
@@ -202,6 +210,43 @@ function CartRow({ s, item, place, money, soldOut, onQty, onRemove }: RowProps) 
         </button>
       </div>
     </li>
+  );
+}
+
+/** «Avise-me quando chegar» on a line that sold out at Finish: one tap, the notice comes on Mira. */
+function CartRestock({ s, session, locale, item, place }: { s: StoreText; session: Session; locale: Locale; item: CartItem; place: string }) {
+  const [notice, setNotice] = useState<RestockNotice | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  function ask() {
+    setBusy(true);
+    setFailed(false);
+    storeFeedback
+      .notify(session.session_id, locale, { product_id: item.productId, color: item.color, size: item.size }, "mira")
+      .then(setNotice)
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(false));
+  }
+
+  if (notice) {
+    return (
+      <p className="cart-notice" role="status">
+        <Icon name="check" size={14} />
+        <span>
+          <b>{s.noticeSaved}</b> {s.notifySaved(s.onMira, `${item.name} ${s.colors[item.color] ?? item.color}`, sizeLabel(item.size, s), place)}
+        </span>
+      </p>
+    );
+  }
+  return (
+    <>
+      <button type="button" className="link-button cart-notify" disabled={busy} onClick={ask}>
+        <Icon name="bell" size={16} />
+        {s.notifyWhenBack}
+      </button>
+      {failed && <span className="muted small">{s.tryAgain}</span>}
+    </>
   );
 }
 

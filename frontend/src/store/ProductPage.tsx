@@ -1,6 +1,6 @@
 // The product page: drawing per color, rating, price, color and size, stock in the region, trust, details, similar.
 // A sold-out size offers «Avise-me quando chegar»; any product can be reported («Relatar um problema»).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, GUEST_ID, storeFeedback, type ProductCard, type ProductDetail, type RestockNotice as Notice, type Session } from "../api";
 import type { Locale } from "../i18n";
 import { formatMoney } from "../liveFeed";
@@ -32,10 +32,12 @@ interface PageProps {
   onToggleFavorite: (card: ProductCard) => void;
   /** The breadcrumb: «Home» opens the whole store, the category opens that shelf. */
   onBrowse: (category: string | null) => void;
+  /** Goes up when a purchase found the stock gone: the page reads the stock again, keeping color and size. */
+  stockRead: number;
 }
 
 export function ProductPage(props: PageProps) {
-  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira, isFavorite, onToggleFavorite, onBrowse } = props;
+  const { s, session, locale, productId, place, preferredSize, mySizes, onOpen, onAdd, signedInOr, onAskMira, isFavorite, onToggleFavorite, onBrowse, stockRead } = props;
   const [detail, setDetail] = useState<ProductDetail | null>(null);
   const [similar, setSimilar] = useState<ProductCard[]>([]);
   const [color, setColor] = useState<string | null>(null);
@@ -68,6 +70,13 @@ export function ProductPage(props: PageProps) {
       })
       .catch(() => setFailed(true));
   }, [session.session_id, productId, locale, preferredSize, mySizes]);
+
+  const stockReadDone = useRef(stockRead);
+  useEffect(() => {
+    if (stockReadDone.current === stockRead) return;
+    stockReadDone.current = stockRead;
+    api.product(session.session_id, productId, locale).then(setDetail).catch(() => undefined);
+  }, [stockRead, session.session_id, productId, locale]);
 
   useEffect(() => {
     if (session.customer.id === GUEST_ID) return setNotices([]);
