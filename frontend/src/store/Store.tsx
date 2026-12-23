@@ -53,7 +53,6 @@ const TOAST_MS = 3500;
 const TYPE_PAUSE_MS = 350;
 const MOVES_SHOWN_MS = 2500; // how long a card shows ↑2 / ↓1 after «Combinar por» changes
 const FUSION_KEY = "store.fusion";
-const DEMO_KEY = "store.demo";
 const NO_PROFILE: ShopperProfile = { sizes: { clothing: null, shoe: null }, categories: [], atlas: { ms: 0, sources: [] } };
 
 interface StoreProps {
@@ -75,7 +74,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [fusion, setFusion] = useSavedChoice<Fusion>(FUSION_KEY, "rank", fusionFromLink);
   // Demo mode (approved 19/12): «Por que aqui?» with ranks or scores and «Combinar por» on screen.
   // Off for an ordinary shopper: the list just reorders, with no numbers, as in any store.
-  const [demo, setDemo] = useSavedChoice<"on" | "off">(DEMO_KEY, "off", demoFromLink);
   const [moves, setMoves] = useState<Record<string, number>>({}); // ↑/↓ on the cards for a moment after a switch
   const [announced, setAnnounced] = useState("");
   const beforeSwitch = useRef<ProductCard[] | null>(null);
@@ -287,7 +285,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     const by = result?.atlas.fused_by ?? "rank";
     const found = whyOf(card, by);
     const why =
-      demo === "on" && answeredMode === "combined" && found && result
+      answeredMode === "combined" && found && result
         ? {
             by,
             found,
@@ -579,14 +577,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                 <pre>{JSON.stringify(result.atlas.pipeline, null, 2)}</pre>
               </details>
             )}
-            {result && answeredMode === "combined" && (
-              <div className="demo-row">
-                <label className="demo-toggle">
-                  <input type="checkbox" role="switch" checked={demo === "on"} onChange={(event) => setDemo(event.target.checked ? "on" : "off")} />
-                  {s.why.demoMode}
-                </label>
-              </div>
-            )}
             <p className="visually-hidden" aria-live="polite">{announced}</p>
             {typed && answeredMode && answeredMode !== mode && <p className="store-note">{s.wordsOnly}</p>}
             {failed && <p className="store-note">{s.storeError}</p>}
@@ -759,7 +749,7 @@ function StoreFooter({ s, locale }: { s: StoreText; locale: string }) {
   );
 }
 
-/** A choice that survives a new search and a reload; the link can set it (?fusao=nota, ?demo=1). */
+/** A choice that survives a new search and a reload; the link can set it (?fusao=nota). */
 function useSavedChoice<T extends string>(key: string, fallback: T, fromLink: (asked: URLSearchParams) => T | null) {
   const [value, setValue] = useState<T>(() => fromLink(new URLSearchParams(location.search)) ?? ((localStorage.getItem(key) as T | null) ?? fallback));
   const choose = (next: T) => {
@@ -771,7 +761,6 @@ function useSavedChoice<T extends string>(key: string, fallback: T, fromLink: (a
 
 const fusionFromLink = (asked: URLSearchParams): Fusion | null =>
   asked.get("fusao") === "nota" || asked.get("fusion") === "score" ? "score" : asked.get("fusao") === "posicao" ? "rank" : null;
-const demoFromLink = (asked: URLSearchParams): "on" | "off" | null => (asked.has("demo") ? (asked.get("demo") === "0" ? "off" : "on") : null);
 
 /** The floating buttons step aside while the page scrolls down, and come back on the way up. */
 function useTuckedOnScrollDown(): boolean {

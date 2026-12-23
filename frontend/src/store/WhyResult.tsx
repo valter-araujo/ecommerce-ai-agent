@@ -1,6 +1,6 @@
 // «Por que este resultado?» (approved 19/12): in the combined search, each card says where it came in the
 // Exact and the Smart search; a tap opens the explanation, with the fusion formula on the query strip.
-// «Combinar por  $rankFusion ○— $scoreFusion» (a switch under «Combinada») moves the merge between $rankFusion and $scoreFusion.
+// «$rankFusion ○— $scoreFusion» (a switch under «Combinada») moves the merge between $rankFusion and $scoreFusion.
 import { type ReactNode, useEffect, useRef } from "react";
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
@@ -138,12 +138,11 @@ export function FusionPopover({ onClose, children }: { onClose: () => void; chil
   );
 }
 
-/** «Combinar por  $rankFusion ○— $scoreFusion»: one switch, off = $rankFusion, on = $scoreFusion; both words stay visible. */
+/** «$rankFusion ○— $scoreFusion»: one switch, off = $rankFusion, on = $scoreFusion; both words stay visible. */
 export function FusionToggle({ s, value, onChange }: { s: StoreText; value: Fusion; onChange: (fusion: Fusion) => void }) {
   const byScore = value === "score";
   return (
     <span className="fusion-toggle">
-      <span className="fusion-switch-label">{s.why.combineBy}</span>
       <span className={byScore ? "" : "on"} aria-hidden="true">
         <code>{FUSION_STAGE.rank}</code>
         <small>({s.why.byRank.toLowerCase()})</small>
