@@ -70,7 +70,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const place = inRegion(session.customer.region, prefs.locale);
   const [text, setText] = useState("");
   const [typed, setTyped] = useState("");
-  const [mode, setMode] = useState<SearchMode>("combined");
+  const [mode, setMode] = useState<SearchMode>("exact");
   const [fusion, setFusion] = useSavedChoice<Fusion>(FUSION_KEY, "rank", fusionFromLink);
   // Demo mode (approved 19/12): «Por que aqui?» with ranks or scores and «Combinar por» on screen.
   // Off for an ordinary shopper: the list just reorders, with no numbers, as in any store.
