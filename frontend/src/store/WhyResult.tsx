@@ -1,7 +1,7 @@
 // «Por que este resultado?» (approved 19/12): in the combined search, each card says where it came in the
 // Exact and the Smart search; a tap opens the explanation, with the fusion formula on the query strip.
 // «Combinar por: Posição | Nota» (approved 19/12) switches the merge between $rankFusion and $scoreFusion.
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
 import type { Fusion, FusedSearch, FusionCounts } from "../api";
@@ -113,6 +113,29 @@ export function WhyPanel({ s, locale, why, name }: { s: StoreText; locale: strin
       </div>
     </div>
     </>
+  );
+}
+
+/** The small window under «Combinada»: closes on Escape or a click outside it. */
+export function FusionPopover({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const outside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!box.current?.contains(target) && !target.closest(".modes button")) onClose();
+    };
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [onClose]);
+  return (
+    <div ref={box} className="fusion-pop">
+      {children}
+    </div>
   );
 }
 

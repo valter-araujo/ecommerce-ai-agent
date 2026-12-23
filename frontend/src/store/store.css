@@ -13,7 +13,8 @@
 .store-search input { flex: 1; min-width: 0; background: none; border: 0; outline: none; font-size: 14px; }
 .store-search input:focus-visible { outline: none; box-shadow: none; }
 .store-search:focus-within { outline: 2px solid var(--action); outline-offset: 2px; }
-.modes { flex: none; display: flex; align-items: center; padding: 2px; background: var(--chip); border-radius: 18px; }
+.modes { flex: none; display: flex; align-items: center; padding: 2px; background: var(--chip); border-radius: 18px; position: relative; }
+.fusion-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; padding: 8px 10px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 10px; font-size: 12px; color: var(--muted); box-shadow: 0 8px 24px rgb(0 0 0 / .4); white-space: nowrap; }
 .modes button { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 16px; background: none; color: var(--muted); font-size: 13px; }
 .modes button { position: relative; }
 .mode-tip { display: none; position: absolute; top: calc(100% + 10px); left: 50%; z-index: 9; width: 260px; transform: translateX(-50%); padding: 8px 10px; background: var(--surface); border: 1px solid var(--inputLine); border-radius: 10px; color: var(--text); font-size: 12px; font-weight: 400; line-height: 1.4; text-align: left; white-space: normal; box-shadow: 0 8px 24px rgb(0 0 0 / .4); pointer-events: none; }

@@ -22,7 +22,7 @@ import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
 import { type FavoriteChange, type FavoriteTarget, useFavorites } from "./useFavorites";
 import { flatSearch, movesBetween, whyOf } from "./whyResult";
-import { FUSION_STAGE, FusionSwitch } from "./WhyResult";
+import { FUSION_STAGE, FusionPopover, FusionSwitch } from "./WhyResult";
 import { LanguageMenu } from "./LanguageMenu";
 import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
@@ -76,7 +76,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   // Demo mode (approved 19/12): «Por que aqui?» with ranks or scores and «Combinar por» on screen.
   // Off for an ordinary shopper: the list just reorders, with no numbers, as in any store.
   const [demo, setDemo] = useSavedChoice<"on" | "off">(DEMO_KEY, "off", demoFromLink);
-  const fusedBy: Fusion = demo === "on" ? fusion : "rank"; // a shopper never stays on the presenter's choice
   const [moves, setMoves] = useState<Record<string, number>>({}); // ↑/↓ on the cards for a moment after a switch
   const [announced, setAnnounced] = useState("");
   const beforeSwitch = useRef<ProductCard[] | null>(null);
@@ -87,6 +86,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [open, setOpen] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => savedCart(session.session_id));
   const [cartOpen, setCartOpen] = useState(false);
+  const [fusionOpen, setFusionOpen] = useState(false); // «Combinar por» under «Combinada», opened by choosing it
   const [stockRead, setStockRead] = useState(0); // goes up when Finish found the stock gone
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
@@ -131,7 +131,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     let current = true;
     setFailed(false);
     api
-      .search(session.session_id, typed, mode, prefs.locale, filters, typed ? [] : preferKey.split(",").filter(Boolean), fusedBy)
+      .search(session.session_id, typed, mode, prefs.locale, filters, typed ? [] : preferKey.split(",").filter(Boolean), fusion)
       .then((answer) => {
         if (!current) return;
         setResult(answer);
@@ -150,7 +150,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
     return () => {
       current = false;
     };
-  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey, fusedBy]);
+  }, [session.session_id, typed, mode, prefs.locale, filters, preferKey, fusion]);
 
   useEffect(() => {
     if (Object.keys(moves).length === 0) return;
@@ -361,15 +361,35 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                 role="radio"
                 aria-checked={mode === value}
                 aria-describedby={`mode-tip-${value}`}
+                aria-haspopup={value === "combined" ? "true" : undefined}
+                aria-expanded={value === "combined" ? mode === "combined" && fusionOpen : undefined}
                 className={mode === value ? "on" : ""}
-                onClick={() => setMode(value)}
+                onClick={() => {
+                  setMode(value);
+                  setFusionOpen(value === "combined");
+                }}
               >
                 {value === "smart" && <Icon name="sparkles" size={13} />}
                 {s.modes[value]}
+                {value === "combined" && mode === "combined" && <Icon name="chevron-down" size={13} />}
                 <ModeTip s={s} mode={value} />
               </button>
             ))}
             <SearchModeHelp s={s} current={mode} />
+            {mode === "combined" && fusionOpen && (
+              <FusionPopover
+                onClose={() => setFusionOpen(false)}
+              >
+                <FusionSwitch
+                  s={s}
+                  value={fusion}
+                  onChange={(next) => {
+                    switchFusion(next);
+                    setFusionOpen(false);
+                  }}
+                />
+              </FusionPopover>
+            )}
           </span>
         </form>
         <LanguageMenu s={s} prefs={prefs} />
@@ -572,7 +592,6 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
                   <input type="checkbox" role="switch" checked={demo === "on"} onChange={(event) => setDemo(event.target.checked ? "on" : "off")} />
                   {s.why.demoMode}
                 </label>
-                {demo === "on" && <FusionSwitch s={s} value={fusion} onChange={switchFusion} />}
               </div>
             )}
             <p className="visually-hidden" aria-live="polite">{announced}</p>
