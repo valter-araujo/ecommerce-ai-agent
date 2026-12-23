@@ -1,7 +1,7 @@
 // «Por que este resultado?» (approved 19/12): in the combined search, each card says where it came in the
 // Exact and the Smart search; a tap opens the explanation, with the fusion formula on the query strip.
-// «Combinar por: Posição | Nota» (approved 19/12) switches the merge between $rankFusion and $scoreFusion.
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from "react";
+// «$rankFusion ○— $scoreFusion» (a switch under «Combinada») moves the merge between $rankFusion and $scoreFusion.
+import { type ReactNode, useEffect, useRef } from "react";
 import { BrandIcon } from "../components/BrandMarks";
 import { Hint } from "../components/Hint";
 import type { Fusion, FusedSearch, FusionCounts } from "../api";
@@ -10,7 +10,6 @@ import type { StoreText } from "./storeText";
 import { type FoundBy, foundBy, fusionFormula, noteBar, noteText, rankBar, scoreFormula } from "./whyResult";
 
 const SEARCH_LABEL: Record<FusedSearch, "exact" | "smart"> = { words: "exact", meaning: "smart" };
-const FUSIONS: Fusion[] = ["rank", "score"];
 export const FUSION_STAGE: Record<Fusion, string> = { rank: "$rankFusion", score: "$scoreFusion" };
 
 export interface WhyProps {
@@ -116,38 +115,52 @@ export function WhyPanel({ s, locale, why, name }: { s: StoreText; locale: strin
   );
 }
 
-/** «Combinar por: Posição | Nota»: radio buttons with arrow keys, only the chosen one in the Tab order. */
-export function FusionSwitch({ s, value, onChange }: { s: StoreText; value: Fusion; onChange: (fusion: Fusion) => void }) {
-  const buttons = useRef<Record<Fusion, HTMLButtonElement | null>>({ rank: null, score: null });
-  const onKey = (event: ReactKeyboardEvent) => {
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
-    event.preventDefault();
-    const next = value === "rank" ? "score" : "rank";
-    onChange(next);
-    buttons.current[next]?.focus();
-  };
+/** The small window under «Combinada»: closes on Escape or a click outside it. */
+export function FusionPopover({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const outside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!box.current?.contains(target) && !target.closest(".modes button")) onClose();
+    };
+    const escape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    document.addEventListener("mousedown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [onClose]);
   return (
-    <span className="fusion-switch" role="radiogroup" aria-label={s.why.combineBy} onKeyDown={onKey}>
-      <span className="fusion-switch-label" aria-hidden="true">
-        {s.why.combineBy}
+    <div ref={box} className="fusion-pop">
+      {children}
+    </div>
+  );
+}
+
+/** «$rankFusion ○— $scoreFusion»: one switch, off = $rankFusion, on = $scoreFusion; both words stay visible. */
+export function FusionToggle({ s, value, onChange }: { s: StoreText; value: Fusion; onChange: (fusion: Fusion) => void }) {
+  const byScore = value === "score";
+  return (
+    <span className="fusion-toggle">
+      <span className={byScore ? "" : "on"} aria-hidden="true">
+        <code>{FUSION_STAGE.rank}</code>
+        <small>({s.why.byRank.toLowerCase()})</small>
       </span>
-      {FUSIONS.map((fusion) => (
-        <button
-          key={fusion}
-          ref={(button) => {
-            buttons.current[fusion] = button;
-          }}
-          type="button"
-          role="radio"
-          aria-checked={value === fusion}
-          tabIndex={value === fusion ? 0 : -1}
-          className={value === fusion ? "on" : ""}
-          title={FUSION_STAGE[fusion]}
-          onClick={() => onChange(fusion)}
-        >
-          {fusion === "rank" ? s.why.byRank : s.why.byScore}
-        </button>
-      ))}
+      <label className="demo-toggle">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label={`${s.why.combineBy} ${FUSION_STAGE.score}`}
+          checked={byScore}
+          onChange={(event) => onChange(event.target.checked ? "score" : "rank")}
+        />
+      </label>
+      <span className={byScore ? "on" : ""} aria-hidden="true">
+        <code>{FUSION_STAGE.score}</code>
+        <small>({s.why.byScore.toLowerCase()})</small>
+      </span>
     </span>
   );
 }
+
