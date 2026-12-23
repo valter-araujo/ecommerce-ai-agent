@@ -820,7 +820,10 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .demo-toggle input:checked::after { transform: translateX(12px); background: var(--action); }
 .demo-toggle input:focus-visible, .fusion-switch button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 .fusion-toggle { display: inline-flex; align-items: center; gap: 8px; }
-.fusion-toggle > .on { color: var(--action); font-weight: 600; }
+.fusion-toggle > span:not(.fusion-switch-label) { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.fusion-toggle code { font: 500 12px var(--font-mono); }
+.fusion-toggle small { font-size: 10px; font-weight: 400; color: var(--muted); }
+.fusion-toggle > .on code { color: var(--action); font-weight: 700; }
 .fusion-toggle input { flex: none; height: 16px; min-height: 0; }
 .fusion-switch { display: inline-flex; align-items: center; gap: 2px; }
 .fusion-switch-label { margin-right: 6px; }
