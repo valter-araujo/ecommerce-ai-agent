@@ -115,7 +115,7 @@ export function WhyPanel({ s, locale, why, name }: { s: StoreText; locale: strin
   );
 }
 
-/** The small window under «Combinada»: closes on Escape or a click outside it. */
+/** The small window under «Combinada»: closes on a choice, Escape, a click outside it or a scroll. */
 export function FusionPopover({ onClose, children }: { onClose: () => void; children: ReactNode }) {
   const box = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -126,9 +126,11 @@ export function FusionPopover({ onClose, children }: { onClose: () => void; chil
     const escape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     document.addEventListener("mousedown", outside);
     document.addEventListener("keydown", escape);
+    window.addEventListener("scroll", onClose, { passive: true }); // the page moves on: the window does not follow
     return () => {
       document.removeEventListener("mousedown", outside);
       document.removeEventListener("keydown", escape);
+      window.removeEventListener("scroll", onClose);
     };
   }, [onClose]);
   return (

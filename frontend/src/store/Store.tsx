@@ -53,6 +53,7 @@ const TOAST_MS = 3500;
 const TYPE_PAUSE_MS = 350;
 const MOVES_SHOWN_MS = 2500; // how long a card shows ↑2 / ↓1 after «Combinar por» changes
 const FUSION_KEY = "store.fusion";
+const CHOICE_SEEN_MS = 400; // the switch slides before the fusion window closes
 const NO_PROFILE: ShopperProfile = { sizes: { clothing: null, shoe: null }, categories: [], atlas: { ms: 0, sources: [] } };
 
 interface StoreProps {
@@ -378,7 +379,14 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
               <FusionPopover
                 onClose={() => setFusionOpen(false)}
               >
-                <FusionToggle s={s} value={fusion} onChange={switchFusion} />
+                <FusionToggle
+                  s={s}
+                  value={fusion}
+                  onChange={(next) => {
+                    switchFusion(next);
+                    window.setTimeout(() => setFusionOpen(false), CHOICE_SEEN_MS);
+                  }}
+                />
               </FusionPopover>
             )}
           </span>

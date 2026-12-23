@@ -21,8 +21,8 @@ describe("why this result", () => {
   });
 
   it("writes the $scoreFusion average, a search that did not find the product counting 0", () => {
-    expect(scoreFormula({ words: 0.94, meaning: 0.66 }, "pt-BR")).toBe("(0,94 + 0,66) / 2 = 0,80");
-    expect(scoreFormula({ words: null, meaning: 0.66 }, "en")).toBe("(0.00 + 0.66) / 2 = 0.33");
+    expect(scoreFormula({ words: 0.94, meaning: 0.66 }, "pt-BR")).toBe("(0,940 + 0,660) / 2 = 0,800");
+    expect(scoreFormula({ words: null, meaning: 0.66 }, "en")).toBe("(0.000 + 0.660) / 2 = 0.330");
     expect(noteBar(0.94)).toBe(0.94);
     expect(noteBar(null)).toBe(0);
   });
