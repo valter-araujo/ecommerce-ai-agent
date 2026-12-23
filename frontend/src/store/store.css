@@ -21,6 +21,7 @@
 .mode-tip code, .mode-help-card code { font: 500 11px var(--font-mono); color: var(--muted); }
 @media (hover: hover) { .modes button:hover .mode-tip { display: block; transition-delay: .3s; } }
 .modes button:focus-visible .mode-tip { display: block; }
+.modes button[aria-expanded="true"] .mode-tip { display: none; } /* the fusion window is open under it */
 /* The last mode sits at the right edge of the header: its tip opens inward so it never leaves the screen. */
 .modes button[aria-describedby="mode-tip-combined"] .mode-tip { left: auto; right: 0; transform: none; }
 .mode-help { position: relative; display: inline-flex; }
