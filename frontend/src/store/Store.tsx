@@ -22,7 +22,7 @@ import { ProductPage } from "./ProductPage";
 import { ProductTile } from "./ProductTile";
 import { type FavoriteChange, type FavoriteTarget, useFavorites } from "./useFavorites";
 import { flatSearch, movesBetween, whyOf } from "./whyResult";
-import { FUSION_STAGE, FusionPopover, FusionSwitch } from "./WhyResult";
+import { FUSION_STAGE, FusionPopover, FusionToggle } from "./WhyResult";
 import { LanguageMenu } from "./LanguageMenu";
 import { MegaMenu, type MenuPick } from "./MegaMenu";
 import { MODE_STAGE, ModeTip, SearchModeHelp } from "./SearchModeHelp";
@@ -380,14 +380,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
               <FusionPopover
                 onClose={() => setFusionOpen(false)}
               >
-                <FusionSwitch
-                  s={s}
-                  value={fusion}
-                  onChange={(next) => {
-                    switchFusion(next);
-                    setFusionOpen(false);
-                  }}
-                />
+                <FusionToggle s={s} value={fusion} onChange={switchFusion} />
               </FusionPopover>
             )}
           </span>

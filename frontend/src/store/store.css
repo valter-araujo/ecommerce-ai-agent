@@ -819,6 +819,9 @@ button.shopper:hover, button.shopper[aria-expanded="true"] { border-color: var(-
 .demo-toggle input:checked { background: color-mix(in srgb, var(--action) 30%, transparent); border-color: var(--action); }
 .demo-toggle input:checked::after { transform: translateX(12px); background: var(--action); }
 .demo-toggle input:focus-visible, .fusion-switch button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
+.fusion-toggle { display: inline-flex; align-items: center; gap: 8px; }
+.fusion-toggle > .on { color: var(--action); font-weight: 600; }
+.fusion-toggle input { flex: none; height: 16px; min-height: 0; }
 .fusion-switch { display: inline-flex; align-items: center; gap: 2px; }
 .fusion-switch-label { margin-right: 6px; }
 .fusion-switch button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 14px; background: none; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; }
