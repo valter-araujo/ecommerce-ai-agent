@@ -9,8 +9,10 @@ from copilot import api
 from copilot.config import DATA_DIR
 from copilot.store import (
     MEANING_FLOOR,
+    NAME_BOOST,
     PRODUCTS_TEXT_INDEX,
     PRODUCTS_VECTOR_INDEX,
+    TYPO_WEIGHT,
     Card,
     Filters,
     Fusion,
@@ -45,7 +47,23 @@ def query(mode: Mode, **filters) -> StoreQuery:
 def test_exact_search_uses_the_portuguese_fields_and_never_needs_a_vector():
     first = search_pipeline(query(Mode.EXACT), None)[0]["$search"]
     assert first["index"] == PRODUCTS_TEXT_INDEX
-    assert first["compound"]["must"][0]["text"]["path"] == ["locales.pt.name", "locales.pt.description", "name"]
+    paths = [clause["text"]["path"] for clause in first["compound"]["should"]]
+    assert paths == ["locales.pt.name", "locales.pt.description", ["locales.pt.name", "locales.pt.description"], "name"]
+    assert first["compound"]["minimumShouldMatch"] == 1
+
+
+def test_exact_search_weighs_the_name_over_the_description_and_typos_least():
+    clauses = search_pipeline(query(Mode.EXACT), None)[0]["$search"]["compound"]["should"]
+    boosts = [clause["text"]["score"]["boost"]["value"] for clause in clauses]
+    assert boosts == [NAME_BOOST, 1, TYPO_WEIGHT, NAME_BOOST]
+
+
+def test_typos_keep_the_first_letter_and_never_reach_the_english_name():
+    clauses = search_pipeline(query(Mode.EXACT), None)[0]["$search"]["compound"]["should"]
+    fuzzy = [clause["text"] for clause in clauses if "fuzzy" in clause["text"]]
+    assert len(fuzzy) == 1
+    assert fuzzy[0]["fuzzy"] == {"maxEdits": 1, "prefixLength": 1}
+    assert "name" not in fuzzy[0]["path"]
 
 
 def test_every_mode_keeps_to_the_region_and_the_ticked_filters():
