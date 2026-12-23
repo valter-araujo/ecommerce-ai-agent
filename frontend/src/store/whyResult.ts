@@ -31,11 +31,11 @@ export function fusionFormula(ranks: Ranks, locale: string): string {
 export function scoreFormula(notes: FoundBy, locale: string): string {
   const values = FUSED.map((search) => notes[search] ?? 0);
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return `(${values.map((value) => decimals(value, locale, 2)).join(" + ")}) / ${values.length} = ${decimals(average, locale, 2)}`;
+  return `(${values.map((value) => decimals(value, locale, 3)).join(" + ")}) / ${values.length} = ${decimals(average, locale, 3)}`;
 }
 
 /** A normalized score as the card shows it: «0,94». */
-export const noteText = (note: number, locale: string) => decimals(note, locale, 2);
+export const noteText = (note: number, locale: string) => decimals(note, locale, 3);
 
 /** How full the bar of one search is: 1 for the first, less further down, 0 when not found. */
 export function rankBar(rank: number | null, total: number): number {
