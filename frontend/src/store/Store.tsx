@@ -87,6 +87,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
   const [open, setOpen] = useState<string | null>(null);
   const [cart, setCart] = useState<CartItem[]>(() => savedCart(session.session_id));
   const [cartOpen, setCartOpen] = useState(false);
+  const [stockRead, setStockRead] = useState(0); // goes up when Finish found the stock gone
   const [purchasesLeft, setPurchasesLeft] = useState(session.purchases_left);
   const [toast, setToast] = useState<CartItem | null>(null);
   const [miraOpen, setMiraOpen] = useState(false);
@@ -456,6 +457,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
           isFavorite={favorites.has}
           onToggleFavorite={(card) => toggleFavorite(favoriteOf(card))}
           onBrowse={(category) => pickFromMenu({ category })}
+          stockRead={stockRead}
         />
       ) : page === "account" && guest ? (
         <OrdersPage
@@ -643,6 +645,7 @@ export function Store({ t, prefs, session, onSwitch, onSignIn }: StoreProps) {
             setCart([]);
           }}
           onClose={() => setCartOpen(false)}
+          onSoldOut={() => setStockRead((read) => read + 1)}
           onSignIn={
             guest
               ? () => {
